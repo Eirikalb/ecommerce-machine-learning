@@ -5,7 +5,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from early_prepare import NUM_THREADS, SEED, WINDOWS, load_split, report
+from early_prepare import NUM_THREADS, SEED, WINDOWS, load_split, report, winner_groups
 
 warnings.filterwarnings("ignore")
 split = load_split()
@@ -49,6 +49,7 @@ med_price = tx[~tx["article_id"].isin(tr.index)].groupby("article_id")["price"].
 dep_all = split.articles["department_no"]
 dept_price = med_price.groupby(dep_all.reindex(med_price.index).values).median()
 art_dep = dep_all.loc[ids]
+wgrp = winner_groups(split.articles).reindex(ids)
 launch = split.data_start + pd.to_timedelta(first_day.astype("int64"), unit="D")
 art_attr = split.articles.loc[ids, ATTRS]
 
@@ -71,6 +72,15 @@ def build_features(W):
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
     f["last_vs_first"] = f["units_last_day"] / f["units_day0"].replace(0, np.nan)
     f["price_vs_dept"] = f["avg_price"] / art_dep.map(dept_price).values
+    # standing in the winner group: log units minus the mean of same-group, same-split launches in [d-6, d]
+    lu = np.log1p(f["units"])
+    dfx = pd.DataFrame({"g": wgrp.loc[f.index].values, "d": first_day.loc[f.index].values,
+                        "te": f.index.isin(te.index), "lu": lu.values}, index=f.index)
+    agg = dfx.groupby(["te", "g", "d"])["lu"].agg(["sum", "count"]).reset_index()
+    roll = pd.concat([agg.assign(d=agg["d"] + k) for k in range(7)]).groupby(["te", "g", "d"])[["sum", "count"]].sum()
+    r = roll.reindex(pd.MultiIndex.from_arrays([dfx["te"], dfx["g"], dfx["d"]]))
+    f["grp7_n"] = r["count"].values
+    f["units_vs_grp7"] = lu.values - (r["sum"] / r["count"]).values
     f["launch_month"] = launch.dt.month
     f["launch_dow"] = launch.dt.dayofweek
     return f.join(art_attr)
@@ -99,7 +109,8 @@ for W in WINDOWS:
     F = build_features(W).join(SIB).join(SEAS)
     mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                             subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
-                            objective="tweedie", tweedie_variance_power=1.3, random_state=SEED, num_threads=NUM_THREADS)
+                            objective="tweedie", tweedie_variance_power=1.3, random_state=SEED, num_threads=NUM_THREADS,
+                            extra_trees=True)
     mdl.fit(F.loc[tr.index], tr["y"], categorical_feature=ATTRS)
     preds[W] = mdl.predict(F.loc[te.index])
 
