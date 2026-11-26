@@ -1,0 +1,7 @@
+results.tsv
+check.tsv
+run.log
+check.log
+*.log
+submission.csv
+__pycache__/

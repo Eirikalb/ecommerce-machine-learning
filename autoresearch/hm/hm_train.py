@@ -1,0 +1,128 @@
+"""H&M two-stage recommender: candidates + LightGBM LambdaRank. The agent edits this file.
+
+Starting point: the notebook baseline's candidates (repurchase, bought-together, popular) plus a small ranker.
+"""
+import gc
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+
+from hm_prepare import K, NUM_THREADS, SEED, candidate_recall, evaluate_map12, load_split, report
+
+N_TRAIN_WEEKS = 2
+HIST_DAYS = 42          # repurchase window
+PAIR_DAYS = 56          # bought-together window
+N_POP = 30              # popular candidates per customer
+N_PARTNERS = 2          # bought-together partners per history article
+
+split = load_split("val")
+HS = split.holdout_start
+tx = split.tx[split.tx["t_dat"] >= HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS + 112)][
+    ["t_dat", "cid", "article_id", "price"]].reset_index(drop=True)
+del split.tx
+gc.collect()
+
+art = split.articles.set_index("article_id")[["product_type_no", "index_group_no", "garment_group_no",
+                                              "colour_group_code", "department_no"]].astype("int32")
+cust_age = split.customers.set_index("cid")["age"].astype("float32")
+
+
+def week_candidates(t0, customers):
+    """Candidates + features for customers, for the week starting t0, from transactions strictly before t0."""
+    past = tx[tx["t_dat"] < t0]
+    cset = pd.Index(customers)
+
+    # repurchase
+    hist = past[(past["t_dat"] >= t0 - pd.Timedelta(days=HIST_DAYS)) & past["cid"].isin(cset)]
+    rep = (hist.groupby(["cid", "article_id"]).agg(last=("t_dat", "max"), rep_n=("t_dat", "size")).reset_index())
+    rep["rep_days"] = ((t0 - rep["last"]).dt.days).astype("float32")
+    rep = rep.sort_values(["cid", "last", "rep_n"], ascending=[True, False, False])
+    rep["rep_rank"] = rep.groupby("cid").cumcount().astype("float32")
+    rep = rep.drop(columns="last")
+    rep["rep_n"] = rep["rep_n"].astype("float32")
+
+    # bought-together partners
+    r = past[past["t_dat"] >= t0 - pd.Timedelta(days=PAIR_DAYS)][["cid", "article_id"]].drop_duplicates()
+    sizes = r.groupby("cid")["article_id"].transform("size")
+    r = r[(sizes > 1) & (sizes <= 30)]
+    pairs = r.merge(r, on="cid", suffixes=("", "_o"))
+    pairs = pairs[pairs["article_id"] != pairs["article_id_o"]]
+    pc = pairs.groupby(["article_id", "article_id_o"]).size().rename("pair_n").reset_index()
+    del pairs, r
+    pc = pc[pc["pair_n"] >= 3].sort_values(["article_id", "pair_n"], ascending=[True, False])
+    pc = pc.groupby("article_id").head(N_PARTNERS)
+    bt = rep[["cid", "article_id"]].merge(pc, on="article_id")
+    bt = (bt.drop(columns="article_id").rename(columns={"article_id_o": "article_id"})
+            .groupby(["cid", "article_id"], as_index=False)["pair_n"].max())
+    bt["pair_n"] = bt["pair_n"].astype("float32")
+
+    # popular last week
+    lw = past[past["t_dat"] >= t0 - pd.Timedelta(days=7)]
+    pop_counts = lw["article_id"].value_counts()
+    popular = pop_counts.index[:N_POP].to_numpy()
+    pop = pd.DataFrame({"cid": np.repeat(cset.to_numpy(), len(popular)),
+                        "article_id": np.tile(popular, len(cset)),
+                        "pop_rank": np.tile(np.arange(len(popular), dtype="float32"), len(cset))})
+
+    c = rep.merge(bt, on=["cid", "article_id"], how="outer").merge(pop, on=["cid", "article_id"], how="outer")
+    del rep, bt, pop
+
+    # article features
+    a1 = pop_counts.rename("a_n1w").astype("float32")
+    a4 = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)]["article_id"].value_counts().rename("a_n4w").astype("float32")
+    c = c.join(a1, on="article_id").join(a4, on="article_id")
+    c[["a_n1w", "a_n4w"]] = c[["a_n1w", "a_n4w"]].fillna(0)
+    c = c.join(art, on="article_id")
+
+    # customer features
+    cn = hist.groupby("cid").size().rename("c_n6w").astype("float32")
+    c = c.join(cn, on="cid").join(cust_age.rename("c_age"), on="cid")
+    c["c_n6w"] = c["c_n6w"].fillna(0)
+    return c.sort_values("cid").reset_index(drop=True), popular
+
+
+FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "a_n1w", "a_n4w", "c_n6w", "c_age",
+         "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
+
+# ---- training data: label weeks before HS ----
+train_parts = []
+for w in range(1, N_TRAIN_WEEKS + 1):
+    t0 = HS - pd.Timedelta(days=7 * w)
+    lab = tx[(tx["t_dat"] >= t0) & (tx["t_dat"] < t0 + pd.Timedelta(days=7))][["cid", "article_id"]].drop_duplicates()
+    c, _ = week_candidates(t0, lab["cid"].unique())
+    lab["y"] = np.int8(1)
+    c = c.merge(lab, on=["cid", "article_id"], how="left")
+    c["y"] = c["y"].fillna(0).astype("int8")
+    c = c[c.groupby("cid")["y"].transform("max") > 0]
+    c["week"] = w
+    train_parts.append(c[["cid", "week", "y"] + FEATS])
+    print(f"week {w}: {len(c):,} rows, pos rate {c['y'].mean():.4f}", flush=True)
+    del c, lab
+    gc.collect()
+train = pd.concat(train_parts, ignore_index=True).sort_values(["week", "cid"], kind="stable")
+del train_parts
+groups = train.groupby(["week", "cid"], sort=False).size().to_numpy()
+
+ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
+                        min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
+                        eval_at=[12], num_threads=NUM_THREADS, seed=SEED, deterministic=True, verbose=-1)
+ranker.fit(train[FEATS], train["y"], group=groups)
+del train
+gc.collect()
+
+# ---- inference ----
+cands, popular = week_candidates(HS, split.target_customers)
+cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS)
+cands = cands.sort_values(["cid", "score"], ascending=[True, False])
+top = cands.groupby("cid").head(K)
+lists = top.groupby("cid")["article_id"].apply(list).to_dict()
+pop12 = popular[:K].tolist()
+preds = {}
+for cid in split.target_customers:
+    lst = lists.get(int(cid), [])
+    if len(lst) < K:
+        lst = lst + [a for a in pop12 if a not in lst]
+    preds[int(cid)] = lst[:K]
+
+report(evaluate_map12(preds), *candidate_recall(cands[["cid", "article_id"]]))
