@@ -5,7 +5,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from early_prepare import NUM_THREADS, SEED, WINDOWS, load_split, report, winner_groups
+from early_prepare import NUM_THREADS, SEED, WINDOWS, load_split, product_groups, report
 
 warnings.filterwarnings("ignore")
 split = load_split()
@@ -49,7 +49,7 @@ med_price = tx[~tx["article_id"].isin(tr.index)].groupby("article_id")["price"].
 dep_all = split.articles["department_no"]
 dept_price = med_price.groupby(dep_all.reindex(med_price.index).values).median()
 art_dep = dep_all.loc[ids]
-wgrp = winner_groups(split.articles).reindex(ids)
+wgrp = product_groups(split.articles).reindex(ids)
 launch = split.data_start + pd.to_timedelta(first_day.astype("int64"), unit="D")
 art_attr = split.articles.loc[ids, ATTRS]
 

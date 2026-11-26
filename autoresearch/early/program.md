@@ -4,12 +4,14 @@ The brief for an autoresearch loop (Karpathy style, see [`../NOTES.md`](../NOTES
 `hm_fashion_exploration.ipynb`, section 4. Its structure follows [`../hm_program.md`](../hm_program.md).
 
 **The task.** A new article goes on sale. After its first W days of sales (W = 1, 2, 3), predict whether it will be a
-top-10% seller *within its product group* by units sold on days 7–55 after launch. The data has purchases only: no
+top-10% seller *within its department* by units sold on days 7–55 after launch. The data has purchases only: no
 stock, views or returns.
 
 **History.** Phase 1 (harness 57662ab, log `results.tsv`, 47 runs) scored winners across the whole assortment. On
 2026-11-27 the human switched the primary metric to within-group winners (harness commit after 97dc2ea, log
-`results_wg.tsv`). That was a one-time, human-authorised harness change; `early_prepare.py` is frozen again.
+`results_wg.tsv`, 7 runs, best 0.717477 at b3c5a5d). Later on 2026-11-27 the human switched again, to
+**department-level** winners (log `results_dept.tsv`). Both were one-time, human-authorised harness changes;
+`early_prepare.py` is frozen again.
 
 **Test period caveat.** The val test window is spring–summer 2020 (launches 2020-03-09 to 2020-07-29), the first
 COVID lockdowns and store closures. Absolute numbers are less representative of a normal season; lean on `check`
@@ -31,21 +33,13 @@ mode (autumn–winter 2019) when judging whether a result generalises.
 - **Target:** units sold at age 7..55, where age = days since `first_sale`.
 - **Target:** lives in `compute_target(rows)`, the single place to swap in a stock-aware target later (sell-outs make
   raw sales a censored demand signal at a real retailer).
-- **Winners:** the top 10% of test articles by target **within each winner group**. Groups = `product_group_name`,
-  with the tiny groups merged (`Underwear/nightwear` → Underwear; Unknown, Bags, Stationery, Cosmetic, Garment and
-  Shoe care, Items, Furniture → Accessories). That leaves 9 groups; the smallest has 237 test articles in val and 276
-  in check, so each group's top 10% has at least 23 articles. Coarser `index_group_name` was not needed.
-- **Split:** test = launches ≥ the 80th percentile of eligible launch dates (2020-03-09). Train = launches before
-  test_start − 56 days, so no training target overlaps the test period. 43,411 train and 12,336 test articles.
-- **`split = load_split()`** returns:
-  - `split.tx`: every transaction before test_start, with columns `day` (int16, days since `split.data_start`),
-    `cid`, `article_id`, `price`, `sales_channel_id`. No test article appears in it.
-  - `split.test_early(W)`: for test articles only, their own rows with age < W (W ≤ 3), plus an `age` column.
-  - `split.train`: index `article_id`, columns `first_day` and `y` (the target).
-  - `split.test`: index `article_id`, column `first_day`. No target.
-  - `split.launches`: `article_id`, `first_day` for every article first sold before test_start.
-  - `split.articles` (index `article_id`) and `split.customers` (index `cid`; `postal_code` is an int code).
-- **Scoring is within group:** per group take the true and predicted top 10%, then pool. `units_captured` = Σ_groups
+- **Winners:** the top 10% of test articles by target **within each `department_no`**. Only departments with at least
+  30 test articles are scored: 135 departments, 10,825 of 12,336 test articles in val (144 departments in check). So
+  each scored department's top 10% has at least 3 articles. Training uses every article.
+- `report()` also prints the earlier phases' views as references: `aa_w*` (whole assortment) and `pg_w*` (merged
+  product groups, 9 groups; `product_groups()` in `early_prepare`). `ref_dept_prior` is constant within a department,
+  so under department-level scoring it carries no information (winners_caught ≈ 0.10).
+- **Scoring is within department:** per department take the true and predicted top 10%, then pool. `units_captured` = Σ_groups
   future units in the predicted top 10% ÷ Σ_groups future units in the true top 10%. `winners_caught` = caught ÷
   winners, pooled. `rank_corr` = article-weighted mean of per-group Spearman.
 - **`report(preds)`** takes `{0: p0, 1: p1, 2: p2, 3: p3}`. Each is an array in `split.test.index` order, or a Series
@@ -93,7 +87,9 @@ Does the pre-launch model's skill vanish once winners are defined within a categ
   so the attributes model still catches 41% of winners before launch.
 - **Within department, W=0 falls to 0.165,** close to random, while W ≥ 1 stays at 0.24–0.27. So once "dresses vs
   socks" and "ladies vs kids" are taken away, nearly all the skill comes from early sales.
-- `report()` prints these as fixed `dept_w0..dept_w3` lines (reference only, not for decisions).
+- **That is why the primary metric is now department-level.** Baseline under it (b3c5a5d, seed 0): W=0 catches
+  0.165 of winners (units 0.426); W=1/2/3 catch 0.261 / 0.286 / 0.271 (units 0.544 / 0.561 / 0.564). Naive early
+  units: 0.181 / 0.207 / 0.214. Check mode: W=0 0.145, W=1/2/3 0.219 / 0.266 / 0.272.
 
 ## Rules for `early_train.py`
 
@@ -117,24 +113,22 @@ one model across W or one per W, ensembles: everything is fair game.
 
 ## The metric and the keep rule
 
-- **`score`** = the mean **within-group** `units_captured` over W ∈ {1, 2, 3}. Higher is better. `results_wg.tsv`
-  calls it `mean_score`.
-- **Measured seed noise** (97dc2ea under the within-group metric, seeds 0–4): 0.705367, 0.711786, 0.713656, 0.714826,
-  0.707826. Mean 0.710692, sd 0.0040. That is about 2.5× the phase-1 noise, because groups as small as 237 articles
-  put only 23 articles in a group's top 10%. (The phase-1 baseline 57662ab scores 0.697085 / 0.697020 / 0.702752 on
-  seeds 0–2.)
+- **`score`** = the mean **within-department** `units_captured` over W ∈ {1, 2, 3}, scored departments only. Higher
+  is better. `results_dept.tsv` calls it `mean_score`.
+- **Measured seed noise** (b3c5a5d under the department metric, seeds 0–4): 0.556222, 0.559423, 0.556961, 0.560812,
+  0.564188. Mean 0.559521, sd 0.0032. (Product-group phase: sd 0.0040; phase 1: sd 0.0015.)
 - **Every experiment runs `./runseeds.sh` (5 seeds, about 75 s)**, and the decision uses `mean_score`, the 5-seed
-  mean. The sd of a 5-seed mean is about 0.0018, and of the difference of two such means about 0.0025.
-- **Keep** if `mean_score` beats the current best by **≥ 0.0050** (about 2 sd of the difference).
-- **Simplicity:** a gain under 0.008 that adds a lot of fragile code is probably not worth it. Deleting code at equal
+  mean. The sd of a 5-seed mean is about 0.0014, and of the difference of two such means about 0.0020.
+- **Keep** if `mean_score` beats the current best by **≥ 0.0040** (about 2 sd of the difference).
+- **Simplicity:** a gain under 0.006 that adds a lot of fragile code is probably not worth it. Deleting code at equal
   score (within 0.002) is a keep.
-- Also watch the per-W lines, `w0_attrs_only` and the `dept_w*` lines. They are not part of the decision, but write a
+- Also watch the per-W lines, `w0_attrs_only` and the `aa_*` / `pg_*` lines. They are not part of the decision, but write a
   note when a change helps one and hurts another.
 
 ## Output
 
 `runseeds.sh` prints seed 0's block (within-group lines, then `aa_*` all-assortment and `dept_*` within-department
-references), then the per-seed scores. Phase-1 example:
+references), then the per-seed scores. Phase-1 example (the line set has grown since):
 
 ```
 w1:               units_captured 0.7052  winners_caught 0.4899  rank_corr 0.8371
@@ -154,8 +148,8 @@ Read it with `tail -n 25 run.log`. A crash prints `CRASH`, the traceback tail an
 
 ## Logging
 
-`results_wg.tsv` (tab-separated, untracked by git) for the within-group phase; `results.tsv` is the frozen phase-1
-record. One row per experiment, same header in both:
+`results_dept.tsv` (tab-separated, untracked by git) for the department phase. `results.tsv` (all-assortment) and
+`results_wg.tsv` (product group) are the frozen records of the earlier phases. One row per experiment, same header in both:
 
 ```
 commit	mean_score	w1_uc	w2_uc	w3_uc	w1_wc	w0_uc	peak_rss_gb	wall_s	status	description
@@ -174,7 +168,7 @@ LOOP FOREVER:
 4. Run `./runseeds.sh > run.log 2>&1`. Never let the output flood your context.
 5. Read `tail -n 25 run.log`. On a crash, read the traceback, fix a trivial bug and re-run. If the idea itself is
    broken, log `crash` and move on.
-6. Log the run in `results_wg.tsv`.
+6. Log the run in `results_dept.tsv`.
 7. Keep by the rule above (the branch advances), or `git reset --hard` to the last kept commit.
 
 **NEVER STOP.** Don't ask whether to continue. When you run out of ideas, look at where the misses are (which
@@ -197,4 +191,4 @@ The agent sees only the `val` split. Every ~10 keeps, the human runs the current
 `EARLY_MODE=check EARLY_SEED=0 .venv/bin/python early_train.py`. That tests on launches between the 60th and 80th
 percentile (2019-10-20 to 2020-03-09) and trains on launches before 2019-08-25. Append the score to the untracked
 `check.tsv`. If `check` stops rising while `val` keeps rising, the loop is fitting the test window. Phase-1 check
-mode (all-assortment): 57662ab 0.751953, 97dc2ea 0.768081. Within-group check numbers go in `check_wg.tsv`.
+mode (all-assortment): 57662ab 0.751953, 97dc2ea 0.768081. Product-group check numbers are in `check_wg.tsv`; department-level ones go in `check_dept.tsv`.

@@ -5,7 +5,7 @@ article, predict which articles land in the top 10% by units sold on days 7..55 
 
   eligible  first_sale >= data start + 56 days (an observed launch) and first_sale <= data end - 56 days
   target    units sold at age 7..55 (age = days since first_sale)
-  winners   top 10% of test articles by target
+  winners   top 10% of test articles by target WITHIN each department (departments with >= 30 test articles)
   split     test  = launches >= the 80th percentile of eligible launch dates
             train = launches <  test_start - 56 days (so no training target overlaps the test period)
 
@@ -14,7 +14,7 @@ The train file gets a leak-proof view through load_split():
   * split.test_early(W)   for test articles only their own rows with age < W (W <= 3)
   * nothing at all from a test article at age >= W, and nothing else on or after test_start
 
-Scoring: score = mean within-group units_captured over W in {1, 2, 3}. Higher is better.
+Scoring: score = mean within-department units_captured over W in {1, 2, 3}. Higher is better.
 The target lives in compute_target(), the one place to swap in a stock-aware target later.
 
 Modes (env EARLY_MODE, the agent never sets it):
@@ -52,11 +52,14 @@ MEM_HARD_GB = 3.0     # another loop shares this 16 GB Mac; the watchdog kills t
 NUM_THREADS = 4       # LightGBM (and anything else multi-threaded) must use at most 4 threads
 SEED = int(os.environ.get("EARLY_SEED", "0"))
 
-# Winners are the top 10% *within each product group* (a buyer's question: which of the new dresses will win, not
-# "dresses sell more than socks"). Groups = articles.product_group_name with the tiny groups merged, so every group
-# has >= ~200 test articles in both val and check mode:
-WINNER_GROUP_COL = "product_group_name"
-WINNER_GROUP_MERGE = {
+# Winners are the top 10% *within each department* (a buyer's question: which of the new dresses will win, not
+# "dresses sell more than socks" or "ladies sell more than kids"). Only departments with at least MIN_GROUP_TEST
+# test articles are scored (so each scored department's top 10% has >= 3 articles); training uses every article.
+WINNER_GROUP_COL = "department_no"
+MIN_GROUP_TEST = 30
+# Previous primary grouping (product-group phase), still printed as pg_* reference lines:
+PG_COL = "product_group_name"
+PG_MERGE = {
     "Underwear/nightwear": "Underwear",
     "Unknown": "Accessories", "Bags": "Accessories", "Stationery": "Accessories", "Cosmetic": "Accessories",
     "Garment and Shoe care": "Accessories", "Items": "Accessories", "Furniture": "Accessories",
@@ -65,9 +68,13 @@ WINNER_GROUP_MERGE = {
 
 
 def winner_groups(articles):
-    """article_id -> winner group name."""
-    g = articles[WINNER_GROUP_COL].astype(str)
-    return g.replace(WINNER_GROUP_MERGE)
+    """article_id -> winner group (department_no as a string)."""
+    return articles[WINNER_GROUP_COL].astype(str)
+
+
+def product_groups(articles):
+    """article_id -> merged product group (the product-group phase's winner groups)."""
+    return articles[PG_COL].astype(str).replace(PG_MERGE)
 
 
 def compute_target(rows):
@@ -228,7 +235,9 @@ def load_split(mode=None):
     del ct
     customers = customers.set_index("cid")
 
-    _STATE.update(groups=winner_groups(articles).reindex(test_ids), y_test=y_test, test_ids=test_ids, test_rows=test_rows, train=train, articles=articles,
+    grp = winner_groups(articles).reindex(test_ids)
+    _STATE.update(groups=grp, scored=(grp.map(grp.value_counts()) >= MIN_GROUP_TEST).values,
+                  pgroups=product_groups(articles).reindex(test_ids), y_test=y_test, test_ids=test_ids, test_rows=test_rows, train=train, articles=articles,
                   mode=mode, test_lo=test_lo, test_hi=test_hi)
     return Split(mode, data_start, test_start_day, tx, launches, train, test, articles, customers, test_rows)
 
@@ -282,24 +291,31 @@ def _as_pred(p, ids):
 def report(preds):
     """preds: {0: pred, 1: pred, 2: pred, 3: pred}. Each is a pd.Series indexed by article_id, or an array in the
     order of split.test.index. Key 0 is the attributes-only (pre-launch) model. Higher = more likely a winner.
-    Every metric is within-group (see WINNER_GROUP_COL); aa_* lines repeat W=1..3 on the old all-assortment basis."""
-    y, ids, grp = _STATE["y_test"], _STATE["test_ids"], _STATE["groups"]
+    Primary metrics are within department (scored departments only); aa_* lines repeat W=1..3 on the all-assortment
+    basis, pg_* lines on the product-group basis (both earlier phases)."""
+    y, ids, grp, sc = _STATE["y_test"], _STATE["test_ids"], _STATE["groups"], _STATE["scored"]
     rows = _STATE["test_rows"]
     P = {W: _as_pred(preds[W], ids) for W in preds}
-    out = {W: _evaluate_wg(P[W], y, grp) for W in WINDOWS}
+    ys, gs = y[sc], grp[sc]
+
+    def wg(p):   # within-department, scored departments only
+        return _evaluate_wg(np.asarray(p)[sc], ys, gs)
+
+    out = {W: wg(P[W]) for W in WINDOWS}
     score = float(np.mean([out[W]["units_captured"] for W in WINDOWS]))
-    w0 = _evaluate_wg(P[0], y, grp) if 0 in P else None
+    w0 = wg(P[0]) if 0 in P else None
     aa = {W: _evaluate(P[W], y) for W in WINDOWS}
+    pg = {W: _evaluate_wg(P[W], y, _STATE["pgroups"]) for W in P}
     # fixed references: naive early units, and the department prior (train mean of log1p(y) per department)
     naive = {}
     for W in WINDOWS:
         u = rows[rows["age"] < W].groupby("article_id").size().reindex(ids).fillna(0)
-        naive[W] = _evaluate_wg(u.values, y, grp)
+        naive[W] = wg(u.values)
     tr, art = _STATE["train"], _STATE["articles"]
     dep = art["department_no"]
     dm = np.log1p(tr["y"]).groupby(dep.reindex(tr.index).values).mean()
     prior = dep.reindex(ids).map(dm).fillna(dm.mean()).values
-    dept = _evaluate_wg(prior, y, grp)
+    dept = wg(prior)
 
     def line(name, r):
         print(f"{name + ':':<18}units_captured {r['units_captured']:.4f}  winners_caught {r['winners_caught']:.4f}"
@@ -316,12 +332,10 @@ def report(preds):
     line("ref_dept_prior", dept)
     for W in WINDOWS:
         line(f"aa_w{W}", aa[W])
-    # reference only: within department (departments with >= 30 test articles), the strict "no hierarchy" view
-    dpt = art["department_no"].reindex(ids)
-    big = (dpt.map(dpt.value_counts()) >= 30).values
-    for W in ([0] if 0 in P else []) + list(WINDOWS):
-        line(f"dept_w{W}", _evaluate_wg(P[W][big], y[big], dpt[big]))
-    print(f"winner_groups:    {grp.nunique()} groups, smallest {grp.value_counts().min()} articles")
+    for W in sorted(pg):
+        line(f"pg_w{W}", pg[W])
+    print(f"winner_groups:    {gs.nunique()} scored departments (>= {MIN_GROUP_TEST} test articles), "
+          f"{int(sc.sum())} of {len(ids)} test articles scored")
     print(f"wall_seconds:     {time.time() - _T0:.1f}")
     print(f"peak_rss_gb:      {max(_PEAK[0], _rss_gb()):.2f}")
     print(f"n_train:          {len(tr)}")
