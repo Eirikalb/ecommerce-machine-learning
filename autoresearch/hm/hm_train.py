@@ -13,7 +13,7 @@ from hm_prepare import K, NUM_THREADS, SEED, candidate_recall, evaluate_map12, l
 N_TRAIN_WEEKS = 4
 HIST_DAYS = 42          # repurchase window
 PAIR_DAYS = 56          # bought-together window
-N_POP = 30              # popular candidates per customer
+N_POP = 60              # popular candidates per customer
 N_PARTNERS = 2          # bought-together partners per history article
 
 split = load_split("val")
