@@ -57,9 +57,25 @@
     <div class="lab-tablewrap"><table class="lab-table" id="hm-recent" data-source="hm_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">MAP@12</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="hm"></tbody></table></div>
   </section>
 
+  <section class="lab-loop" id="early_dept" data-loop="early_dept">
+    <h2>Spotting winners early, within each department</h2>
+    <p class="lab-sub">After 1, 2 and 3 days of sales, predict which new articles become the top 10% <em>of their own department</em> in weeks 2 to 8. This is the buyer's question: which of the new dresses will win, not whether dresses outsell socks. The score is the share of future units captured by the predicted top 10% in each department (departments with at least 30 test articles), averaged over 1, 2 and 3 days (higher is better).</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="early_dept-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="early_dept" data-source="early_dept_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="early_dept">—</span></div>
+      <div class="lab-tile" id="early_dept-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="early_dept" data-source="early_dept_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="early_dept">—</span></div>
+      <div class="lab-tile" id="early_dept-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="early_dept">—</span></div>
+    </div>
+    <figure class="lab-chart" id="early_dept-chart" data-draw="chart" data-loop="early_dept" data-source="early_dept_runs early_dept_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="early_dept-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early_dept-kept" data-source="early_dept_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="early_dept"></tbody></table></div>
+    <h3 id="early_dept-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early_dept-recent" data-source="early_dept_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="early_dept"></tbody></table></div>
+  </section>
+
   <section class="lab-loop" id="early_wg" data-loop="early_wg">
-    <h2>Spotting winners early, within each product group</h2>
-    <p class="lab-sub">After 1, 2 and 3 days of sales, predict which new articles become the top 10% <em>of their own product group</em> in weeks 2 to 8. This is the buyer's question: which of the new dresses will win, not whether dresses outsell socks. The score is the share of future units captured by the predicted top 10% in each group, averaged over 1, 2 and 3 days (higher is better).</p>
+    <h2>Spotting winners early, within each product group (second phase, stopped)</h2>
+    <p class="lab-sub">After 1, 2 and 3 days of sales, predict which new articles become the top 10% <em>of their own product group</em> in weeks 2 to 8. This is the buyer's question: which of the new dresses will win, not whether dresses outsell socks. The score is the share of future units captured by the predicted top 10% in each group, averaged over 1, 2 and 3 days (higher is better). Product groups still mix departments (an upper-body garment can be ladies or kids), so the hierarchy kept doing much of the work, and the loop moved to departments above.</p>
     <div class="lab-tiles">
       <div class="lab-tile" id="early_wg-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="early_wg" data-source="early_wg_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="early_wg">—</span></div>
       <div class="lab-tile" id="early_wg-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="early_wg" data-source="early_wg_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="early_wg">—</span></div>
@@ -91,7 +107,7 @@
 </div>
 
 <script>
-  const LOOPS = { hm: { digits: 4 }, early_wg: { digits: 4 }, early: { digits: 4 } };
+  const LOOPS = { hm: { digits: 4 }, early_dept: { digits: 4 }, early_wg: { digits: 4 }, early: { digits: 4 } };
   const byRun = (rows) => rows.slice().sort((a, b) => Number(a.run) - Number(b.run));
 
   for (const loop of Object.keys(LOOPS)) {
@@ -140,14 +156,15 @@
   }
 
   dash.draw('lede', (el) => {
-    const h = summary('hm'), e = summary('early_wg') ? null : summary('early'), g = summary('early_wg');
-    if (!h && !e && !g) { el.textContent = '—'; return; }
+    const h = summary('hm'), d = summary('early_dept'), g = d ? null : summary('early_wg'), e = (d || g) ? null : summary('early');
+    if (!h && !e && !g && !d) { el.textContent = '—'; return; }
     el.replaceChildren();
     const add = (t) => el.append(document.createTextNode(t));
     const num = (loop, field, text) => { const s = document.createElement('span'); mark(s, loop, field); s.textContent = text; el.append(s); };
     if (h) { add('H&M MAP@12 is at '); num('hm', 'best', fmt('hm', h.best)); add(` after ${h.runs} runs, up from `); num('hm', 'first', fmt('hm', h.first)); add(' on the first run. '); }
     if (e) { add('The early-winner score is at '); num('early', 'best', fmt('early', e.best)); add(` after ${e.runs} runs, up from `); num('early', 'first', fmt('early', e.first)); add('.'); }
     if (g) { add('The within-group early-winner score is at '); num('early_wg', 'best', fmt('early_wg', g.best)); add(` after ${g.runs} runs, up from `); num('early_wg', 'first', fmt('early_wg', g.first)); add('.'); }
+    if (d) { add('The within-department early-winner score is at '); num('early_dept', 'best', fmt('early_dept', d.best)); add(` after ${d.runs} runs, up from `); num('early_dept', 'first', fmt('early_dept', d.first)); add('.'); }
   });
 
   dash.draw('best', (el) => { const s = summary(loopOf(el)); el.textContent = s ? fmt(loopOf(el), s.best) : '—'; });
