@@ -11,14 +11,14 @@ import pandas as pd
 from hm_prepare import K, NUM_THREADS, SEED, candidate_recall, evaluate_map12, load_split, report
 
 N_TRAIN_WEEKS = 4
-HIST_DAYS = 84          # repurchase window
+HIST_DAYS = 182         # repurchase window
 PAIR_DAYS = 56          # bought-together window
 N_POP = 60              # popular candidates per customer
 N_PARTNERS = 2          # bought-together partners per history article
 
 split = load_split("val")
 HS = split.holdout_start
-tx = split.tx[split.tx["t_dat"] >= HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS + 112)][
+tx = split.tx[split.tx["t_dat"] >= HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS + max(112, HIST_DAYS))][
     ["t_dat", "cid", "article_id", "price"]].reset_index(drop=True)
 del split.tx
 gc.collect()
