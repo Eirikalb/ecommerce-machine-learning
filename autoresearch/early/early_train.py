@@ -54,8 +54,8 @@ for W in WINDOWS:
     F = build_features(W)
     mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                             subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
-                            random_state=SEED, num_threads=NUM_THREADS)
-    mdl.fit(F.loc[tr.index], ytr, categorical_feature=ATTRS)
+                            objective="poisson", random_state=SEED, num_threads=NUM_THREADS)
+    mdl.fit(F.loc[tr.index], tr["y"], categorical_feature=ATTRS)
     preds[W] = mdl.predict(F.loc[te.index])
 
 F = build_features(1)
