@@ -74,15 +74,25 @@ def week_candidates(t0, customers):
     c = c.join(a1, on="article_id").join(a4, on="article_id")
     c[["a_n1w", "a_n4w"]] = c[["a_n1w", "a_n4w"]].fillna(0)
     c = c.join(art, on="article_id")
+    first = past.groupby("article_id")["t_dat"].min()
+    c["a_age"] = (t0 - c["article_id"].map(first)).dt.days.astype("float32")
+    c["a_trend"] = (c["a_n1w"] / (c["a_n4w"] / 4 + 1)).astype("float32")
+    aprice = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)].groupby("article_id")["price"].mean()
+    c["a_price"] = c["article_id"].map(aprice).astype("float32")
 
     # customer features
     cn = hist.groupby("cid").size().rename("c_n6w").astype("float32")
     c = c.join(cn, on="cid").join(cust_age.rename("c_age"), on="cid")
     c["c_n6w"] = c["c_n6w"].fillna(0)
+    cg = hist.groupby("cid").agg(c_price=("price", "mean"), c_last=("t_dat", "max"))
+    c["c_price"] = c["cid"].map(cg["c_price"]).astype("float32")
+    c["c_days"] = (t0 - c["cid"].map(cg["c_last"])).dt.days.astype("float32")
+    c["price_ratio"] = (c["a_price"] / c["c_price"]).astype("float32")
     return c.sort_values("cid").reset_index(drop=True), popular
 
 
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "a_n1w", "a_n4w", "c_n6w", "c_age",
+         "a_age", "a_trend", "a_price", "c_price", "c_days", "price_ratio",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
 # ---- training data: label weeks before HS ----
