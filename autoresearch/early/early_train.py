@@ -28,12 +28,10 @@ cut_day = int(np.ceil(split.test_start_day))
 fd_all = split.launches.set_index("article_id")["first_day"]
 age_all = tx["day"].values - tx["article_id"].map(fd_all).values
 u28 = pd.Series(tx["article_id"].values[age_all < 28]).value_counts()
-tot = tx.groupby("article_id").size()
 del age_all
 pc_all = split.articles["product_code"]
 sib = pd.DataFrame({"sib": fd_all.index, "sib_fd": fd_all.values, "pcode": pc_all.reindex(fd_all.index).values})
 sib["sib_u28"] = sib["sib"].map(u28).fillna(0).values
-sib["sib_tot"] = sib["sib"].map(tot).fillna(0).values
 me = pd.DataFrame({"article_id": ids, "pcode": pc_all.loc[ids].values, "fday": first_day.loc[ids].values})
 me["cut"] = np.where(me["article_id"].isin(te.index), cut_day, me["fday"])
 mm = me.merge(sib, on="pcode")
