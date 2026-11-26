@@ -104,9 +104,39 @@ for fo in list(range(5)) + [-1]:
     ct = key.loc[app].map(st["count"]).fillna(0).values
     te_dm.loc[app] = (sm + KS * base) / (ct + KS)
 SEAS = pd.DataFrame({"te_dep_month": te_dm})
+# colour trend in the department: share of the department's units in the article's colour group over the
+# 2 x 28-day buckets before the cutoff (train: own launch day; test: test_start), and vs the same share a year earlier
+art_all = split.articles
+dep_codes, dep_lv = pd.factorize(art_all["department_no"])
+col_codes, col_lv = pd.factorize(art_all["colour_group_code"])
+pos = art_all.index.get_indexer(tx["article_id"].values).astype(np.int32)
+NB = int(tx["day"].max()) // 28 + 1
+dbk = dep_codes[pos].astype(np.int32) * NB + (tx["day"].values // 28).astype(np.int32)
+cnt_d = np.bincount(dbk, minlength=len(dep_lv) * NB)
+dcbk = (dep_codes[pos].astype(np.int32) * len(col_lv) + col_codes[pos].astype(np.int32)) * NB + (tx["day"].values // 28).astype(np.int32)
+cnt_dc = np.bincount(dcbk, minlength=len(dep_lv) * len(col_lv) * NB)
+del pos, dbk, dcbk
+cut_bk = np.where(np.isin(ids, te.index), cut_day, first_day.loc[ids].values) // 28
+ai = art_all.index.get_indexer(ids)
+dep_i, col_i = dep_codes[ai].astype(np.int64), col_codes[ai].astype(np.int64)
+
+
+def share(lag):
+    num = np.zeros(len(ids)); den = np.zeros(len(ids))
+    for k in (1, 2):
+        b = cut_bk - k - lag
+        ok = (b >= 0) & (b < NB)
+        bb = np.clip(b, 0, NB - 1)
+        num += np.where(ok, cnt_dc[(dep_i * len(col_lv) + col_i) * NB + bb], 0)
+        den += np.where(ok, cnt_d[dep_i * NB + bb], 0)
+    return np.where(den > 0, num / np.maximum(den, 1), np.nan)
+
+
+COL = pd.DataFrame({"col_share_recent": share(0)}, index=ids)
+COL["col_share_trend"] = COL["col_share_recent"] - share(13)
 preds = {}
 for W in WINDOWS:
-    F = build_features(W).join(SIB).join(SEAS)
+    F = build_features(W).join(SIB).join(SEAS).join(COL)
     mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                             subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                             objective="tweedie", tweedie_variance_power=1.3, random_state=SEED, num_threads=NUM_THREADS,
