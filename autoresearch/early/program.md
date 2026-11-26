@@ -1,0 +1,159 @@
+# autoresearch: H&M early winners
+
+The brief for an autoresearch loop (Karpathy style, see [`../NOTES.md`](../NOTES.md)) on the early-winner task from
+`hm_fashion_exploration.ipynb`, section 4. Its structure follows [`../hm_program.md`](../hm_program.md).
+
+**The task.** A new article goes on sale. After its first W days of sales (W = 1, 2, 3), predict whether it will be a
+top-10% seller by units sold on days 7–55 after launch. The data has purchases only: no stock, views or returns.
+
+## Files
+
+| File | Who edits it | What it holds |
+|---|---|---|
+| `early_prepare.py` | nobody (fixed) | Eligible set, target, time split, the leak-proof data view, the scorer, `report()`, the watchdog |
+| `run3.sh` | nobody (fixed) | Runs `early_train.py` with seeds 0, 1, 2 and prints the mean score |
+| `early_train.py` | **the agent** | Features and models. Produces one prediction per test article for W = 0, 1, 2, 3 |
+| `program.md` | the human | This brief |
+
+### What `early_prepare.py` fixes
+
+- **Eligible articles:** `first_sale` (the first date the article appears in the data) ≥ data start + 56 days, so the
+  launch is observed, and ≤ data end − 56 days, so there are 56 days of follow-up.
+- **Target:** units sold at age 7..55, where age = days since `first_sale`.
+- **Winners:** the top 10% of test articles by target.
+- **Split:** test = launches ≥ the 80th percentile of eligible launch dates (2020-03-09). Train = launches before
+  test_start − 56 days, so no training target overlaps the test period. 43,411 train and 12,336 test articles.
+- **`split = load_split()`** returns:
+  - `split.tx`: every transaction before test_start, with columns `day` (int16, days since `split.data_start`),
+    `cid`, `article_id`, `price`, `sales_channel_id`. No test article appears in it.
+  - `split.test_early(W)`: for test articles only, their own rows with age < W (W ≤ 3), plus an `age` column.
+  - `split.train`: index `article_id`, columns `first_day` and `y` (the target).
+  - `split.test`: index `article_id`, column `first_day`. No target.
+  - `split.launches`: `article_id`, `first_day` for every article first sold before test_start.
+  - `split.articles` (index `article_id`) and `split.customers` (index `cid`; `postal_code` is an int code).
+- **`report(preds)`** takes `{0: p0, 1: p1, 2: p2, 3: p3}`. Each is an array in `split.test.index` order, or a Series
+  indexed by `article_id`. Higher means more likely a winner. Key 0 is the attributes-only (pre-launch) model.
+- **Watchdog:** peak RSS > `MEM_HARD_GB = 3.0` or wall time > 1.2 × `TIME_BUDGET` (300 s) prints `BUDGET_KILL` and
+  exits. Another loop shares this 16 GB Mac. The baseline peaks at about 1.9 GB.
+
+## Leakage check (done before the harness was frozen)
+
+The notebook's attributes-only model (W = 0) has rank_corr 0.829 and catches 47% of winners with no sales data. That
+looked suspicious, so it was checked:
+
+- **Not a bug.** `first_sale`, eligibility and the split are built correctly. No train target window overlaps the
+  test period. Test articles never appear in the training transactions. The launch date carries almost nothing
+  (launch month + weekday alone: winners_caught 0.12).
+- **It is the product hierarchy.** `department_no` alone explains 72% of the variance of log1p(target) in the test
+  set (55% in train). A model on department alone gets rank_corr 0.82 and winners_caught 0.46. Baby/Children are 33%
+  of test articles and have zero winners: their median target is 3 units. Menswear (10% of articles) has 0.6%.
+  Ladieswear is 38% of articles but 76% of winners. So a ranking across all departments is mostly a ranking of
+  departments. `report()` therefore prints a fixed `ref_dept_prior` line: the train mean of log1p(target) per
+  department. In val it scores units_captured 0.646 and winners_caught 0.450.
+- **Two smaller effects.** (1) Launches on Sunday sell about 60% less than Monday launches. (2) About 4% of test
+  articles have an old `product_code` (< 600000) and probably existed before the data starts but sold too rarely to
+  appear in the first 56 days. They count as "launches" but are slow sellers (13% have target 0). Both are
+  properties of the data, not leaks, and the task definition was kept as is.
+- **Consequence.** The harness was not changed, so the numbers reproduce the notebook exactly with seed 0: W=1/2/3
+  `winners_caught` 0.490 / 0.533 / 0.539, `units_captured` 0.705 / 0.747 / 0.752, W=0 rank_corr 0.829,
+  winners_caught 0.471. Keep in mind that every metric here rewards getting the department right. Within one
+  department, early sales matter much more than these totals suggest.
+
+## Rules for `early_train.py`
+
+**You CAN:** edit `early_train.py`, which is the only file you edit. Features, models, objectives, target transforms,
+one model across W or one per W, ensembles: everything is fair game.
+
+**You CANNOT:**
+- Edit `early_prepare.py` or `run3.sh`, or read the parquet files or CSVs yourself.
+- Touch anything private in `early_prepare` (names that start with `_`, such as `_STATE` or `split._test_rows`), or
+  set `EARLY_MODE`. `grep -nE "_STATE|_test_rows|_evaluate|EARLY_MODE|read_parquet|read_csv" early_train.py` must
+  print nothing.
+- **Use information from after a test article's prediction time.** A test article launched on day d is scored as if
+  predicted at the end of day d + W − 1. Its features may use `split.tx` (all before test_start), its own
+  `test_early(W)` rows, and other test articles' `test_early(W)` rows only where `day <= d + W − 1`. For example, a
+  "sibling launches this week" feature must not count siblings that launch later. Build train features with the same
+  point-in-time rule (data up to the train article's own day d + W − 1), or the model learns from signals it won't
+  have at test time.
+- Use more than `NUM_THREADS = 4` threads (pass `num_threads=NUM_THREADS` to LightGBM), install packages, or use
+  the network. Available: pandas, numpy, pyarrow, scipy, lightgbm, scikit-learn if present.
+- Pass `random_state=SEED` (or `seed=SEED`) to every model and every sampler, so `run3.sh` gives seed variation.
+
+## The metric and the keep rule
+
+- **`score`** = the mean `units_captured` over W ∈ {1, 2, 3}. `units_captured` = future units of the predicted top
+  10% ÷ future units of the true top 10%. Higher is better.
+- **Measured seed noise** (baseline, seeds 0/1/2): 0.734844, 0.737372, 0.737393. Mean 0.736536, sd 0.0015.
+- **Every experiment runs `./run3.sh`, and the decision uses `mean_score`**, the 3-seed mean. Runs take about 12 s
+  each, so this is cheap. The sd of a 3-seed mean is about 0.0009.
+- **Keep** if `mean_score` beats the current best by **≥ 0.0020** (about 2 sd of the difference of two 3-seed means).
+- **Simplicity:** a gain under 0.0040 that adds a lot of fragile code is probably not worth it. Deleting code at
+  equal score (within 0.0010) is a keep.
+- Also watch the per-W lines and `w0_attrs_only`. They are not part of the decision, but write a note when a change
+  helps one W and hurts another.
+
+## Output
+
+`run3.sh` prints seed 0's block, then the per-seed scores:
+
+```
+w1:               units_captured 0.7052  winners_caught 0.4899  rank_corr 0.8371
+w2:               ...
+w0_attrs_only:    units_captured 0.6728  winners_caught 0.4712  rank_corr 0.8292
+ref_naive_w1:     ...           (fixed reference: rank by early units)
+ref_dept_prior:   ...           (fixed reference: department mean)
+wall_seconds:     11.4
+peak_rss_gb:      1.52
+seed0: 0.734844
+seed1: 0.737372
+seed2: 0.737393
+mean_score: 0.736536
+```
+
+Read it with `tail -n 14 run.log`. A crash prints `CRASH`, the traceback tail and `mean_score: 0.000000`.
+
+## Logging
+
+`results.tsv` (tab-separated, untracked by git), one row per experiment:
+
+```
+commit	mean_score	w1_uc	w2_uc	w3_uc	w1_wc	w0_uc	peak_rss_gb	wall_s	status	description
+```
+
+`w*_uc` = units_captured and `w1_wc` = winners_caught at W=1 (all from seed 0); status is `keep`, `discard`, `crash`
+or `budget`. The description is short and has no tabs.
+
+## The loop
+
+LOOP FOREVER:
+
+1. Check the git state: branch and commit.
+2. Edit `early_train.py` to try one idea.
+3. Commit it.
+4. Run `./run3.sh > run.log 2>&1`. Never let the output flood your context.
+5. Read `tail -n 14 run.log`. On a crash, read the traceback, fix a trivial bug and re-run. If the idea itself is
+   broken, log `crash` and move on.
+6. Log the run in `results.tsv`.
+7. Keep by the rule above (the branch advances), or `git reset --hard` to the last kept commit.
+
+**NEVER STOP.** Don't ask whether to continue. When you run out of ideas, look at where the misses are (which
+departments, which launch weeks, which W) and combine near-misses.
+
+Ideas, roughly by expected payoff:
+- Department and section context: a department prior from train, the department's recent sales trend before launch,
+  and the article's rank within its department and launch week.
+- The sibling `product_code` history: units of earlier colours of the same product in their first weeks.
+- Buyer quality in the first W days: repeat buyers, buyers' past spend and purchase counts, buyers' age, the share
+  of buyers who bought this department before.
+- Sales shape: units by day, the day-over-day slope, online vs store per day.
+- Price relative to the department, and price vs the sibling product.
+- Target transforms and objectives: log1p regression, ranking objectives, a classifier for top 10%.
+- One model across all W with W as a feature vs one model per W; more trees with a lower learning rate.
+
+## Guarding the test window (for the human)
+
+The agent sees only the `val` split. Every ~10 keeps, the human runs the current best in check mode:
+`EARLY_MODE=check EARLY_SEED=0 .venv/bin/python early_train.py`. That tests on launches between the 60th and 80th
+percentile (2019-10-20 to 2020-03-09) and trains on launches before 2019-08-25. Append the score to the untracked
+`check.tsv`. If `check` stops rising while `val` keeps rising, the loop is fitting the test window. Baseline in
+check mode: score 0.751953 (W=1/2/3 units_captured 0.7068 / 0.7624 / 0.7866).

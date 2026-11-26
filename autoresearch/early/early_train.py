@@ -1,0 +1,68 @@
+"""Agent-edited file for the early-winner loop. Starts as a port of the notebook's section-4 model."""
+import warnings
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+
+from early_prepare import NUM_THREADS, SEED, WINDOWS, load_split, report
+
+warnings.filterwarnings("ignore")
+split = load_split()
+
+ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
+         "department_no", "index_group_no", "section_no", "garment_group_no"]
+tr, te = split.train, split.test
+ids = tr.index.append(te.index)
+first_day = pd.concat([tr["first_day"], te["first_day"]])
+
+# train articles' early rows (age < max W) from the pre-test transactions
+tx = split.tx
+m = tx["article_id"].isin(tr.index)
+early_tr = tx[m].copy()
+early_tr["age"] = (early_tr["day"] - early_tr["article_id"].map(first_day)).astype("int16")
+early_tr = early_tr[early_tr["age"] < max(WINDOWS)]
+launch = split.data_start + pd.to_timedelta(first_day.astype("int64"), unit="D")
+art_attr = split.articles.loc[ids, ATTRS]
+
+
+def build_features(W):
+    e = pd.concat([early_tr[early_tr["age"] < W], split.test_early(W)], ignore_index=True)
+    e["online"] = (e["sales_channel_id"] == 2).astype("float32")
+    g = e.groupby("article_id")
+    f = pd.DataFrame(index=ids)
+    f["units"] = g.size()
+    f["revenue"] = g["price"].sum()
+    f["buyers"] = g["cid"].nunique()
+    f["online_share"] = g["online"].mean()
+    f["active_days"] = g["age"].nunique()
+    f["avg_price"] = g["price"].mean()
+    f["units_day0"] = e[e["age"] == 0].groupby("article_id").size()
+    f["units_last_day"] = e[e["age"] == W - 1].groupby("article_id").size()
+    fill0 = ["units", "revenue", "buyers", "active_days", "units_day0", "units_last_day"]
+    f[fill0] = f[fill0].fillna(0)
+    f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
+    f["last_vs_first"] = f["units_last_day"] / f["units_day0"].replace(0, np.nan)
+    f["launch_month"] = launch.dt.month
+    f["launch_dow"] = launch.dt.dayofweek
+    return f.join(art_attr)
+
+
+ytr = np.log1p(tr["y"])
+preds = {}
+for W in WINDOWS:
+    F = build_features(W)
+    mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
+                            subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
+                            random_state=SEED, num_threads=NUM_THREADS)
+    mdl.fit(F.loc[tr.index], ytr, categorical_feature=ATTRS)
+    preds[W] = mdl.predict(F.loc[te.index])
+
+F = build_features(1)
+pre_cols = ATTRS + ["launch_month", "launch_dow"]
+m0 = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1,
+                       random_state=SEED, num_threads=NUM_THREADS)
+m0.fit(F.loc[tr.index, pre_cols], ytr, categorical_feature=ATTRS)
+preds[0] = m0.predict(F.loc[te.index, pre_cols])
+
+report(preds)
