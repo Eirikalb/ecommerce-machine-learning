@@ -19,7 +19,7 @@ import json
 import os
 from datetime import datetime, timezone
 
-METRIC = {"hm": "map12", "early": "mean_score"}
+METRIC = {"hm": "map12", "early": "mean_score", "early_wg": "mean_score"}
 
 
 def num(x):
