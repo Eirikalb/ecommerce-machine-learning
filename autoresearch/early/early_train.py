@@ -46,6 +46,11 @@ SIB["psib_any"] = mm.groupby("article_id").size()
 SIB = SIB.reindex(ids)
 SIB[["psib_n", "psib_any"]] = SIB[["psib_n", "psib_any"]].fillna(0)
 del mm, done, me, sib
+# median price per department, from pre-test transactions of articles that are not train articles
+med_price = tx[~tx["article_id"].isin(tr.index)].groupby("article_id")["price"].median()
+dep_all = split.articles["department_no"]
+dept_price = med_price.groupby(dep_all.reindex(med_price.index).values).median()
+art_dep = dep_all.loc[ids]
 launch = split.data_start + pd.to_timedelta(first_day.astype("int64"), unit="D")
 art_attr = split.articles.loc[ids, ATTRS]
 
@@ -67,15 +72,33 @@ def build_features(W):
     f[fill0] = f[fill0].fillna(0)
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
     f["last_vs_first"] = f["units_last_day"] / f["units_day0"].replace(0, np.nan)
+    f["price_vs_dept"] = f["avg_price"] / art_dep.map(dept_price).values
     f["launch_month"] = launch.dt.month
     f["launch_dow"] = launch.dt.dayofweek
     return f.join(art_attr)
 
 
 ytr = np.log1p(tr["y"])
+
+# seasonal department prior: smoothed OOF mean log1p(target) per (department, launch month)
+key = (art_attr["department_no"].astype(str) + "_" + launch.dt.month.astype(str)).loc[ids]
+fold = pd.Series(np.random.RandomState(SEED).randint(0, 5, len(tr)), index=tr.index)
+gm, KS = ytr.mean(), 10.0
+dep_prior = art_attr["department_no"].loc[tr.index]
+dm = ytr.groupby(dep_prior.values).mean()
+te_dm = pd.Series(np.nan, index=ids)
+for fo in list(range(5)) + [-1]:
+    fit_idx = fold.index[fold != fo] if fo >= 0 else tr.index
+    app = fold.index[fold == fo] if fo >= 0 else te.index
+    st = ytr.loc[fit_idx].groupby(key.loc[fit_idx].values).agg(["sum", "count"])
+    base = art_attr["department_no"].loc[app].map(dm).fillna(gm).values
+    sm = key.loc[app].map(st["sum"]).fillna(0).values
+    ct = key.loc[app].map(st["count"]).fillna(0).values
+    te_dm.loc[app] = (sm + KS * base) / (ct + KS)
+SEAS = pd.DataFrame({"te_dep_month": te_dm})
 preds = {}
 for W in WINDOWS:
-    F = build_features(W).join(SIB)
+    F = build_features(W).join(SIB).join(SEAS)
     mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                             subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                             objective="tweedie", tweedie_variance_power=1.3, random_state=SEED, num_threads=NUM_THREADS)
