@@ -2,3 +2,4 @@
 data/
 .ipynb_checkpoints/
 .claude/worktrees/
+.DS_Store
