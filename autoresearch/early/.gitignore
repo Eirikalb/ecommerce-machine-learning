@@ -1,4 +1,4 @@
 run*.log
-results.tsv
-check.tsv
+results*.tsv
+check*.tsv
 __pycache__/

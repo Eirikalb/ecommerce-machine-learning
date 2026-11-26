@@ -14,7 +14,8 @@ The train file gets a leak-proof view through load_split():
   * split.test_early(W)   for test articles only their own rows with age < W (W <= 3)
   * nothing at all from a test article at age >= W, and nothing else on or after test_start
 
-Scoring: score = mean units_captured over W in {1, 2, 3}. Higher is better.
+Scoring: score = mean within-group units_captured over W in {1, 2, 3}. Higher is better.
+The target lives in compute_target(), the one place to swap in a stock-aware target later.
 
 Modes (env EARLY_MODE, the agent never sets it):
   val    the decision split above
@@ -50,6 +51,31 @@ TIME_BUDGET = 300     # seconds of wall clock for one whole early_train.py run
 MEM_HARD_GB = 3.0     # another loop shares this 16 GB Mac; the watchdog kills the run above this peak RSS
 NUM_THREADS = 4       # LightGBM (and anything else multi-threaded) must use at most 4 threads
 SEED = int(os.environ.get("EARLY_SEED", "0"))
+
+# Winners are the top 10% *within each product group* (a buyer's question: which of the new dresses will win, not
+# "dresses sell more than socks"). Groups = articles.product_group_name with the tiny groups merged, so every group
+# has >= ~200 test articles in both val and check mode:
+WINNER_GROUP_COL = "product_group_name"
+WINNER_GROUP_MERGE = {
+    "Underwear/nightwear": "Underwear",
+    "Unknown": "Accessories", "Bags": "Accessories", "Stationery": "Accessories", "Cosmetic": "Accessories",
+    "Garment and Shoe care": "Accessories", "Items": "Accessories", "Furniture": "Accessories",
+    "Fun": "Accessories", "Interior textile": "Accessories",
+}
+
+
+def winner_groups(articles):
+    """article_id -> winner group name."""
+    g = articles[WINNER_GROUP_COL].astype(str)
+    return g.replace(WINNER_GROUP_MERGE)
+
+
+def compute_target(rows):
+    """THE target, in one place so a stock-aware target can replace it later.
+    rows: one row per transaction of the articles being labelled, at age TARGET_FROM..HORIZON-1, with columns
+    article_id, age, day, cid, price, sales_channel_id. Returns a Series article_id -> target (float).
+    Today: units sold at age 7..55."""
+    return rows.groupby("article_id").size().astype("float64")
 
 _T0 = time.time()
 _PEAK = [0.0]
@@ -166,14 +192,15 @@ def load_split(mode=None):
     tt = pd.DataFrame({c: v[is_test] for c, v in full.items()})
     tt["age"] = age[is_test]
     del is_test
-    y_test = tt[tt["age"] >= TARGET_FROM].groupby("article_id").size().reindex(test_ids).fillna(0).astype("float64")
+    y_test = compute_target(tt[tt["age"] >= TARGET_FROM]).reindex(test_ids).fillna(0).astype("float64")
     test_rows = tt[tt["age"] < max(WINDOWS)].reset_index(drop=True)
     del tt
 
     in_tr = art_mask(train_ids)[aidx] & (age >= TARGET_FROM) & (age < HORIZON)
-    cnt = np.bincount(aidx[in_tr], minlength=len(art_ids))
-    y_train = pd.Series(cnt[np.searchsorted(art_ids, train_ids.values)], index=train_ids).astype("float64")
-    del in_tr, age, aidx, cnt
+    tr_rows = pd.DataFrame({c: v[in_tr] for c, v in full.items()})
+    tr_rows["age"] = age[in_tr]
+    y_train = compute_target(tr_rows).reindex(train_ids).fillna(0).astype("float64")
+    del in_tr, age, aidx, tr_rows
 
     keep = full["day"] < cut_day
     tx = pd.DataFrame({"day": full.pop("day")[keep]})
@@ -201,7 +228,7 @@ def load_split(mode=None):
     del ct
     customers = customers.set_index("cid")
 
-    _STATE.update(y_test=y_test, test_ids=test_ids, test_rows=test_rows, train=train, articles=articles,
+    _STATE.update(groups=winner_groups(articles).reindex(test_ids), y_test=y_test, test_ids=test_ids, test_rows=test_rows, train=train, articles=articles,
                   mode=mode, test_lo=test_lo, test_hi=test_hi)
     return Split(mode, data_start, test_start_day, tx, launches, train, test, articles, customers, test_rows)
 
@@ -215,6 +242,27 @@ def _evaluate(pred, y, top=TOP):
     captured = y.loc[pred_top].sum() / max(1.0, y.loc[list(true_top)].sum())
     rho = spearmanr(pred, y.values).correlation
     return {"rank_corr": float(rho), "winners_caught": float(caught), "units_captured": float(captured)}
+
+
+def _evaluate_wg(pred, y, groups, top=TOP):
+    """Within-group version: top 10% per group, pooled. units_captured = sum over groups of future units in the
+    predicted top 10% / sum over groups of future units in the true top 10%. winners_caught = caught / winners,
+    pooled. rank_corr = article-weighted mean of the per-group Spearman correlations."""
+    pred = pd.Series(np.asarray(pred, dtype="float64"), index=y.index)
+    cap_num = cap_den = caught = n_win = rho_sum = 0.0
+    for _, idx in y.groupby(groups.values).groups.items():
+        yg, pg = y.loc[idx], pred.loc[idx]
+        k = max(1, int(len(yg) * top))
+        true_top = yg.sort_values(ascending=False).index[:k]
+        pred_top = pg.sort_values(ascending=False).index[:k]
+        cap_num += yg.loc[pred_top].sum()
+        cap_den += yg.loc[true_top].sum()
+        caught += len(set(true_top).intersection(pred_top))
+        n_win += k
+        r = spearmanr(pg.values, yg.values).correlation
+        rho_sum += (0.0 if np.isnan(r) else r) * len(yg)
+    return {"rank_corr": float(rho_sum / len(y)), "winners_caught": float(caught / n_win),
+            "units_captured": float(cap_num / max(1.0, cap_den))}
 
 
 def _as_pred(p, ids):
@@ -233,40 +281,47 @@ def _as_pred(p, ids):
 
 def report(preds):
     """preds: {0: pred, 1: pred, 2: pred, 3: pred}. Each is a pd.Series indexed by article_id, or an array in the
-    order of split.test.index. Key 0 is the attributes-only (pre-launch) model. Higher = more likely a winner."""
-    y, ids = _STATE["y_test"], _STATE["test_ids"]
+    order of split.test.index. Key 0 is the attributes-only (pre-launch) model. Higher = more likely a winner.
+    Every metric is within-group (see WINNER_GROUP_COL); aa_* lines repeat W=1..3 on the old all-assortment basis."""
+    y, ids, grp = _STATE["y_test"], _STATE["test_ids"], _STATE["groups"]
     rows = _STATE["test_rows"]
-    out = {}
-    for W in WINDOWS:
-        out[W] = _evaluate(_as_pred(preds[W], ids), y)
+    P = {W: _as_pred(preds[W], ids) for W in preds}
+    out = {W: _evaluate_wg(P[W], y, grp) for W in WINDOWS}
     score = float(np.mean([out[W]["units_captured"] for W in WINDOWS]))
-    w0 = _evaluate(_as_pred(preds[0], ids), y) if 0 in preds else None
+    w0 = _evaluate_wg(P[0], y, grp) if 0 in P else None
+    aa = {W: _evaluate(P[W], y) for W in WINDOWS}
     # fixed references: naive early units, and the department prior (train mean of log1p(y) per department)
     naive = {}
     for W in WINDOWS:
         u = rows[rows["age"] < W].groupby("article_id").size().reindex(ids).fillna(0)
-        naive[W] = _evaluate(u.values, y)
+        naive[W] = _evaluate_wg(u.values, y, grp)
     tr, art = _STATE["train"], _STATE["articles"]
     dep = art["department_no"]
     dm = np.log1p(tr["y"]).groupby(dep.reindex(tr.index).values).mean()
     prior = dep.reindex(ids).map(dm).fillna(dm.mean()).values
-    dept = _evaluate(prior, y)
+    dept = _evaluate_wg(prior, y, grp)
+
+    def line(name, r):
+        print(f"{name + ':':<18}units_captured {r['units_captured']:.4f}  winners_caught {r['winners_caught']:.4f}"
+              f"  rank_corr {r['rank_corr']:.4f}")
 
     print("---")
     print(f"score:            {score:.6f}")
     for W in WINDOWS:
-        r = out[W]
-        print(f"w{W}:               units_captured {r['units_captured']:.4f}  winners_caught {r['winners_caught']:.4f}"
-              f"  rank_corr {r['rank_corr']:.4f}")
+        line(f"w{W}", out[W])
     if w0:
-        print(f"w0_attrs_only:    units_captured {w0['units_captured']:.4f}  winners_caught {w0['winners_caught']:.4f}"
-              f"  rank_corr {w0['rank_corr']:.4f}")
+        line("w0_attrs_only", w0)
     for W in WINDOWS:
-        r = naive[W]
-        print(f"ref_naive_w{W}:     units_captured {r['units_captured']:.4f}  winners_caught {r['winners_caught']:.4f}"
-              f"  rank_corr {r['rank_corr']:.4f}")
-    print(f"ref_dept_prior:   units_captured {dept['units_captured']:.4f}  winners_caught {dept['winners_caught']:.4f}"
-          f"  rank_corr {dept['rank_corr']:.4f}")
+        line(f"ref_naive_w{W}", naive[W])
+    line("ref_dept_prior", dept)
+    for W in WINDOWS:
+        line(f"aa_w{W}", aa[W])
+    # reference only: within department (departments with >= 30 test articles), the strict "no hierarchy" view
+    dpt = art["department_no"].reindex(ids)
+    big = (dpt.map(dpt.value_counts()) >= 30).values
+    for W in ([0] if 0 in P else []) + list(WINDOWS):
+        line(f"dept_w{W}", _evaluate_wg(P[W][big], y[big], dpt[big]))
+    print(f"winner_groups:    {grp.nunique()} groups, smallest {grp.value_counts().min()} articles")
     print(f"wall_seconds:     {time.time() - _T0:.1f}")
     print(f"peak_rss_gb:      {max(_PEAK[0], _rss_gb()):.2f}")
     print(f"n_train:          {len(tr)}")
