@@ -14,7 +14,7 @@ N_TRAIN_WEEKS = 4
 HIST_DAYS = 730         # repurchase window
 PAIR_DAYS = 56          # bought-together window
 N_POP = 60              # popular candidates per customer
-N_PARTNERS = 2          # bought-together partners per history article
+N_PARTNERS = 5          # bought-together partners per history article
 
 split = load_split("val")
 HS = split.holdout_start
