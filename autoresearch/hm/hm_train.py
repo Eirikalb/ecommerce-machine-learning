@@ -10,7 +10,7 @@ import pandas as pd
 
 from hm_prepare import K, NUM_THREADS, SEED, candidate_recall, evaluate_map12, load_split, report
 
-N_TRAIN_WEEKS = 2
+N_TRAIN_WEEKS = 4
 HIST_DAYS = 42          # repurchase window
 PAIR_DAYS = 56          # bought-together window
 N_POP = 30              # popular candidates per customer
