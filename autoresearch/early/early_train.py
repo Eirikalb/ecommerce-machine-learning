@@ -22,6 +22,30 @@ m = tx["article_id"].isin(tr.index)
 early_tr = tx[m].copy()
 early_tr["age"] = (early_tr["day"] - early_tr["article_id"].map(first_day)).astype("int16")
 early_tr = early_tr[early_tr["age"] < max(WINDOWS)]
+# earlier colours of the same product_code: their first-28-day units, as of a point-in-time cutoff
+# (cutoff = own launch day for train; for test the data stops at test_start, so cutoff = test_start)
+cut_day = int(np.ceil(split.test_start_day))
+fd_all = split.launches.set_index("article_id")["first_day"]
+age_all = tx["day"].values - tx["article_id"].map(fd_all).values
+u28 = pd.Series(tx["article_id"].values[age_all < 28]).value_counts()
+tot = tx.groupby("article_id").size()
+del age_all
+pc_all = split.articles["product_code"]
+sib = pd.DataFrame({"sib": fd_all.index, "sib_fd": fd_all.values, "pcode": pc_all.reindex(fd_all.index).values})
+sib["sib_u28"] = sib["sib"].map(u28).fillna(0).values
+sib["sib_tot"] = sib["sib"].map(tot).fillna(0).values
+me = pd.DataFrame({"article_id": ids, "pcode": pc_all.loc[ids].values, "fday": first_day.loc[ids].values})
+me["cut"] = np.where(me["article_id"].isin(te.index), cut_day, me["fday"])
+mm = me.merge(sib, on="pcode")
+mm = mm[(mm["sib"] != mm["article_id"]) & (mm["sib_fd"] < mm["fday"])]
+done = mm[mm["sib_fd"] + 28 <= mm["cut"]]
+g = done.groupby("article_id")
+SIB = pd.DataFrame({"psib_n": g.size(), "psib_u28_mean": g["sib_u28"].mean(), "psib_u28_max": g["sib_u28"].max(),
+                    "psib_u28_last": done.sort_values("sib_fd").groupby("article_id")["sib_u28"].last()})
+SIB["psib_any"] = mm.groupby("article_id").size()
+SIB = SIB.reindex(ids)
+SIB[["psib_n", "psib_any"]] = SIB[["psib_n", "psib_any"]].fillna(0)
+del mm, done, me, sib
 launch = split.data_start + pd.to_timedelta(first_day.astype("int64"), unit="D")
 art_attr = split.articles.loc[ids, ATTRS]
 
@@ -51,7 +75,7 @@ def build_features(W):
 ytr = np.log1p(tr["y"])
 preds = {}
 for W in WINDOWS:
-    F = build_features(W)
+    F = build_features(W).join(SIB)
     mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                             subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                             objective="tweedie", tweedie_variance_power=1.3, random_state=SEED, num_threads=NUM_THREADS)
