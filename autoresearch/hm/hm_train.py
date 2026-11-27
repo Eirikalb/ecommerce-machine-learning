@@ -14,6 +14,7 @@ N_TRAIN_WEEKS = 4
 HIST_DAYS = 730         # repurchase window
 PAIR_DAYS = 56          # bought-together window
 N_POP = 60              # popular candidates per customer
+NEG_FRAC = 0.2          # share of negatives kept in training
 N_PARTNERS = 5          # bought-together partners per history article
 
 split = load_split("val")
@@ -105,6 +106,8 @@ for w in range(1, N_TRAIN_WEEKS + 1):
     c = c.merge(lab, on=["cid", "article_id"], how="left")
     c["y"] = c["y"].fillna(0).astype("int8")
     c = c[c.groupby("cid")["y"].transform("max") > 0]
+    keep = (c["y"] == 1) | (np.random.default_rng(SEED + w).random(len(c)) < NEG_FRAC)
+    c = c[keep]
     c["week"] = w
     train_parts.append(c[["cid", "week", "y"] + FEATS])
     print(f"week {w}: {len(c):,} rows, pos rate {c['y'].mean():.4f}", flush=True)
