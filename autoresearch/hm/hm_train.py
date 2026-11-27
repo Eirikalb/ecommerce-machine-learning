@@ -37,7 +37,7 @@ def setup(split):
     global tx, art, cust_age, cust_bucket, art_pc
     HS = split.holdout_start
     tx = split.tx[split.tx["t_dat"] >= HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS + max(112, HIST_DAYS))][
-        ["t_dat", "cid", "article_id", "price"]].reset_index(drop=True)
+        ["t_dat", "cid", "article_id", "price", "sales_channel_id"]].reset_index(drop=True)
     art = split.articles.set_index("article_id")[["product_type_no", "index_group_no", "garment_group_no",
                                                   "colour_group_code", "department_no"]].astype("int32")
     cust_age = split.customers.set_index("cid")["age"].astype("float32")
@@ -230,6 +230,11 @@ def week_candidates(t0, customers):
     c["c_price"] = c["cid"].map(cg["c_price"]).astype("float32")
     c["c_days"] = (t0 - c["cid"].map(cg["c_last"])).dt.days.astype("float32")
     c["price_ratio"] = (c["a_price"] / c["c_price"]).astype("float32")
+    on = (hist["sales_channel_id"] == 2).astype("float32")
+    c["c_online"] = c["cid"].map(on.groupby(hist["cid"].to_numpy()).mean()).astype("float32")
+    p8 = past[past["t_dat"] >= t0 - pd.Timedelta(days=56)]
+    c["a_online"] = c["article_id"].map((p8["sales_channel_id"] == 2).groupby(p8["article_id"].to_numpy()).mean()).astype("float32")
+    del on, p8
     r12 = past[past["t_dat"] >= t0 - pd.Timedelta(days=84)][["cid", "article_id"]]
     bage = (r12.assign(age=r12["cid"].map(cust_age).to_numpy()).groupby("article_id")["age"].agg(["mean", "std"]))
     c["a_bage"] = c["article_id"].map(bage["mean"]).astype("float32")
@@ -241,7 +246,7 @@ def week_candidates(t0, customers):
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
            "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank"}
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
-         "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "a_bage", "age_z",
+         "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
 def fit_predict(split):
