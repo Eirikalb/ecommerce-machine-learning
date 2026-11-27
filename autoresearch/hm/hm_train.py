@@ -13,15 +13,15 @@ from hm_prepare import K, NUM_THREADS, SEED, run
 N_TRAIN_WEEKS = 4
 HIST_DAYS = 730         # repurchase window
 PAIR_DAYS = 56          # bought-together window
-N_POP = 60              # popular candidates per customer
+N_POP = 30              # popular candidates per customer
 NEG_FRAC = 0.2          # share of negatives kept in training
 N_PARTNERS = 5          # bought-together partners per history article
 
 N_POP_AGE = 30
 N_PC = 6                # same product_code variants per recent history article
 PC_DAYS = 56            # history articles whose variants are added
-N_TREND = 20            # trending candidates (last week vs the 4 before), 0 = off
-N_PT = 10               # popular items within each of the customer's top product types, 0 = off
+N_TREND = 0             # trending candidates (last week vs the 4 before), 0 = off
+N_PT = 0                # popular items within each of the customer's top product types, 0 = off
 N_TOP_PT = 2            # how many of the customer's top product types
 tx = art = cust_age = cust_bucket = art_pc = None
 
