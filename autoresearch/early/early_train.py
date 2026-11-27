@@ -139,9 +139,131 @@ for fo in range(5):
 txt[pos_te] = Ridge(alpha=3.0).fit(Xt[pos_tr], resid).predict(Xt[pos_te])
 TXT = pd.DataFrame({"text_score": txt}, index=ids)
 del Xt
+
+# ---- E10: CLIP ViT-B-32 image (and text) embeddings, all pre-launch information --------------------------------
+# config: which image features go into the W>=1 models (E) and the W=0 model (E0). Empty = the c6493d5 model.
+E10 = dict(pca=0, score=False, knn=0, trend=False, ctxt=False)
+E10_W0 = dict(pca=0, score=False, knn=0, trend=False, ctxt=False, text=False)
+KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
+IMGF = pd.DataFrame(index=ids)
+use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
+if any(use.values()):
+    import os
+    import pyarrow.parquet as pq
+    _c = os.path.expanduser("~/.cache/hm")
+
+    def _emb(path):
+        t = pq.read_table(path).to_pandas().set_index("article_id")
+        has = pd.Series(ids.isin(t.index), index=ids)
+        E = t.reindex(ids).to_numpy(np.float32)
+        del t
+        return np.nan_to_num(E), has.values
+    dep_ids = art_attr["department_no"].values
+    is_tr = np.zeros(len(ids), bool); is_tr[pos_tr] = True
+    fdv = first_day.loc[ids].values.astype(np.int64)
+    cutv = np.where(is_tr, fdv, cut_day)
+
+    def _ridge_score(E, has, name, alpha=10.0):
+        out = np.full(len(ids), np.nan)
+        ok_tr = has[pos_tr]
+        for fo in range(5):
+            fit = pos_tr[(fold_t != fo) & ok_tr]
+            app = pos_tr[(fold_t == fo) & ok_tr]
+            r = Ridge(alpha=alpha).fit(E[fit], resid[fit])
+            out[app] = r.predict(E[app])
+        app = pos_te[has[pos_te]]
+        out[app] = Ridge(alpha=alpha).fit(E[pos_tr[ok_tr]], resid[ok_tr]).predict(E[app])
+        IMGF[name] = out
+    if use["ctxt"]:
+        Et, ht = _emb(os.path.join(_c, "clip_text_vitb32.parquet"))
+        _ridge_score(Et, ht, "ctxt_score")
+        del Et
+    Ei, hi = _emb(os.path.join(_c, "clip_vitb32.parquet"))
+    IMGF["has_img"] = hi.astype("float32")
+    if use["score"]:
+        _ridge_score(Ei, hi, "img_score")
+    if use["pca"]:
+        from sklearn.decomposition import PCA
+        k = max(E10["pca"], E10_W0["pca"])
+        pca = PCA(k, random_state=SEED).fit(Ei[pos_tr[hi[pos_tr]]])
+        Z = pca.transform(Ei).astype("float32"); Z[~hi] = np.nan
+        for j in range(k):
+            IMGF[f"img_pc{j}"] = Z[:, j]
+    if use["knn"] or use["trend"]:
+        # point-in-time pools: train articles j of the same department whose 7-week outcome finished before the
+        # query's cutoff (own launch day for train, test start for test): first_day_j + 56 <= cut_i, j != i.
+        K = max(E10["knn"], E10_W0["knn"]) or 20
+        pcv = pc_all.reindex(ids).values
+        cols = {n: np.full(len(ids), np.nan) for n in
+                ["knn_rel_mean", "knn_rel_q90", "knn_rel_wmean", "knn_sim_mean", "knn_pool_n",
+                 "trend_win_minus_lose", "trend_win_sim"]}
+        for d in np.unique(dep_ids):
+            q = np.where((dep_ids == d) & hi)[0]
+            p = q[is_tr[q]]
+            if len(p) < 5:
+                continue
+            S = Ei[q] @ Ei[p].T                                     # cosine similarity, |q| x |p|
+            fin = (fdv[p][None, :] + 56 <= cutv[q][:, None]) & (q[:, None] != p[None, :])
+            if not KNN_SAME_PC:
+                fin &= pcv[q][:, None] != pcv[p][None, :]
+            lyp = ly_tr[p]
+            npool = fin.sum(1)
+            cols["knn_pool_n"][q] = npool
+            pool_mean = (fin * lyp[None, :]).sum(1) / np.maximum(npool, 1)
+            Sm = np.where(fin, S, -np.inf)
+            kk = min(K, len(p))
+            top = np.argpartition(-Sm, kk - 1, axis=1)[:, :kk]
+            ts = np.take_along_axis(Sm, top, 1)
+            valid = np.isfinite(ts)
+            nv = valid.sum(1)
+            rel = lyp[top] - pool_mean[:, None]
+            okq = nv >= 5
+            relm = np.where(valid, rel, np.nan)
+            w = np.where(valid, np.exp((np.where(valid, ts, 0) - 1) / 0.05), 0)
+            cols["knn_rel_mean"][q[okq]] = np.nanmean(relm[okq], 1)
+            cols["knn_rel_q90"][q[okq]] = np.nanquantile(relm[okq], 0.9, axis=1)
+            cols["knn_rel_wmean"][q[okq]] = ((w * np.nan_to_num(rel)).sum(1) / np.maximum(w.sum(1), 1e-12))[okq]
+            cols["knn_sim_mean"][q[okq]] = np.nanmean(np.where(valid, ts, np.nan)[okq], 1)
+            # E10c visual trend: recent finished launches (launched in the 91 days before cut - 56): similarity to
+            # the pool's winners (top 10% by units) minus similarity to its losers (bottom 50%), per weekly cutoff
+            cw = (cutv[q] // 7) * 7
+            for c in np.unique(cw):
+                qi = np.where(cw == c)[0]
+                rp = (fdv[p] + 56 <= c) & (fdv[p] + 56 + 91 > c)
+                if rp.sum() < 20:
+                    continue
+                yy = lyp[rp]
+                hiq, loq = np.quantile(yy, 0.9), np.quantile(yy, 0.5)
+                Er = Ei[p[rp]]
+                cwin = Er[yy >= hiq].mean(0); clos = Er[yy <= loq].mean(0)
+                sw, sl = Ei[q[qi]] @ cwin, Ei[q[qi]] @ clos
+                cols["trend_win_minus_lose"][q[qi]] = sw - sl
+                cols["trend_win_sim"][q[qi]] = sw
+            del S, fin, Sm
+        for n, v in cols.items():
+            IMGF[n] = v
+    del Ei
+
+
+def e10_cols(cfg):
+    c = []
+    if cfg["pca"]:
+        c += [f"img_pc{j}" for j in range(cfg["pca"])]
+    if cfg["score"]:
+        c += ["img_score"]
+    if cfg["knn"]:
+        c += ["knn_rel_mean", "knn_rel_q90", "knn_rel_wmean", "knn_sim_mean", "knn_pool_n"]
+    if cfg["trend"]:
+        c += ["trend_win_minus_lose", "trend_win_sim"]
+    if cfg["ctxt"]:
+        c += ["ctxt_score"]
+    return c
+
+
+IMG_E, IMG_E0 = e10_cols(E10), e10_cols(E10_W0)
 preds = {}
 for W in WINDOWS:
-    F = build_features(W).join(SIB).join(SEAS).join(TXT)
+    F = build_features(W).join(SIB).join(SEAS).join(TXT).join(IMGF[IMG_E])
     p = 0
     for b in range(3):   # small bag: average log-predictions of 3 subsampled models
         mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
@@ -152,8 +274,8 @@ for W in WINDOWS:
         p = p + np.log(mdl.predict(F.loc[te.index])) / 3
     preds[W] = p
 
-F = build_features(1)
-pre_cols = ATTRS + ["launch_month", "launch_dow"]
+F = build_features(1).join(TXT).join(IMGF[IMG_E0])
+pre_cols = ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["text"] else []) + IMG_E0
 m0 = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1,
                        random_state=SEED, num_threads=NUM_THREADS)
 m0.fit(F.loc[tr.index, pre_cols], ytr, categorical_feature=ATTRS)

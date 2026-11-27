@@ -114,6 +114,7 @@ def main():
     ap.add_argument("--status", default="")
     ap.add_argument("--no-log", action="store_true")
     ap.add_argument("--vs", default="")
+    ap.add_argument("--log", default="v2", help="results_<log>.tsv / results_<log>_windows.tsv (E10 uses img)")
     a = ap.parse_args()
     src = (open(os.path.join(HERE, "early_train.py"), "rb").read() + open(os.path.join(HERE, "early_prepare.py"), "rb").read()
            + CHILD.encode() + str(MIN_WAVES).encode())
@@ -129,7 +130,7 @@ def main():
             res = None
             break
         r = res[(lo, hi)]
-        print(f"  {lo}..{hi}: score {r['score']:.4f}  w0 {r['w0_uc']:.4f}  w1 {r['w1_uc']:.4f}  w2 {r['w2_uc']:.4f}"
+        print(f"  {lo}..{hi}: score {r['score']:.4f}  w0 {r['w0_uc']:.4f} (wc {r['w0_wc']:.3f})  w1 {r['w1_uc']:.4f}  w2 {r['w2_uc']:.4f}"
               f"  w3 {r['w3_uc']:.4f}  style {r['style_uc']:.4f} (naive {r['naive_style_uc']:.4f})"
               f"  rss {r['peak_rss_gb']:.2f}  {r['wall_s']:.0f}s", flush=True)
     if res:
@@ -137,9 +138,10 @@ def main():
         row = [commit, f"{mean('score'):.6f}", f"{mean('w1_uc'):.4f}", f"{mean('w2_uc'):.4f}", f"{mean('w3_uc'):.4f}",
                f"{mean('w1_wc'):.4f}", f"{mean('w0_uc'):.4f}", f"{max(v['peak_rss_gb'] for v in res.values()):.2f}",
                f"{sum(v['wall_s'] for v in res.values()):.0f}"]
-        print(f"{a.mode}_score: {mean('score'):.6f}  style_uc: {mean('style_uc'):.4f}")
+        print(f"{a.mode}_score: {mean('score'):.6f}  style_uc: {mean('style_uc'):.4f}  w0_wc: {mean('w0_wc'):.4f}"
+              f"  w0_uc: {mean('w0_uc'):.4f}  wc w1/2/3: {mean('w1_wc'):.4f} {mean('w2_wc'):.4f} {mean('w3_wc'):.4f}")
         if a.vs:
-            wp = os.path.join(HERE, "results_v2_windows.tsv")
+            wp = os.path.join(HERE, f"results_{a.log}_windows.tsv")
             base = {}
             for l in open(wp).read().splitlines()[1:]:
                 f = l.split("\t")
@@ -156,20 +158,20 @@ def main():
         a.status = a.status or "crash"
     if a.no_log:
         return
-    rp = os.path.join(HERE, "results_v2.tsv")
+    rp = os.path.join(HERE, f"results_{a.log}.tsv")
     if not os.path.exists(rp):
         open(rp, "w").write("\t".join(HEADER) + "\n")
     sty = f"{mean('style_uc'):.4f}" if res else "0"
     open(rp, "a").write("\t".join(row + [a.status or "?", a.desc.replace("\t", " "), a.mode, a.bet, sty]) + "\n")
     if res:
-        wp = os.path.join(HERE, "results_v2_windows.tsv")
+        wp = os.path.join(HERE, f"results_{a.log}_windows.tsv")
         if not os.path.exists(wp):
-            open(wp, "w").write("\t".join(WHEADER) + "\n")
+            open(wp, "w").write("\t".join(WHEADER + ["w0_wc", "w2_wc", "w3_wc"]) + "\n")
         with open(wp, "a") as f:
             for (lo, hi), v in res.items():
                 f.write(f"{commit}\t{a.mode}\t{a.bet}\t{lo}..{hi}\t{v['score']:.4f}\t{v['w0_uc']:.4f}\t{v['w1_uc']:.4f}"
                         f"\t{v['w2_uc']:.4f}\t{v['w3_uc']:.4f}\t{v['w1_wc']:.4f}\t{v['style_uc']:.4f}\t{v['style_wc']:.4f}"
-                        f"\t{v['naive_style_uc']:.4f}\n")
+                        f"\t{v['naive_style_uc']:.4f}\t{v['w0_wc']:.4f}\t{v['w2_wc']:.4f}\t{v['w3_wc']:.4f}\n")
 
 
 if __name__ == "__main__":
