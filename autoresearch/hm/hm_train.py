@@ -66,7 +66,10 @@ def week_candidates(t0, customers):
     # popular last week
     lw = past[past["t_dat"] >= t0 - pd.Timedelta(days=7)]
     pop_counts = lw["article_id"].value_counts()
-    popular = pop_counts.index[:N_POP].to_numpy()
+    p4 = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)]
+    adec = pd.Series(1.0 / ((t0 - p4["t_dat"]).dt.days.to_numpy() + 1.0), index=p4["article_id"].to_numpy()).groupby(level=0).sum()
+    del p4
+    popular = adec.sort_values(ascending=False).index[:N_POP].to_numpy()
     pop = pd.DataFrame({"cid": np.repeat(cset.to_numpy(), len(popular)),
                         "article_id": np.tile(popular, len(cset)),
                         "pop_rank": np.tile(np.arange(len(popular), dtype="float32"), len(cset))})
@@ -101,10 +104,8 @@ def week_candidates(t0, customers):
     c = c.join(art, on="article_id")
     first = past.groupby("article_id")["t_dat"].min()
     c["a_age"] = (t0 - c["article_id"].map(first)).dt.days.astype("float32")
-    p4 = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)]
-    adec = pd.Series(1.0 / ((t0 - p4["t_dat"]).dt.days.to_numpy() + 1.0), index=p4["article_id"].to_numpy()).groupby(level=0).sum()
     c["a_dec"] = c["article_id"].map(adec).fillna(0).astype("float32")
-    del p4, adec
+    del adec
     c["a_trend"] = (c["a_n1w"] / (c["a_n4w"] / 4 + 1)).astype("float32")
     aprice = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)].groupby("article_id")["price"].mean()
     c["a_price"] = c["article_id"].map(aprice).astype("float32")
