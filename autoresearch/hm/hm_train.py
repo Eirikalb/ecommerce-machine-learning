@@ -27,6 +27,8 @@ gc.collect()
 art = split.articles.set_index("article_id")[["product_type_no", "index_group_no", "garment_group_no",
                                               "colour_group_code", "department_no"]].astype("int32")
 cust_age = split.customers.set_index("cid")["age"].astype("float32")
+cust_bucket = pd.cut(cust_age, [0, 22, 26, 30, 40, 50, 60, 200], labels=False).fillna(7).astype("int8")
+N_POP_AGE = 30
 
 
 def week_candidates(t0, customers):
@@ -66,8 +68,17 @@ def week_candidates(t0, customers):
                         "article_id": np.tile(popular, len(cset)),
                         "pop_rank": np.tile(np.arange(len(popular), dtype="float32"), len(cset))})
 
-    c = rep.merge(bt, on=["cid", "article_id"], how="outer").merge(pop, on=["cid", "article_id"], how="outer")
-    del rep, bt, pop
+    # popular last week within the customer's age bucket
+    lwb = lw[["article_id"]].assign(b=lw["cid"].map(cust_bucket).to_numpy())
+    ab = lwb.groupby(["b", "article_id"]).size().rename("n").reset_index().sort_values(["b", "n"], ascending=[True, False])
+    ab["pop_age_rank"] = ab.groupby("b").cumcount().astype("float32")
+    ab = ab[ab["pop_age_rank"] < N_POP_AGE][["b", "article_id", "pop_age_rank"]]
+    pa = pd.DataFrame({"cid": cset.to_numpy(), "b": cust_bucket.reindex(cset).fillna(7).astype("int8").to_numpy()})
+    pa = pa.merge(ab, on="b").drop(columns="b")
+
+    c = (rep.merge(bt, on=["cid", "article_id"], how="outer").merge(pop, on=["cid", "article_id"], how="outer")
+            .merge(pa, on=["cid", "article_id"], how="outer"))
+    del rep, bt, pop, pa
 
     # article features
     a1 = pop_counts.rename("a_n1w").astype("float32")
@@ -92,7 +103,7 @@ def week_candidates(t0, customers):
     return c.sort_values("cid").reset_index(drop=True), popular
 
 
-FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "a_n1w", "a_n4w", "c_n6w", "c_age",
+FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "a_n1w", "a_n4w", "c_n6w", "c_age",
          "a_age", "a_trend", "a_price", "c_price", "c_days", "price_ratio",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
