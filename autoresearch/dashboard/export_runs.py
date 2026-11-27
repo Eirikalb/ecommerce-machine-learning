@@ -19,7 +19,7 @@ import json
 import os
 from datetime import datetime, timezone
 
-METRIC = {"hm": "map12", "early": "mean_score", "early_wg": "mean_score", "early_dept": "mean_score"}
+METRIC = {"hm": "map12", "early": "mean_score", "early_wg": "mean_score", "early_dept": "mean_score", "hm_v2": "map12"}
 
 
 TEXT = {"commit", "status", "description"}
