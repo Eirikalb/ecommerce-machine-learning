@@ -20,3 +20,10 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - The 3-seed 20% screen called this -0.00014 vs B1. The screen trains on the sampled customers only, which penalises
   extra candidates and features: use it to catch crashes and big losses, and promote plausible ideas to full runs.
 - k=64 with a 1000-item pool and feature-only both screened lower; not run in full.
+
+## B3 feature set — merged, full 0.037362 (+0.00049 over B2)
+- Stacked, each run in full: online share for customer and article (+0.00017), discount = last-week mean price /
+  8-week mean (+0.00009), customer repeat-purchase propensity (+0.00023). Every step raised at least 2 of 3 weeks.
+- Rejected in full: decayed customer x item count, 4-week customer x item count and 2w/8w item popularity together
+  (-0.0001). The ranker already has rep_n, rep_days, a_n1w, a_n4w and a_dec, so those were redundant.
+- Behavioural signals the ranker lacked (channel, price moves, repeat habit) paid; more windows of the same counts did not.
