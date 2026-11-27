@@ -8,7 +8,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from hm_prepare import K, NUM_THREADS, SEED, candidate_recall, evaluate_map12, load_split, report
+from hm_prepare import K, NUM_THREADS, SEED, run
 
 N_TRAIN_WEEKS = 4
 HIST_DAYS = 730         # repurchase window
@@ -17,21 +17,22 @@ N_POP = 60              # popular candidates per customer
 NEG_FRAC = 0.2          # share of negatives kept in training
 N_PARTNERS = 5          # bought-together partners per history article
 
-split = load_split("val")
-HS = split.holdout_start
-tx = split.tx[split.tx["t_dat"] >= HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS + max(112, HIST_DAYS))][
-    ["t_dat", "cid", "article_id", "price"]].reset_index(drop=True)
-del split.tx
-gc.collect()
-
-art = split.articles.set_index("article_id")[["product_type_no", "index_group_no", "garment_group_no",
-                                              "colour_group_code", "department_no"]].astype("int32")
-cust_age = split.customers.set_index("cid")["age"].astype("float32")
-cust_bucket = pd.cut(cust_age, [0, 22, 26, 30, 40, 50, 60, 200], labels=False).fillna(7).astype("int8")
 N_POP_AGE = 30
 N_PC = 6                # same product_code variants per recent history article
 PC_DAYS = 56            # history articles whose variants are added
-art_pc = split.articles.set_index("article_id")["product_code"].astype("int32")
+tx = art = cust_age = cust_bucket = art_pc = None
+
+
+def setup(split):
+    global tx, art, cust_age, cust_bucket, art_pc
+    HS = split.holdout_start
+    tx = split.tx[split.tx["t_dat"] >= HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS + max(112, HIST_DAYS))][
+        ["t_dat", "cid", "article_id", "price"]].reset_index(drop=True)
+    art = split.articles.set_index("article_id")[["product_type_no", "index_group_no", "garment_group_no",
+                                                  "colour_group_code", "department_no"]].astype("int32")
+    cust_age = split.customers.set_index("cid")["age"].astype("float32")
+    cust_bucket = pd.cut(cust_age, [0, 22, 26, 30, 40, 50, 60, 200], labels=False).fillna(7).astype("int8")
+    art_pc = split.articles.set_index("article_id")["product_code"].astype("int32")
 
 
 def week_candidates(t0, customers):
@@ -140,46 +141,56 @@ FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", 
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
-# ---- training data: label weeks before HS ----
-train_parts = []
-for w in range(1, N_TRAIN_WEEKS + 1):
-    t0 = HS - pd.Timedelta(days=7 * w)
-    lab = tx[(tx["t_dat"] >= t0) & (tx["t_dat"] < t0 + pd.Timedelta(days=7))][["cid", "article_id"]].drop_duplicates()
-    c, _ = week_candidates(t0, lab["cid"].unique())
-    lab["y"] = np.int8(1)
-    c = c.merge(lab, on=["cid", "article_id"], how="left")
-    c["y"] = c["y"].fillna(0).astype("int8")
-    c = c[c.groupby("cid")["y"].transform("max") > 0]
-    keep = (c["y"] == 1) | (np.random.default_rng(SEED + w).random(len(c)) < NEG_FRAC)
-    c = c[keep]
-    c["week"] = w
-    train_parts.append(c[["cid", "week", "y"] + FEATS])
-    print(f"week {w}: {len(c):,} rows, pos rate {c['y'].mean():.4f}", flush=True)
-    del c, lab
+def fit_predict(split):
+    global tx
+    setup(split)
+    HS = split.holdout_start
+    # ---- training data: label weeks before HS ----
+    train_parts = []
+    for w in range(1, N_TRAIN_WEEKS + 1):
+        t0 = HS - pd.Timedelta(days=7 * w)
+        lab = tx[(tx["t_dat"] >= t0) & (tx["t_dat"] < t0 + pd.Timedelta(days=7))][["cid", "article_id"]].drop_duplicates()
+        if split.sample is not None:
+            lab = lab[split.sample[lab["cid"].to_numpy()]]
+        c, _ = week_candidates(t0, lab["cid"].unique())
+        lab["y"] = np.int8(1)
+        c = c.merge(lab, on=["cid", "article_id"], how="left")
+        c["y"] = c["y"].fillna(0).astype("int8")
+        c = c[c.groupby("cid")["y"].transform("max") > 0]
+        keep = (c["y"] == 1) | (np.random.default_rng(SEED + w).random(len(c)) < NEG_FRAC)
+        c = c[keep]
+        c["week"] = w
+        train_parts.append(c[["cid", "week", "y"] + FEATS])
+        print(f"  train week {w}: {len(c):,} rows, pos rate {c['y'].mean():.4f}", flush=True)
+        del c, lab
+        gc.collect()
+    train = pd.concat(train_parts, ignore_index=True).sort_values(["week", "cid"], kind="stable")
+    del train_parts
+    groups = train.groupby(["week", "cid"], sort=False).size().to_numpy()
+
+    ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
+                            min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
+                            eval_at=[12], num_threads=NUM_THREADS, seed=SEED, deterministic=True, verbose=-1)
+    ranker.fit(train[FEATS], train["y"], group=groups)
+    del train
     gc.collect()
-train = pd.concat(train_parts, ignore_index=True).sort_values(["week", "cid"], kind="stable")
-del train_parts
-groups = train.groupby(["week", "cid"], sort=False).size().to_numpy()
 
-ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
-                        min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
-                        eval_at=[12], num_threads=NUM_THREADS, seed=SEED, deterministic=True, verbose=-1)
-ranker.fit(train[FEATS], train["y"], group=groups)
-del train
-gc.collect()
+    # ---- inference ----
+    cands, popular = week_candidates(HS, split.target_customers)
+    cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS)
+    cands = cands.sort_values(["cid", "score"], ascending=[True, False])
+    top = cands.groupby("cid").head(K)
+    lists = top.groupby("cid")["article_id"].apply(list).to_dict()
+    pop12 = popular[:K].tolist()
+    preds = {}
+    for cid in split.target_customers:
+        lst = lists.get(int(cid), [])
+        if len(lst) < K:
+            lst = lst + [a for a in pop12 if a not in lst]
+        preds[int(cid)] = lst[:K]
 
-# ---- inference ----
-cands, popular = week_candidates(HS, split.target_customers)
-cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS)
-cands = cands.sort_values(["cid", "score"], ascending=[True, False])
-top = cands.groupby("cid").head(K)
-lists = top.groupby("cid")["article_id"].apply(list).to_dict()
-pop12 = popular[:K].tolist()
-preds = {}
-for cid in split.target_customers:
-    lst = lists.get(int(cid), [])
-    if len(lst) < K:
-        lst = lst + [a for a in pop12 if a not in lst]
-    preds[int(cid)] = lst[:K]
+    return preds, cands[["cid", "article_id"]]
 
-report(evaluate_map12(preds), *candidate_recall(cands[["cid", "article_id"]]))
+
+if __name__ == "__main__":
+    run(fit_predict)

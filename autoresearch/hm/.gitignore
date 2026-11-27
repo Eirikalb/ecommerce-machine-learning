@@ -5,3 +5,4 @@ check.log
 *.log
 submission.csv
 __pycache__/
+results_v2.tsv

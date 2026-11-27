@@ -264,3 +264,18 @@ should find the best pipeline for this budget, not copy theirs.
 Every ~10 keeps: `HM_MODE=check $PY hm_train.py > check.log 2>&1`, then log the commit and the `map12` line to the
 untracked `check.tsv` (`commit	val_map12	check_map12	description`). Never use `check` numbers for keep/discard.
 If `check` stalls while `val` keeps rising, tighten the keep threshold.
+
+## Harness v2 (2026-11-27, approved by the user)
+
+- `hm_train.py` defines `fit_predict(split) -> (preds, cands)` and ends with `run(fit_predict)`. The harness calls it
+  once per holdout week.
+- `val` = mean MAP@12 over 3 weeks starting 2020-09-02, 09-09, 09-16 (each trained only on data before its start).
+  `check` = one untouched week starting 2020-08-26 (human only).
+- Screening: `HM_SAMPLE=0.1` scores a fixed 10% customer sample on the last week only (~45 s). `split.sample` is a
+  bool mask by cid; training may restrict its label rows to it.
+- Budgets: TIME_BUDGET 1800 s measured with `time.monotonic()` (sleep does not count), MEM_SOFT_GB 8.0,
+  MEM_HARD_GB 9.5, NUM_THREADS 6.
+- Log to `results_v2.tsv`: `commit map12 cand_recall peak_rss_gb wall_s status description mode bet`
+  (map12 = 3-week mean for `full`, last-week sample score for `screen`).
+- Work proceeds as an agenda of bets (`agenda.md`), each on its own `bet/<name>` branch; merge a bet only if its full
+  3-week mean beats the best by >= 0.0003.
