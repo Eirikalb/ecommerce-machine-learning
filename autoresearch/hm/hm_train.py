@@ -29,7 +29,7 @@ art = split.articles.set_index("article_id")[["product_type_no", "index_group_no
 cust_age = split.customers.set_index("cid")["age"].astype("float32")
 cust_bucket = pd.cut(cust_age, [0, 22, 26, 30, 40, 50, 60, 200], labels=False).fillna(7).astype("int8")
 N_POP_AGE = 30
-N_PC = 3                # same product_code variants per recent history article
+N_PC = 6                # same product_code variants per recent history article
 PC_DAYS = 56            # history articles whose variants are added
 art_pc = split.articles.set_index("article_id")["product_code"].astype("int32")
 
