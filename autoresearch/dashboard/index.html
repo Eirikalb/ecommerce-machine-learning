@@ -41,6 +41,22 @@
     <p class="lab-lede" data-draw="lede">—</p>
   </header>
 
+  <section class="lab-loop" id="churn" data-loop="churn">
+    <h2>Churn and customer value</h2>
+    <p class="lab-sub">For customers who bought in the last 180 days, predict who makes no purchase in the next 56 days. The score is churn average precision (PR-AUC) averaged over rolling cutoffs from late 2019 to mid 2020 (higher is better). The bar to clear is a recency-only rule: days since last purchase.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="churn-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="churn" data-source="churn_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="churn">—</span></div>
+      <div class="lab-tile" id="churn-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="churn" data-source="churn_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="churn">—</span></div>
+      <div class="lab-tile" id="churn-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="churn">—</span></div>
+    </div>
+    <figure class="lab-chart" id="churn-chart" data-draw="chart" data-loop="churn" data-source="churn_runs churn_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="churn-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="churn-kept" data-source="churn_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="churn"></tbody></table></div>
+    <h3 id="churn-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="churn-recent" data-source="churn_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="churn"></tbody></table></div>
+  </section>
+
   <section class="lab-loop" id="hm_v2" data-loop="hm_v2">
     <h2>H&amp;M recommendations, research agenda (3-week rolling score)</h2>
     <p class="lab-sub">For each customer, predict the 12 articles they buy in the next 7 days, scored by the mean MAP@12 over the last 3 weeks, each predicted only from data before it (higher is better). The loop now works through larger bets: more candidate sources, item embeddings, richer features, more training weeks and an ensemble. Only full runs are kept; quick screens on a 10% sample show as discarded or kept like any other run. The exploration notebook's best simple rule scores 0.0271, and 1st place on Kaggle scored about 0.037.</p>
@@ -139,7 +155,7 @@
 </div>
 
 <script>
-  const LOOPS = { hm_v2: { digits: 4 }, hm: { digits: 4 }, early_v2: { digits: 4 }, early_dept: { digits: 4 }, early_wg: { digits: 4 }, early: { digits: 4 } };
+  const LOOPS = { churn: { digits: 4 }, hm_v2: { digits: 4 }, hm: { digits: 4 }, early_v2: { digits: 4 }, early_dept: { digits: 4 }, early_wg: { digits: 4 }, early: { digits: 4 } };
   const byRun = (rows) => rows.slice().sort((a, b) => Number(a.run) - Number(b.run));
 
   for (const loop of Object.keys(LOOPS)) {
@@ -189,13 +205,15 @@
 
   dash.draw('lede', (el) => {
     const hl = summary('hm_v2') ? 'hm_v2' : 'hm', h = summary(hl), d = summary('early_v2') || summary('early_dept'), dl = summary('early_v2') ? 'early_v2' : 'early_dept', g = d ? null : summary('early_wg'), e = (d || g) ? null : summary('early');
-    if (!h && !e && !g && !d) { el.textContent = '—'; return; }
+    if (!h && !e && !g && !d && !summary('churn')) { el.textContent = '—'; return; }
     el.replaceChildren();
     const add = (t) => el.append(document.createTextNode(t));
     const num = (loop, field, text) => { const s = document.createElement('span'); mark(s, loop, field); s.textContent = text; el.append(s); };
     if (h) { add(hl === 'hm_v2' ? 'H&M 3-week MAP@12 is at ' : 'H&M MAP@12 is at '); num(hl, 'best', fmt(hl, h.best)); add(` after ${h.runs} runs, up from `); num(hl, 'first', fmt(hl, h.first)); add(' on the first run. '); }
     if (e) { add('The early-winner score is at '); num('early', 'best', fmt('early', e.best)); add(` after ${e.runs} runs, up from `); num('early', 'first', fmt('early', e.first)); add('.'); }
     if (g) { add('The within-group early-winner score is at '); num('early_wg', 'best', fmt('early_wg', g.best)); add(` after ${g.runs} runs, up from `); num('early_wg', 'first', fmt('early_wg', g.first)); add('.'); }
+    const ch = summary('churn');
+    if (ch) { add('The churn score is at '); num('churn', 'best', fmt('churn', ch.best)); add(` after ${ch.runs} runs. `); }
     if (d) { add('The within-department early-winner score is at '); num(dl, 'best', fmt(dl, d.best)); add(` after ${d.runs} runs, up from `); num(dl, 'first', fmt(dl, d.first)); add('.'); }
   });
 
