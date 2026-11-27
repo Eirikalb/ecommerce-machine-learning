@@ -14,20 +14,20 @@ with at least 30 launches in a window. Random picking catches 10% of winners and
 
 Each window is trained only on launches whose 7-week outcome had finished before the window opened. Figures are means
 over the 7 windows; ranges are the spread across windows. The per-window 95% bootstrap intervals are in
-`rolling_eval.tsv`, and are typically ±0.04–0.06. Model = `early_train.py` at a92fe56, seed 0.
+`rolling_eval.tsv`, and are typically ±0.04–0.06. Model = `early_train.py` at c6493d5, seed 0.
 
 | Signal available | Winners caught | Future units captured |
 |---|---|---|
 | Random | 0.10 | ≈0.32 |
 | Before launch (attributes, season, text) | 0.16 (0.13–0.19) | 0.44 (0.38–0.48) |
 | **Naive:** sort by units sold, day 1 / 2 / 3 | 0.17 / 0.22 / 0.24 | 0.49 / 0.54 / 0.56 |
-| **Model:** day 1 / 2 / 3 | **0.24 / 0.28 / 0.30** | **0.56 / 0.60 / 0.62** |
+| **Model:** day 1 / 2 / 3 | **0.24 / 0.29 / 0.31** | **0.55 / 0.60 / 0.63** |
 
-- **Model vs naive.** The model beats the naive sort in all 7 windows on winners caught, by +0.06–0.07 on average. On
-  units captured it wins 7/7 at day 1 and 6/7 at days 2–3. The one loss is the Feb–Apr 2020 window, whose launches ran
+- **Model vs naive.** The model beats the naive sort in all 7 windows on winners caught, at every W, by about +0.07
+  on average. On units captured it wins 6/7 at every W. The loss is the Feb–Apr 2020 window, whose launches ran
   straight into the lockdown.
-- **Stability.** Pre-COVID windows (Jun 2019–Jan 2020) average 0.25 / 0.29 / 0.31 winners caught; the COVID windows
-  (Feb–Jul 2020) average 0.23 / 0.26 / 0.29. In spring 2020, 86% of early sales were online while stores were shut,
+- **Stability.** Pre-COVID windows (Jun 2019–Jan 2020) average 0.25 / 0.30 / 0.33 winners caught; the COVID windows
+  (Feb–Jul 2020) average 0.24 / 0.28 / 0.28. In spring 2020, 86% of early sales were online while stores were shut,
   and early sales then predicted later sales less well. Correlation within department fell from 0.35 to 0.25.
 - **Ceiling.** Sampling noise is not the limit: a model that knew true demand would capture about 99.7% of units.
   The limit is information. The day-3 model is worth about a week of waiting for the naive sort (naive after 7 days:
@@ -42,7 +42,9 @@ over the 7 windows; ranges are the spread across windows. The per-window 95% boo
 3. **Department** (about 55 runs): pre-launch falls to 16%, near random. Only here does the value of early sales show
    honestly.
 
-Lesson: two changes that improved the main test window did *not* hold one window earlier, and were reverted. With
+Lesson: two changes that improved the main test window did *not* hold one window earlier, and were reverted. A
+6-bet agenda scored on all 7 windows (analogs, text embeddings, trendsetter customers, censoring, LambdaRank, and
+near-misses) found nothing that beats the model by the +0.004 merge bar; it only simplified it (0.5923 -> 0.5949). With
 about 25 winners per department per window, small gains are hard to tell from noise. Every keep now has to hold in
 both windows.
 
@@ -50,12 +52,14 @@ both windows.
 
 - **The objective:** Tweedie regression on raw units, rather than log units, which puts the weight on the big
   sellers.
-- **History of earlier colours of the same product,** point-in-time: how they sold in their first 28 days, and whether
-  they looked sold out.
+- **History of earlier colours of the same product,** point-in-time: how they sold in their first 28 days.
 - **Seasonal department prior** (department × launch month), and **launch price relative to the department.**
 - **Product text** (TF-IDF of name + description): the only gain that held in both windows (+0.005 units captured in the main window, +0.008 one window earlier).
-- **What did not help:** buyer profiles, buyer "taste" scores, colour trends, geographic spread, launch-drop size,
-  ranking objectives, and most tuning.
+- **Early units relative to same-group launches of the past week** (removing it costs 0.003 over 7 windows).
+- **What did not help:** buyer profiles, buyer "taste" and trendsetter scores, analog (nearest-past-launch)
+  features, text embeddings beyond the supervised text score, colour trends, geographic spread, launch-drop size,
+  un-censored labels, ranking objectives (LambdaRank) and most tuning. A department offset and a sold-out share of
+  earlier colours looked useful in one window but not over 7, so they were removed. See `agenda.md`.
 
 ## Caveats
 
@@ -76,7 +80,7 @@ and sell-through per size, to un-censor demand. Returns. Promotion and marketing
 
 With purchases alone, 1–3 days of sales are worth something, but not a lot. A simple sort by early units catches
 17–24% of a department's winners, against 10% at random. A model on the same data plus product attributes, sibling
-history and text catches 24–30%: about **+6–7 points over the naive rule, consistently across seasons**, and roughly
+history and text catches 24–31%: about **+6–7 points over the naive rule, consistently across seasons**, and roughly
 equal to waiting a week. That is enough to prioritise reorders or reallocate stock within a department. It is not
 enough to bet buys on. The bigger gains will come from adding the missing data above, not from more modelling of
 purchases.

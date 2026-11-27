@@ -42,3 +42,16 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - Lesson: the metric is units-weighted (missing a 3,000-unit winner costs far more than a 400-unit one), so the
   magnitude a regression on raw units keeps matters more than getting the order exactly right. A ranking loss over
   graded bins throws that magnitude away.
+
+## E6. Near-misses on the 7-window metric (branch bet/E6): merged as simplifications
+- Price premium x earlier-colour sales, plus price vs earlier colours: 0.5905 (-0.0018), not kept.
+- Ablations (both near-misses were already in the base): removing the department offset 0.5938 (+0.0014); also
+  removing the earlier-colour sold-out share 0.5949 (+0.0025 total). Both are merged as simplifications (c6493d5).
+  Removing the product-group standing feature costs -0.0034, so it stays.
+- Lesson: the single-window "borderline keeps" were noise; over 7 windows they are slightly negative. The 7-window
+  score is the first metric here that can tell features apart reliably.
+
+## Summary
+Best full score **0.594853** (c6493d5), vs 0.592320 at the start of the agenda, with less code. None of the 6 bets
+cleared +0.004. Updated rolling numbers (seed 0, 7 windows): winners caught W=1/2/3 0.24/0.29/0.31 vs naive
+0.17/0.22/0.24; units captured 0.55/0.60/0.63 vs naive 0.49/0.54/0.56.
