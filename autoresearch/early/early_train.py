@@ -145,6 +145,8 @@ del Xt
 E10 = dict(pca=0, score=True, knn=0, trend=False, ctxt=False)
 E10_W0 = dict(pca=0, score=True, knn=0, trend=False, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
+IMG_FOLD = "pcode"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
+IMG_ALPHA = 10.0
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
 if any(use.values()):
@@ -163,12 +165,17 @@ if any(use.values()):
     fdv = first_day.loc[ids].values.astype(np.int64)
     cutv = np.where(is_tr, fdv, cut_day)
 
-    def _ridge_score(E, has, name, alpha=10.0):
+    # grouped folds keep every colour of a product in one fold, so a train article's OOF score never learns from
+    # its own later colours (a test article can only have earlier colours in train)
+    fold_i = (fold_t if IMG_FOLD == "random" else
+              (pd.util.hash_array(pc_all.reindex(tr.index).values.astype(np.int64)) % 5).astype(int))
+
+    def _ridge_score(E, has, name, alpha=IMG_ALPHA):
         out = np.full(len(ids), np.nan)
         ok_tr = has[pos_tr]
         for fo in range(5):
-            fit = pos_tr[(fold_t != fo) & ok_tr]
-            app = pos_tr[(fold_t == fo) & ok_tr]
+            fit = pos_tr[(fold_i != fo) & ok_tr]
+            app = pos_tr[(fold_i == fo) & ok_tr]
             r = Ridge(alpha=alpha).fit(E[fit], resid[fit])
             out[app] = r.predict(E[app])
         app = pos_te[has[pos_te]]
