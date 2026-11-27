@@ -142,11 +142,12 @@ del Xt
 
 # ---- E10: CLIP ViT-B-32 image (and text) embeddings, all pre-launch information --------------------------------
 # config: which image features go into the W>=1 models (E) and the W=0 model (E0). Empty = the c6493d5 model.
-E10 = dict(pca=8, score=True, knn=0, trend=False, ctxt=True)
-E10_W0 = dict(pca=8, score=True, knn=0, trend=False, ctxt=True, text=True)
+E10 = dict(pca=8, score=True, knn=0, trend=False, ctxt=False)
+E10_W0 = dict(pca=8, score=True, knn=0, trend=False, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMG_FOLD = "random"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
 IMG_ALPHA = 10.0
+IMG_JOINT = True          # E10d: img_score from one ridge on [image, CLIP text] embeddings (1024 dims)
 TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finished in the last TREND_DAYS days
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
@@ -190,7 +191,11 @@ if any(use.values()):
     Ei, hi = _emb(os.environ.get("E10_IMG_PATH", os.path.join(_c, "clip_vitb32.parquet")))  # override: smoke tests only if img_on else (None, None)
     if img_on:
         IMGF["has_img"] = hi.astype("float32")
-    if use["score"]:
+    if use["score"] and IMG_JOINT:
+        Et, ht = _emb(os.path.join(_c, "clip_text_vitb32.parquet"))
+        _ridge_score(np.hstack([Ei, Et]), hi, "img_score")
+        del Et
+    elif use["score"]:
         _ridge_score(Ei, hi, "img_score")
     if use["pca"]:
         from sklearn.decomposition import PCA
