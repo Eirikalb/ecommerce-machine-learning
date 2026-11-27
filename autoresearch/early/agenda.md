@@ -25,3 +25,13 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - Lesson: customer-level signals have now failed 4 ways (buyer quality, taste, trendsetters, per-department taste).
   With a median of 1-3 early buyers per article, a buyer profile is mostly noise; customer purchases are not
   repeatable enough to show taste.
+
+## E4. Censoring and sell-out (branch bet/E4): not merged
+- The base already holds the useful part: the earlier colours' sold-out share, kept under the borderline rule.
+- E4a, un-censoring the training label of 340 stock-out-like train articles (0.5 x 49 x best 7-day rate):
+  0.5917 (-0.0006).
+- E4b, channel split (online/store units, online share vs department), per-day early units, and a stopped-selling
+  flag: 0.5908 (-0.0015).
+- Lesson: the data barely shows stock-outs (0.8% of train articles look sold out under our proxy), and the test
+  target is censored the same way, so un-censoring train labels doesn't help a censored score. Real stock data is
+  needed.
