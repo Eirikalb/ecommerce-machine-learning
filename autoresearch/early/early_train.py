@@ -149,7 +149,7 @@ for W in WINDOWS:
                                 subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                 objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                 num_threads=NUM_THREADS, extra_trees=True)
-        mdl.fit(F.loc[tr.index], tr["y"], init_score=off_tr, categorical_feature=ATTRS)
+        mdl.fit(F.loc[tr.index], tr["y"], categorical_feature=ATTRS)
         p = p + np.log(mdl.predict(F.loc[te.index])) / 3
     preds[W] = p
 
