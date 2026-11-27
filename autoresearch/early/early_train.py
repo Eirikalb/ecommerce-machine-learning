@@ -179,7 +179,7 @@ if any(use.values()):
         _ridge_score(Et, ht, "ctxt_score")
         del Et
     img_on = use["pca"] or use["score"] or use["knn"] or use["trend"]
-    Ei, hi = _emb(os.path.join(_c, "clip_vitb32.parquet")) if img_on else (None, None)
+    Ei, hi = _emb(os.environ.get("E10_IMG_PATH", os.path.join(_c, "clip_vitb32.parquet")))  # override: smoke tests only if img_on else (None, None)
     if img_on:
         IMGF["has_img"] = hi.astype("float32")
     if use["score"]:
