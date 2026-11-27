@@ -32,6 +32,17 @@ del age_all
 pc_all = split.articles["product_code"]
 sib = pd.DataFrame({"sib": fd_all.index, "sib_fd": fd_all.values, "pcode": pc_all.reindex(fd_all.index).values})
 sib["sib_u28"] = sib["sib"].map(u28).fillna(0).values
+# stock-out proxy per article (first 56 days): a 7-day stretch with >= 2 units/day followed by 7 zero days
+apos = pd.Index(fd_all.index).get_indexer(tx["article_id"].values)
+aage = tx["day"].values - fd_all.values[apos]
+mk = (apos >= 0) & (aage >= 0) & (aage < 56)
+dly = np.bincount(apos[mk].astype(np.int64) * 56 + aage[mk], minlength=len(fd_all) * 56).reshape(len(fd_all), 56)
+del apos, aage, mk
+cs = np.concatenate([np.zeros((len(fd_all), 1), dtype=np.int64), dly.cumsum(axis=1)], axis=1)
+w7 = cs[:, 7:] - cs[:, :-7]
+so_all = pd.Series(((w7[:, :-7] >= 14) & (w7[:, 7:] == 0)).any(axis=1).astype("float32"), index=fd_all.index)
+del dly, cs, w7
+sib["sib_so"] = sib["sib"].map(so_all).values
 me = pd.DataFrame({"article_id": ids, "pcode": pc_all.loc[ids].values, "fday": first_day.loc[ids].values})
 me["cut"] = np.where(me["article_id"].isin(te.index), cut_day, me["fday"])
 mm = me.merge(sib, on="pcode")
@@ -41,6 +52,8 @@ g = done.groupby("article_id")
 SIB = pd.DataFrame({"psib_n": g.size(), "psib_u28_mean": g["sib_u28"].mean(), "psib_u28_max": g["sib_u28"].max(),
                     "psib_u28_last": done.sort_values("sib_fd").groupby("article_id")["sib_u28"].last()})
 SIB["psib_any"] = mm.groupby("article_id").size()
+done56 = mm[mm["sib_fd"] + 56 <= mm["cut"]]
+SIB["psib_stockout"] = done56.groupby("article_id")["sib_so"].mean()
 SIB = SIB.reindex(ids)
 SIB[["psib_n", "psib_any"]] = SIB[["psib_n", "psib_any"]].fillna(0)
 del mm, done, me, sib
@@ -104,6 +117,11 @@ for fo in list(range(5)) + [-1]:
     ct = key.loc[app].map(st["count"]).fillna(0).values
     te_dm.loc[app] = (sm + KS * base) / (ct + KS)
 SEAS = pd.DataFrame({"te_dep_month": te_dm})
+# department offset: the model starts from log(smoothed department mean target) and learns deviations from it
+dep_tr = art_attr["department_no"].loc[tr.index]
+st = tr["y"].groupby(dep_tr.values).agg(["sum", "count"])
+dep_mean = (st["sum"] + 20 * tr["y"].mean()) / (st["count"] + 20)
+off_tr = np.log(dep_tr.map(dep_mean).values)
 preds = {}
 for W in WINDOWS:
     F = build_features(W).join(SIB).join(SEAS)
@@ -111,7 +129,7 @@ for W in WINDOWS:
                             subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                             objective="tweedie", tweedie_variance_power=1.3, random_state=SEED, num_threads=NUM_THREADS,
                             extra_trees=True)
-    mdl.fit(F.loc[tr.index], tr["y"], categorical_feature=ATTRS)
+    mdl.fit(F.loc[tr.index], tr["y"], init_score=off_tr, categorical_feature=ATTRS)
     preds[W] = mdl.predict(F.loc[te.index])
 
 F = build_features(1)
