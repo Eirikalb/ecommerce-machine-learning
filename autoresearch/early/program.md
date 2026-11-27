@@ -120,6 +120,11 @@ one model across W or one per W, ensembles: everything is fair game.
 - **Every experiment runs `./runseeds.sh` (5 seeds, about 75 s)**, and the decision uses `mean_score`, the 5-seed
   mean. The sd of a 5-seed mean is about 0.0014, and of the difference of two such means about 0.0020.
 - **Keep** if `mean_score` beats the current best by **≥ 0.0040** (about 2 sd of the difference).
+- **Borderline changes (+0.0020 to +0.0040 on the 5 seeds):** rerun on 5 more val seeds (`EARLY_SEED=5..9`) and in
+  `check` mode on 3 seeds (0–2), with the current best measured the same way. Keep only if the 10-seed val mean beats
+  the current best's 10-seed mean by **≥ 0.0020** *and* the 3-seed check mean does not fall. (Added 2026-11-27 at the
+  human's request, after a +0.0088 val keep failed to hold in check mode and was reverted. This is the one sanctioned
+  use of check mode in decisions.)
 - **Simplicity:** a gain under 0.006 that adds a lot of fragile code is probably not worth it. Deleting code at equal
   score (within 0.002) is a keep.
 - Also watch the per-W lines, `w0_attrs_only` and the `aa_*` / `pg_*` lines. They are not part of the decision, but write a
