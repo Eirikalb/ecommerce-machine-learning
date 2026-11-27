@@ -237,6 +237,9 @@ def week_candidates(t0, customers):
     lwp = past[past["t_dat"] >= t0 - pd.Timedelta(days=7)].groupby("article_id")["price"].mean()
     c["a_disc"] = (c["article_id"].map(lwp) / c["article_id"].map(p8.groupby("article_id")["price"].mean())).astype("float32")
     del on, p8, lwp
+    ca = hist.groupby(["cid", "article_id"]).size()
+    c["c_rebuy"] = c["cid"].map(((ca - 1).groupby(level=0).sum() / ca.groupby(level=0).sum())).astype("float32")
+    del ca
     r12 = past[past["t_dat"] >= t0 - pd.Timedelta(days=84)][["cid", "article_id"]]
     bage = (r12.assign(age=r12["cid"].map(cust_age).to_numpy()).groupby("article_id")["age"].agg(["mean", "std"]))
     c["a_bage"] = c["article_id"].map(bage["mean"]).astype("float32")
@@ -248,7 +251,7 @@ def week_candidates(t0, customers):
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
            "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank"}
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
-         "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "a_bage", "age_z",
+         "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "c_rebuy", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
 def fit_predict(split):
