@@ -113,11 +113,16 @@ def week_candidates(t0, customers):
     c["c_price"] = c["cid"].map(cg["c_price"]).astype("float32")
     c["c_days"] = (t0 - c["cid"].map(cg["c_last"])).dt.days.astype("float32")
     c["price_ratio"] = (c["a_price"] / c["c_price"]).astype("float32")
+    r12 = past[past["t_dat"] >= t0 - pd.Timedelta(days=84)][["cid", "article_id"]]
+    bage = (r12.assign(age=r12["cid"].map(cust_age).to_numpy()).groupby("article_id")["age"].agg(["mean", "std"]))
+    c["a_bage"] = c["article_id"].map(bage["mean"]).astype("float32")
+    c["age_z"] = ((c["c_age"] - c["a_bage"]) / (c["article_id"].map(bage["std"]) + 1)).astype("float32")
+    del r12, bage
     return c.sort_values("cid").reset_index(drop=True), popular
 
 
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "pc_n", "a_n1w", "a_n4w", "c_n6w", "c_age",
-         "a_age", "a_trend", "a_price", "c_price", "c_days", "price_ratio",
+         "a_age", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
 # ---- training data: label weeks before HS ----
