@@ -20,6 +20,9 @@ N_PARTNERS = 5          # bought-together partners per history article
 N_POP_AGE = 30
 N_PC = 6                # same product_code variants per recent history article
 PC_DAYS = 56            # history articles whose variants are added
+N_TREND = 20            # trending candidates (last week vs the 4 before), 0 = off
+N_PT = 10               # popular items within each of the customer's top product types, 0 = off
+N_TOP_PT = 2            # how many of the customer's top product types
 tx = art = cust_age = cust_bucket = art_pc = None
 
 
@@ -96,9 +99,44 @@ def week_candidates(t0, customers):
     pa = pd.DataFrame({"cid": cset.to_numpy(), "b": cust_bucket.reindex(cset).fillna(7).astype("int8").to_numpy()})
     pa = pa.merge(ab, on="b").drop(columns="b")
 
-    c = (rep.merge(bt, on=["cid", "article_id"], how="outer").merge(pop, on=["cid", "article_id"], how="outer")
-            .merge(pa, on=["cid", "article_id"], how="outer").merge(pcv, on=["cid", "article_id"], how="outer"))
-    del rep, bt, pop, pa, pcv
+    parts = [bt, pop, pa, pcv]
+
+    # trending: last week vs the 4 weeks before
+    if N_TREND:
+        prev = past[(past["t_dat"] >= t0 - pd.Timedelta(days=35)) & (past["t_dat"] < t0 - pd.Timedelta(days=7))]
+        pv = prev["article_id"].value_counts() / 4.0
+        tr = pd.DataFrame({"n1": pop_counts})
+        tr["prev"] = pv.reindex(tr.index).fillna(0).to_numpy()
+        tr = tr[tr["n1"] >= 30]
+        tr["ratio"] = tr["n1"] / (tr["prev"] + 5.0)
+        trending = tr.sort_values("ratio", ascending=False).index[:N_TREND].to_numpy()
+        parts.append(pd.DataFrame({"cid": np.repeat(cset.to_numpy(), len(trending)),
+                                   "article_id": np.tile(trending, len(cset)),
+                                   "trend_rank": np.tile(np.arange(len(trending), dtype="float32"), len(cset))}))
+        del prev, pv, tr
+
+    # popular within the customer's top product types
+    if N_PT:
+        hp = pd.DataFrame({"cid": hist["cid"].to_numpy(),
+                           "pt": art["product_type_no"].reindex(hist["article_id"].to_numpy()).to_numpy()})
+        top_pt = (hp.groupby(["cid", "pt"]).size().rename("n").reset_index()
+                    .sort_values(["cid", "n"], ascending=[True, False]).groupby("cid").head(N_TOP_PT)[["cid", "pt"]])
+        ap = pd.DataFrame({"article_id": adec.index.to_numpy(), "d": adec.to_numpy()})
+        ap["pt"] = art["product_type_no"].reindex(ap["article_id"].to_numpy()).to_numpy()
+        ap = ap.sort_values(["pt", "d"], ascending=[True, False])
+        ap["pt_rank"] = ap.groupby("pt").cumcount().astype("float32")
+        ap = ap[ap["pt_rank"] < N_PT][["pt", "article_id", "pt_rank"]]
+        ptc = top_pt.merge(ap, on="pt").drop(columns="pt").groupby(["cid", "article_id"], as_index=False)["pt_rank"].min()
+        parts.append(ptc)
+        del hp, top_pt, ap
+
+    c = rep
+    for q in parts:
+        c = c.merge(q, on=["cid", "article_id"], how="outer")
+    del rep, bt, pop, pa, pcv, parts
+    for v in SOURCES.values():
+        if v not in c.columns:
+            c[v] = np.float32(np.nan)
 
     # article features
     a1 = pop_counts.rename("a_n1w").astype("float32")
@@ -137,7 +175,9 @@ def week_candidates(t0, customers):
     return c.sort_values("cid").reset_index(drop=True), popular
 
 
-FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "pc_n", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
+           "trend": "trend_rank", "pt": "pt_rank"}
+FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
@@ -156,6 +196,14 @@ def fit_predict(split):
         lab["y"] = np.int8(1)
         c = c.merge(lab, on=["cid", "article_id"], how="left")
         c["y"] = c["y"].fillna(0).astype("int8")
+        if w == 1:
+            pos = c[c["y"] == 1]
+            src = {k: v for k, v in SOURCES.items() if v in c.columns}
+            msg = "  ".join(f"{k} {pos[v].notna().sum() / len(lab):.4f}/{c[v].notna().sum() / c['cid'].nunique():.0f}"
+                            for k, v in src.items())
+            print(f"  sources (recall/cands per cust) wk1: all {len(pos) / len(lab):.4f}/{len(c) / c['cid'].nunique():.0f}  {msg}",
+                  flush=True)
+            del pos
         c = c[c.groupby("cid")["y"].transform("max") > 0]
         keep = (c["y"] == 1) | (np.random.default_rng(SEED + w).random(len(c)) < NEG_FRAC)
         c = c[keep]
