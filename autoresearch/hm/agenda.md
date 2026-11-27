@@ -11,3 +11,12 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - Popular within the customer's top-2 product types, and 40 instead of 20 trending, both hurt. Cutting popular to 30 hurt:
   pruning toward ~100 candidates loses recall the ranker uses; 195 candidates per customer stays.
 - Most efficient source per candidate is same-product_code variants (recall 0.044 from 16 candidates).
+
+## B2 item embeddings — merged, full 0.036875 (+0.00047 over B1)
+- svds (k=32) of the customer x item matrix over 84 days, entries exp(-days/30); its right singular vectors are the
+  eigenvectors of the item x item co-purchase matrix. Customer vector = exp(-rep_days/60)-weighted mean, L2-normalised.
+- Source: 20 nearest items among the top 3000 by decayed popularity (recall 0.012 from 18 new candidates), plus
+  emb_cos for every candidate. All three weeks rose (0.0363 / 0.0363 / 0.0380).
+- The 3-seed 20% screen called this -0.00014 vs B1. The screen trains on the sampled customers only, which penalises
+  extra candidates and features: use it to catch crashes and big losses, and promote plausible ideas to full runs.
+- k=64 with a 1000-item pool and feature-only both screened lower; not run in full.
