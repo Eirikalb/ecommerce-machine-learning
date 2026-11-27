@@ -1,0 +1,92 @@
+# autoresearch: H&M customer churn and short-term value
+
+A Karpathy-style autoresearch brief (see [`../NOTES.md`](../NOTES.md) and [`../hm_program.md`](../hm_program.md)).
+The H&M log stands in for a multi-brand fashion retailer: predicted churn and short-term value feed retention
+targeting and value-based ad bidding.
+
+**The task.** At a cutoff T, take every customer with at least one purchase in the 180 days before T. Predict
+(1) **churn**: no purchase in the 56 days from T, and (2) **value**: spend in those 56 days. The data has purchases
+only: no returns, sessions or email engagement.
+
+## Files
+
+| File | Who edits it | What it holds |
+|---|---|---|
+| `churn_prepare.py` | nobody (fixed) | Windows, population, targets, the leak-proof `Ctx`, metrics, the recency and RFM baselines, the watchdog, logging, `selftest` |
+| `churn_train.py` | **the agent** | `fit_predict(ctx)`: features and models |
+| `program.md` | the human | This brief |
+| `agenda.md` | the agent | What each bet taught |
+
+## Windows
+
+Cutoffs every 56 days. 2019-05-07, 2019-07-02 and 2019-08-27 are training-only. The six test windows:
+
+| T | Phase |
+|---|---|
+| 2019-10-22 | pre-COVID |
+| 2019-12-17 | pre-COVID (outcome spans Christmas and the January sale) |
+| 2020-02-11 | COVID onset (outcome spans the March lockdowns) |
+| 2020-04-07 | COVID lockdown |
+| 2020-06-02 | COVID reopening |
+| 2020-07-28 | COVID summer (last T with 56 days of outcome) |
+
+A window's model trains only on cutoffs t with t + 56 ≤ T (`ctx.train_cutoffs`; `ctx.labels(t, ids)` refuses any
+other t), and `ctx.tx` holds only transactions before T. `screen` = a fixed 10% customer sample (hash of cid),
+windows 2019-12-17 and 2020-06-02, about 20 s. `full` = all customers, six windows.
+
+## Metrics
+
+- **score** = mean over windows of churn **average precision** (PR-AUC). Higher is better. Churn base rates are
+  0.55–0.65, so AP is far from 0; compare against the baselines, not against 0.
+- `roc_auc`, `top_decile_lift` (churn rate in the top 10% by p_churn ÷ base rate), `value_spearman` (predicted vs
+  actual 56-day spend, all customers incl. zeros).
+- `worth_saving`: the valuable segment is the top 20% by trailing-180-day spend. Lost value = churn × trailing spend ×
+  56/180. worth_saving = share of the segment's lost value held by its top 10% by the targeting score
+  (`target`, default p_churn). Random = 0.10.
+- Every run also scores the two fixed baselines on the same windows: **recency** (days since last purchase) and
+  **RFM** (logistic regression on log R, F, M). `d_recency` prints the per-window gain over recency.
+- `--ci` adds a 200-draw Poisson bootstrap per window: 95% intervals of AP for model, recency, RFM and the paired
+  differences, written to `results_ci.tsv`.
+
+## Rules for `churn_train.py`
+
+**You CAN** change anything in `churn_train.py`: features, extra training cutoffs (any t with t + 56 ≤ T and
+t ≥ 180), sampling, models, objectives, ensembles.
+
+**You CANNOT:**
+- Edit `churn_prepare.py`, read the parquet files yourself, or reach data from T on.
+  `grep -nE "_load|_outcome|\.base|read_parquet|read_csv|_STATE|np\.load" churn_train.py` must print nothing.
+- Use more than `ctx.num_threads` (3) threads, or more than `MEM_HARD_GB` = 3.5 GB (the watchdog kills the run).
+  Two other loops share this 16 GB Mac.
+- Install packages or use the network.
+- Pass anything but `ctx.seed` as the seed of models and samplers (seed noise is measured through it).
+
+## Keep rule
+
+- Each bet runs on its own branch `bet/<name>` from the current best, for about 2 hours.
+- Screen first (`python churn_prepare.py screen --bet C1 --desc "..." --status discard|keep`). Screens catch crashes
+  and large losses only; promote plausible ideas to full runs.
+- **Merge into the loop branch only if the full score beats the current best by more than 2 × the measured seed sd
+  of a full run** (measured below), and the change does not lose AP in more than 2 of 6 windows.
+- Status in `results.tsv`: `keep`, `discard`, `crash`, `base` (baselines and noise runs).
+- After each bet, write what it taught in `agenda.md`.
+
+## Running
+
+Every run in the foreground under `timeout`:
+
+```
+timeout 590 ../../.venv/bin/python churn_prepare.py full --bet C2 --desc "..." --status keep > run.log 2>&1
+tail -n 14 run.log
+```
+
+## Log
+
+`results.tsv` (untracked; the main session syncs it to the Autoresearch Lab dashboard, so the name and column order
+are fixed):
+
+```
+commit	score	roc_auc	top_decile_lift	value_spearman	peak_rss_gb	wall_s	status	description	mode	bet
+```
+
+`results_windows.tsv` holds the per-window metrics of every run, including `worth_saving`, `ap_recency`, `ap_rfm`.
