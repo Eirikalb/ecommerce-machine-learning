@@ -1,0 +1,29 @@
+# Churn agenda: notes per bet
+
+Score = mean churn AP over the 6 test windows (`churn_prepare.py full`). Merge bar: +0.0005 over the best full score
+and no loss in more than 2 of 6 windows (full-run seed sd 0.00019).
+
+| | full AP | ROC-AUC | lift | value ρ | worth_saving |
+|---|---|---|---|---|---|
+| recency rule | 0.7251 | 0.656 | 1.316 | 0.273 | 0.159 |
+| RFM logistic | 0.7701 | 0.736 | 1.343 | 0.421 | 0.164 |
+| starting GBDT, basic RFM (61e1364) | 0.8103 | 0.755 | 1.505 | 0.451 | 0.174 |
+
+## C1. Probabilistic baselines (branch bet/C1): merged, full 0.817710 (+0.0072, 6/6 windows)
+
+- BG/NBD (4 parameters, maximum likelihood with scipy on 150k customers seen before T, weeks, a transaction = a
+  purchase day) gives P(churn) in closed form: 1 − P(alive) + P(alive) × P(no purchase in 8 weeks | alive).
+  **Alone, unsupervised: AP 0.8034**, better than RFM logistic (0.7701) by 0.033 and recency by 0.078, and its ROC-AUC
+  (0.760) and worth_saving (0.178) beat the starting GBDT's (0.755, 0.174). It needs no labels and takes 1–2 s.
+- P(alive) alone is weak (screen AP 0.65 vs 0.79 for P(churn)): what matters is the purchase rate, not only whether
+  the customer is still "alive".
+- Fitting on the whole customer base (incl. long-dormant customers) matters: fitted only on customers seen in the
+  last 365 days, screen AP fell 0.7915 → 0.7797. The model assumes the cohort includes the dead.
+- Calibration: mean P(churn) 0.54 vs actual 0.60 at 2019-12-17 (it under-predicts the post-Christmas lull), 0.560
+  vs 0.557 at 2020-06-02. The model has no seasonality; the GBDT on top learns it from the training cutoffs.
+- **As GBDT features** (bg_p_churn, bg_p_alive, bg_e_purch, Gamma-Gamma mean spend, bg_value): full AP 0.8177
+  (+0.0072 over the starting GBDT), ROC-AUC 0.767, value Spearman 0.451 → 0.472, worth_saving 0.174 → 0.182. Every
+  window improved, the most at 2020-06-02 (+0.011) and 2020-07-28 (+0.009).
+- Lesson: a 4-parameter model of "rate + dropout" summarises the history better than the 10 raw RFM features do;
+  the tree model gains from a well-shaped prior on the individual purchase rate (shrinkage for customers with few
+  purchases), which raw counts cannot express.
