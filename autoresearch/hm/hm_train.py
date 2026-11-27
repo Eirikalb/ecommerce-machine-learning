@@ -85,8 +85,11 @@ def week_candidates(t0, customers):
     del s4, rh
 
     # popular last week within the customer's age bucket
-    lwb = lw[["article_id"]].assign(b=lw["cid"].map(cust_bucket).to_numpy())
-    ab = lwb.groupby(["b", "article_id"]).size().rename("n").reset_index().sort_values(["b", "n"], ascending=[True, False])
+    p4 = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)]
+    lwb = pd.DataFrame({"article_id": p4["article_id"].to_numpy(), "b": p4["cid"].map(cust_bucket).to_numpy(),
+                        "n": 1.0 / ((t0 - p4["t_dat"]).dt.days.to_numpy() + 1.0)})
+    del p4
+    ab = lwb.groupby(["b", "article_id"])["n"].sum().reset_index().sort_values(["b", "n"], ascending=[True, False])
     ab["pop_age_rank"] = ab.groupby("b").cumcount().astype("float32")
     ab = ab[ab["pop_age_rank"] < N_POP_AGE][["b", "article_id", "pop_age_rank"]]
     pa = pd.DataFrame({"cid": cset.to_numpy(), "b": cust_bucket.reindex(cset).fillna(7).astype("int8").to_numpy()})
