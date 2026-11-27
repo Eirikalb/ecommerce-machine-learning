@@ -54,8 +54,7 @@ g = done.groupby("article_id")
 SIB = pd.DataFrame({"psib_n": g.size(), "psib_u28_mean": g["sib_u28"].mean(), "psib_u28_max": g["sib_u28"].max(),
                     "psib_u28_last": done.sort_values("sib_fd").groupby("article_id")["sib_u28"].last()})
 SIB["psib_any"] = mm.groupby("article_id").size()
-done56 = mm[mm["sib_fd"] + 56 <= mm["cut"]]
-SIB["psib_stockout"] = done56.groupby("article_id")["sib_so"].mean()
+
 SIB = SIB.reindex(ids)
 SIB[["psib_n", "psib_any"]] = SIB[["psib_n", "psib_any"]].fillna(0)
 del mm, done, me, sib
