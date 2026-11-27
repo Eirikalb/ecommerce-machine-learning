@@ -128,11 +128,78 @@ def bg_features(tx, t, ids, rng):
                                         for v in cols.values()])
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# C2: rich RFM. Windowed and time-decayed purchase days and spend, inter-purchase-time statistics, "overdue" ratios.
+
+HIST = 365
+USE_RICH = True
+
+
+def rich_rfm(tx, t, ids):
+    allw = tx.between(0, t)
+    n = int(max(ids.max(), allw.cid.max())) + 1
+    first_all = np.full(n, 10_000, np.int32)
+    np.minimum.at(first_all, allw.cid, allw.day.astype(np.int32))
+    del allw
+    w = tx.between(max(0, t - HIST), t)
+    cid = w.cid
+    age = (t - w.day.astype(np.int32)).astype(np.float32)          # days before t, >= 1
+    pr = w.price.astype(np.float32) * 100
+    kc, kd = purchase_days(w)
+    kage = (t - kd).astype(np.float32)
+    out = {}
+    for wk in (1, 2, 4, 8, 26):
+        m = kage <= 7 * wk
+        out[f"days_{wk}w"] = np.bincount(kc[m], minlength=n)
+        m2 = age <= 7 * wk
+        out[f"spend_{wk}w"] = np.bincount(cid[m2], weights=pr[m2], minlength=n)
+    for hl in (7, 28, 90):
+        out[f"ddays_hl{hl}"] = np.bincount(kc, weights=0.5 ** (kage / hl), minlength=n)
+        out[f"dspend_hl{hl}"] = np.bincount(cid, weights=pr * 0.5 ** (age / hl), minlength=n)
+    nd = np.bincount(kc, minlength=n).astype(np.float64)
+    last = np.full(n, -10_000, np.int32)
+    np.maximum.at(last, kc, kd)
+    o = np.argsort(kc, kind="stable")                               # (cid, day) order
+    kc, kd = kc[o], kd[o]
+    same = kc[1:] == kc[:-1]
+    gap = (kd[1:] - kd[:-1]).astype(np.float64)[same]
+    gc = kc[1:][same]
+    ng = np.bincount(gc, minlength=n).astype(np.float64)
+    sg = np.bincount(gc, weights=gap, minlength=n)
+    sg2 = np.bincount(gc, weights=gap ** 2, minlength=n)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        mean_gap = np.where(ng > 0, sg / np.maximum(ng, 1), np.nan)
+        std_gap = np.where(ng > 1, np.sqrt(np.maximum(sg2 / np.maximum(ng, 1) - mean_gap ** 2, 0)), np.nan)
+        lastgap = np.full(n, np.nan)
+        if len(gc):
+            ends = np.r_[np.nonzero(np.diff(gc))[0], len(gc) - 1]
+            lastgap[gc[ends]] = gap[ends]
+        rec = (t - last).astype(np.float64)
+        tenure = (t - first_all).astype(np.float64)
+        rate = nd / np.maximum(np.minimum(tenure, HIST), 1)
+        items = np.bincount(cid, minlength=n).astype(np.float64)
+        spend = np.bincount(cid, weights=pr, minlength=n).astype(np.float64)
+        out.update({
+            "n_days_365": nd, "items_365": items, "spend_365": spend,
+            "items_per_day": items / np.maximum(nd, 1), "spend_per_day": spend / np.maximum(nd, 1),
+            "mean_gap": mean_gap, "std_gap": std_gap, "cv_gap": std_gap / mean_gap, "last_gap": lastgap,
+            "rate_365": rate, "overdue": rec / mean_gap, "overdue_last": rec / lastgap, "overdue_rate": rec * rate,
+            "overdue_z": (rec - mean_gap) / std_gap,
+        })
+    names = list(out)
+    X = np.column_stack([np.asarray(out[k])[ids].astype(np.float32) for k in names])
+    X[~np.isfinite(X)] = np.nan
+    return names, X
+
+
 def build(tx, t, ids, rng):
     names, X = feats(tx, t, ids)
     if USE_BG:
         n2, X2 = bg_features(tx, t, ids, rng)
         names, X = names + n2, np.hstack([X, X2])
+    if USE_RICH:
+        n3, X3 = rich_rfm(tx, t, ids)
+        names, X = names + n3, np.hstack([X, X3])
     return names, X
 
 
