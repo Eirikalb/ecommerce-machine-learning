@@ -142,8 +142,8 @@ del Xt
 
 # ---- E10: CLIP ViT-B-32 image (and text) embeddings, all pre-launch information --------------------------------
 # config: which image features go into the W>=1 models (E) and the W=0 model (E0). Empty = the c6493d5 model.
-E10 = dict(pca=0, score=False, knn=0, trend=False, ctxt=True)
-E10_W0 = dict(pca=0, score=False, knn=0, trend=False, ctxt=True, text=True)
+E10 = dict(pca=0, score=False, knn=0, trend=False, ctxt=False)
+E10_W0 = dict(pca=0, score=False, knn=0, trend=False, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}

@@ -55,3 +55,24 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 Best full score **0.594853** (c6493d5), vs 0.592320 at the start of the agenda, with less code. None of the 6 bets
 cleared +0.004. Updated rolling numbers (seed 0, 7 windows): winners caught W=1/2/3 0.24/0.29/0.31 vs naive
 0.17/0.22/0.24; units captured 0.55/0.60/0.63 vs naive 0.49/0.54/0.56.
+
+## E10. Product images (branch claude/images-nov27-a4fde0, results_img.tsv)
+First genuinely new information source: the Kaggle product photos (one per article), embedded once with OpenCLIP
+ViT-B-32 / laion2b (`clip_embed.py`; padded to a white square so the whole garment is kept; ~/.cache/hm/clip_vitb32.parquet
+and clip_text_vitb32.parquet). All image features are pre-launch information. Pools for analogs and trends are
+point-in-time: train articles of the same department whose 7-week outcome finished before the query's cutoff (own
+launch day for train, test start for test), other colours of the same product_code excluded by default (the sibling
+features already cover them). Base 91b2714 = c6493d5 model re-run, 0.594853, W=0 winners caught 0.158.
+Plan:
+- E10a pre-launch value: PCA 8/16/32 dims and a supervised OOF image ridge score (like text_score) in the W=0 model,
+  against the attributes-only W=0 (0.158) and the attributes + TF-IDF text W=0.
+- E10b visual analogs: the k nearest finished same-department launches in image space: mean / q90 / similarity-weighted
+  outcome relative to the point-in-time pool mean, mean similarity (novelty), pool size.
+- E10c visual trend: similarity to the centroid of the department's recent winners (top 10% of launches that finished in
+  the last 91 days) minus similarity to its recent losers (bottom 50%), weekly point-in-time cutoffs.
+- E10d best of a-c in the W=1-3 model; CLIP text, and image + text.
+Results:
+- E10d0 control, TF-IDF text_score added to the W=0 model: W=0 winners caught 0.158 -> 0.194, units 0.436 -> 0.477.
+  The "pre-launch 0.16" in REPORT.md never had text; the fair pre-launch reference is 0.194.
+- E10d1 CLIP text ridge score in W>=1 and W=0: 0.5951 (+0.0003, falls 3/7); W=0 0.192 (vs 0.194). Not kept: like E2,
+  the TF-IDF ridge already holds the text signal.
