@@ -16,6 +16,7 @@ from export_runs import METRIC, num  # noqa: E402
 REPO = "/Users/eirikalb/git/ecommerce-machine-learning"
 WT = f"{REPO}/.claude/worktrees"
 SOURCES = [  # (loop, results file, store collection)
+    ("images", f"{WT}/images-nov27-a4fde0/autoresearch/early/results_img.tsv", "data/lab/images"),
     ("churn", f"{WT}/churn-nov27-f4a396/autoresearch/churn/results.tsv", "data/lab/churn"),
     ("early_v2", f"{WT}/early-nov26-a211d2/autoresearch/early/results_v2.tsv", "data/lab/early_v2"),
     ("hm_v2", f"{WT}/hm-nov26-34a122/autoresearch/hm/results_v2.tsv", "data/lab/hm_v2"),

@@ -105,6 +105,22 @@
     <div class="lab-tablewrap"><table class="lab-table" id="early_v2-recent" data-source="early_v2_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="early_v2"></tbody></table></div>
   </section>
 
+  <section class="lab-loop" id="images" data-loop="images">
+    <h2>Spotting winners early with product images (7 rolling windows)</h2>
+    <p class="lab-sub">Can a product photo help tell, within its department, which new articles will be the top 10% in weeks 2 to 8? CLIP image embeddings are tested before launch, as visual analogs of past launches, and as similarity to recent winners. Same 7-window score as the research agenda above (higher is better); its baseline is about 0.592.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="images-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="images" data-source="images_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="images">—</span></div>
+      <div class="lab-tile" id="images-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="images" data-source="images_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="images">—</span></div>
+      <div class="lab-tile" id="images-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="images">—</span></div>
+    </div>
+    <figure class="lab-chart" id="images-chart" data-draw="chart" data-loop="images" data-source="images_runs images_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="images-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="images-kept" data-source="images_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="images"></tbody></table></div>
+    <h3 id="images-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="images-recent" data-source="images_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="images"></tbody></table></div>
+  </section>
+
   <section class="lab-loop" id="early_dept" data-loop="early_dept">
     <h2>Spotting winners early, within each department (third phase, one window, stopped)</h2>
     <p class="lab-sub">After 1, 2 and 3 days of sales, predict which new articles become the top 10% <em>of their own department</em> in weeks 2 to 8. This is the buyer's question: which of the new dresses will win, not whether dresses outsell socks. The score is the share of future units captured by the predicted top 10% in each department (departments with at least 30 test articles), averaged over 1, 2 and 3 days (higher is better).</p>
@@ -155,7 +171,7 @@
 </div>
 
 <script>
-  const LOOPS = { churn: { digits: 4 }, hm_v2: { digits: 4 }, hm: { digits: 4 }, early_v2: { digits: 4 }, early_dept: { digits: 4 }, early_wg: { digits: 4 }, early: { digits: 4 } };
+  const LOOPS = { churn: { digits: 4 }, images: { digits: 4 }, hm_v2: { digits: 4 }, hm: { digits: 4 }, early_v2: { digits: 4 }, early_dept: { digits: 4 }, early_wg: { digits: 4 }, early: { digits: 4 } };
   const byRun = (rows) => rows.slice().sort((a, b) => Number(a.run) - Number(b.run));
 
   for (const loop of Object.keys(LOOPS)) {
@@ -212,7 +228,8 @@
     if (h) { add(hl === 'hm_v2' ? 'H&M 3-week MAP@12 is at ' : 'H&M MAP@12 is at '); num(hl, 'best', fmt(hl, h.best)); add(` after ${h.runs} runs, up from `); num(hl, 'first', fmt(hl, h.first)); add(' on the first run. '); }
     if (e) { add('The early-winner score is at '); num('early', 'best', fmt('early', e.best)); add(` after ${e.runs} runs, up from `); num('early', 'first', fmt('early', e.first)); add('.'); }
     if (g) { add('The within-group early-winner score is at '); num('early_wg', 'best', fmt('early_wg', g.best)); add(` after ${g.runs} runs, up from `); num('early_wg', 'first', fmt('early_wg', g.first)); add('.'); }
-    const ch = summary('churn');
+    const ch = summary('churn'), im = summary('images');
+    if (im) { add('With images the early-winner score is at '); num('images', 'best', fmt('images', im.best)); add(` after ${im.runs} runs. `); }
     if (ch) { add('The churn score is at '); num('churn', 'best', fmt('churn', ch.best)); add(` after ${ch.runs} runs. `); }
     if (d) { add('The within-department early-winner score is at '); num(dl, 'best', fmt(dl, d.best)); add(` after ${d.runs} runs, up from `); num(dl, 'first', fmt(dl, d.first)); add('.'); }
   });
