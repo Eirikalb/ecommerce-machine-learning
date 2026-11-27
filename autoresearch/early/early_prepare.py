@@ -48,8 +48,8 @@ CENSOR_DAYS = 56      # launches in the first 56 days of data may predate the da
 WINDOWS = (1, 2, 3)   # days of sales signal that are scored
 TOP = 0.10            # winners = top 10%
 TIME_BUDGET = 300     # seconds of wall clock for one whole early_train.py run
-MEM_HARD_GB = 3.5     # another loop shares this 16 GB Mac; the watchdog kills the run above this peak RSS
-NUM_THREADS = 4       # LightGBM (and anything else multi-threaded) must use at most 4 threads
+MEM_HARD_GB = 3.0     # another loop shares this 16 GB Mac; the watchdog kills the run above this peak RSS
+NUM_THREADS = 3       # LightGBM (and anything else multi-threaded) must use at most 3 threads
 SEED = int(os.environ.get("EARLY_SEED", "0"))
 
 # Winners are the top 10% *within each department* (a buyer's question: which of the new dresses will win, not
