@@ -117,6 +117,12 @@ def week_candidates(t0, customers):
     cn = hist.groupby("cid").size().rename("c_n6w").astype("float32")
     c = c.join(cn, on="cid").join(cust_age.rename("c_age"), on="cid")
     c["c_n6w"] = c["c_n6w"].fillna(0)
+    for col, nm in (("product_type_no", "c_pt_share"), ("department_no", "c_dep_share")):
+        hc = pd.DataFrame({"cid": hist["cid"].to_numpy(), col: art[col].reindex(hist["article_id"].to_numpy()).to_numpy()})
+        sh = hc.groupby(["cid", col]).size() / hc.groupby("cid").size().reindex(hc.groupby(["cid", col]).size().index.get_level_values(0)).to_numpy()
+        key = pd.MultiIndex.from_arrays([c["cid"].to_numpy(), c[col].to_numpy()], names=["cid", col])
+        c[nm] = sh.reindex(key).fillna(0).astype("float32").to_numpy()
+        del hc, sh, key
     cg = hist.groupby("cid").agg(c_price=("price", "mean"), c_last=("t_dat", "max"))
     c["c_price"] = c["cid"].map(cg["c_price"]).astype("float32")
     c["c_days"] = (t0 - c["cid"].map(cg["c_last"])).dt.days.astype("float32")
@@ -129,7 +135,7 @@ def week_candidates(t0, customers):
     return c.sort_values("cid").reset_index(drop=True), popular
 
 
-FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "pc_n", "a_n1w", "a_n4w", "c_n6w", "c_age",
+FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "pc_n", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
