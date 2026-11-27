@@ -2,6 +2,8 @@
 import warnings
 
 import lightgbm as lgb
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import Ridge
 import numpy as np
 import pandas as pd
 
@@ -122,9 +124,25 @@ dep_tr = art_attr["department_no"].loc[tr.index]
 st = tr["y"].groupby(dep_tr.values).agg(["sum", "count"])
 dep_mean = (st["sum"] + 20 * tr["y"].mean()) / (st["count"] + 20)
 off_tr = np.log(dep_tr.map(dep_mean).values)
+# text score: TF-IDF of product name + description -> ridge on log1p(target) minus the department mean.
+# Out-of-fold (5 folds) for train articles, fit on all train for test. Pre-launch information only.
+docs = (split.articles.loc[ids, "prod_name"].fillna("") + " " + split.articles.loc[ids, "detail_desc"].fillna("")).str.lower()
+Xt = TfidfVectorizer(min_df=5, max_features=20000, ngram_range=(1, 2), sublinear_tf=True).fit_transform(docs.values)
+pos_tr = np.arange(len(tr)); pos_te = np.arange(len(tr), len(ids))
+ly_tr = np.log1p(tr["y"].values)
+dm = pd.Series(ly_tr).groupby(art_attr["department_no"].loc[tr.index].values).mean()
+resid = ly_tr - art_attr["department_no"].loc[tr.index].map(dm).values
+txt = np.zeros(len(ids))
+fold_t = np.random.RandomState(SEED).randint(0, 5, len(tr))
+for fo in range(5):
+    r = Ridge(alpha=3.0).fit(Xt[pos_tr[fold_t != fo]], resid[fold_t != fo])
+    txt[pos_tr[fold_t == fo]] = r.predict(Xt[pos_tr[fold_t == fo]])
+txt[pos_te] = Ridge(alpha=3.0).fit(Xt[pos_tr], resid).predict(Xt[pos_te])
+TXT = pd.DataFrame({"text_score": txt}, index=ids)
+del Xt
 preds = {}
 for W in WINDOWS:
-    F = build_features(W).join(SIB).join(SEAS)
+    F = build_features(W).join(SIB).join(SEAS).join(TXT)
     p = 0
     for b in range(3):   # small bag: average log-predictions of 3 subsampled models
         mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
