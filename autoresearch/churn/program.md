@@ -61,13 +61,25 @@ t ≥ 180), sampling, models, objectives, ensembles.
 - Install packages or use the network.
 - Pass anything but `ctx.seed` as the seed of models and samplers (seed noise is measured through it).
 
+## Baselines (full, 6 windows)
+
+| | AP | ROC-AUC | top-decile lift | value Spearman | worth_saving |
+|---|---|---|---|---|---|
+| recency | 0.7251 | 0.656 | 1.316 | 0.273 | 0.159 |
+| RFM logistic | 0.7701 | 0.736 | 1.343 | 0.421 | 0.164 |
+| starting GBDT (61e1364) | 0.8103 | 0.755 | 1.505 | 0.451 | 0.174 |
+
 ## Keep rule
 
 - Each bet runs on its own branch `bet/<name>` from the current best, for about 2 hours.
 - Screen first (`python churn_prepare.py screen --bet C1 --desc "..." --status discard|keep`). Screens catch crashes
   and large losses only; promote plausible ideas to full runs.
-- **Merge into the loop branch only if the full score beats the current best by more than 2 × the measured seed sd
-  of a full run** (measured below), and the change does not lose AP in more than 2 of 6 windows.
+- **Merge into the loop branch only if the full score beats the current best by more than 0.0005**, and the change
+  does not lose AP in more than 2 of 6 windows. Measured seed noise of a full run (starting GBDT, 61e1364, seeds
+  0–2): 0.810288, 0.810544, 0.810660, sd 0.00019; the sd of a difference of two runs is about 0.00027, so 0.0005 is
+  about 2 sd. Screen seed sd is 0.0004 on 2 windows.
+- Bootstrap intervals (`--ci`) of a single window's AP are about ±0.0015; paired differences between two models on
+  the same customers are tighter, about ±0.001.
 - Status in `results.tsv`: `keep`, `discard`, `crash`, `base` (baselines and noise runs).
 - After each bet, write what it taught in `agenda.md`.
 
