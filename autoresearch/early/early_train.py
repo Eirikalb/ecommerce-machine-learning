@@ -178,8 +178,10 @@ if any(use.values()):
         Et, ht = _emb(os.path.join(_c, "clip_text_vitb32.parquet"))
         _ridge_score(Et, ht, "ctxt_score")
         del Et
-    Ei, hi = _emb(os.path.join(_c, "clip_vitb32.parquet"))
-    IMGF["has_img"] = hi.astype("float32")
+    img_on = use["pca"] or use["score"] or use["knn"] or use["trend"]
+    Ei, hi = _emb(os.path.join(_c, "clip_vitb32.parquet")) if img_on else (None, None)
+    if img_on:
+        IMGF["has_img"] = hi.astype("float32")
     if use["score"]:
         _ridge_score(Ei, hi, "img_score")
     if use["pca"]:
