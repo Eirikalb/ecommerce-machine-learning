@@ -99,7 +99,7 @@ def _gg_nll(p, x, m):
 
 def bg_features(tx, t, ids, rng):
     """P(churn), P(alive), E[purchase days in 56d], Gamma-Gamma mean spend and their product, at cutoff t."""
-    seen = np.unique(tx.between(max(0, t - 365), t).cid)
+    seen = np.unique(tx.between(0, t).cid)
     fit_ids = np.sort(rng.choice(seen, min(BG_FIT_N, len(seen)), replace=False))
     x, txr, T_, m = _bg_summary(tx, t, fit_ids)
     r, alpha, a, b = np.exp(minimize(_bg_nll, np.log([0.5, 5.0, 0.5, 2.0]), args=(x, txr, T_), method="L-BFGS-B",
