@@ -13,7 +13,8 @@ from hm_prepare import K, NUM_THREADS, SEED, run
 N_TRAIN_WEEKS = 4
 HIST_DAYS = 730         # repurchase window
 PAIR_DAYS = 56          # bought-together window
-N_POP = 30              # popular candidates per customer
+CF_TAU = 14.0           # ItemCF decay (days) of the co-purchase weight
+N_POP = 60              # popular candidates per customer
 NEG_FRAC = 0.2          # share of negatives kept in training
 N_PARTNERS = 5          # bought-together partners per history article
 
@@ -52,19 +53,22 @@ def week_candidates(t0, customers):
     rep = rep.drop(columns="last")
     rep["rep_n"] = rep["rep_n"].astype("float32")
 
-    # bought-together partners
-    r = past[past["t_dat"] >= t0 - pd.Timedelta(days=PAIR_DAYS)][["cid", "article_id"]].drop_duplicates()
+    # ItemCF: time-decayed co-purchase similarity, customer score = sum sim(i, j) * recency(i)
+    r = past[past["t_dat"] >= t0 - pd.Timedelta(days=PAIR_DAYS)].groupby(["cid", "article_id"])["t_dat"].max().reset_index()
     sizes = r.groupby("cid")["article_id"].transform("size")
     r = r[(sizes > 1) & (sizes <= 30)]
-    pairs = r.merge(r, on="cid", suffixes=("", "_o"))
+    r["d"] = (t0 - r["t_dat"]).dt.days.astype("int16")
+    pairs = r[["cid", "article_id", "d"]].merge(r[["cid", "article_id", "d"]], on="cid", suffixes=("", "_o"))
     pairs = pairs[pairs["article_id"] != pairs["article_id_o"]]
-    pc = pairs.groupby(["article_id", "article_id_o"]).size().rename("pair_n").reset_index()
+    pairs["w"] = np.exp(-np.minimum(pairs["d"].to_numpy(), pairs["d_o"].to_numpy()) / CF_TAU).astype("float32")
+    pc = pairs.groupby(["article_id", "article_id_o"]).agg(pair_n=("w", "size"), pair_w=("w", "sum")).reset_index()
     del pairs, r
-    pc = pc[pc["pair_n"] >= 3].sort_values(["article_id", "pair_n"], ascending=[True, False])
+    pc = pc[pc["pair_n"] >= 3].sort_values(["article_id", "pair_w"], ascending=[True, False])
     pc = pc.groupby("article_id").head(N_PARTNERS)
-    bt = rep[["cid", "article_id"]].merge(pc, on="article_id")
+    bt = rep[["cid", "article_id", "rep_days"]].merge(pc, on="article_id")
+    bt["cf"] = (bt["pair_w"] * np.exp(-bt["rep_days"] / 60.0)).astype("float32")
     bt = (bt.drop(columns="article_id").rename(columns={"article_id_o": "article_id"})
-            .groupby(["cid", "article_id"], as_index=False)["pair_n"].max())
+            .groupby(["cid", "article_id"], as_index=False).agg(pair_n=("pair_n", "max"), cf=("cf", "sum")))
     bt["pair_n"] = bt["pair_n"].astype("float32")
 
     # popular last week
@@ -177,7 +181,7 @@ def week_candidates(t0, customers):
 
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
            "trend": "trend_rank", "pt": "pt_rank"}
-FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
