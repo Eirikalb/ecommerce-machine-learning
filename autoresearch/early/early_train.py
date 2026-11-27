@@ -3,7 +3,7 @@ import warnings
 
 import lightgbm as lgb
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import Ridge
+from sklearn.linear_model import LogisticRegression, Ridge
 import numpy as np
 import pandas as pd
 
@@ -138,7 +138,15 @@ for fo in range(5):
     r = Ridge(alpha=3.0).fit(Xt[pos_tr[fold_t != fo]], resid[fold_t != fo])
     txt[pos_tr[fold_t == fo]] = r.predict(Xt[pos_tr[fold_t == fo]])
 txt[pos_te] = Ridge(alpha=3.0).fit(Xt[pos_tr], resid).predict(Xt[pos_te])
-TXT = pd.DataFrame({"text_score": txt}, index=ids)
+# text winner classifier: P(top 10% of its department) from the description, OOF like the ridge
+dep_tr_v = art_attr["department_no"].loc[tr.index].values
+win = (pd.Series(tr["y"].values).groupby(dep_tr_v).rank(pct=True, ascending=False) <= 0.10).astype(int).values
+txw = np.zeros(len(ids))
+for fo in range(5):
+    c = LogisticRegression(C=1.0, max_iter=300).fit(Xt[pos_tr[fold_t != fo]], win[fold_t != fo])
+    txw[pos_tr[fold_t == fo]] = c.decision_function(Xt[pos_tr[fold_t == fo]])
+txw[pos_te] = LogisticRegression(C=1.0, max_iter=300).fit(Xt[pos_tr], win).decision_function(Xt[pos_te])
+TXT = pd.DataFrame({"text_score": txt, "text_win": txw}, index=ids)
 del Xt
 preds = {}
 for W in WINDOWS:
