@@ -35,3 +35,10 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - Lesson: the data barely shows stock-outs (0.8% of train articles look sold out under our proxy), and the test
   target is censored the same way, so un-censoring train labels doesn't help a censored score. Real stock data is
   needed.
+
+## E5. Within-department ranking (branch bet/E5): not merged
+- LambdaRank grouped by department x 91-day launch bucket, graded labels (top 10% / 25% / 50%): alone 0.5731
+  (-0.019); rank-average blend 0.3 ranker + 0.7 Tweedie regression: 0.5847 (-0.008).
+- Lesson: the metric is units-weighted (missing a 3,000-unit winner costs far more than a 400-unit one), so the
+  magnitude a regression on raw units keeps matters more than getting the order exactly right. A ranking loss over
+  graded bins throws that magnitude away.
