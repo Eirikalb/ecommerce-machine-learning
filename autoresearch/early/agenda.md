@@ -17,3 +17,11 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - Lesson: the supervised text ridge (already in a92fe56) captures most of the text signal; the raw embedding adds
   noise-level gains that are not stable across windows. Analog/kNN target features hurt again: early training rows
   have few finished analogs, so the feature means something different in train and test.
+
+## E3. Trendsetter customers (branch bet/E3): not merged
+- A point-in-time customer hit rate (the share of their first-3-day purchases that became department winners, using
+  only finished outcomes). Trendsetter count, share and mean shrunk rate among an article's early buyers: 0.5892
+  (-0.003). Scored per customer x department: 0.5865 (-0.006).
+- Lesson: customer-level signals have now failed 4 ways (buyer quality, taste, trendsetters, per-department taste).
+  With a median of 1-3 early buyers per article, a buyer profile is mostly noise; customer purchases are not
+  repeatable enough to show taste.
