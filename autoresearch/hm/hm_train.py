@@ -5,6 +5,8 @@ Starting point: the notebook baseline's candidates (repurchase, bought-together,
 import gc
 
 import lightgbm as lgb
+import scipy.sparse as sp
+from scipy.sparse.linalg import svds
 import numpy as np
 import pandas as pd
 
@@ -13,6 +15,10 @@ from hm_prepare import K, NUM_THREADS, SEED, run
 N_TRAIN_WEEKS = 4
 HIST_DAYS = 730         # repurchase window
 PAIR_DAYS = 56          # bought-together window
+EMB_DAYS = 84           # window for the customer x item matrix
+EMB_K = 32              # SVD rank
+N_EMB = 20              # nearest-item candidates per customer, 0 = feature only
+EMB_POOL = 3000         # items eligible as embedding candidates (top by decayed popularity)
 CF_TAU = 14.0           # ItemCF decay (days) of the co-purchase weight
 N_POP = 60              # popular candidates per customer
 NEG_FRAC = 0.2          # share of negatives kept in training
@@ -39,6 +45,22 @@ def setup(split):
     art_pc = split.articles.set_index("article_id")["product_code"].astype("int32")
 
 
+def item_embeddings(past, t0):
+    """Truncated SVD of the decayed customer x item matrix over EMB_DAYS. Its right singular vectors are the
+    eigenvectors of the item x item co-purchase matrix X^T X. Returns (item index, L2-normalised item vectors)."""
+    win = past[past["t_dat"] >= t0 - pd.Timedelta(days=EMB_DAYS)]
+    g = win.groupby(["cid", "article_id"])["t_dat"].max().reset_index()
+    g["w"] = np.exp(-(t0 - g["t_dat"]).dt.days.to_numpy() / 30.0).astype("float32")
+    ci, cu = pd.factorize(g["cid"])
+    ai, au = pd.factorize(g["article_id"])
+    X = sp.csr_matrix((g["w"].to_numpy(), (ci, ai)), shape=(len(cu), len(au)), dtype=np.float32)
+    del g, win
+    _, sv, vt = svds(X, k=EMB_K, random_state=SEED)
+    V = (vt.T * np.sqrt(sv)).astype("float32")
+    V /= np.linalg.norm(V, axis=1, keepdims=True) + 1e-9
+    return pd.Index(au), V
+
+
 def week_candidates(t0, customers):
     """Candidates + features for customers, for the week starting t0, from transactions strictly before t0."""
     past = tx[tx["t_dat"] < t0]
@@ -52,6 +74,17 @@ def week_candidates(t0, customers):
     rep["rep_rank"] = rep.groupby("cid").cumcount().astype("float32")
     rep = rep.drop(columns="last")
     rep["rep_n"] = rep["rep_n"].astype("float32")
+
+    # SVD embeddings: customer vector = recency-weighted mean of their items' vectors
+    items, V = item_embeddings(past, t0)
+    rv = rep[rep["article_id"].isin(items)]
+    rw = np.exp(-rv["rep_days"].to_numpy() / 60.0).astype("float32")
+    ucode, uidx = np.unique(rv["cid"].to_numpy(), return_inverse=True)
+    U = np.zeros((len(ucode), EMB_K), dtype="float32")
+    np.add.at(U, uidx, V[items.get_indexer(rv["article_id"].to_numpy())] * rw[:, None])
+    U /= np.linalg.norm(U, axis=1, keepdims=True) + 1e-9
+    cust_row = pd.Series(np.arange(len(ucode)), index=ucode)
+    del rv, rw, uidx
 
     # ItemCF: time-decayed co-purchase similarity, customer score = sum sim(i, j) * recency(i)
     r = past[past["t_dat"] >= t0 - pd.Timedelta(days=PAIR_DAYS)].groupby(["cid", "article_id"])["t_dat"].max().reset_index()
@@ -134,6 +167,25 @@ def week_candidates(t0, customers):
         parts.append(ptc)
         del hp, top_pt, ap
 
+    if N_EMB:
+        pool = adec.sort_values(ascending=False).index[:EMB_POOL]
+        pool = pool[pool.isin(items)]
+        P = V[items.get_indexer(pool)]
+        out_c, out_a, out_r = [], [], []
+        for st in range(0, len(ucode), 20000):
+            sc = U[st:st + 20000] @ P.T
+            top = np.argpartition(-sc, N_EMB, axis=1)[:, :N_EMB]
+            ts = np.take_along_axis(sc, top, axis=1)
+            order = np.argsort(-ts, axis=1)
+            top = np.take_along_axis(top, order, axis=1)
+            out_c.append(np.repeat(ucode[st:st + 20000], N_EMB))
+            out_a.append(pool.to_numpy()[top].ravel())
+            out_r.append(np.tile(np.arange(N_EMB, dtype="float32"), len(top)))
+        parts.append(pd.DataFrame({"cid": np.concatenate(out_c).astype("int32"),
+                                   "article_id": np.concatenate(out_a).astype("int32"),
+                                   "emb_rank": np.concatenate(out_r)}))
+        del pool, P, out_c, out_a, out_r
+
     c = rep
     for q in parts:
         c = c.merge(q, on=["cid", "article_id"], how="outer")
@@ -141,6 +193,13 @@ def week_candidates(t0, customers):
     for v in SOURCES.values():
         if v not in c.columns:
             c[v] = np.float32(np.nan)
+    ri = cust_row.reindex(c["cid"].to_numpy()).to_numpy()
+    ii = items.get_indexer(c["article_id"].to_numpy())
+    ok = ~np.isnan(ri) & (ii >= 0)
+    cos = np.full(len(c), np.nan, dtype="float32")
+    cos[ok] = np.einsum("ij,ij->i", U[ri[ok].astype(int)], V[ii[ok]])
+    c["emb_cos"] = cos
+    del ri, ii, ok, cos, U, V, items, cust_row, ucode
 
     # article features
     a1 = pop_counts.rename("a_n1w").astype("float32")
@@ -180,8 +239,8 @@ def week_candidates(t0, customers):
 
 
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
-           "trend": "trend_rank", "pt": "pt_rank"}
-FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+           "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank"}
+FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
