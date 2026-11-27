@@ -142,12 +142,12 @@ del Xt
 
 # ---- E10: CLIP ViT-B-32 image (and text) embeddings, all pre-launch information --------------------------------
 # config: which image features go into the W>=1 models (E) and the W=0 model (E0). Empty = the c6493d5 model.
-E10 = dict(pca=8, score=True, knn=0, trend=True, ctxt=False)
-E10_W0 = dict(pca=8, score=True, knn=0, trend=True, ctxt=False, text=True)
+E10 = dict(pca=8, score=True, knn=0, trend=False, ctxt=True)
+E10_W0 = dict(pca=8, score=True, knn=0, trend=False, ctxt=True, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMG_FOLD = "random"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
 IMG_ALPHA = 10.0
-TREND_DAYS = 182           # E10c: pool = same-dept launches whose outcome finished in the last TREND_DAYS days
+TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finished in the last TREND_DAYS days
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
 if any(use.values()):
