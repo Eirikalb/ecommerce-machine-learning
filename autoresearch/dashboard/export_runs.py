@@ -22,12 +22,20 @@ from datetime import datetime, timezone
 METRIC = {"hm": "map12", "early": "mean_score", "early_wg": "mean_score", "early_dept": "mean_score"}
 
 
-def num(x):
+TEXT = {"commit", "status", "description"}
+
+
+def num(x, key=None):
+    """Parse a TSV cell as a number when it is one; keep text columns (commit hashes like 9e5...) as text."""
+    if key in TEXT:
+        return x
     try:
         v = float(x)
-        return int(v) if v.is_integer() and "." not in x else v
     except (TypeError, ValueError):
         return x
+    if v != v or v in (float("inf"), float("-inf")):
+        return x
+    return int(v) if v.is_integer() and "." not in x else v
 
 
 def main():
@@ -46,7 +54,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for i, r in enumerate(rows[start:], start + 1):
-        doc = {k: num(v) for k, v in r.items() if k is not None}
+        doc = {k: num(v, k) for k, v in r.items() if k is not None}
         doc["run"] = i
         doc["metric"] = num(r[METRIC[a.loop]])
         doc["status"] = r["status"].strip()

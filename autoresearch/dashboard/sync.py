@@ -53,7 +53,7 @@ def plan():
             doc_id = f"r{i:04d}"
             if doc_id in done or len(writes) >= MAX:
                 continue
-            doc = {k: num(v) for k, v in r.items()}
+            doc = {k: num(v, k) for k, v in r.items()}
             doc.update(run=i, metric=num(r[METRIC[loop]]), status=r["status"].strip(), description=r["description"].strip())
             fp = os.path.join(OUT, loop, f"{doc_id}.json")
             os.makedirs(os.path.dirname(fp), exist_ok=True)
