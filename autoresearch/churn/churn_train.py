@@ -68,15 +68,19 @@ BG_FIT_N = 150_000
 TAU_W = 56 / 7.0
 
 
-def _bg_summary(tx, t, ids):
+def _bg_summary(tx, t, n):
+    """Per-cid arrays (length n) over all history before t: nd purchase days, first and last day, spend."""
     w = tx.between(0, t)
-    n = int(max(ids.max(), w.cid.max())) + 1
     kc, kd = purchase_days(w)
     nd = np.bincount(kc, minlength=n)
     first = np.full(n, 10_000, np.int64); np.minimum.at(first, kc, kd)
     last = np.full(n, -1, np.int64); np.maximum.at(last, kc, kd)
     spend = np.bincount(w.cid, weights=w.price.astype(np.float64), minlength=n) * 100
-    nd, first, last, spend = nd[ids], first[ids], last[ids], spend[ids]
+    return nd, first, last, spend
+
+
+def _bg_take(S, t, ids):
+    nd, first, last, spend = (a[ids] for a in S)
     return ((nd - 1).astype(np.float64), (last - first) / 7.0, (t - first) / 7.0,
             np.maximum(spend / np.maximum(nd, 1), 1e-3))
 
@@ -99,16 +103,18 @@ def _gg_nll(p, x, m):
 
 def bg_features(tx, t, ids, rng):
     """P(churn), P(alive), E[purchase days in 56d], Gamma-Gamma mean spend and their product, at cutoff t."""
-    seen = np.unique(tx.between(0, t).cid)
+    n = int(max(ids.max(), tx.cid.max())) + 1
+    S = _bg_summary(tx, t, n)
+    seen = np.nonzero(S[0] > 0)[0]
     fit_ids = np.sort(rng.choice(seen, min(BG_FIT_N, len(seen)), replace=False))
-    x, txr, T_, m = _bg_summary(tx, t, fit_ids)
+    x, txr, T_, m = _bg_take(S, t, fit_ids)
     r, alpha, a, b = np.exp(minimize(_bg_nll, np.log([0.5, 5.0, 0.5, 2.0]), args=(x, txr, T_), method="L-BFGS-B",
                                      bounds=[(-8, 6)] * 4).x)
     rep = x > 0
     pp, q, g = np.exp(minimize(_gg_nll, np.log([2.0, 3.0, 10.0]), args=(x[rep] + 1, m[rep]), method="L-BFGS-B",
                                bounds=[(-6, 8)] * 3).x)
     m_pop = m.mean()
-    x, txr, T_, m = _bg_summary(tx, t, ids)
+    x, txr, T_, m = _bg_take(S, t, ids)
     ratio = np.where(x > 0, (a / np.maximum(b + x - 1, 1e-12)) * ((alpha + T_) / (alpha + txr)) ** (r + x), 0.0)
     p_alive = 1.0 / (1.0 + ratio)
     p_zero = ((alpha + T_) / (alpha + T_ + TAU_W)) ** (r + x)
