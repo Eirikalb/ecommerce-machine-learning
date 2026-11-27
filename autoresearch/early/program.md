@@ -125,6 +125,9 @@ one model across W or one per W, ensembles: everything is fair game.
   the current best's 10-seed mean by **≥ 0.0020** *and* the 3-seed check mean does not fall. (Added 2026-11-27 at the
   human's request, after a +0.0088 val keep failed to hold in check mode and was reverted. This is the one sanctioned
   use of check mode in decisions.)
+- **Every keep must also hold in check mode** (added 2026-11-27 by the agent, after two +0.004–0.009 val keeps, the
+  colour trend and the text winner classifier, both fell in check mode): before a keep stands, run check mode on
+  seeds 0–2. If the 3-seed check mean falls below the current best's, revert it.
 - **Simplicity:** a gain under 0.006 that adds a lot of fragile code is probably not worth it. Deleting code at equal
   score (within 0.002) is a keep.
 - Also watch the per-W lines, `w0_attrs_only` and the `aa_*` / `pg_*` lines. They are not part of the decision, but write a
