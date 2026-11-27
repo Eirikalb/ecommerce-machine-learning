@@ -29,6 +29,9 @@ art = split.articles.set_index("article_id")[["product_type_no", "index_group_no
 cust_age = split.customers.set_index("cid")["age"].astype("float32")
 cust_bucket = pd.cut(cust_age, [0, 22, 26, 30, 40, 50, 60, 200], labels=False).fillna(7).astype("int8")
 N_POP_AGE = 30
+N_PC = 3                # same product_code variants per recent history article
+PC_DAYS = 56            # history articles whose variants are added
+art_pc = split.articles.set_index("article_id")["product_code"].astype("int32")
 
 
 def week_candidates(t0, customers):
@@ -68,6 +71,16 @@ def week_candidates(t0, customers):
                         "article_id": np.tile(popular, len(cset)),
                         "pop_rank": np.tile(np.arange(len(popular), dtype="float32"), len(cset))})
 
+    # other variants (same product_code) of recently bought articles, by sales in the last 4 weeks
+    s4 = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)]["article_id"].value_counts().rename("pc_n").reset_index()
+    s4["pc"] = s4["article_id"].map(art_pc).to_numpy()
+    s4 = s4.sort_values(["pc", "pc_n"], ascending=[True, False]).groupby("pc").head(N_PC + 1)
+    rh = rep[rep["rep_days"] <= PC_DAYS][["cid", "article_id"]]
+    rh = rh.assign(pc=rh["article_id"].map(art_pc).to_numpy())[["cid", "pc"]].drop_duplicates()
+    pcv = rh.merge(s4, on="pc")[["cid", "article_id", "pc_n"]].groupby(["cid", "article_id"], as_index=False)["pc_n"].max()
+    pcv["pc_n"] = pcv["pc_n"].astype("float32")
+    del s4, rh
+
     # popular last week within the customer's age bucket
     lwb = lw[["article_id"]].assign(b=lw["cid"].map(cust_bucket).to_numpy())
     ab = lwb.groupby(["b", "article_id"]).size().rename("n").reset_index().sort_values(["b", "n"], ascending=[True, False])
@@ -77,8 +90,8 @@ def week_candidates(t0, customers):
     pa = pa.merge(ab, on="b").drop(columns="b")
 
     c = (rep.merge(bt, on=["cid", "article_id"], how="outer").merge(pop, on=["cid", "article_id"], how="outer")
-            .merge(pa, on=["cid", "article_id"], how="outer"))
-    del rep, bt, pop, pa
+            .merge(pa, on=["cid", "article_id"], how="outer").merge(pcv, on=["cid", "article_id"], how="outer"))
+    del rep, bt, pop, pa, pcv
 
     # article features
     a1 = pop_counts.rename("a_n1w").astype("float32")
@@ -103,7 +116,7 @@ def week_candidates(t0, customers):
     return c.sort_values("cid").reset_index(drop=True), popular
 
 
-FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "a_n1w", "a_n4w", "c_n6w", "c_age",
+FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "pop_rank", "pop_age_rank", "pc_n", "a_n1w", "a_n4w", "c_n6w", "c_age",
          "a_age", "a_trend", "a_price", "c_price", "c_days", "price_ratio",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
