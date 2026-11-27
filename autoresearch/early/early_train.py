@@ -147,6 +147,7 @@ E10_W0 = dict(pca=8, score=True, knn=0, trend=True, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMG_FOLD = "random"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
 IMG_ALPHA = 10.0
+TREND_DAYS = 182           # E10c: pool = same-dept launches whose outcome finished in the last TREND_DAYS days
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
 if any(use.values()):
@@ -238,7 +239,7 @@ if any(use.values()):
             cw = (cutv[q] // 7) * 7
             for c in np.unique(cw):
                 qi = np.where(cw == c)[0]
-                rp = (fdv[p] + 56 <= c) & (fdv[p] + 56 + 91 > c)
+                rp = (fdv[p] + 56 <= c) & (fdv[p] + 56 + TREND_DAYS > c)
                 if rp.sum() < 20:
                     continue
                 yy = lyp[rp]
