@@ -9,3 +9,11 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - v2, with outcomes relative to the department mean and k=50: 0.5833 (-0.009).
 - Lesson: analogs in the same feature space the trees already use add noise, not information. kNN only pays if the
   neighbour space carries something new, so E2 tries a text space instead.
+
+## E2. Text embeddings (branch bet/E2): not merged
+- TF-IDF -> truncated SVD of prod_name + detail_desc, as features next to the existing text-ridge score:
+  16 dims 0.5964 (+0.0041, but falls in 3/7 windows), 8 dims 0.5940 (+0.0017), 32 dims 0.5902 (-0.002).
+- E2b: text analogs (30 nearest same-department descriptions in SVD space, point-in-time): 0.5852 (-0.007).
+- Lesson: the supervised text ridge (already in a92fe56) captures most of the text signal; the raw embedding adds
+  noise-level gains that are not stable across windows. Analog/kNN target features hurt again: early training rows
+  have few finished analogs, so the feature means something different in train and test.
