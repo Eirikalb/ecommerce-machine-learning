@@ -142,8 +142,8 @@ del Xt
 
 # ---- E10: CLIP ViT-B-32 image (and text) embeddings, all pre-launch information --------------------------------
 # config: which image features go into the W>=1 models (E) and the W=0 model (E0). Empty = the c6493d5 model.
-E10 = dict(pca=16, score=True, knn=0, trend=False, ctxt=False)
-E10_W0 = dict(pca=16, score=False, knn=0, trend=False, ctxt=False, text=True)
+E10 = dict(pca=8, score=True, knn=0, trend=False, ctxt=False)
+E10_W0 = dict(pca=8, score=False, knn=0, trend=False, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMG_FOLD = "random"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
 IMG_ALPHA = 10.0
