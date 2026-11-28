@@ -449,6 +449,8 @@ PC_HIDE_PLACEHOLDER = True   # C10c: hide the placeholder code (3% of customers,
 PC_MODE = "time"             # "oof" (C10c: OOF by cid over the sampled training rows) or "time" (C20: as C19, the
                              # excess churn of the whole population at the cutoffs whose outcome ended before the
                              # row's cutoff, the customer's own past outcomes included)
+PC_SPLIT = True              # C21: neighbours-only rate + the customer's own past excess churn and count, apart
+OWN_M = 1.0
 
 
 def postal_stats(ctx):
@@ -461,25 +463,36 @@ def postal_stats(ctx):
         y, _ = ctx.labels(t, ids)
         pc = pcmap[np.minimum(ids, len(pcmap) - 1)]
         k = np.where((pc >= 0) & (ids < len(pcmap)), pc, npc - 1)
-        out.append((t, np.bincount(k, weights=y - y.mean(), minlength=npc),
-                    np.bincount(k, minlength=npc).astype(np.float64)))
+        yr = (y - y.mean()).astype(np.float32)
+        out.append((t, np.bincount(k, weights=yr, minlength=npc), np.bincount(k, minlength=npc).astype(np.float64),
+                    ids.astype(np.int32), yr))
     return out
 
 
 def postal_time_te(stats, t, ids):
+    """(te with own past outcomes [C20], te of the neighbours only, own past excess churn, own past count)."""
     pcmap = _CUST["pc"]
     npc = int(pcmap.max()) + 2
     S, C = np.zeros(npc), np.zeros(npc)
-    for tj, s, c in stats:
+    own_s, own_c = np.zeros(len(ids)), np.zeros(len(ids))
+    for tj, s, c, idj, yj in stats:
         if tj + PROD_H <= t:
             S += s
             C += c
+            if PC_SPLIT:
+                j = np.minimum(np.searchsorted(idj, ids), len(idj) - 1)
+                hit = idj[j] == ids
+                own_s += np.where(hit, yj[j], 0.0)
+                own_c += hit
     pc = pcmap[np.minimum(ids, len(pcmap) - 1)]
     k = np.where((pc >= 0) & (ids < len(pcmap)), pc, npc - 1)
     te = S[k] / (C[k] + PC_PRIOR_M)
+    te_nb = (S[k] - own_s) / (C[k] - own_c + PC_PRIOR_M)
+    te_own = np.where(own_c > 0, own_s / (own_c + OWN_M), np.nan)
     if C.sum() == 0:
         te[:] = np.nan
-    return te, pc
+        te_nb[:] = np.nan
+    return te, te_nb, te_own, own_c
 
 
 def postal(customers, ids):
@@ -823,11 +836,20 @@ def fit_predict(ctx):
     if USE_POSTAL:
         ids_all = np.concatenate(idl).astype(np.int64)
         pc_tr, pc_te = postal(ctx.customers, ids_all), postal(ctx.customers, ctx.test_ids)
+        own_tr = own_te = None
         if PC_MODE == "time":                                        # C20
             pst = postal_stats(ctx)
             cuts = ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]
-            te_tr = np.concatenate([postal_time_te(pst, t, a)[0] for t, a in zip(cuts, idl)])
-            te_te = postal_time_te(pst, ctx.T, ctx.test_ids)[0]
+            r_tr = [postal_time_te(pst, t, a) for t, a in zip(cuts, idl)]
+            r_te = postal_time_te(pst, ctx.T, ctx.test_ids)
+            del pst
+            j = 1 if PC_SPLIT else 0
+            te_tr = np.concatenate([r[j] for r in r_tr])
+            te_te = r_te[j]
+            if PC_SPLIT:                                             # C21: own past outcomes as their own features
+                own_tr = np.column_stack([np.concatenate([r[2] for r in r_tr]), np.concatenate([r[3] for r in r_tr])])
+                own_te = np.column_stack([r_te[2], r_te[3]])
+            del r_tr, r_te
             prior = 0.0                                              # excess churn: the prior is 0
         else:
             te_tr, te_te = postal_te(pc_tr, y.astype(np.float64), ids_all % 5, pc_te, ids_all,
@@ -845,6 +867,10 @@ def fit_predict(ctx):
         X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
         pc_extra = np.column_stack([te_te, sz(pc_te)]).astype(np.float32)
         names = names + ["pc_churn_te", "pc_size"]
+        if own_tr is not None:
+            X = np.hstack([X, own_tr.astype(np.float32)])
+            pc_extra = np.hstack([pc_extra, own_te.astype(np.float32)])
+            names = names + ["own_excess_churn", "own_n_cutoffs"]
     taste_sup = None
     if USE_TASTE and TASTE_SUP:                                      # C15b: OOF ridge, then drop the raw dims
         from sklearn.linear_model import Ridge
