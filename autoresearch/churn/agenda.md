@@ -355,6 +355,16 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - Loyal-stopper analysis with the C35 model: segment AP 0.24–0.35 (C10c 0.22–0.34), ROC 0.67–0.70; no candidate
   signal adds anything on top (≤ 0).
 
+## C40–C41 (C35 screen reference 0.822158): not kept
+
+- C40 customer relative to the market (online share minus the market's; own 56-day share of the year's purchase
+  days vs the market's): screen 0.822181 (~0).
+- C41 MLP blend partner (numpy: torch and LightGBM load two OpenMP runtimes, and the process hung): inputs median-
+  filled with missing flags, clipped, signed log, standardised; 256-128, dropout 0.1, Adam, 4 epochs; logit blend
+  weight 0.25 fixed in advance. Screen 0.822738 (+0.0006); offline the MLP alone scores 0.8360 / 0.8050 on the
+  screen windows (trees 0.8359 / 0.8085), logit correlation 0.98, blend flat for weights 0.25–0.5. Full, first 4
+  windows vs C35: +0.0002, +0.0005, −0.0004, −0.0003: stopped. Second time a screen gain did not carry (C39).
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by

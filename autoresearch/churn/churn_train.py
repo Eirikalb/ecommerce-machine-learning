@@ -457,7 +457,7 @@ def expand(X, fw):
 # C41: an MLP on the same features as a blend partner for the trees (logit blend with weight MLP_W; 0 = off).
 # Inputs: per column, NaN -> training median plus a missing flag, clip to the training 1st-99th percentile,
 # signed log for heavy tails, standardise. 2 hidden layers (256, 128), dropout 0.1, Adam, 4 epochs, batch 2048.
-MLP_W = 0.25
+MLP_W = 0.0                  # C41 w 0.25: screen +0.0006; full first 4 windows +0.0002 +0.0005 -0.0004 -0.0003: off
 MLP_EPOCHS = 4
 
 
