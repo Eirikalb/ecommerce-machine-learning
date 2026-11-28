@@ -12,13 +12,13 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 | "hasn't bought for a while" (recency rule) | 0.725 | 0.656 | 1.32× | 16% |
 | RFM logistic regression (standard practice) | 0.770 | 0.736 | 1.34× | 16% |
 | gradient-boosted trees on basic RFM (start) | 0.810 | 0.755 | 1.51× | 17% |
-| **final model + value-aware targeting** | **0.829** | **0.774** | **1.54×** | **25%** |
+| **final model + value-aware targeting** | **0.830** | **0.775** | **1.54×** | **25%** |
 
-**Robustness.** Final model, two seeds: 0.82883, 0.82865 (the version without DART: 0.82798, 0.82826; an earlier
-one 0.82663 / 0.82654 / 0.82671 on three seeds, sd 0.00008). Bootstrap 95% intervals per date are about
-±0.0011. The model's lead over RFM is +0.049 to +0.089 per date, each with a paired interval of about ±0.001. It
-holds up in COVID: pre-COVID (2 dates) 0.828 vs RFM 0.777; COVID (4 dates) 0.829 vs RFM 0.767. At the June 2020
-reopening RFM fell to 0.717 while the model stayed at 0.807.
+**Robustness.** Final model 0.82967 (the version before its last step: 0.82883 and 0.82865 on two seeds; an
+earlier one 0.82663 / 0.82654 / 0.82671 on three, sd 0.00008). Bootstrap 95% intervals per date are about
+±0.0011. The model's lead over RFM is +0.049 to +0.092 per date, each with a paired interval of about ±0.001. It
+holds up in COVID: pre-COVID (2 dates) 0.828 vs RFM 0.777; COVID (4 dates) 0.830 vs RFM 0.767. At the June 2020
+reopening RFM fell to 0.717 while the model stayed at 0.810.
 
 ## What moved the needle (in order of size)
 
@@ -36,6 +36,9 @@ reopening RFM fell to 0.717 while the model stayed at 0.807.
    seed. A product's buyers say more than its department does (department-level: no gain).
 7. **Dropout boosting (+0.0009).** DART, a boosting variant that randomly drops trees while training, so later trees
    do not just patch earlier ones. The only model-side change that helped; bigger models and stacking did not.
+8. **The market's state at the date (+0.0008).** The online share of recent sales and sales vs a year earlier, the
+   same for every customer. The model can read customer signals differently in a lockdown; at the June 2020
+   reopening it gained +0.003.
 
 What did **not** help (each below the +0.0005 bar on the full data): image-based taste (CLIP embeddings of what
 they bought, drift of recent taste, fit with new arrivals: +0.0002), purchase-sequence features (gap trends,

@@ -323,6 +323,19 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - The model looks saturated at ~0.829 on purchase data: feature, data and model-side changes now move it by less
   than the seed noise of a full run.
 
+## C34. Product-level excess log spend of past buyers: not kept, screen 0.821035 (−0.0003, vsp −0.0005)
+
+## C35. Market state at the cutoff: merged, full 0.829674 (+0.00084 over C29, 5/6 windows)
+
+- Two values per cutoff, the same for every customer: the online share of the items sold in the 28 days before t,
+  and the units sold in those 28 days vs the same 28 days a year earlier (NaN before the data). The trees can
+  condition customer signals on the regime (lockdown: online share up, volume down).
+- Screen 0.822158 (+0.0008 vs C29 screen 0.821374; 2020-06-02 +0.0013). Full per window vs C29: +0.00016,
+  +0.00069, −0.00015, +0.00056, **+0.00305** (June 2020 reopening), +0.00074. ROC-AUC 0.7735 → 0.7746, value
+  Spearman 0.4814 → 0.4829. Harness selftest ok.
+- With 4 training cutoffs the trees see 4 market values; a regime outside them falls into the nearest learned bin.
+  It helps most where a training cutoff (2020-04-07, lockdown) resembles the test regime.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
