@@ -152,6 +152,7 @@ USE_WEEK = False            # C30 screen 0.821370 (see the C29 screen reference 
 # last 28 days, and units sold in the last 28 days vs the same 28 days one year earlier (NaN before the data).
 USE_MARKET = True
 MARKET_PLUS = False          # C36 + last-window market churn rate, online-share trend: screen -0.0001: off
+MARKET_REL = True            # C40: online share minus the market's; own 56-day share of the year's days vs market
 
 
 SEG_NOW = False              # C37 segment excess churn, last completed window: screen -0.0005 (06-02 -0.0012): off
@@ -980,6 +981,14 @@ def build(tx, t, ids, rng, articles=None, customers=None, pstats=None):
     if USE_MARKET:
         n12, X12 = market(tx, t, ids)
         names, X = names + n12, np.hstack([X, X12])
+        if MARKET_REL:                                               # C40: the customer relative to the market
+            w = tx.between(t - 365, t)
+            share56 = float((w.day >= t - 56).mean()) if len(w) else np.nan
+            col = lambda k: X[:, names.index(k)].astype(np.float64)                # noqa: E731
+            with np.errstate(divide="ignore", invalid="ignore"):
+                rel = np.column_stack([col("online_share_90") - col("mkt_online_28"),
+                                       (col("days_8w") / np.maximum(col("n_days_365"), 1)) / share56])
+            names, X = names + ["rel_online", "rel_activity"], np.hstack([X, rel.astype(np.float32)])
     if SEG_NOW:
         n13, X13 = seg_now(tx, t, ids)
         names, X = names + n13, np.hstack([X, X13])
