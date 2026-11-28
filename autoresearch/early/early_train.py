@@ -168,7 +168,7 @@ TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finish
 MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3, wd=1e-4, lr=1e-3, epochs=60,
            patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
-RANK_PROBE = dict(on=True, w0=True, w1=False)   # E11c: + ranking-loss probe (img+txt) as img_rank, within-dept z-score
+RANK_PROBE = dict(on=True, w0=True, w1=False, replace=True)   # E11c (replace: img_rank instead of img_mlp): + ranking-loss probe (img+txt) as img_rank, within-dept z-score
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
 ENS_TAB = False      # E10z4: W>=1 = average of two bags, one with img_mlp, one with tab_mlp: +0.0039, 3/7 falls
 MLP_TAB = False      # E10z5 "noprice": tabular probe without price: +0.0006, falls 3/7. E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
@@ -588,6 +588,8 @@ def e10_cols(cfg, w0=False):
         c += ["img_mlp"] + (["tab_mlp"] if MLP_TAB == "both" and ENS_TAB and not w0 else [])
     if MLP["on"] and RANK_PROBE["on"] and (RANK_PROBE["w0"] if w0 else RANK_PROBE["w1"]):
         c += ["img_rank"]
+        if RANK_PROBE.get("replace"):
+            c.remove("img_mlp")
     if NOV["on"] and (NOV["w0"] if w0 else NOV["w1"]):
         c += list(NOV["cols"])
     return c
