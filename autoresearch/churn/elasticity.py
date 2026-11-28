@@ -4,7 +4,9 @@ Online sales, weekly article panel (zero weeks filled, price forward-filled, ful
 an article's first price cut of 10% or more below its running full price, held two weeks in a row, after at least
 4 weeks on sale. Per event, a difference in differences over two weeks before (w-2, w-1) and two weeks after (w, w+1):
   did = log((after + 0.5) / (before + 0.5)) - log(control after / control before)
-with the control = all articles of the same department alive over w-2 .. w+1 and not cut in those weeks.
+after = weeks w+1, w+2 (the cut week w is left out: a cut is only observable in a week with a sale, so including w
+would add at least one unit to every 'after' by construction, a large fake lift for slow sellers). The control =
+all articles of the same department alive over w-2 .. w+2 and not cut in those weeks.
 Elasticity of a group = the slope of did on log(1 - depth) through the origin (robust HC0 standard error).
 Departments are shrunk toward the pooled value by empirical Bayes (DerSimonian-Laird between-department variance),
 with 90% intervals. Elastic: shrunk |e| > 1.5; inelastic: |e| < 1 (a markdown lowers revenue).
@@ -73,21 +75,22 @@ def build_events(tx, aid, dept_of, min_span=12):
     # control sums per department and event week w: alive over w-2..w+1 and not cut in those weeks
     Sb = np.zeros((nd, nw))
     Sa = np.zeros((nd, nw))
-    for w in range(2, nw - 1):
-        m = alive[:, w - 2] & alive[:, w + 1] & ~cut[:, w - 2:w + 2].any(1)
+    for w in range(2, nw - 2):
+        m = alive[:, w - 2] & alive[:, w + 2] & ~cut[:, w - 2:w + 3].any(1)
         Sb[:, w] = np.bincount(dept[m], weights=U[m, w - 2] + U[m, w - 1], minlength=nd)
-        Sa[:, w] = np.bincount(dept[m], weights=U[m, w] + U[m, w + 1], minlength=nd)
+        Sa[:, w] = np.bincount(dept[m], weights=U[m, w + 1] + U[m, w + 2], minlength=nd)
     # first sustained cut after 4 weeks on sale
     start = cut[:, 1:-1] & cut[:, 2:] & ~cut[:, :-2]                 # columns map to weeks 1 .. nw-2
     ev = []
     for i in np.nonzero(start.any(1))[0]:
         ws = np.nonzero(start[i])[0] + 1
-        ws = ws[(ws - first[i] >= 4) & (ws - 2 >= first[i]) & (ws + 1 <= last[i])]
+        ws = ws[(ws - first[i] >= 4) & (ws - 2 >= first[i]) & (ws + 2 <= last[i])]
         if len(ws) and not cut[i, first[i]:ws[0]].any():
             w = int(ws[0])
             d = int(dept[i])
             if Sb[d, w] > 0 and Sa[d, w] > 0:
-                ub, ua = U[i, w - 2] + U[i, w - 1], U[i, w] + U[i, w + 1]
+                # after = weeks w+1, w+2: the event week is skipped, because a cut is only seen in a week with a sale
+                ub, ua = U[i, w - 2] + U[i, w - 1], U[i, w + 1] + U[i, w + 2]
                 ev.append((int(arts[i]), d, w, float(1 - P[i, w] / F[i, w]), float(ub), float(ua),
                            float(np.log((ua + 0.5) / (ub + 0.5)) - np.log(Sa[d, w] / Sb[d, w])), float(F[i, w])))
     return ev
@@ -117,7 +120,9 @@ def main():
     say(f"# C80: markdown elasticity by department ({lab})\n")
     say(f"{len(ev):,} first markdowns (≥ 10% below the running full price for two weeks, after ≥ 4 weeks on sale; "
         f"online sales), median depth {np.median(depth):.0%}, median {np.median(ub):.0f} units in the two weeks "
-        f"before. Difference in differences against uncut articles of the same department, weeks −2..−1 vs 0..1.\n")
+        f"before. Difference in differences against uncut articles of the same department, weeks −2..−1 vs +1..+2 "
+        "(the cut week itself is left out: a cut can only be seen in a week with a sale, so counting that week would "
+        "add at least one unit to every 'after' by construction).\n")
     say(f"**Pooled elasticity {e_pool:.2f}** (90% interval {e_pool - 1.645 * se_pool:.2f} to "
         f"{e_pool + 1.645 * se_pool:.2f}); the notebook's event study (weeks 0–3 vs −1, fixed effects): −1.06.\n")
     ua_ = E[:, 4]
