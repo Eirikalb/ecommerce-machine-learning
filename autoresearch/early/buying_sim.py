@@ -38,19 +38,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 POLICIES = ["equal", "naive", "model_reorder", "image_buy", "model", "naive_prop", "model_prop"]
 
 
+ALPHA = 1.0     # proportional policies allocate in proportion to (prediction or early units) ** ALPHA
+
+
 def simulate(d, initial):
     """d: one department's launches (columns D, p0, p2top, naivetop, win, lose). Returns stock per policy."""
     n, T = len(d), d["D"].sum()
     b0, b1 = initial * T, (1 - initial) * T
     eq0 = np.full(n, b0 / n)
-    w0 = d["p0"].clip(lower=0).values
+    w0 = d["p0"].clip(lower=0).values ** ALPHA
     img0 = b0 * w0 / w0.sum() if w0.sum() > 0 else eq0
 
     def top(mask):
         m = mask.values.astype(float)
         return b1 * m / m.sum()
     def prop(v):
-        v = np.clip(np.asarray(v, dtype=float), 0, None)
+        v = np.clip(np.asarray(v, dtype=float), 0, None) ** ALPHA
         return b1 * v / v.sum() if v.sum() > 0 else np.full(n, b1 / n)
     eq1 = np.full(n, b1 / n)
     return {"equal": (eq0, eq1), "naive": (eq0, top(d["naivetop"])), "model_reorder": (eq0, top(d["p2top"])),
@@ -63,7 +66,10 @@ def main():
     ap.add_argument("pred_dir", nargs="?", default=os.path.join(HERE, "predictions"))
     ap.add_argument("--initial", type=float, default=0.7, help="share of the volume bought before launch")
     ap.add_argument("--reorder-w", type=int, default=2, help="days of sales before the reorder (needs _W<w>.csv)")
+    ap.add_argument("--alpha", type=float, default=1.0, help="proportional policies use value ** alpha")
     a = ap.parse_args()
+    global ALPHA
+    ALPHA = a.alpha
     rows = []
     for f0 in sorted(glob.glob(os.path.join(a.pred_dir, "winners_*_W0.csv"))):
         win = os.path.basename(f0)[8:-7]
@@ -102,7 +108,8 @@ def main():
                           "sold_%": 100 * x["sold"].sum() / x["demand"].sum()})
     tot = r.groupby("policy").apply(summarise).reindex(POLICIES)
     pw = r.groupby(["window", "policy"]).apply(summarise)
-    out = os.path.join(HERE, "buying_sim.tsv" if a.reorder_w == 2 else f"buying_sim_w{a.reorder_w}.tsv")
+    out = os.path.join(HERE, ("buying_sim" if a.reorder_w == 2 else f"buying_sim_w{a.reorder_w}")
+                       + ("" if a.alpha == 1.0 else f"_a{a.alpha:g}") + ".tsv")
     pw.reset_index().to_csv(out, sep="\t", index=False, float_format="%.2f")
     print(f"{r['window'].nunique()} windows, {r.groupby('window')['dept'].nunique().sum()} department-windows, "
           f"{r.loc[r['policy'] == 'equal', 'demand'].sum():,.0f} units of demand; initial buy {a.initial:.0%}, "
