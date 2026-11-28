@@ -34,6 +34,7 @@ out = dict(ids=ids.values, y=y.astype(float), grp=grp.astype(str), scored=np.asa
            dept=art["department_no"].values, index_group=art["index_group_no"].values,
            product_type=art["product_type_no"].values, fday=g["first_day"].reindex(ids).values.astype(np.int64),
            launch_month=launch.dt.month.values, has_sib=(g["SIB"]["psib_n"].reindex(ids).fillna(0).values > 0))
+out["p0"] = np.asarray(ep._as_pred(g["preds"][0], ids), dtype=float)
 for W in (1, 2, 3):
     out[f"p{W}"] = np.asarray(ep._as_pred(g["preds"][W], ids), dtype=float)
     out[f"naive{W}"] = rows[rows["age"] < W].groupby("article_id").size().reindex(ids).fillna(0).values.astype(float)
