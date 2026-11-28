@@ -26,6 +26,7 @@ ap.add_argument("--horizon", type=int, default=56)
 ap.add_argument("--data", default="")
 ap.add_argument("--rev", default="")
 ap.add_argument("--env", nargs="*", default=[])
+ap.add_argument("--min-group", type=int, default=30)
 a = ap.parse_args()
 for kv in a.env:
     k, v = kv.split("=", 1)
@@ -51,6 +52,7 @@ src = src.replace('''    if mode not in ("val", "check"):
         raise ValueError(mode)''', "")
 ns = dict(vars(ep))
 ns["HORIZON"] = a.horizon
+ns["MIN_GROUP_TEST"] = a.min_group
 if a.data:
     ns["DATA_DIR"] = os.path.expanduser(a.data)
 exec(src, ns)

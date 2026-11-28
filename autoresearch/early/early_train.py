@@ -29,6 +29,9 @@ USE_LADDER = False  # E67: price ladder position within product type, last 8 wee
 USE_BUYERQ = False  # E63 (discarded: -0.004..-0.018 on windows 0-3): quality of early buyers (point-in-time purchase history)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
+for _kv in [x for x in os.environ.get("EARLY_FLAGS", "").split(",") if x]:   # E72: switch overrides, e.g. USE_IMG=0
+    _k, _v = _kv.split("=")
+    globals()[_k] = int(_v) if _k == "W0_BAG" else bool(int(_v))
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -453,7 +456,7 @@ if USE_REACH:
     F = F.join(REACH)
     pre_cols = pre_cols + list(REACH.columns)
 if W0_FULL:
-    pre_cols = pre_cols + list(SIB.columns) + list(SEAS.columns) + list(TXT.columns) + list(IMGF.columns)
+    pre_cols = pre_cols + list(SIB.columns) + list(SEAS.columns) + list(TXT.columns) + (list(IMGF.columns) if USE_IMG else [])
 if W0_PRICE_SEASON:   # E49: launch price (set before launch; proxied by the first day's paid price) + season weights
     pre_cols = pre_cols + ["avg_price", "price_vs_dept"]
     _tm = set(launch.loc[te.index].dt.month.unique())

@@ -11,6 +11,7 @@ import pandas as pd
 
 D = sys.argv[1]
 LAB = sys.argv[2] if len(sys.argv) > 2 else D
+PAT = sys.argv[3] if len(sys.argv) > 3 else "plan{}.npz"     # e.g. noimg_k0_w{}.npz for batch_dump outputs
 
 
 def uc_wc(p, y, G):
@@ -25,7 +26,7 @@ def uc_wc(p, y, G):
 
 rows = []
 for w in range(7):
-    z = np.load(os.path.join(D, f"plan{w}.npz"), allow_pickle=True)
+    z = np.load(os.path.join(D, PAT.format(w)), allow_pickle=True)
     s = z["scored"]
     y, grp = z["y"][s], z["grp"][s]
     G = [np.asarray(ix) for ix in pd.Series(grp).groupby(grp).groups.values()]
