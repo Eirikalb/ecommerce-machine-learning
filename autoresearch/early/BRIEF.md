@@ -74,6 +74,22 @@ weak views signal adds about 1.5 points of gross margin. A moderate one more tha
 lets Villoid commit only half its stock before launch. **Capturing product views and add-to-basket per product
 from day one is the single most valuable data investment**, worth more than any further modelling.
 
+**Log placement with the views (stress test, simulation).** Real views partly reflect where a product was shown,
+not only how much people want it. We multiplied the moderate (r = 0.5) views signal by a placement "exposure":
+
+| Placement in the views signal | Margin gain, 2-week reorders | Kept of the clean gain |
+|---|---|---|
+| None (clean) | +7.7 | 100% |
+| Random placement, moderate (σ 0.5) | +7.3 | 95% |
+| Random placement, strong (σ 1.0) | +6.5 | 84% |
+| Placement on the buyers' own favourites (σ 1.0) | +7.9 | ~100% |
+
+Placement the model can predict, because it follows the same photo and description signals it already uses, costs
+nothing: the model nets it out. Unrecorded, haphazard placement costs up to a sixth of the gain. So **record where
+each product was shown (homepage, newsletter, category position) next to its views**, and the model can correct
+for it. *Caveat: in this simulation placement does not itself raise sales; in reality it does, which makes
+logging it even more important.*
+
 ## The headline at H&M scale: what it is worth in a realistic season
 
 A realistic buying set-up: most stock is bought before launch, and the rest is reordered after two days of sales
