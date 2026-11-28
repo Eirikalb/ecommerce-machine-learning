@@ -305,6 +305,17 @@ stock costs nothing; a Poisson newsvendor around the point forecast beats the lo
 scale. The oracle row (allocation by true demand) reaches 100% by construction. The model captures only 5–7% of
 that gap, so the limit at every scale is forecast information, slightly more so at 2%.
 
+## Poisson default and the value of views data (E77, E78; `views_curve.md`)
+
+- **E77:** the Poisson newsvendor beats the log-normal range in 7/7 windows on the replica (+0.48 at 2 weeks,
+  +0.63 at 4 weeks), so it is now the default reorder rule in `plan_sim.py` / `plan_sim2.py` (`--lognormal` for the
+  old rule). Replica: E47 +3.3 (2 weeks; model best at 70% pre-buy) / +3.0 (4 weeks); E52 +3.0 / +3.5 / +4.0 / +4.5 /
+  +5.5 at 0 / 20 / 40 / 60 / 100% drop-ship.
+- **E78 (simulation):** a synthetic day-1 views signal, log1p(true weeks 2–8 units) plus noise with correlation r
+  (`EARLY_VIEWS_CORR`, `plan_dump.py --views r`), in the W≥1 models on the replica. Ranking edge +0.108 / +0.165 /
+  +0.234 / +0.342 for none / 0.3 / 0.5 / 0.7. Margin gain (each rule at its best pre-buy) +3.3 / +4.7 / +7.7 / +13.0
+  at 2 weeks and +3.0 / +4.0 / +6.0 / +9.4 at 4 weeks; the model's best pre-buy falls from 70% to 50%.
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,

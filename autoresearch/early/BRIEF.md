@@ -57,6 +57,23 @@ and season, price, and earlier colours of the style. The early-sales refinements
 style's colours, counting repeat buyers) add nothing at one sale per product. In short: **good photos, clean
 product attributes and prices, and a style ID linking colours** matter more than clever use of the first days' sales.
 
+**What tracking product views would be worth (simulation).** The model reaches only about 6% of the margin a
+perfect forecast would, because one or two sales say little. Views, add-to-basket and conversion are far richer.
+We simulated a day-1 "views" signal of different quality: a noisy copy of each product's true demand, measured by
+its correlation r with that demand. We added it to the model on the Villoid-sized replica.
+
+| Day-1 views signal | none | weak (r = 0.3) | moderate (r = 0.5) | strong (r = 0.7) |
+|---|---|---|---|---|
+| Ranking edge over the rule of thumb (points) | +11 | +17 | +23 | +34 |
+| Season margin gain, 2-week reorders | +3.3 | +4.7 | +7.7 | **+13.0** |
+| Season margin gain, 4-week reorders | +3.0 | +4.0 | +6.0 | +9.4 |
+| Best pre-buy share for the model | 70% | 50% | 50% | 50% |
+
+*Simulated: the signal is built from the true outcome plus noise, to price data Villoid does not yet have.* Even a
+weak views signal adds about 1.5 points of gross margin. A moderate one more than doubles the model's value, and
+lets Villoid commit only half its stock before launch. **Capturing product views and add-to-basket per product
+from day one is the single most valuable data investment**, worth more than any further modelling.
+
 ## The headline at H&M scale: what it is worth in a realistic season
 
 A realistic buying set-up: most stock is bought before launch, and the rest is reordered after two days of sales
