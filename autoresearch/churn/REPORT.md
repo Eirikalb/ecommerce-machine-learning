@@ -14,8 +14,8 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 | gradient-boosted trees on basic RFM (start) | 0.810 | 0.755 | 1.51× | 17% |
 | **final model + value-aware targeting** | **0.829** | **0.774** | **1.54×** | **25%** |
 
-**Robustness.** Final model 0.82884; the version before its last step scored 0.82798 and 0.82826 on two seeds, and
-an earlier one 0.82663 / 0.82654 / 0.82671 on three (sd 0.00008). Bootstrap 95% intervals per date are about
+**Robustness.** Final model, two seeds: 0.82883, 0.82865 (the version without DART: 0.82798, 0.82826; an earlier
+one 0.82663 / 0.82654 / 0.82671 on three seeds, sd 0.00008). Bootstrap 95% intervals per date are about
 ±0.0011. The model's lead over RFM is +0.049 to +0.089 per date, each with a paired interval of about ±0.001. It
 holds up in COVID: pre-COVID (2 dates) 0.828 vs RFM 0.777; COVID (4 dates) 0.829 vs RFM 0.767. At the June 2020
 reopening RFM fell to 0.717 while the model stayed at 0.807.
