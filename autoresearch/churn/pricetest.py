@@ -6,7 +6,8 @@ half (full price). Elasticity estimate = log(treated units / control units) / lo
             (2 CV^2 / n, CV = spread of articles' mean weekly units)
   pre/post  a difference in differences with K weeks before the test as each arm's baseline, which removes most of
             the article differences; what remains is count noise
-Count noise: weekly units per article are overdispersed Poisson (variance = phi x mean), so
+Count noise: weekly units per article are overdispersed Poisson (variance = phi x mean; phi from week-to-week
+changes, so the life-cycle curve does not count as noise), so
   Var(log ratio) ~ phi (1/U_T + 1/U_C [+ 1/U_Tpre + 1/U_Cpre])  with U = units in each arm and period.
 Required: 1.645 x SE(e) <= 0.3 (a 90% interval of +-0.3), true elasticity -1.4 (pooled), m = 30% or 40%.
 Volumes from the Villoid replica (and H&M for comparison): per department, live articles per week, mean weekly
@@ -60,11 +61,12 @@ def dept_stats(tx, aid, dept_of, lo, hi):
         lam = u.mean()
         if lam <= 0:
             continue
-        # within-article overdispersion and between-article spread of mean weekly units
+        # week-to-week overdispersion (consecutive-week changes, so the slow life-cycle curve is not counted as
+        # noise) and the between-article spread of mean weekly units
         per_art = [U[i][alive[i]] for i in r if alive[i].sum() >= 4]
-        within = np.mean([x.var() for x in per_art]) if per_art else lam
+        d2 = np.concatenate([np.diff(x) ** 2 / 2 for x in per_art]) if per_art else np.array([lam])
         means = np.array([x.mean() for x in per_art]) if per_art else np.array([lam])
-        out[int(d)] = dict(n=n_live, lam=lam, phi=max(within / max(np.mean(means), 1e-9), 1.0),
+        out[int(d)] = dict(n=n_live, lam=lam, phi=max(d2.mean() / max(lam, 1e-9), 1.0),
                            cv=means.std() / max(means.mean(), 1e-9), units=lam * n_live)
     return out
 
@@ -95,7 +97,8 @@ def simulate(st, m, K, design, reps=2000, rng=None):
     shape_art = 1 / max(st["cv"] ** 2, 1e-6)
     for _ in range(reps):
         mu = rng.gamma(shape_art, st["lam"] / shape_art, size=2 * n)   # article mean weekly units
-        r = st["lam"] / max(st["phi"] - 1, 1e-6)                       # NB size for within-article overdispersion
+        # NB size so that the aggregated overdispersion sum(var) / sum(mean) equals phi across heterogeneous articles
+        r = st["lam"] * (1 + st["cv"] ** 2) / max(st["phi"] - 1, 1e-6)
 
         def draw(mean):
             if st["phi"] <= 1.0001:
