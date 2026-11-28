@@ -41,6 +41,7 @@ TESTS = {"2019-07-02": [365], "2019-08-27": [182, 365], "2019-10-22": [182], "20
          "2020-02-11": [182]}
 H_TRAIN = 182
 TE_M = 20.0
+SNAPSHOT = False             # include FN / Active / club / newsletter (snapshot from Sep 2020; age always in)
 STORE = os.path.join(HERE, ".cache", "newcust")
 OUT = []
 
@@ -161,8 +162,9 @@ class Data:
         cols["day_vol_ratio"] = self.vol[d] / np.maximum(med[d], 1)
         cols["mkt_online_28"] = on28[d]
         cols["age"] = self.age[ids]
-        for c, a in self.attr.items():
-            cols[c] = a[ids]
+        if SNAPSHOT:                       # Sep-2020 snapshot flags: for new customers they can encode the future
+            for c, a in self.attr.items():
+                cols[c] = a[ids]
         pc = self.pc[ids]
         cols["pc_size"] = np.where(pc >= 0, self.pc_size[np.maximum(pc, 0)], np.nan)
         cols["pc_size"] = np.where(pc == self.ph, np.nanmedian(self.pc_size), cols["pc_size"])
@@ -248,79 +250,114 @@ def run_window(D, A_date, horizons, seed=0):
     base = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8, bagging_fraction=0.8,
                 bagging_freq=1, lambda_l2=1.0, num_threads=cp.NUM_THREADS, seed=seed, verbose=-1, deterministic=True,
                 force_row_wise=True)
+    j = names.index("spend")
+    first_tr = X_tr[:, j].astype(np.float64) / 100
+    rep_tr = np.maximum(y_tr - first_tr, 0)
+    tw = {**base, "objective": "tweedie", "tweedie_variance_power": 1.5}
     reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X_tr, ly, feature_name=names), 400)
-    mon = lgb.train({**base, "objective": "tweedie", "tweedie_variance_power": 1.5},
-                    lgb.Dataset(X_tr, y_tr * 100, feature_name=names), 300)
+    mon = lgb.train(tw, lgb.Dataset(X_tr, y_tr * 100, feature_name=names), 300)
+    mon_fb = lgb.train(tw, lgb.Dataset(X_tr[:, [j]], y_tr * 100, feature_name=["spend"]), 300)   # E[V | 1st order]
+    reg_rep = lgb.train({**base, "objective": "regression"},
+                        lgb.Dataset(X_tr, np.log1p(rep_tr * 100), feature_name=names), 400)
     s_log, s_mon = reg.predict(X_te), mon.predict(X_te) / 100
+    s_fb, s_rep = mon_fb.predict(X_te[:, [j]]) / 100, reg_rep.predict(X_te)
     imp = sorted(zip(names, reg.feature_importance("gain")), key=lambda z: -z[1])
-    first_spend = X_te[:, names.index("spend")].astype(np.float64)
+    imp_rep = sorted(zip(names, reg_rep.feature_importance("gain")), key=lambda z: -z[1])
+    first_spend = X_te[:, j].astype(np.float64) / 100
     pc_te = X_te[:, names.index("pc_value_te")].astype(np.float64)
     res = {"window": A_date, "n_test": int(len(ids_te)), "n_train": int(len(ids_tr)),
-           "train_from": cp.date(BURN), "train_to": cp.date(A - H_TRAIN - 1),
-           "importance": [(k, float(v)) for k, v in imp[:12]], "wall_s": 0.0, "h": {}}
+           "train_from": cp.date(BURN), "train_to": cp.date(A - H_TRAIN - 1), "snapshot": SNAPSHOT,
+           "importance": [(k, float(v)) for k, v in imp[:12]],
+           "importance_repeat": [(k, float(v)) for k, v in imp_rep[:12]], "wall_s": 0.0, "h": {}}
     for H in horizons:
         V, rep = D.value(ids_te, H)
+        R = np.maximum(V - first_spend, 0)                           # repeat value: after the first order
         r = {"repeat": float(rep.mean()), "mean_value": float(V.mean()),
-             "first_share": float(first_spend.sum() / 100 / V.sum()),
+             "first_share": float(first_spend.sum() / V.sum()),
              "money_ratio": float(s_mon.sum() / V.sum()) if H == H_TRAIN else float("nan")}
-        for nm, s in (("model", s_log), ("model_money", s_mon), ("first_basket", first_spend), ("neighbours", pc_te)):
+        for nm, s in (("model", s_log), ("first_basket", first_spend), ("neighbours", pc_te)):
             r[f"sp_{nm}"] = float(spearmanr(s, V).statistic)
             r[f"top10_{nm}"] = top_share(V, s)
         r["top10_oracle"] = top_share(V, V)
-        for nm, s in (("model_money", s_mon), ("first_basket", first_spend)):
+        for nm, s in (("model", s_mon), ("first_basket", s_fb), ("oracle", V)):
             r[f"lift_prop_{nm}"] = lift_prop(V, s)
             r[f"lift_top50_{nm}"] = lift_top(V, s)
-        r["lift_prop_oracle"] = lift_prop(V, V)
+            r[f"lift_top20_{nm}"] = lift_top(V, s, 0.2)
+        for nm, s in (("model", s_rep), ("first_basket", first_spend)):
+            r[f"rsp_{nm}"] = float(spearmanr(s, R).statistic)
+            r[f"rtop10_{nm}"] = top_share(R, s)
+            r[f"rtop50_{nm}"] = lift_top(R, s)
+        r["rtop10_oracle"] = top_share(R, R)
         res["h"][str(H)] = r
-        say(f"  {A_date} H={H}: test {len(ids_te)} (train {len(ids_tr)} acquired {res['train_from']}..{res['train_to']}),"
-            f" repeat {r['repeat']:.3f}, first basket = {r['first_share']:.0%} of value | Spearman model "
-            f"{r['sp_model']:.3f} first-basket {r['sp_first_basket']:.3f} neighbours {r['sp_neighbours']:.3f} | top10 "
-            f"model {r['top10_model']:.3f} first {r['top10_first_basket']:.3f} oracle {r['top10_oracle']:.3f} | value "
-            f"per krone, proportional bids: model {r['lift_prop_model_money']:.2f}x first {r['lift_prop_first_basket']:.2f}x"
-            f" oracle {r['lift_prop_oracle']:.2f}x; top-half bids: model {r['lift_top50_model_money']:.2f}x")
+        say(f"  {A_date} H={H}: test {len(ids_te)} (train {len(ids_tr)}), repeat buyers {r['repeat']:.3f}, first "
+            f"basket {r['first_share']:.0%} of value | total: Spearman model {r['sp_model']:.3f} first "
+            f"{r['sp_first_basket']:.3f}; top10 {r['top10_model']:.3f} / {r['top10_first_basket']:.3f} / oracle "
+            f"{r['top10_oracle']:.3f}; per krone, bids ∝ E[V]: model {r['lift_prop_model']:.2f}x first-order model "
+            f"{r['lift_prop_first_basket']:.2f}x oracle {r['lift_prop_oracle']:.2f}x; top half {r['lift_top50_model']:.2f}"
+            f"x / {r['lift_top50_first_basket']:.2f}x | repeat value: Spearman {r['rsp_model']:.3f} / "
+            f"{r['rsp_first_basket']:.3f}, top10 {r['rtop10_model']:.3f} / {r['rtop10_first_basket']:.3f} / "
+            f"{r['rtop10_oracle']:.3f}")
     res["wall_s"] = time.time() - t1
     return res
 
 
-def report(out):
+def _load(store):
     rows = []
     for A in TESTS:
-        f = os.path.join(STORE, f"{A}.json")
+        f = os.path.join(store, f"{A}.json")
         if os.path.exists(f):
             rows.append(json.load(open(f)))
+    return rows
+
+
+def report(out):
+    rows = _load(STORE)
+    snap = {r["window"]: r for r in _load(STORE + "_snap")}
     L = ["# C50: the value of a new customer from the first order (value-based ad bidding)\n",
-         "New customers (first purchase on or after 2018-12-20); value = spend in the H days from the first purchase,"
-         " first basket included. The model trains on earlier cohorts' 6-month value, using only outcomes that ended"
-         " before the test cohort was acquired (test cohort: 28 days of acquisitions from the date).\n"]
+         "New customers: first purchase on or after 2018-12-20. Value = spend in the H days from the first purchase,"
+         " first basket included; repeat value = the part after the first order. Models train on earlier cohorts' "
+         "6-month value, using only outcomes that ended before the test cohort (28 days of acquisitions) was acquired."
+         " Features: the first basket, age, postal-code neighbours, first-basket products, acquisition day; the "
+         "Sep-2020 snapshot flags (club, newsletter, FN, Active) are left out (see the sensitivity line).\n",
+         "Value per krone of ad spend, relative to flat bidding (= 1.00): bids ∝ E[value] gives sum(E V) / "
+         "(sum(E) mean(V)); 'top 20% / top half' = bid only for the customers predicted in the top 20% / half. The "
+         "first-order model is E[value | first-basket spend] (what standard ROAS bidding on the order value knows).\n"]
     for H in ("182", "365"):
         rs = [r for r in rows if H in r["h"]]
         if not rs:
             continue
-        L += [f"## {'6' if H == '182' else '12'}-month value\n",
-              "| cohort | new customers | trained on | repeat buyers | first basket share of value | Spearman model / first "
-              "basket / neighbours | top-10% capture model / first basket / oracle | value per krone, bids ∝ prediction:"
-              " model / first basket / oracle | top-half bids: model / first basket |",
-              "|---|---|---|---|---|---|---|---|---|"]
-        for r in rs:
-            h = r["h"][H]
-            L.append(f"| {r['window']} | {r['n_test']} | {r['n_train']} ({r['train_from']} – {r['train_to']}) | "
-                     f"{h['repeat']:.1%} | {h['first_share']:.0%} | {h['sp_model']:.3f} / {h['sp_first_basket']:.3f} / "
-                     f"{h['sp_neighbours']:.3f} | {h['top10_model']:.1%} / {h['top10_first_basket']:.1%} / "
-                     f"{h['top10_oracle']:.1%} | {h['lift_prop_model_money']:.2f}× / {h['lift_prop_first_basket']:.2f}× /"
-                     f" {h['lift_prop_oracle']:.2f}× | {h['lift_top50_model_money']:.2f}× / "
-                     f"{h['lift_top50_first_basket']:.2f}× |")
         mean = lambda k: np.mean([r["h"][H][k] for r in rs])                       # noqa: E731
-        L.append(f"| mean | | | {mean('repeat'):.1%} | {mean('first_share'):.0%} | {mean('sp_model'):.3f} / "
-                 f"{mean('sp_first_basket'):.3f} / {mean('sp_neighbours'):.3f} | {mean('top10_model'):.1%} / "
-                 f"{mean('top10_first_basket'):.1%} / {mean('top10_oracle'):.1%} | {mean('lift_prop_model_money'):.2f}× /"
-                 f" {mean('lift_prop_first_basket'):.2f}× / {mean('lift_prop_oracle'):.2f}× | "
-                 f"{mean('lift_top50_model_money'):.2f}× / {mean('lift_top50_first_basket'):.2f}× |\n")
+        L += [f"## {'6' if H == '182' else '12'}-month value\n",
+              "| cohort | new customers (trained on) | repeat buyers | first order's share of value | Spearman: model / "
+              "first-order spend | top-10% capture: model / first order / oracle | per krone, bids ∝ E[V]: model / "
+              "first-order model / oracle | top 20%: model / first order | top half: model / first order |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for r in rs + [None]:
+            g = (lambda k: mean(k)) if r is None else (lambda k, r=r: r["h"][H][k])
+            lab = "mean" if r is None else f"{r['window']} | {r['n_test']} ({r['n_train']})"
+            L.append((f"| {lab} | " if r is not None else "| mean | | ") +
+                     f"{g('repeat'):.1%} | {g('first_share'):.0%} | {g('sp_model'):.3f} / {g('sp_first_basket'):.3f} | "
+                     f"{g('top10_model'):.1%} / {g('top10_first_basket'):.1%} / {g('top10_oracle'):.1%} | "
+                     f"{g('lift_prop_model'):.2f}× / {g('lift_prop_first_basket'):.2f}× / {g('lift_prop_oracle'):.2f}× |"
+                     f" {g('lift_top20_model'):.2f}× / {g('lift_top20_first_basket'):.2f}× | "
+                     f"{g('lift_top50_model'):.2f}× / {g('lift_top50_first_basket'):.2f}× |")
+        L += ["", f"Repeat value (after the first order), {'6' if H == '182' else '12'} months: Spearman model "
+              f"{mean('rsp_model'):.3f} vs first-order spend {mean('rsp_first_basket'):.3f}; top-10% capture "
+              f"{mean('rtop10_model'):.1%} vs {mean('rtop10_first_basket'):.1%} (oracle {mean('rtop10_oracle'):.1%}); "
+              f"predicted top half holds {mean('rtop50_model'):.2f}× vs {mean('rtop50_first_basket'):.2f}× the average"
+              f" repeat value. Neighbours' value alone: Spearman {mean('sp_neighbours'):.3f}.\n"]
         if H == "182":
             L.append("Money level (Tweedie, 6 months): sum predicted / actual " +
                      ", ".join(f"{r['window']} {r['h'][H]['money_ratio']:.2f}" for r in rs) + ".\n")
+        ss = [snap[r["window"]]["h"][H] for r in rs if r["window"] in snap and H in snap[r["window"]]["h"]]
+        if ss:
+            L.append(f"Sensitivity, with the snapshot flags: Spearman {np.mean([s['sp_model'] for s in ss]):.3f}, "
+                     f"repeat Spearman {np.mean([s['rsp_model'] for s in ss]):.3f}, per krone bids ∝ E[V] "
+                     f"{np.mean([s['lift_prop_model'] for s in ss]):.2f}× (same cohorts).\n")
     if rows:
         L.append("## What drives a new customer's value (gain importance, last cohort)\n")
-        L.append(", ".join(f"{k}" for k, _ in rows[-1]["importance"]) + "\n")
+        L.append("Total value: " + ", ".join(k for k, _ in rows[-1]["importance"]) + ".\n")
+        L.append("Repeat value: " + ", ".join(k for k, _ in rows[-1]["importance_repeat"]) + ".\n")
     text = "\n".join(L)
     print(text)
     if out:
@@ -332,14 +369,18 @@ def main():
     a.add_argument("--windows", nargs="*", default=list(TESTS))
     a.add_argument("--out", default="")
     a.add_argument("--report-only", action="store_true")
+    a.add_argument("--snapshot", action="store_true")
     x = a.parse_args()
+    global SNAPSHOT
+    SNAPSHOT = x.snapshot
     if not x.report_only:
         cp._watchdog(585)
-        os.makedirs(STORE, exist_ok=True)
+        store = STORE + ("_snap" if SNAPSHOT else "")
+        os.makedirs(store, exist_ok=True)
         D = Data()
         for A in x.windows:
             r = run_window(D, A, TESTS[A])
-            json.dump(r, open(os.path.join(STORE, f"{A}.json"), "w"))
+            json.dump(r, open(os.path.join(store, f"{A}.json"), "w"))
         print(f"peak {max(cp._PEAK[0], cp._rss_gb()):.2f} GB, {time.time() - cp._T0[0]:.0f}s", flush=True)
     report(x.out)
 
