@@ -35,7 +35,7 @@ import churn_prepare as cp  # noqa: E402
 
 OUT = []
 FEATS = ["dept_cnt", "dept_share", "ptype_cnt", "ptype_share", "colour_share", "price_gap", "clip", "recency",
-         "n_days", "trail", "online", "bg_p_churn", "items"]
+         "n_days", "trail", "online", "bg_p_churn", "items", "dept_90", "ptype_90"]
 
 
 def say(s=""):
@@ -107,9 +107,12 @@ def state(tx, C, R, P):
     dy, pr, ch = tx.day[b0:b1][k].astype(np.int64), tx.price[b0:b1][k].astype(np.float64), tx.ch[b0:b1][k]
     m = len(ids)
     one = np.ones(len(p), np.float32)
+    rec = dy >= R - 90
     S = {"dept": sp.csc_matrix((one, (p, C.dept[ai])), shape=(m, C.nd)),
          "ptype": sp.csc_matrix((one, (p, C.ptype[ai])), shape=(m, C.npt)),
-         "colour": sp.csc_matrix((one, (p, C.colour[ai])), shape=(m, C.nc))}
+         "colour": sp.csc_matrix((one, (p, C.colour[ai])), shape=(m, C.nc)),
+         "dept90": sp.csc_matrix((one[rec], (p[rec], C.dept[ai[rec]])), shape=(m, C.nd)),
+         "ptype90": sp.csc_matrix((one[rec], (p[rec], C.ptype[ai[rec]])), shape=(m, C.npt))}
     items = np.bincount(p, minlength=m).astype(np.float64)
     last = np.full(m, -1, np.int64)
     np.maximum.at(last, p, dy)
@@ -138,22 +141,31 @@ def buyers(tx, C, st, a, f):
     return np.unique(q[q >= 0])
 
 
+def buyers3(tx, C, st, a, f):
+    """Active customers who bought article a in its first 3 days [f, f + 3)."""
+    b0, b1 = np.searchsorted(tx.day, [f, f + 3])
+    rows = np.nonzero(C.ai[b0:b1] == a)[0] + b0
+    q = st["pos"][tx.cid[rows]]
+    return np.unique(q[q >= 0])
+
+
 def launch_scores(C, st, a, P):
     col = lambda nm, j: np.asarray(st["S"][nm][:, j].todense()).ravel()      # noqa: E731
     dc, pc_, cc = col("dept", C.dept[a]), col("ptype", C.ptype[a]), col("colour", C.colour[a])
+    d90, p90 = col("dept90", C.dept[a]), col("ptype90", C.ptype[a])
     clip = st["taste"] @ P[a] if C.has[a] else np.zeros(len(st["ids"]))
     tie = 1e-4 * st["n_days"] / (1 + st["n_days"].max())
-    return {"department's frequent buyers": dc + tie, "product-type buyers": pc_ + tie, "CLIP taste": clip}, \
-        (dc, pc_, cc, clip)
+    return {"department's frequent buyers": dc + tie, "product-type buyers": pc_ + tie, "CLIP taste": clip,
+            "department, last 90 days": d90 + 0.01 * dc + tie}, (dc, pc_, cc, clip, d90, p90)
 
 
 def pair_feats(C, st, a, idx, raw):
-    dc, pc_, cc, clip = raw
+    dc, pc_, cc, clip, d90, p90 = raw
     it = np.maximum(st["items"][idx], 1)
     gap = np.abs(np.log(max(float(C.price0[a]), 1e-6)) - st["logp"][idx])
     return np.column_stack([dc[idx], dc[idx] / it, pc_[idx], pc_[idx] / it, cc[idx] / it, gap, clip[idx],
                             st["recency"][idx], st["n_days"][idx], st["trail"][idx], st["online"][idx],
-                            st["bg"][idx], st["items"][idx]]).astype(np.float32)
+                            st["bg"][idx], st["items"][idx], d90[idx], p90[idx]]).astype(np.float32)
 
 
 def candidates(scores, n_each):
@@ -166,6 +178,7 @@ def main():
     a.add_argument("--launches", type=int, default=200)
     a.add_argument("--dates", nargs="*", default=cp.TEST_DATES)
     a.add_argument("--out", default="")
+    a.add_argument("--report", action="store_true")
     x = a.parse_args()
     cp._watchdog(585)
     t0 = time.time()
@@ -175,14 +188,18 @@ def main():
         cp.CACHE = os.path.join(HERE, ".cache", "villoid")
         Ns = (100, 500)
     n_cand = 4 * Ns[1] // 2
+    store = os.path.join(HERE, ".cache", f"launch_{x.data}")
+    os.makedirs(store, exist_ok=True)
+    if x.report:
+        return report(store, Ns, x)
     tx = cp._load("full")
     C = Catalog(tx)
     print(f"catalog ready, {time.time() - t0:.0f}s", flush=True)
     rng = np.random.default_rng(0)
-    names = ["department's frequent buyers", "product-type buyers", "CLIP taste", "learned re-ranker"]
-    res = {nm: {N: [0, 0] for N in Ns} for nm in names}             # hits, N x launches
-    tot_buyers, nl, day1, email = 0, 0, [], {N: [] for N in Ns}
+    names = NAMES
     for d in x.dates:
+        res = {nm: {N: [0, 0] for N in Ns} for nm in names}         # hits, N x launches
+        tot_buyers, nl, day1, email = 0, 0, [], {N: [] for N in Ns}
         R = cp.day(d)
         P = C.pca(tx, R)
         st_tr, st_te = state(tx, C, R - 56, P), state(tx, C, R, P)
@@ -223,21 +240,44 @@ def main():
                     res[nm][N][1] += N
             tot_buyers += len(b)
             nl += 1
-            # C75: day-1 units (all customers) and the email's top-N buyers
-            r0, r1 = np.searchsorted(tx.day, [f, f + 1])
-            n1 = int((C.ai[r0:r1] == art_).sum())
-            top_l = np.argpartition(-sc["learned re-ranker"], min(Ns[0], len(bset) - 1))[:Ns[0]]
-            day1.append(n1)
+            # C75: units in days 1-3 (all customers; the early-winner loop's signal) and the email audience's buyers
+            r0, r1 = np.searchsorted(tx.day, [f, f + 3])
+            n3 = int((C.ai[r0:r1] == art_).sum())
+            b3 = np.zeros(len(bset), bool)
+            b3[buyers3(tx, C, st_te, art_, f)] = True
+            day1.append(n3)
             for N in Ns:
                 topN = np.argpartition(-sc["learned re-ranker"], min(N, len(bset) - 1))[:N]
-                email[N].append((n1, int(bset[topN].sum()), len(b)))
-            del top_l
+                email[N].append((n3, int(bset[topN].sum()), len(b), int(b3[topN].sum())))
+        import json
+        json.dump({"res": {nm: {str(N): v for N, v in r.items()} for nm, r in res.items()}, "buyers": tot_buyers,
+                   "launches": nl, "day1": day1, "email": {str(N): v for N, v in email.items()},
+                   "active": int(len(st_te["ids"]))}, open(os.path.join(store, f"{d}.json"), "w"))
         print(f"  {d}: {len(st_te['ids']):,} active customers, {len(L_te)} launches, {time.time() - t0:.0f}s",
               flush=True)
+    print(f"done in {time.time() - t0:.0f}s, peak {max(cp._PEAK[0], cp._rss_gb()):.2f} GB")
+
+
+NAMES = ["department's frequent buyers", "department, last 90 days", "product-type buyers", "CLIP taste",
+         "learned re-ranker"]
+
+
+def report(store, Ns, x):
+    import json
+    runs = [json.load(open(os.path.join(store, f"{d}.json"))) for d in cp.TEST_DATES
+            if os.path.exists(os.path.join(store, f"{d}.json"))]
+    names = NAMES
+    res = {nm: {N: [sum(r["res"][nm][str(N)][0] for r in runs), sum(r["res"][nm][str(N)][1] for r in runs)]
+                for N in Ns} for nm in names}
+    tot_buyers, nl = sum(r["buyers"] for r in runs), sum(r["launches"] for r in runs)
+    day1 = [v for r in runs for v in r["day1"]]
+    email = {N: [v for r in runs for v in r["email"][str(N)]] for N in Ns}
+    active = np.mean([r["active"] for r in runs])
     label = "Villoid replica" if x.data == "villoid" else "H&M"
     say(f"# C74: launch-audience targeting ({label})\n")
-    say(f"{nl} launches (up to {x.launches} per 28-day window, {', '.join(x.dates)}); {tot_buyers:,} first-14-day "
-        f"buyers among the active customers ({tot_buyers / max(nl, 1):.1f} per launch).\n")
+    say(f"{nl} launches ({len(runs)} 28-day windows, up to {x.launches} each); {active:,.0f} active customers per "
+        f"window; {tot_buyers:,} first-14-day buyers among them ({tot_buyers / max(nl, 1):.1f} per launch). A random "
+        f"top {Ns[0]:,} would hold {Ns[0] / active:.2%} of the buyers.\n")
     say("| ranker | " + " | ".join(f"hit rate, top {N:,}" for N in Ns) + " | " +
         " | ".join(f"share of the launch's buyers in the top {N:,}" for N in Ns) + " |")
     say("|---|" + "---|" * (2 * len(Ns)))
@@ -246,23 +286,25 @@ def main():
             " | ".join(f"{res[nm][N][0] / max(tot_buyers, 1):.1%}" for N in Ns) + " |")
     say("\n# C75: does a launch email pay?\n")
     d1 = np.array(day1)
-    say(f"Day-1 units per launch (all customers): median {np.median(d1):.0f}, mean {d1.mean():.1f}, "
-        f"{(d1 == 0).mean():.0%} of launches sell nothing on day 1.\n")
-    say("| email to the top N (learned ranker) | lift | extra first-14-day buyers per launch | as a share of the "
-        "launch's buyers | day-1 count noise (1/√n) if all extra purchases land on day 1: before → after |")
-    say("|---|---|---|---|---|")
+    say(f"Units in a launch's first 3 days (all customers; the early-winner signal): median {np.median(d1):.0f}, "
+        f"mean {d1.mean():.1f}; {(d1 <= 1).mean():.0%} of launches sell one unit or none in that time.\n")
+    say("Email to the top N of the learned ranker on launch day; the lift raises their purchase probability by 10% "
+        "or 20% relative. Extra early units = lift × the audience's own buyers. Noise of the 3-day count = 1/√n "
+        "(median over launches that sold in days 1–3).\n")
+    say("| email audience | lift | extra buyers in 14 days per launch | as a share of the launch's 14-day buyers | "
+        "extra units in days 1–3 per launch | 3-day count noise: before → after |")
+    say("|---|---|---|---|---|---|")
     for N in Ns:
         e = np.array(email[N], dtype=np.float64)
         for lift in (0.10, 0.20):
-            extra = lift * e[:, 1]
+            extra, extra3 = lift * e[:, 1], lift * e[:, 3]
             ok = e[:, 0] > 0
             se0 = np.median(1 / np.sqrt(e[ok, 0])) if ok.any() else float("nan")
-            se1 = np.median(1 / np.sqrt(e[ok, 0] + extra[ok])) if ok.any() else float("nan")
+            se1 = np.median(1 / np.sqrt(e[ok, 0] + extra3[ok])) if ok.any() else float("nan")
             say(f"| top {N:,} | {lift:.0%} | {extra.mean():.2f} | {extra.sum() / max(e[:, 2].sum(), 1):.1%} | "
-                f"{se0:.3f} → {se1:.3f} |")
+                f"{extra3.mean():.2f} | {se0:.3f} → {se1:.3f} |")
     if x.out:
         open(x.out, "w").write("\n".join(OUT) + "\n")
-    print(f"done in {time.time() - t0:.0f}s, peak {max(cp._PEAK[0], cp._rss_gb()):.2f} GB")
 
 
 if __name__ == "__main__":
