@@ -187,6 +187,20 @@ Lessons:
 - Lesson: the encoder was never the bottleneck (B-16, L-14 no better); the head was. A small nonlinear probe with a
   department embedding turns the same embeddings into a better feature than one global ridge, and only that head
   lets image and text add up. Its gain is mostly before launch and on day 1, as with the first image result.
+- E10p MLP OOF folds grouped by product_code: 0.6133 (-0.0059 vs 5a1a460, falls 5/7), W0 wc 0.221. Discard; random
+  folds stay (a test article's earlier colours are in train, so recognising siblings is legitimate signal).
+- E10q bag of 5 MLPs: 0.6154 (-0.0039 vs 5a1a460, +0.0021 vs d53a95a). Within the realisation spread; discard.
+- E10n robustness (`diag_preds.py` with a scratchpad copy of early_train.py set to the d53a95a config as base,
+  `diag_e10.py --log-file e10n_bootstrap.txt`): before launch +0.042 units [+0.019, +0.066], +0.026 winners caught
+  [+0.009, +0.046], 0/200 resamples <= 0, 6/7 windows; days 1-3 +0.006 [-0.014, +0.018]. Day 1: new styles +0.029 units,
+  repeat colours -0.025; ladies' dresses wc 0.275 -> 0.374; knitwear and swimwear -0.05.
+- Showables refreshed on E10n (predict_winners for 7 windows, buying_sim, GALLERY.md rewritten, REPORT "Second step").
+  predict_winners now ranks on the raw prediction (rounding to 0.1 made ties; Jun-Jul 2020 W=2 0.624 vs logged 0.621).
+- **E10s2 KEEP (pre-launch model, 52c8949)**: the W=0 model gets SIB (earlier colours' first-28-day units, point in
+  time) + SEAS (seasonal department prior), Tweedie 1.3 + bag of 3 like the W>=1 models. W0 uc 0.5527 vs 0.5359 (6/7
+  up), wc 0.2444 vs 0.2382; seed 1 (same cached probe) uc 0.5547 vs 0.5303 (6/7), wc 0.2533 vs 0.2431. Score unchanged.
+  SIB + SEAS alone, L2: uc 0.5471 (5/7), wc 0.2397 (E10s1, superseded). Buying sim: proportional policy serves 71.1%
+  (vs 70.8% on E10n, 70.3% on d53a95a), 7/7 windows over the naive proportional rule.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
