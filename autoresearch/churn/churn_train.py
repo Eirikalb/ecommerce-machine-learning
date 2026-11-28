@@ -598,6 +598,7 @@ def fit_predict(ctx):
         Xt[:, j] = postal_te(d_tr, y.astype(np.float64), ids_all % 5, d_te, ids_all,
                              ctx.test_ids.astype(np.int64))[1]
     p_clf = clf.predict(Xt)
+    LAST.update(Xt=Xt, test_ids=ctx.test_ids, money=money)
     if seg_models is not None:
         sgt = _segment(Xt, names)
         p_seg = p_clf.copy()
