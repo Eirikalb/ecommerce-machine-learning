@@ -90,7 +90,7 @@ Results:
   c6493d5: **+0.0184, better in 7/7 windows** (+0.005..+0.039), style_uc 0.7462 -> 0.7555 (6/7).
 - W=0 (pre-launch) winners caught, 7-window mean: attrs 0.158; attrs + images 0.191 (up 7/7); attrs + text 0.194;
   attrs + text + images 0.211 (up 5/7 over attrs + text). Units captured 0.436 / 0.498 / 0.477 / 0.493.
-- Where the gain comes from (7 windows, base vs final, `diag_newstyle.py` in the session scratchpad): 72% of winners are
+- Where the gain comes from (7 windows, base vs final, `diag_newstyle.py HERE <train file> LO HI`, run on copies of early_train.py with E10 off and on): 72% of winners are
   new styles (no earlier colour launched). W=1 winners caught: new styles 0.262 -> 0.275 (+0.014, 5/7), repeat colours
   0.257 -> 0.283 (+0.026). W=0: new styles 0.179 -> 0.212 (+0.033, 4/7; includes the text), repeat colours 0.165 ->
   0.278 (+0.113, 7/7): the image recognises an earlier colour's look and its outcome, which the W=0 model otherwise lacks.

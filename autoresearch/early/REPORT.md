@@ -52,7 +52,7 @@ information. Same 7 windows, seed 0, model `early_train.py` at d53a95a vs c6493d
   (E1–E10) that clears the +0.004 bar. A note on the table above: the earlier "before launch 0.16" model never used the
   product text. With text it catches 0.194, and images add 0.017 more.
 - **The image matters most when sales tell least.** On day 1 it adds +0.03 units captured; by day 3 only +0.007, as
-  early sales take over. On day 1, the model with images is about as good as the model without them on day 2.
+  early sales take over. The day-1 gain (+0.031) is about 60% of what a second day of sales adds without images (+0.051).
 - **What works, and what doesn't:** a supervised score ("does this look like a winner in this department?") works.
   Visual analogs (outcomes of the most similar past launches), similarity to recent winners ("visual trend"), CLIP
   text, and image + text together all fail on the 7 windows.
@@ -61,8 +61,8 @@ information. Same 7 windows, seed 0, model `early_train.py` at d53a95a vs c6493d
   where the photo identifies the product whose earlier colours already sold.
 - **Cost:** about 7 minutes to embed all 105k images on the Mac's GPU, and 1.6 GB of memory.
 
-For the retailer, the photos they already have for every style are worth using: they add about as much as a day of
-waiting, which is most valuable in the first days. The gain for genuinely new styles is modest with one photo and a
+For the retailer, the photos they already have for every style are worth using: on day 1 they are worth more than half of a
+second day of sales. The gain for genuinely new styles is modest with one photo and a
 generic model. Several photos per style, or an image model tuned to fashion, are the next things to try.
 
 ## What three rounds taught us
