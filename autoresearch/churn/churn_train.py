@@ -200,6 +200,7 @@ def rich_rfm(tx, t, ids):
 # before t), category breadth, and whether the customer's favourite department is fading in the assortment.
 
 USE_MIX = True
+USE_DEPT_TE = True           # C13: OOF churn rate of the customer's favourite department (code column replaced)
 _ART = {}
 
 
@@ -275,8 +276,9 @@ def mix(tx, t, ids, articles):
     out["fav_dept_trend"] = np.where(fav >= 0, trend[np.maximum(fav, 0)], np.nan)
     out["fav_dept_share"] = favshare
     out["mix_trend"] = np.bincount(kc, weights=c * trend[kdp], minlength=m) / np.maximum(tot, 1)
+    out["fav_dept_code"] = np.where(fav >= 0, fav, np.nan)
     order = ["disc_share_180", "price_rel_180", "online_share_90", "online_shift", "n_depts", "n_pgroups",
-             "n_igroups", "fav_dept_trend", "fav_dept_share", "mix_trend"]
+             "n_igroups", "fav_dept_trend", "fav_dept_share", "mix_trend"] + (["fav_dept_code"] if USE_DEPT_TE else [])
     X = np.column_stack([np.asarray(out[k], np.float64).astype(np.float32) for k in order])
     return order, X
 
@@ -342,7 +344,7 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "best"
+DUMP_TAG = "c13"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
 CLF_PARAMS = {}              # C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
 CLF_ROUNDS = 400             # predictions per window into .cache/dumps for offline analysis ("" = off)
@@ -542,6 +544,13 @@ def fit_predict(ctx):
         X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
         pc_extra = np.column_stack([te_te, sz(pc_te)]).astype(np.float32)
         names = names + ["pc_churn_te", "pc_size"]
+    dept_te = None
+    if USE_DEPT_TE:
+        j = names.index("fav_dept_code")
+        ids_all = np.concatenate(idl).astype(np.int64)
+        d_tr = np.nan_to_num(X[:, j], nan=-1).astype(np.int64)
+        X[:, j] = postal_te(d_tr, y.astype(np.float64), ids_all % 5, d_tr[:1], ids_all, ids_all[:1])[0]
+        dept_te = (j, d_tr, ids_all)
     base = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8,
                 bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, num_threads=ctx.num_threads,
                 seed=ctx.seed, verbose=-1, deterministic=True, force_row_wise=True)
@@ -583,6 +592,11 @@ def fit_predict(ctx):
     _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers)
     if pc_extra is not None:
         Xt = np.hstack([Xt, pc_extra])
+    if dept_te is not None:
+        j, d_tr, ids_all = dept_te
+        d_te = np.nan_to_num(Xt[:, j], nan=-1).astype(np.int64)
+        Xt[:, j] = postal_te(d_tr, y.astype(np.float64), ids_all % 5, d_te, ids_all,
+                             ctx.test_ids.astype(np.int64))[1]
     p_clf = clf.predict(Xt)
     if seg_models is not None:
         sgt = _segment(Xt, names)
