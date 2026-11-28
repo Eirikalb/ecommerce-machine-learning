@@ -224,10 +224,49 @@ def two_level(W, F):
                          "st_two_level": np.concatenate([oof, pte]) + lsh}, index=ids)
 
 
+def eb_feats(W, F):
+    """E8: Poisson-Gamma empirical Bayes of the early daily rate. Prior mean = train launches' rate in department x
+    product type x price band (hierarchically smoothed, leave-one-out on train); prior shape per department by
+    moments. Posterior mean, sd and lift over the prior become features."""
+    u = F["units"].values.astype(float)
+    pr = F["price_vs_dept"].values
+    band = np.where(np.isnan(pr), -1, np.digitize(np.nan_to_num(pr), [0.7, 0.9, 1.1, 1.4]))
+    D = pd.DataFrame({"dep": art_attr["department_no"].values, "pt": art_attr["product_type_no"].values,
+                      "band": band, "r": u / W})
+    n_tr = len(tr)
+    T = D.iloc[:n_tr]
+
+    def smooth(keys, parent, m=20.0):
+        st = T.groupby(keys)["r"].agg(["sum", "count"])
+        idx = pd.MultiIndex.from_frame(D[keys]) if len(keys) > 1 else pd.Index(D[keys[0]])
+        S = st["sum"].reindex(idx).fillna(0).values.copy()
+        N = st["count"].reindex(idx).fillna(0).values.copy()
+        S[:n_tr] -= T["r"].values
+        N[:n_tr] -= 1
+        return (S + m * parent) / (N + m)
+
+    mu = smooth(["dep", "pt", "band"], smooth(["dep", "pt"], smooth(["dep"], T["r"].mean())))
+    mc = mu * W
+    num = pd.Series(mc[:n_tr] ** 2).groupby(D["dep"].values[:n_tr]).sum()
+    den = pd.Series((u[:n_tr] - mc[:n_tr]) ** 2 - mc[:n_tr]).groupby(D["dep"].values[:n_tr]).sum()
+    kg = float(np.clip((mc[:n_tr] ** 2).sum() / max(((u[:n_tr] - mc[:n_tr]) ** 2 - mc[:n_tr]).sum(), 1e-9), 0.05, 50))
+    kd = (num / den.where(den > 0)).clip(0.05, 50)
+    k = pd.Series(D["dep"].values).map(kd).fillna(kg).values
+    b = k / mu + W
+    f = pd.DataFrame(index=ids)
+    f["eb_mu"] = mu
+    f["eb_post"] = (k + u) / b
+    f["eb_sd"] = np.sqrt(k + u) / b
+    f["eb_lift"] = np.log(f["eb_post"] / mu)
+    f["eb_k"] = k
+    return f
+
+
 preds = {}
 for W in WINDOWS:
     F = build_features(W).join(SIB).join(SEAS).join(TXT)
     F = F.join(two_level(W, F))
+    F = F.join(eb_feats(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
 
 F = build_features(1)
