@@ -316,6 +316,19 @@ that gap, so the limit at every scale is forecast information, slightly more so 
   +0.234 / +0.342 for none / 0.3 / 0.5 / 0.7. Margin gain (each rule at its best pre-buy) +3.3 / +4.7 / +7.7 / +13.0
   at 2 weeks and +3.0 / +4.0 / +6.0 / +9.4 at 4 weeks; the model's best pre-buy falls from 70% to 50%.
 
+## Reproducibility check (E83)
+
+From a clean `git worktree add --detach ~/.cache/hm/repro/e83 c2232b7` (empty eval cache), using only the
+commands in the table below, every headline reproduces exactly (deterministic, seed 0):
+- 7-window score 0.621046, per-window values identical;
+- August holdout 0.6487 vs naive 0.5267 (+0.122 [−0.004, +0.240]; W=0 0.536);
+- replica ranking 0.469 vs 0.361;
+- replica E47 +3.3 / +3.0 and E52 +3.0 / +3.5 / +4.0 / +4.5 / +5.5;
+- E78 at r = 0.5: +7.7 / +6.0.
+
+The only discrepancy was documentation: the holdout headline still quoted E18a (0.633, +0.106). `BRIEF.md` now
+gives the current default's 0.649 vs 0.527. The E27 table in this report keeps the E18a and I1 rows as they were run.
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,

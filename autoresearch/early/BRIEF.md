@@ -134,8 +134,8 @@ the stock left loses 1–7 points against simply following the forecast.
 | Days of sales the rule of thumb needs to match the model's day-1 call | – | **about 5 days** |
 | Precision of a day-1 "likely winner" flag (top 10% of the department) | 18% | **27%** (2.5× chance) |
 
-- **It held on data it never saw.** On the last launches available (August 2020, used for nothing else), the model
-  captured 63% of winners' sales against 53% for the rule of thumb.
+- **It held on data it never saw.** On the last launches available (August 2020, used for nothing else, 4-week
+  outcome), the current model captured 65% of winners' sales against 53% for the rule of thumb.
 - **It is a ranking, not a crystal ball.** Three in four flagged products do not become top-10% sellers, and most
   winners are not flagged on day 1. Use it to decide where to look first and where to reorder, not to bet a buy.
 
