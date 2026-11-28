@@ -781,8 +781,10 @@ def prod_feats(tx, t, ids, stats, articles):
 # C22: promotion and newness. Units sold on the customer's last and first purchase days relative to the median day
 # of the year before t (peak days = promotions: Black Friday, sale starts), and the share of their items in the
 # 180 days bought within 14 days of the article's first sale (fashion-forward vs late buyers).
-USE_PROMO = True
+USE_PROMO = False            # C22 screen 0.819805 (-0.0003 vs C20 screen 0.820063): off
 _PRE = {}
+# C23: recency weighting of the training cutoffs: row weight 0.5 ** ((latest cutoff - t) / CUT_HL) (0 = off)
+CUT_HL = 112
 
 
 def promo_basis(tx, T, articles):
@@ -953,7 +955,11 @@ def fit_predict(ctx):
     base = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8,
                 bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, num_threads=ctx.num_threads,
                 seed=ctx.seed, verbose=-1, deterministic=True, force_row_wise=True)
-    clf = lgb.train({**base, "objective": "binary", **CLF_PARAMS}, lgb.Dataset(X, y, feature_name=names),
+    wts = None
+    if CUT_HL:                                                       # C23: newer cutoffs weigh more
+        cuts = ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]
+        wts = np.concatenate([np.full(len(a), 0.5 ** ((cuts[-1] - t) / CUT_HL)) for t, a in zip(cuts, idl)])
+    clf = lgb.train({**base, "objective": "binary", **CLF_PARAMS}, lgb.Dataset(X, y, weight=wts, feature_name=names),
                     num_boost_round=CLF_ROUNDS)
     clf.free_dataset()                                               # the binned training copy (memory)
     seg_models = None
