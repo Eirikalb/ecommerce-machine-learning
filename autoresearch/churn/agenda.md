@@ -347,6 +347,14 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   (2019-12-17 +0.0003, 2020-06-02 −0.0012). At the reopening the most recent window misleads: it was the
   lockdown.
 
+- C38 C31b (up to 6 cutoffs, 600k rows) on C35: screen 0.822449 (+0.0003; 2020-06-02 +0.0005, C31 alone gave
+  +0.0010 there): the market state carries most of what older regimes added.
+- C39 DART min_data_in_leaf 500: screen 0.822738 (+0.0006, both windows), but full on the first 4 windows −0.0004,
+  +0.0002, +0.0001, 0.0000 vs C35: stopped (the screen has ~1/2 the training rows, so a fixed leaf minimum
+  regularises it more). Lesson: screen gains from regularisation do not carry to the full data.
+- Loyal-stopper analysis with the C35 model: segment AP 0.24–0.35 (C10c 0.22–0.34), ROC 0.67–0.70; no candidate
+  signal adds anything on top (≤ 0).
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
