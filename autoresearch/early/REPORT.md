@@ -246,6 +246,25 @@ the W=0 and W=2 quantile ranges and the E49 W=0 variants).
   90% / 2 weeks 63.5% vs 61.5%, 90% / 4 weeks 62.4% vs 61.3%. At low pre-buy it loses (50% / 2 weeks 60.6% vs 62.1%).
 - **E56:** BRIEF.md has the supplier-terms table and the practical-limit findings.
 
+## Signals from the other loops, and final robustness (E62–E65)
+
+- **E62, audience reach from the sequence model: not feasible without leakage.** Every SASRec snapshot in
+  `~/.cache/hm/seq_snapshots` was trained on data up to 2020-08-05, after all 7 windows, so its item and customer
+  embeddings carry future information. A time-respecting version needs one SASRec per window (hours on MPS each).
+- **E63, quality of early buyers (point-in-time).** For each day-1–3 buyer: purchases and spend in the 240–61 days
+  before the launch (the 61-day gap keeps test launches' history inside the pre-test data). Features: mean log
+  spend, share of high-value buyers (top 20% of spend), share of new customers, count of high-value buyers. On
+  windows 0–3 it is −0.004 to −0.018 against the lean model's 3-seed means, falling in 4/4. Discarded. As with E3,
+  who the early buyers are is noise; only the simple counts (repeat-day and multi-unit buyers, E18) carry signal.
+- **E64, co-purchase pull: not feasible under the harness.** A test launch's day-1–3 baskets with *existing*
+  products are not visible (the harness hands out only the new launches' own rows), so the feature could be built
+  for training launches but not for test ones.
+- **E65, final robustness of the default model** (`early_train.py`: E18a without the text score, plus the E43/E49
+  pre-launch model). Seeds 0–3: 0.6210 / 0.6219 / 0.6184 / 0.6164, **mean 0.6194** (E18a: 0.6184; I1: 0.6132).
+  Pre-launch W=0 0.522 (seed 0) / 0.539 (seed 3). Untouched August 2020 holdout (4-week outcome, departments with
+  10+ launches): 0.649 vs naive 0.527 (E40). The lean model's 3-seed edge over E18a (+0.0027) is +0.001 over 4
+  seeds: a simplification at no cost, not a gain.
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,

@@ -235,6 +235,13 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E60 isotonic P(winner) on earlier windows: Brier -5.6% (W1) / -7.7% (W2) vs constant 10%; reliable to ~0.3.
 - E61 BRIEF paragraphs.
 
+## E62-E66
+- E62 SASRec audience reach: infeasible without leakage (snapshots trained to 2020-08-05).
+- E63 early-buyer quality (point-in-time spend d-240..d-61): windows 0-3 -0.004..-0.018, 4/4 falls; discarded.
+- E64 co-purchase with existing best sellers: infeasible (test baskets with existing items not visible).
+- E65 default model 4 seeds 0.6210 / 0.6219 / 0.6184 / 0.6164, mean 0.6194 (E18a 0.6184); holdout 0.649.
+- E66 nothing merged; BRIEF unchanged.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.
