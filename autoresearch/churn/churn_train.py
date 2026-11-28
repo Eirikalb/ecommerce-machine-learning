@@ -10,8 +10,8 @@ import lightgbm as lgb
 from scipy.optimize import minimize
 from scipy.special import gammaln, hyp2f1
 
-PER_CUTOFF = 150_000          # training customers sampled per training cutoff
-N_TRAIN_CUTOFFS = 4           # most recent training cutoffs used
+PER_CUTOFF = 100_000          # training customers sampled per training cutoff (C1-C30: 150k)
+N_TRAIN_CUTOFFS = 6           # most recent training cutoffs used (C1-C30: 4). C31: same rows, more seasons
 LOOKBACK = 180
 LAST = {}                     # the last fitted models, for analysis only
 USE_BG = True                 # C1: BG/NBD + Gamma-Gamma outputs as features
