@@ -152,7 +152,7 @@ USE_WEEK = False            # C30 screen 0.821370 (see the C29 screen reference 
 # last 28 days, and units sold in the last 28 days vs the same 28 days one year earlier (NaN before the data).
 USE_MARKET = True
 MARKET_PLUS = False          # C36 + last-window market churn rate, online-share trend: screen -0.0001: off
-MARKET_REL = True            # C40: online share minus the market's; own 56-day share of the year's days vs market
+MARKET_REL = False           # C40 customer relative to the market: screen ~0 (-0.0003, +0.0003): off
 
 
 SEG_NOW = False              # C37 segment excess churn, last completed window: screen -0.0005 (06-02 -0.0012): off
