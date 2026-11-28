@@ -200,7 +200,7 @@ def rich_rfm(tx, t, ids):
 # before t), category breadth, and whether the customer's favourite department is fading in the assortment.
 
 USE_MIX = True
-USE_DEPT_TE = True           # C13: OOF churn rate of the customer's favourite department (code column replaced)
+USE_DEPT_TE = False          # C13: OOF churn rate of the favourite department: screen -0.00003, off
 _ART = {}
 
 
@@ -344,7 +344,7 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c13"
+DUMP_TAG = "best"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
 CLF_PARAMS = {}              # C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
 CLF_ROUNDS = 400             # predictions per window into .cache/dumps for offline analysis ("" = off)

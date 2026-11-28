@@ -157,6 +157,18 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - lr 0.03, 800 rounds, 127 leaves: screen −0.0025 (vs C10c screen 0.818046). lr 0.03, 700 rounds, feature
   fraction 0.6: +0.0001. With C2's "more data does not help", the model is saturated on these features.
 
+## C13. Favourite-department churn rate: not kept, screen −0.00003
+
+- Out-of-fold churn rate of the customer's favourite department. The C4 department-trend features already carry
+  what the department says.
+
+## State at hand-over (2026-11-28)
+
+- Best: **C10c, full 0.826630** (commit e27c371 config; HEAD has the same config with C11–C13 off). Upper bound with
+  the placeholder postal code: 0.827506 (C10b). worth_saving 0.251 (C7 targeting).
+- Open ideas, each probably small: point-in-time CRM data (would replace the snapshot caveat), a market-level
+  forecast feature to fix the calibration level (does not move AP), uplift modelling once contact data exists.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
