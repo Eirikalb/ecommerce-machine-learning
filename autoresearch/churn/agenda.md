@@ -243,6 +243,20 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - The incentive cost is the non-churners in the list (45%), who redeem it; heavy spenders have big baskets, so
   percentage vouchers are expensive. Next step for a retailer: a randomised holdout to measure win-back.
 
+## C19. Product churn propensity: merged as C19b, full 0.827184 (+0.00055 over C10c, 6/6 windows)
+
+- For each article: the excess churn (label − the cutoff's mean) of everyone who bought it in the 180 days before
+  a training cutoff, summed over the cutoffs whose outcome ended before the row's own cutoff (`PROD_H`), so the
+  training rows see exactly what the test rows see. Product level: S/(C + 30); article level shrunk towards its
+  product (m = 30). Per customer: item mean over 180 days, last-basket mean, product max (C19), plus the article
+  level mean and last-basket mean (C19b).
+- Screen −0.00007 (the screen has a tenth of the buyers per product: a high-cardinality encoding needs the full
+  data). C19 full 0.827104 (+0.00047; 5/6 windows); C19b full **0.827184** (+0.00081, +0.00068, +0.00030,
+  +0.00058, +0.00010, +0.00086). Seed 1: 0.827271 (+0.00073 over C10c seed 1). Value Spearman 0.4793 → 0.4809.
+- Contrast with C13 (favourite-department churn rate: nothing) and C15 (image taste: +0.0002): the signal is in
+  who else bought the exact product, not in what kind of product it is or how it looks.
+- Peak memory 2.73 GB (float32 stats, int32 indices; the first version peaked at 2.85).
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by

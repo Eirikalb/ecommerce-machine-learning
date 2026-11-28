@@ -14,7 +14,8 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 | gradient-boosted trees on basic RFM (start) | 0.810 | 0.755 | 1.51× | 17% |
 | **final model + value-aware targeting** | **0.827** | **0.772** | **1.53×** | **25%** |
 
-**Robustness.** Three seeds: 0.82663, 0.82654, 0.82671 (sd 0.00008). Bootstrap 95% intervals per date are about
+**Robustness.** Final model, two seeds: 0.82718, 0.82727; the model before the last addition (product
+propensity), three seeds: 0.82663, 0.82654, 0.82671 (sd 0.00008). Bootstrap 95% intervals per date are about
 ±0.0011. The model's lead over RFM is +0.046 to +0.087 per date, each with a paired interval of about ±0.001.
 It holds up in COVID: pre-COVID (2 dates) 0.826 vs RFM 0.777; COVID (4 dates) 0.827 vs RFM 0.767. At the June 2020
 reopening RFM fell to 0.717 while the model stayed at 0.804.
@@ -29,6 +30,9 @@ reopening RFM fell to 0.717 while the model stayed at 0.804.
 4. **What people buy (+0.002).** Customers whose favourite department is fading from the assortment, and
    bargain hunters, churn more.
 5. **Same season last year (+0.001).** Whether the customer bought in this window a year ago.
+6. **What other buyers of the same products did (+0.0006).** For every product and article, how much more often
+   than average its past buyers churned, using only outcomes known at the date. Up on all 6 dates and on a second
+   seed. A product's buyers say more than its department does (department-level: no gain).
 
 What did **not** help (each below the +0.0005 bar on the full data): image-based taste (CLIP embeddings of what
 they bought, drift of recent taste, fit with new arrivals: +0.0002), purchase-sequence features (gap trends,
@@ -50,8 +54,8 @@ email, service contacts).
 
   | list | value at risk reached | message, no incentive | €5 voucher | break-even win-back with €5 voucher |
   |---|---|---|---|---|
-  | expected lost value | €64k | +€1.6k / +€3.2k / +€6.4k | −€0.8k / +€0.7k / +€3.6k | 7.7% (6 months: 4.4%) |
-  | P(churn) only | €11k | +€0.3k / +€0.5k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 40% |
+  | expected lost value | €64k | +€1.6k / +€3.2k / +€6.4k | −€0.8k / +€0.7k / +€3.6k | 7.6% (6 months: 4.4%) |
+  | P(churn) only | €11k | +€0.3k / +€0.6k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 35% |
   | random | €15k | +€0.4k / +€0.8k / +€1.5k | −€1.8k / −€1.5k / −€1.0k | 42% |
 
   The cost of an incentive is the 45% of the list who would have bought anyway and redeem it; a 10%-off voucher on
