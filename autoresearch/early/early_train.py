@@ -224,10 +224,38 @@ def two_level(W, F):
                          "st_two_level": np.concatenate([oof, pte]) + lsh}, index=ids)
 
 
+PRE_COLS = ATTRS + ["launch_month", "launch_dow", "te_dep_month", "text_score", "psib_n", "psib_any",
+                    "psib_u28_mean", "psib_u28_max", "psib_u28_last"]
+_fo8 = pd.util.hash_array(pc_all.loc[tr.index].values.astype(np.int64)) % 5
+
+
+def eb_feats(W, F):
+    """E8b: Poisson-Gamma empirical Bayes of the early units with a model-based prior: OOF (folds by product_code)
+    LightGBM Poisson on the early units from pre-launch features only; one prior shape by moments on train."""
+    u = F["units"].values.astype(float)
+    X = F[PRE_COLS]
+    prm = dict(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=20, verbose=-1,
+               objective="poisson", random_state=SEED, num_threads=NUM_THREADS)
+    n_tr = len(tr)
+    mu = np.zeros(len(ids))
+    Xtr = X.iloc[:n_tr]
+    for k in range(5):
+        m = lgb.LGBMRegressor(**prm).fit(Xtr[_fo8 != k], u[:n_tr][_fo8 != k], categorical_feature=ATTRS)
+        mu[np.where(_fo8 == k)[0]] = m.predict(Xtr[_fo8 == k])
+    mu[n_tr:] = lgb.LGBMRegressor(**prm).fit(Xtr, u[:n_tr], categorical_feature=ATTRS).predict(X.iloc[n_tr:])
+    mu = np.maximum(mu, 1e-3)
+    k = float(np.clip((mu[:n_tr] ** 2).sum() / max(((u[:n_tr] - mu[:n_tr]) ** 2 - mu[:n_tr]).sum(), 1e-9), 0.05, 50))
+    post = (k + u) / (k / mu + 1)          # posterior mean of the early units (rate x W)
+    print(f"E8 W={W}: shape k {k:.3f}")
+    return pd.DataFrame({"eb_mu": mu, "eb_post": post, "eb_sd": np.sqrt(k + u) / (k / mu + 1),
+                         "eb_lift": np.log(post / mu), "eb_z": (u - mu) / np.sqrt(mu + mu ** 2 / k)}, index=ids)
+
+
 preds = {}
 for W in WINDOWS:
     F = build_features(W).join(SIB).join(SEAS).join(TXT)
     F = F.join(two_level(W, F))
+    F = F.join(eb_feats(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
 
 F = build_features(1)
