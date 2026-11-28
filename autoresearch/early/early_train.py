@@ -269,12 +269,30 @@ def two_level(W, F):
                          "st_two_level": np.concatenate([oof, pte]) + lsh}, index=ids)
 
 
+def competition(W):
+    """E22: same-split launches of the same department / product type in [d-6, d+W-1] (visible by day d+W-1):
+    how many, and the article's pre-launch strength (text + image score) minus their mean."""
+    pr = (TXT["text_score"] + IMGF["img_score"].fillna(0)).values
+    out = pd.DataFrame(index=ids)
+    for name, grp in (("dep", art_dep.values), ("pt", art_attr["product_type_no"].values)):
+        dfx = pd.DataFrame({"te": ids.isin(te.index), "g": grp, "d": first_day.loc[ids].values.astype(np.int64),
+                            "pr": pr, "n": 1.0})
+        agg = dfx.groupby(["te", "g", "d"])[["pr", "n"]].sum().reset_index()
+        roll = pd.concat([agg.assign(d=agg["d"] + k) for k in range(-(W - 1), 7)]).groupby(["te", "g", "d"])[
+            ["pr", "n"]].sum()
+        r = roll.reindex(pd.MultiIndex.from_arrays([dfx["te"], dfx["g"], dfx["d"]]))
+        n = r["n"].values - 1
+        out[f"cmp_{name}_n"] = n
+        out[f"cmp_{name}_rel"] = pr - (r["pr"].values - pr) / np.where(n > 0, n, np.nan)
+    return out
+
+
 preds = {}
 for W in WINDOWS:
     F = build_features(W).join(SIB).join(SEAS).join(TXT)
     if USE_WX:
         F = F.join(weather_feats(W))
-    F = F.join(IMGF)
+    F = F.join(IMGF).join(competition(W))
     if USE_E7:
         F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
