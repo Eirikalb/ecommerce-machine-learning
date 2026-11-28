@@ -161,6 +161,52 @@ def personalised(P, model, T, n_target):
     return r, s, lap, lap * trail * 56 / 180, hi
 
 
+def personalised_value(P, model, T, n_target):
+    """Contact at the first grid s where P(lapse | s) x trailing spend at L + s >= theta (exact first crossing)."""
+    L, G = P.day, P.G
+    pr, ps = [], []
+    for s in GRID:
+        r = np.nonzero((L >= T - 168) & (L + s < T + 56) & (G > s))[0]
+        pr.append(r)
+        ps.append(np.full(len(r), s))
+    pr, ps = np.concatenate(pr), np.concatenate(ps)
+    trail = P.window_sum(L[pr] + ps - 180, pr)
+    score = model.predict(P.X(pr, ps)) * trail
+    o = np.lexsort((ps, pr))
+    pr, ps, score, trail = pr[o], ps[o], score[o], trail[o]
+    inside = L[pr] + ps >= T
+
+    def contacts(theta):
+        h = np.nonzero(score >= theta)[0]
+        if not len(h):
+            return h
+        first = h[np.r_[True, pr[h][1:] != pr[h][:-1]]]          # first crossing per episode
+        return first[inside[first]]
+
+    lo, hi = 0.0, float(score.max())
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if len(contacts(mid)) > n_target:
+            lo = mid
+        else:
+            hi = mid
+    c = contacts(hi)
+    lap = G[pr[c]] > ps[c] + 56
+    return lap, lap * trail[c] * 56 / 180
+
+
+def calendar_hazard(P, model, T, n):
+    """Calendar wave on day T ranked by the hazard model's P(lapse | current silence) x trailing spend."""
+    L, G = P.day, P.G
+    r = np.nonzero((L < T) & (L >= T - 180) & (L + G >= T))[0]       # each customer's last purchase before T
+    s = (T - L[r]).astype(np.int32)
+    trail = P.window_sum(T - 180 + np.zeros(len(r), np.int32), r)
+    score = model.predict(P.X(r, s)) * trail
+    top = np.argsort(-score, kind="mergesort")[:n]
+    lap = G[r[top]] > s[top] + 56
+    return lap, lap * trail[top] * 56 / 180
+
+
 def calendar(tx, P, T, n):
     z = np.load(os.path.join(HERE, ".cache", "dumps", f"best_full_{cp.date(T)}_s0.npz"))
     ids = z["ids"]
@@ -198,8 +244,11 @@ def main():
             n = len(r)
             c_lap, c_val, nb = calendar(tx, P, T, n)
             _, _, h_lap, h_val, tau = personalised(P, model, T, n)
+            v_lap, v_val = personalised_value(P, model, T, n)
+            k_lap, k_val = calendar_hazard(P, model, T, n)
             match[X].append(dict(n=n, base=base, trig=(lap.mean(), val.sum()), cal=(c_lap.mean(), c_val.sum()),
-                                 per=(h_lap.mean(), h_val.sum(), len(h_lap)), tau=tau))
+                                 per=(h_lap.mean(), h_val.sum(), len(h_lap)), tau=tau,
+                                 perv=(v_lap.mean(), v_val.sum(), len(v_lap)), calh=(k_lap.mean(), k_val.sum())))
         print(f"  {d}: base {base}, hazard model on {ntr} rows, {time.time() - t0:.0f}s", flush=True)
     say("# C52: when to contact\n")
     say(f"1-in-{SAMPLE} customer sample; contact windows of 56 days from {', '.join(WINDOWS)}. 'At risk' = no purchase "
@@ -216,23 +265,33 @@ def main():
             f" {eur * sum(r[2] for r in rows) / n:.1f} | "
             f"{1000 * eur * np.mean([r[2] / (r[3] / r[0]) for r in rows]):,.0f} |")
     say("\n## Same number of contacts: silence trigger vs calendar wave vs personalised trigger\n")
-    say("Calendar wave = on day T, the top customers by the churn model's expected lost value (P(churn) × trailing "
-        "spend). Personalised = contact when the hazard model's P(no purchase in the next 56 days | silence) first "
-        "reaches tau.\n")
-    say("| volume (= trigger day X) | contacts per 56 days, % of base | at risk: trigger / calendar / personalised | "
-        "value at risk reached (EUR per 1,000 active customers): trigger / calendar / personalised |")
-    say("|---|---|---|---|")
+    say("Policies with the same number of contacts in each window:\n"
+        "- **silence trigger**: every customer whose silence reaches X days;\n"
+        "- **calendar, churn model**: on day T, the top customers by the full churn model's expected lost value "
+        "(P(churn) × trailing spend);\n"
+        "- **calendar, hazard model**: the same wave, ranked by the hazard model (8 purchase-history features) at each "
+        "customer's current silence;\n"
+        "- **personalised, P(lapse)**: contact when the hazard model's P(no purchase in the next 56 days | silence) "
+        "first reaches a threshold;\n"
+        "- **personalised, value**: contact when P(lapse | silence) × trailing spend first reaches a threshold.\n")
+    keys = [("trig", "silence trigger"), ("cal", "calendar, churn model"), ("calh", "calendar, hazard model"),
+            ("per", "personalised, P(lapse)"), ("perv", "personalised, value")]
+    say("| volume (= trigger day X) | contacts per 56 days, % of base | " +
+        " | ".join(f"{lab}: at risk / EUR per 1,000 active" for _, lab in keys) + " |")
+    say("|---|---|" + "---|" * len(keys))
     for X in MATCH_XS:
         ms = match[X]
         vol = np.mean([m["n"] / m["base"] for m in ms])
         w = [m["n"] for m in ms]
-        at = [np.average([m[k][0] for m in ms], weights=w) for k in ("trig", "cal", "per")]
-        val = [1000 * eur * np.mean([m[k][1] / m["base"] for m in ms]) for k in ("trig", "cal", "per")]
-        say(f"| X = {X} | {vol:.1%} | {at[0]:.1%} / {at[1]:.1%} / {at[2]:.1%} | "
-            f"{val[0]:,.0f} / {val[1]:,.0f} / {val[2]:,.0f} |")
-    say("\nPer window (X = 56): " + "; ".join(
-        f"{d} trigger {eur * m['trig'][1] / m['base'] * 1000:,.0f}, calendar {eur * m['cal'][1] / m['base'] * 1000:,.0f},"
-        f" personalised {eur * m['per'][1] / m['base'] * 1000:,.0f}" for d, m in zip(WINDOWS, match[56])))
+        cells = []
+        for k, _ in keys:
+            at = np.average([m[k][0] for m in ms], weights=w)
+            val = 1000 * eur * np.mean([m[k][1] / m["base"] for m in ms])
+            cells.append(f"{at:.1%} / {val:,.0f}")
+        say(f"| X = {X} | {vol:.1%} | " + " | ".join(cells) + " |")
+    say("\nPer window (X = 56 volume), EUR per 1,000 active: " + "; ".join(
+        f"{d} " + ", ".join(f"{lab} {eur * m[k][1] / m['base'] * 1000:,.0f}" for k, lab in keys)
+        for d, m in zip(WINDOWS, match[56])))
     if x.out:
         open(x.out, "w").write("\n".join(OUT) + "\n")
     print(f"peak {max(cp._PEAK[0], cp._rss_gb()):.2f} GB, {time.time() - t0:.0f}s")
