@@ -342,7 +342,7 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c11"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c10c"             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
@@ -388,6 +388,7 @@ def season(tx, t, ids):
 USE_POSTAL = True
 PC_PRIOR_M = 50.0
 PC_EXCL_SELF = True          # C10b: test rows exclude their own past rows too (pure neighbour signal)
+PC_HIDE_PLACEHOLDER = True   # C10c: hide the placeholder code (3% of customers, churn 0.81; possibly wiped data)
 
 
 def postal(customers, ids):
@@ -430,7 +431,7 @@ def postal_te(pc_tr, y_tr, fold_tr, pc_te, cid_tr, cid_te):
 # C11: local activity now. Among the other customers of the same postal code: active buyers in the last 28 days vs
 # the 84 before (per 28 days), and their online share in the last 28 days vs before. A real-time proxy for the
 # local store being open (lockdowns) and for the neighbourhood drifting away.
-USE_LOCAL = True
+USE_LOCAL = False            # C11 full 0.827791 (+0.0003, below the bar): off
 
 
 def local_activity(tx, t, ids, customers):
@@ -527,6 +528,14 @@ def fit_predict(ctx):
                                  ctx.test_ids.astype(np.int64))
         size = _CUST["pc_size"]
         sz = lambda pc: np.where(pc >= 0, size[np.maximum(pc, 0)], np.nan)          # noqa: E731
+        if PC_HIDE_PLACEHOLDER:            # the one 120k-customer code: prior rate and the median size
+            ph = int(np.argmax(size))
+            med = float(np.median(size[size > 0]))
+            prior = float(y.mean())
+            te_tr = np.where(pc_tr == ph, prior, te_tr)
+            te_te = np.where(pc_te == ph, prior, te_te)
+            sz0 = sz
+            sz = lambda pc: np.where(pc == ph, med, sz0(pc))                       # noqa: E731
         X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
         pc_extra = np.column_stack([te_te, sz(pc_te)]).astype(np.float32)
         names = names + ["pc_churn_te", "pc_size"]

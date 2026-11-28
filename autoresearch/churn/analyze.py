@@ -208,6 +208,41 @@ def errors(res):
             ", ".join(f"{y[d].mean():.2f}" for d in dec))
 
 
+def compare(res, res_b, mode):
+    """AP of tag A vs tag B by postal-code size (customers sharing the code, from the customer table)."""
+    cust = cp._customers(mode)
+    pcm = np.full(int(cust.cid.max()) + 1, -1, np.int64)
+    pcm[cust.cid.values] = cust.postal_code.cat.codes.values
+    size = np.bincount(pcm[pcm >= 0])
+    top = np.argsort(-size)[:5]
+    say("Largest postal codes (customers in table; churn and share of the last window's population):")
+    r = res[-1]
+    pr = pcm[r["ids"]]
+    for c in top:
+        m = pr == c
+        say(f"- code #{c}: {size[c]} customers; {m.sum()} in population ({m.mean():.3%}), churn "
+            f"{r['y'][m].mean() if m.any() else float('nan'):.3f}, median purchase days 365 "
+            f"{np.median(r['nd365'][m]) if m.any() else float('nan'):.0f}")
+    s_last = size[np.maximum(pr, 0)]
+    m = (s_last > 50) & ~np.isin(pr, top[:1])
+    say(f"- other codes with > 50 customers: {m.mean():.3%} of population, churn {r['y'][m].mean():.3f}")
+    say("## Gain of B over A by postal-code size (pooled windows: mean AP per bucket)")
+    say("| customers in postal code | share | churn | AP A | AP B | gain |\n|---|---|---|---|---|---|")
+    buckets = [(1, 1), (2, 2), (3, 5), (6, 50), (51, 10 ** 9)]
+    for lo, hi in buckets:
+        sh, cr, a1, a2 = [], [], [], []
+        for ra, rb in zip(res, res_b):
+            s = size[np.maximum(pcm[ra["ids"]], 0)]
+            m = (s >= lo) & (s <= hi)
+            if m.sum() < 100:
+                continue
+            sh.append(m.mean()); cr.append(ra["y"][m].mean())
+            a1.append(ap(ra["y"][m], final_p(ra)[m])); a2.append(ap(rb["y"][m], final_p(rb)[m]))
+        if sh:
+            say(f"| {lo}-{hi if hi < 10 ** 9 else '+'} | {np.mean(sh):.3f} | {np.mean(cr):.3f} | {np.mean(a1):.4f} | "
+                f"{np.mean(a2):.4f} | {np.mean(a2) - np.mean(a1):+.4f} |")
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("what")
@@ -215,8 +250,14 @@ def main():
     a.add_argument("mode", nargs="?", default="full")
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--out", default="")
+    a.add_argument("--vs", default="")
     args = a.parse_args()
     res = load(args.tag, args.mode, args.seed)
+    if args.what == "compare":
+        compare(res, load(args.vs, args.mode, args.seed), args.mode)
+        if args.out:
+            open(args.out, "w").write("\n".join(OUT) + "\n")
+        return
     whats = ["blend", "calib", "segments", "target", "errors"] if args.what == "all" else args.what.split(",")
     for w in whats:
         {"blend": blend, "calib": calib, "segments": segments, "target": target, "errors": errors,
