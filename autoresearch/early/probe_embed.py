@@ -107,16 +107,45 @@ def fit_mlp(Xtr, ytr, dtr, Xte, dte, nd, a, seed=0):
     net = Probe().to(dev)
     opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=a.wd)
     best, state, bad, ep_ = np.inf, None, 0, 0
+    if a.loss == "rank":
+        # E11c: pairwise logistic loss within department, pairs weighted by the outcome gap; batches of 16
+        # departments x 32 launches; early stopping on minus the size-weighted within-department correlation
+        dft = dtr[ft]
+        by_d = [ft[dft == d] for d in np.unique(dft) if (dft == d).sum() >= 2]
+        sizes = np.array([len(g) for g in by_d], float)
+        pd_ = sizes / sizes.sum()
+        dva = dtr[perm0[:nv]]
+        yva = ytr[perm0[:nv]]
     for ep_ in range(a.epochs):
         net.train()
-        perm = torch.tensor(rs.permutation(ft), device=dev)
-        for i in range(0, len(perm), 512):
-            b = perm[i:i + 512]
-            loss = torch.nn.functional.mse_loss(net(Xt[b], Dt[b]), Yt[b])
-            opt.zero_grad(); loss.backward(); opt.step()
+        if a.loss == "rank":
+            for _ in range(max(1, len(ft) // 512)):
+                ds = rs.choice(len(by_d), size=min(16, len(by_d)), replace=False, p=pd_)
+                b = np.concatenate([rs.choice(by_d[j], size=min(32, len(by_d[j])), replace=False) for j in ds])
+                bt = torch.tensor(b, device=dev)
+                s, yb, db = net(Xt[bt], Dt[bt]), Yt[bt], Dt[bt]
+                m = (db[:, None] == db[None, :]) & (yb[:, None] > yb[None, :])
+                w = (yb[:, None] - yb[None, :]).clamp(min=0) * m
+                loss = (torch.nn.functional.softplus(-(s[:, None] - s[None, :])) * w).sum() / w.sum().clamp(min=1e-6)
+                opt.zero_grad(); loss.backward(); opt.step()
+        else:
+            perm = torch.tensor(rs.permutation(ft), device=dev)
+            for i in range(0, len(perm), 512):
+                b = perm[i:i + 512]
+                loss = torch.nn.functional.mse_loss(net(Xt[b], Dt[b]), Yt[b])
+                opt.zero_grad(); loss.backward(); opt.step()
         net.eval()
         with torch.no_grad():
-            vl = torch.nn.functional.mse_loss(net(Xt[va], Dt[va]), Yt[va]).item()
+            if a.loss == "rank":
+                sv = net(Xt[va], Dt[va]).float().cpu().numpy()
+                cs, ws = 0.0, 0.0
+                for d in np.unique(dva):
+                    mm = dva == d
+                    if mm.sum() >= 5 and np.std(yva[mm]) > 0 and np.std(sv[mm]) > 0:
+                        cs += mm.sum() * np.corrcoef(sv[mm], yva[mm])[0, 1]; ws += mm.sum()
+                vl = -cs / max(ws, 1)
+            else:
+                vl = torch.nn.functional.mse_loss(net(Xt[va], Dt[va]), Yt[va]).item()
         if vl < best - 1e-4:
             best, bad = vl, 0
             state = {k: v.detach().clone() for k, v in net.state_dict().items()}
@@ -200,6 +229,7 @@ if __name__ == "__main__":
     ap.add_argument("--bags", type=int, default=1)
     ap.add_argument("--dev", default="mps")
     ap.add_argument("--onehot", action="store_true", help="department one-hot @ weight instead of nn.Embedding")
+    ap.add_argument("--loss", default="mse", choices=["mse", "rank"], help="rank: pairwise logistic within department")
     ap.add_argument("--windows", type=int, nargs="+", default=list(range(7)))
     a = ap.parse_args()
     prep() if a.what == "prep" else run(a)

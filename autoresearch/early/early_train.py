@@ -168,6 +168,7 @@ TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finish
 MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3, wd=1e-4, lr=1e-3, epochs=60,
            patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
+RANK_PROBE = dict(on=True, w0=True, w1=False)   # E11c: + ranking-loss probe (img+txt) as img_rank, within-dept z-score
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
 ENS_TAB = False      # E10z4: W>=1 = average of two bags, one with img_mlp, one with tab_mlp: +0.0039, 3/7 falls
 MLP_TAB = False      # E10z5 "noprice": tabular probe without price: +0.0006, falls 3/7. E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
@@ -307,17 +308,21 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
     _mpath = os.path.join(_mdir, f"{_mkey}.npy")
     if MLP["on"] and MLP_TAB == "both":   # E10z2: the tabular probe's cached output as a second feature
         IMGF["tab_mlp"] = np.load(os.path.join(_mdir, f"{_mlp_key(True)}.npy"))
-    if MLP["on"] and os.path.exists(_mpath):
-        IMGF["img_mlp"] = np.load(_mpath)
-        print(f"E10m: cached probe {_mkey}", flush=True)
-    elif MLP["on"]:
+    def _probe(tab, loss="mse"):
+        """OOF probe output for all ids (train: 5 random folds; test: fit on all train), cached per (window, config).
+        loss "rank" (E11c): pairwise logistic loss within department, as probe_embed.py --loss rank."""
+        key = _mlp_key(tab) + ("" if loss == "mse" else f"_{loss}")
+        path = os.path.join(_mdir, f"{key}.npy")
+        if os.path.exists(path):
+            print(f"E10m: cached probe {key}", flush=True)
+            return np.load(path)
         import torch
         torch.set_num_threads(NUM_THREADS)
         _dev = "mps" if MLP["dev"] == "mps" and torch.backends.mps.is_available() else "cpu"
         _blocks = [Ei] if "img" in MLP["inp"] else []
         if "txt" in MLP["inp"]:
             _blocks.append(_emb(os.path.join(_c, TXT_FILE))[0])
-        if _tab_main:
+        if tab:
             _blocks.append(_mlp_tab())
         X = np.hstack(_blocks) if len(_blocks) > 1 else _blocks[0].copy()
         del _blocks
@@ -332,7 +337,7 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         X /= _sd
         # with the wider tabular input the inputs are stored in fp16 on the device (cast per batch in forward); the
         # fp32 copy plus training pushed the largest window over the 3 GB watchdog
-        Xd = torch.from_numpy(X.astype(np.float16) if _tab_main else X).to(_dev)
+        Xd = torch.from_numpy(X.astype(np.float16) if tab else X).to(_dev)
         del X
         dcode = pd.factorize(dep_ids)[0]
         Dd = torch.tensor(dcode, dtype=torch.long, device=_dev)
@@ -369,18 +374,47 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
             net = _Probe(Xd.shape[1], int(dcode.max()) + 1).to(_dev)
             opt = torch.optim.AdamW(net.parameters(), lr=MLP["lr"], weight_decay=MLP["wd"])
             best, state, bad = np.inf, None, 0
+            if loss == "rank":
+                dft = dcode[ft]
+                by_d = [ft[dft == d] for d in np.unique(dft) if (dft == d).sum() >= 2]
+                pdd = np.array([len(g) for g in by_d], float)
+                pdd /= pdd.sum()
+                dva, yva = dcode[fit[:nv]], Yf[fit[:nv]]
             for _ep in range(MLP["epochs"]):
                 net.train()
-                perm = torch.tensor(rs.permutation(ft), device=_dev)
-                for i in range(0, len(perm), 512):
-                    b = perm[i:i + 512]
-                    loss = torch.nn.functional.mse_loss(net(Xd[b], Dd[b]), Yd[b])
-                    opt.zero_grad()
-                    loss.backward()
-                    opt.step()
+                if loss == "rank":     # 16 departments x 32 launches per batch; pairs weighted by the outcome gap
+                    for _ in range(max(1, len(ft) // 512)):
+                        ds = rs.choice(len(by_d), size=min(16, len(by_d)), replace=False, p=pdd)
+                        b = torch.tensor(np.concatenate([rs.choice(by_d[j], size=min(32, len(by_d[j])), replace=False)
+                                                         for j in ds]), device=_dev)
+                        s_, yb, db = net(Xd[b], Dd[b]), Yd[b], Dd[b]
+                        w_ = (yb[:, None] - yb[None, :]).clamp(min=0) * (db[:, None] == db[None, :])
+                        lo = (torch.nn.functional.softplus(-(s_[:, None] - s_[None, :])) * w_).sum() / \
+                            w_.sum().clamp(min=1e-6)
+                        opt.zero_grad()
+                        lo.backward()
+                        opt.step()
+                else:
+                    perm = torch.tensor(rs.permutation(ft), device=_dev)
+                    for i in range(0, len(perm), 512):
+                        b = perm[i:i + 512]
+                        lo = torch.nn.functional.mse_loss(net(Xd[b], Dd[b]), Yd[b])
+                        opt.zero_grad()
+                        lo.backward()
+                        opt.step()
                 net.eval()
                 with torch.no_grad():
-                    vl = torch.nn.functional.mse_loss(net(Xd[va], Dd[va]), Yd[va]).item()
+                    if loss == "rank":   # minus the size-weighted within-department correlation on the held-out 10%
+                        sv = net(Xd[va], Dd[va]).float().cpu().numpy()
+                        cs = ws = 0.0
+                        for d in np.unique(dva):
+                            mm = dva == d
+                            if mm.sum() >= 5 and np.std(yva[mm]) > 0 and np.std(sv[mm]) > 0:
+                                cs += mm.sum() * np.corrcoef(sv[mm], yva[mm])[0, 1]
+                                ws += mm.sum()
+                        vl = -cs / max(ws, 1.0)
+                    else:
+                        vl = torch.nn.functional.mse_loss(net(Xd[va], Dd[va]), Yd[va]).item()
                 if vl < best - 1e-4:
                     best, bad = vl, 0
                     state = {k: v.detach().clone() for k, v in net.state_dict().items()}
@@ -407,9 +441,8 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
                 acc = acc + pr / MLP["bags"]
             out[app] = acc
             print(f"E10m fit {j}: {ne} epochs, inner val mse {bl:.4f}", flush=True)
-        IMGF["img_mlp"] = out
-        os.makedirs(os.path.dirname(_mpath), exist_ok=True)
-        np.save(_mpath, out)
+        os.makedirs(_mdir, exist_ok=True)
+        np.save(path, out)
         _o = out[pos_tr]; _m = np.isfinite(_o)
         _msg = f"E10m OOF corr with target: mlp {np.corrcoef(_o[_m], _t[_m])[0, 1]:.4f}"
         if "img_score" in IMGF:
@@ -418,6 +451,17 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
                      f"{np.corrcoef(_r[_m2], _o[_m2])[0, 1]:.4f}")
         print(_msg, flush=True)
         del Xd, Dd, Yd
+        return out
+
+    if MLP["on"]:
+        IMGF["img_mlp"] = _probe(_tab_main)
+    if MLP["on"] and RANK_PROBE["on"]:
+        # E11c: ranking head; a within-department loss leaves department offsets arbitrary, so the feature is the
+        # within-department z-score (mean / sd over the department's train rows)
+        _rk = pd.Series(_probe(False, "rank"), index=ids)
+        _dg = pd.Series(dep_ids, index=ids)
+        _st = _rk.iloc[pos_tr].groupby(_dg.iloc[pos_tr].values).agg(["mean", "std"])
+        IMGF["img_rank"] = ((_rk - _dg.map(_st["mean"])) / _dg.map(_st["std"]).replace(0, np.nan)).values
     if NOV["on"]:
         # E10o: pool = every launch of the same department (train, gap and earlier test launches) with an image,
         # launched 0..days days before the article, other colours of its product_code excluded. Images only, so all
@@ -542,6 +586,8 @@ def e10_cols(cfg, w0=False):
         c += ["ctxt_score"]
     if MLP["on"] and (MLP["w0"] or not w0):
         c += ["img_mlp"] + (["tab_mlp"] if MLP_TAB == "both" and ENS_TAB and not w0 else [])
+    if MLP["on"] and RANK_PROBE["on"] and (RANK_PROBE["w0"] if w0 else RANK_PROBE["w1"]):
+        c += ["img_rank"]
     if NOV["on"] and (NOV["w0"] if w0 else NOV["w1"]):
         c += list(NOV["cols"])
     return c
