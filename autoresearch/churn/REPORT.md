@@ -362,6 +362,80 @@ the department's elasticity within ±0.3 (90%), assuming −1.4.
 - ±0.3 is about what the decision needs, so a looser goal saves little. Telling a −1.4 department from an
   inelastic one (−1) with 80% power at a one-sided 10% level needs a standard error of 0.19; ±0.3 at 90% is 0.18.
 
+## Baskets and cross-sell (`basket.py`, `crosssell.py`, `newin.py`)
+
+A basket is one customer's purchases on one day.
+
+**What a basket looks like.**
+
+| | H&M, all channels | Villoid replica (online) |
+|---|---|---|
+| baskets | 9.08M (60% online) | 111k |
+| lines / distinct articles per basket, mean | 3.50 / 3.15 | 4.01 / 3.51 |
+| basket value, mean / median | €39.8 / €24.9 (online €50.1, store €24.4) | €49.0 / €31.2 |
+| baskets with 2+ distinct articles, and their share of value | 67%, 87% of value | 70%, 89% of value |
+| single-line baskets, and their share of value | 30%, 10% | 25%, 8% |
+| baskets of 6+ lines, and their share of value | 17%, 45% | 22%, 51% |
+
+- 85% of multi-article baskets span two or more departments. The strongest affinities are outfits and sets: men's
+  blazer + trousers (lift 250–460), men's sport bottoms + sport woven (285), baby knitwear or jersey + woven
+  (190–250).
+  The most common pairs are women's basics (Divided basics + jersey basics, 1.6% of all baskets, lift 2.1), sports
+  bras + sport bottoms (lift 11) and casual + expressive lingerie (lift 4.9).
+- Product groups carry no affinity: upper- and lower-body garments share 23% of baskets at lift 1.0. Tops and
+  bottoms meet because baskets are big; the pull is between specific departments.
+- **The first item:** cheap first items open bigger baskets (cheapest quarter 75% multi-article, 3.45 articles;
+  dearest quarter 59%, 2.82), as do swimwear, underwear and children's jersey basics (74–86%). Outerwear and
+  jackets come alone (38% multi-article, 2.0 articles, though €57 a basket). Predicting a multi-article basket in
+  2020 from the first item gives ROC-AUC 0.68 (replica 0.65), from the customer's past baskets 0.65 (0.67), from
+  both 0.73 (0.73).
+
+**Complete the look.** Given the first item of an online basket, rank add-on candidates. Signals: co-purchase counts
+over the year before, CLIP image similarity among other product types, popularity, and a LightGBM ranker that
+blends them. Four 14-day test windows (Dec 2019 – Aug 2020), every signal frozen at the window's start, the ranker
+trained on earlier windows. Hit = the true second item in the top 5 (top 10); complete-the-look = only items of
+another product type than the first, any of them counts.
+
+| method | H&M online: second item, top 5 / 10 | H&M: complete-the-look, top 5 | replica: second item, top 5 / 10 | replica: complete-the-look, top 5 |
+|---|---|---|---|---|
+| department best sellers (baseline) | 3.9% / 6.1% | 4.7% | 2.7% / 4.6% | 3.5% |
+| co-purchase count | 11.5% / 14.2% | 13.1% | 7.3% / 9.0% | 9.8% |
+| CLIP: other type, similar look | 0.8% / 1.2% | 2.3% | 1.2% / 1.8% | 3.3% |
+| **blend (LightGBM ranker)** | **13.0% / 16.0%** | **14.4%** | **9.6% / 11.3%** | **11.8%** |
+
+(40,000 H&M and 5,524 replica test baskets; standard error of a 10% rate ±0.15 and ±0.4 points.)
+
+- Co-purchase does almost all the work: three times department best sellers on H&M, 2.7 times on the replica.
+- CLIP's "similar look, other type" is weak alone: people do not buy look-alikes of another type together. Inside
+  the blend it adds a small but real +0.26 points on H&M (95% interval +0.14 to +0.38) and +0.5 to +0.7 points
+  on the replica, where 62% of first items have fewer than 10 baskets of history (H&M 11%). For those cold items
+  the blend still finds the second item 7.4% of the time (best sellers 2.3%).
+- **Upside.** Assume the slot (five items of another type, about €11 each) is seen once per online order, and
+  count every conversion as extra (an upper bound). At 2% conversion it adds €0.22 per order (0.5% of the €47
+  order). That is €12k of revenue and €6k of gross margin a year at Villoid's 56k online orders; at 5%, €30k and
+  €15k. If conversion follows how often the slot holds something the customer buys, a best-seller slot converts
+  at 0.3× the blend's rate, so most of the upside comes from the ranking.
+- **Measuring it.** +0.5% of order value cannot be measured at Villoid: an A/B test on order value needs 0.9M
+  orders per arm, 32 years. Measure the slot's add-to-cart rate instead: blend against best sellers needs about
+  1,000 slot views per arm.
+
+**New arrivals in baskets** (launch = first 4 weeks on sale; established best seller = 8+ weeks on sale and top 5%
+by units over the 4 weeks before):
+
+- Launches are 19% of the articles bought at H&M (36% on the replica, whose online customers lean to new-in).
+  Baskets with a launch are bigger: 83% multi-article vs 60% (€62 vs €28; replica 83% vs 55%).
+- Launches are bought with launches. At the same basket size, 20–24% of the other articles are launches too (base
+  19%). In baskets of up to 10 articles, the non-launch articles next to a launch are slightly less often best
+  sellers: 32–33% against 35–37% in baskets without a launch (replica 12–15% vs 16–17%).
+- In its first week, 44% of a launch's baskets also hold an established best seller (replica 27%). At the same
+  first-week units, launches in the top third by that share sell 4% more in weeks 2–8 than the bottom third
+  (replica 8%). A regression holding volume, multi-article share, basket size and online share agrees (+0.19 log
+  units per unit of share, s.e. 0.02). This is a correlation: it does not show that placing a launch beside a best
+  seller lifts it.
+- Basket context of the first two days adds nothing to the early-winner model: Spearman 0.3238 → 0.3239,
+  department top 10% caught 0.239 → 0.239 (replica 0.174 → 0.176 and 0.160 → 0.160). What baskets say about a
+  launch is already in its sales and attributes.
+
 ## At Villoid's scale (online only, 2% of the customers: `replica.py`, `analysis_villoid.md`)
 
 - 10–12k customers in the base per date. The model still beats RFM on every date: PR-AUC 0.852 vs 0.814, +0.037
@@ -390,6 +464,9 @@ the department's elasticity within ±0.3 (90%), assuming −1.4.
   0.0086, a hit in 9% of first return baskets), ahead of department best sellers (0.0049) and new arrivals.
 - Prices: too few units per article to estimate markdown response from Villoid's own history (median 0 units in
   the two weeks before a cut). Borrow the H&M values and test pooled groups of about ten departments at 40% off.
+- Cross-sell: co-purchase counts from Villoid's own baskets already put the true second item in the top 5 for 9.6%
+  of orders, against 2.7% for department best sellers. CLIP helps a little more here because most items are
+  cold. A complete-the-look slot is worth €6–15k of gross margin a year; test it on its add-to-cart rate.
 - For a retailer of this size: BG/NBD or RFM × trailing spend for the retention list, the order value for
   bidding, own favourites in the win-back email, and the gradient-boosted model only where its better calibration
   and ranking matter (budgets).
@@ -425,5 +502,6 @@ the department's elasticity within ±0.3 (90%), assuming −1.4.
 `analysis_promo.md`, `analysis_promo_villoid.md`, `analysis_economics_villoid.md`, `analysis_launch.md`,
 `analysis_launch_villoid.md`, `analysis_segments_villoid.md`, `analysis_playbook.md`, `analysis_deptfc.md`,
 `analysis_deptfc_villoid.md`, `analysis_elasticity.md`, `analysis_elasticity_villoid.md`, `analysis_markdown.md`,
-`analysis_pricetest.md`, `analysis_c17_stack.md`; all
+`analysis_pricetest.md`, `analysis_basket.md`, `analysis_basket_villoid.md`, `analysis_crosssell.md`,
+`analysis_crosssell_villoid.md`, `analysis_newin.md`, `analysis_newin_villoid.md`, `analysis_c17_stack.md`; all
 runs: `results.tsv`, `results_6m.tsv`, `results_villoid.tsv`.*

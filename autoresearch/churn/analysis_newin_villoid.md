@@ -6,15 +6,18 @@ Lines from 2019 on (one per basket and article): 338,963. New launches (first 4 
 
 Baskets with a new launch hold 2+ articles in 83% of cases, baskets without one in 55% (they are bigger: 4.45 vs 2.22 articles, €63.3 vs €28.3).
 
-What a launch is bought with, by basket size: in baskets with a launch, the share of the other articles that are established best sellers or other launches; in baskets without a launch, the share of articles that are best sellers:
+What a launch is bought with, by basket size. In baskets with a launch: the share of the other articles that are launches too, and the share of the non-launch articles that are established best sellers; in baskets without a launch, the share of articles that are best sellers:
 
-| distinct articles | baskets with a launch | others: best sellers | others: launches | baskets without a launch | articles: best sellers |
+| distinct articles | baskets with a launch | other articles: launches | non-launch articles: best sellers | baskets without a launch | articles: best sellers |
 |---|---|---|---|---|---|
-| 2 | 11,447 | 7.6% | 36.4% | 10,205 | 17.0% |
-| 3 | 8,922 | 8.7% | 34.0% | 4,993 | 16.3% |
-| 4–5 | 11,660 | 9.4% | 33.1% | 3,899 | 16.7% |
-| 6–10 | 10,946 | 9.7% | 33.1% | 1,739 | 15.5% |
-| 11+ | 4,088 | 8.7% | 33.3% | 240 | 14.9% |
+| 2 | 11,447 | 36.4% | 12.0% | 10,205 | 17.0% |
+| 3 | 8,922 | 34.0% | 13.2% | 4,993 | 16.3% |
+| 4–5 | 11,660 | 33.1% | 14.1% | 3,899 | 16.7% |
+| 6–10 | 10,946 | 33.1% | 14.5% | 1,739 | 15.5% |
+| 11+ | 4,088 | 33.3% | 13.1% | 240 | 14.9% |
+
+Launches are 36.2% of all articles bought (one per basket) and established best sellers 9.3%.
+
 
 ## Launches paired with a best seller in their first week
 

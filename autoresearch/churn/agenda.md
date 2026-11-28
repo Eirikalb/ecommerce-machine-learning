@@ -514,6 +514,36 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   from the formula: weeks ≈ 1,700 φ ÷ weekly units at 30% off, 800 φ ÷ weekly units at 40% off.
 - **C83** REPORT: "Prices and markdowns".
 
+## C84–C87: baskets and cross-sell
+
+- **C84** (`basket.py`, `analysis_basket*.md`): basket = customer × day; baskets are contiguous runs in the file,
+  repeated articles sit on adjacent lines, line order not sorted by article (2-line baskets ascending 0.506) or
+  price, so the first line is probably receipt order. H&M 9.08M baskets, 3.50 lines, €39.8 (online €50.1, store
+  €24.4), 67% with 2+ articles holding 87% of value; replica 111k, 4.01 lines, €49.0, 70% / 89%. Department lift
+  (support ≥ 0.01% of baskets): outfits and sets on top (men's blazer + trousers 461, sport bottoms + woven 286);
+  product groups at chance (upper + lower body 23% of baskets, lift 1.0). First item: cheapest price quarter 75%
+  multi-article vs 59% for the dearest; outerwear 38%. P(2+ articles) test ROC-AUC 2020: first item 0.679, past
+  baskets 0.652, both 0.731 (replica 0.651 / 0.668 / 0.734).
+- **C85** (`crosssell.py`, `analysis_crosssell*.md`): 14-day windows, signals frozen at T; co-purchase over 365
+  days (baskets of 2–20 distinct articles), CLIP B/32 (memory-mapped float16 cache), 7/28-day online popularity.
+  Candidates: 50 co-purchased, 50 CLIP of another product type, 20 department and 20 overall best sellers
+  (second-item recall H&M 0.23–0.28, replica 0.14–0.19). LightGBM lambdarank on bought candidates, trained on H&M
+  windows 2019-10-22 / 11-05 / 11-19 (10k baskets each), replica 17 windows 2019-04-09 .. 11-19; tested
+  2019-12-03, 2020-02-25, 05-19, 08-11. Second item in top 5: department best sellers 3.9% (replica 2.7%),
+  co-purchase 11.5% (7.3%), CLIP alone 0.8% (1.2%), blend 13.0% (9.6%); CLIP inside the blend +0.26 points
+  [+0.14, +0.38] (replica +0.51 [+0.16, +0.85]). Cold first items (< 10 baskets in the year): 11% on H&M, 62% on
+  the replica. Upside at 2% / 5% slot conversion, one view per online order, all extra: €0.22 / €0.54 per order;
+  Villoid €6k / €15k gross margin a year. Order-value A/B needs 0.9M orders per arm; add-to-cart rate 1,000 views.
+  A first H&M build was killed at 3.67 GB (41M directed pairs); fixed by counting undirected pairs first.
+- **C86** (`newin.py`, `analysis_newin*.md`): launches (first 4 weeks, first sale ≥ 2018-11-15) 18.7% of
+  articles bought on H&M, 36.2% on the replica; baskets with a launch 83% multi-article vs 60% (replica 55%).
+  Other articles next to a launch: launches 20–24% (H&M), non-launch best sellers 32–33% vs 35–37% without a
+  launch. First-week best-seller pairing: mean 44% (replica 27%); top vs bottom third within first-week-units
+  deciles +4% weeks 2–8 units (replica +8%); regression +0.191 (s.e. 0.024; replica +0.104, 0.042). Early-winner
+  LightGBM with first-two-day basket context: Spearman 0.3238 → 0.3239, top 10% caught 0.239 → 0.239 (replica
+  0.1737 → 0.1756, 0.160 → 0.160): no gain.
+- **C87** REPORT: "Baskets and cross-sell".
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
