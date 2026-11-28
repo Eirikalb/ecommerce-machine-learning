@@ -247,7 +247,11 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   default's 4-seed means; peak RSS 2.35 GB. Discarded.
 - E67a price ladder within product type (USE_LADDER): 0.619410 at seed 0 (= the 4-seed mean 0.6194), falls 4/7.
   Discarded.
-- E62b (pending, plan): a point-in-time audience-reach feature needs one embedding snapshot per launch month (each
+- E62b done (seq_pit.py: 22 monthly SVD snapshots in 263 s; reach_build.py: reach for 66,719 articles): windows
+  0-3 -0.003 / -0.030 / -0.008 / +0.002 vs the 4-seed means, W0 mixed. Discarded (USE_REACH off). Reach is 0 for 96%
+  of launches (a new item rarely enters a customer's top 50 of ~40k); the margin carries no extra signal either.
+  A SASRec version can reuse the snapshot layout but is unlikely to change the verdict.
+- E62b (original plan): a point-in-time audience-reach feature needs one embedding snapshot per launch month (each
   train launch must be scored as of its own launch). Plan: `seq_pit.py --cutoff <month start>` trains a small model
   on the 180 days before the cutoff (SASRec d 64, 1-2 epochs, or as a fast stand-in a truncated SVD of the
   customer x item matrix), saves item + customer factors and each active customer's 50th-best item score to

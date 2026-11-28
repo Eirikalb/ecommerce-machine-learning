@@ -22,7 +22,7 @@ USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
-USE_REACH = True    # E62b: point-in-time audience reach (reach_build.py)
+USE_REACH = False   # E62b: point-in-time audience reach (reach_build.py); discarded (-0.010 on windows 0-3)
 USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
 USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
 #: co-purchase pull from raw baskets (point-in-time)

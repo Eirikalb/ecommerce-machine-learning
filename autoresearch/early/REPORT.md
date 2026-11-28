@@ -259,6 +259,14 @@ the W=0 and W=2 quantile ranges and the E49 W=0 variants).
 - **E64, co-purchase pull: not feasible under the harness.** A test launch's day-1–3 baskets with *existing*
   products are not visible (the harness hands out only the new launches' own rows), so the feature could be built
   for training launches but not for test ones.
+- **E62b / E64b / E67, built point-in-time after all (none merged).** Audience reach: 22 monthly customer × item
+  SVD snapshots, each from the 180 days before the month start (`seq_pit.py`). Each launch is mapped to the mean
+  factor of its 20 CLIP-nearest existing same-department items (`reach_build.py`). Reach counts the active customers
+  whose score for it beats their 50th-best item, plus the score margin. It gives −0.003 / −0.030 / −0.008 / +0.002
+  on windows 0–3 (reach is 0 for 96% of launches). Co-purchase pull from raw baskets (share of day 1–W baskets with
+  a department top-20 seller of the prior 4 weeks, mean 4-week units of co-purchased items): −0.004 / −0.006 /
+  −0.004 on windows 0–2. Price ladder within product type (8-week percentile, log ratio to the median): 0.6194 at
+  seed 0, equal to the 4-seed mean, falling in 4/7 windows. All three are switched off in `early_train.py`.
 - **E65, final robustness of the default model** (`early_train.py`: E18a without the text score, plus the E43/E49
   pre-launch model). Seeds 0–3: 0.6210 / 0.6219 / 0.6184 / 0.6164, **mean 0.6194** (E18a: 0.6184; I1: 0.6132).
   Pre-launch W=0 0.522 (seed 0) / 0.539 (seed 3). Untouched August 2020 holdout (4-week outcome, departments with
