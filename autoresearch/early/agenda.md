@@ -106,3 +106,31 @@ Lessons:
   description and attributes do not.
 - For brand-new styles the gain is real but modest (+0.01 winners caught at W=1). A real retailer with several photos
   per style, and a stronger or fashion-tuned image model, could test whether that grows.
+
+### E10 follow-on (2026-11-28)
+- Robustness (`diag_preds.py` + `diag_e10.py`, paired within-department bootstrap, 200 resamples): score gain +0.0184
+  [+0.0070, +0.0288] over 7 windows, 0/200 resamples <= 0; per window 6/7 intervals include 0. Pre-COVID +0.012
+  [-0.001, +0.023], COVID +0.027 [+0.007, +0.045]. Seed 1: +0.0139 (2 tiny falls); the seed-0 base was a little low.
+- Image-only W=0 (image score + PCA 8, no attributes) 0.143 winners caught vs attributes-only 0.160: weaker alone,
+  additive together (+0.033, 7/7).
+- E10e (prompted 2020-trend features) was never run, so there is nothing to remove. Instead, the E10h leakage check:
+  ImageNet-1k ResNet-50 (`clip_embed.py --model resnet50`, 2048 -> PCA 512, ~/.cache/hm/resnet50_in1k.parquet) in the
+  same recipe: 0.6093 (+0.0144 vs base, 1/7 falls) vs CLIP 0.6133. ~80% of the gain survives without post-2018
+  pretraining data. W=0: ResNet 0.195 vs CLIP 0.211 (attrs + text 0.194): the pre-launch CLIP edge is unproven.
+- E10f style-wave pooling (colours of the same product_code launched within 7 days, those launched on or before the
+  article): wave units / colours / own share / units per colour 0.6150 (+0.0017 vs d53a95a, 3/7 falls) but style_uc
+  +0.0060 (1/7 falls), style_wc +0.0041 (1/7). + wave mean/max image score: 0.6134 (+0.0001), style -0.0007. Not
+  merged under the article-level rule; the better choice if the decision is per style.
+- E10g error analysis (day 1, units captured): gains in fashion-led garment groups (trousers +0.09, knitwear +0.08,
+  ladies' dresses +0.05, fancy jersey +0.04), none in basics/shoes/outdoor. New styles (72% of winners) +0.019 units
+  / +0.018 winners caught; repeat colours +0.057 / +0.025. Before launch, repeat colours +0.141 units.
+- Lesson: images are worth most where the look sells the garment and the purchase signal is thinnest (day 1, COVID
+  months, fashion items). They are least useful for basics, where demand is about price and size, not appearance.
+- Bug found and fixed (7deb9c6): a comment swallowed the `if img_on` guard on the image load. It only loaded the file
+  needlessly; no logged result changed.
+
+### For the H&M recommender loop: shared image/text embeddings (final)
+`~/.cache/hm/clip_vitb32.parquet`: 105,100 rows, `article_id` int32 + `e0..e511` float16, L2-normalised OpenCLIP
+ViT-B-32 laion2b_s34b_b79k image embeddings (white-padded square). `~/.cache/hm/clip_text_vitb32.parquet`: 105,542 rows,
+`article_id` int32 + `t0..t511` float16, L2-normalised CLIP text of prod_name + ". " + detail_desc.
+`~/.cache/hm/resnet50_in1k.parquet`: 105,100 rows, `article_id` + `r0..r511` float16 (ImageNet ResNet-50, PCA 512, L2).

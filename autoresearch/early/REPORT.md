@@ -61,6 +61,63 @@ information. Same 7 windows, seed 0, model `early_train.py` at d53a95a vs c6493d
   where the photo identifies the product whose earlier colours already sold.
 - **Cost:** about 7 minutes to embed all 105k images on the Mac's GPU, and 1.6 GB of memory.
 
+### How solid is the image gain?
+
+Paired bootstrap: 200 resamples of test articles within each department (as `rolling_eval.py`). The same resample
+scores both models, so the interval is on the difference. Score = units captured, mean over W=1–3
+(`diag_preds.py`, `diag_e10.py`).
+
+| Windows | Gain in score [95% CI] | Gain in winners caught [95% CI] |
+|---|---|---|
+| Pre-COVID, Jun 2019–Jan 2020 (4) | +0.012 [−0.001, +0.023] | +0.014 [−0.001, +0.021] |
+| COVID, Feb–Jul 2020 (3) | +0.027 [+0.007, +0.045] | +0.015 [−0.001, +0.025] |
+| All 7 | **+0.018 [+0.007, +0.029]** | **+0.014 [+0.003, +0.020]** |
+| All 7, day 1 only | +0.031 [+0.009, +0.045] | +0.020 [+0.003, +0.028] |
+| All 7, day 3 only | +0.007 [−0.007, +0.024] | +0.011 [−0.004, +0.024] |
+
+- **Every window gains, but no single window is conclusive.** Each window has only about 25 winners per department, so
+  6 of 7 per-window intervals include zero. Pooled over the 7 windows, none of the 200 resamples shows a gain ≤ 0.
+- **Pre-COVID alone,** the gain is +0.012 and positive in all 4 windows. The interval just touches zero (P(gain ≤ 0)
+  = 0.05). The gain is about twice as large in the COVID windows, where early sales predicted least.
+- **Another seed** (seed 1, both models): +0.014, better in 5/7 windows; the two falls are −0.002 and −0.000. Averaged
+  over two seeds, the gain is about +0.016.
+- **Could the image model already know the answer?** No text prompts are used anywhere: CLIP's image tower turns each
+  photo into features without any wording about trends. But CLIP-laion2b was trained on web images crawled up to 2021,
+  which may include H&M's own 2019–2020 photos, and bestsellers more often. As a check we used an ImageNet-1k
+  ResNet-50 instead, trained on images from about 2012, years before these products existed. Same recipe: **+0.014
+  (1/7 falls) against +0.018 for CLIP.** About 80% of the gain needs no knowledge of the future. Before launch the
+  picture is less clear. ResNet adds almost nothing over attributes + text (0.195 vs 0.194 winners caught), while CLIP
+  reaches 0.211. That difference could be CLIP's better understanding of clothing, or familiarity from pretraining; we
+  can't tell them apart here.
+- **The image alone is weaker than the attributes** before launch: image features only catch 0.143 of winners
+  (units 0.409), against 0.160 (0.436) for attributes only. Both beat random (0.10). The image adds to the attributes
+  (+0.033, better in 7/7) rather than replacing them.
+
+### Where images help: cold start, departments, seasons
+
+Pooled over the 7 windows: 2,139 department winners, 72% of them new styles with no earlier colour.
+
+| Winners caught (units captured) | Day 0, base → images | Day 1, base → images | Day 3, base → images |
+|---|---|---|---|
+| New style (1,534 winners) | 0.158 → 0.198 (0.452 → 0.477) | 0.245 → 0.263 (0.558 → 0.577) | 0.309 → 0.319 (0.629 → 0.640) |
+| New colour of an existing style (605) | 0.152 → 0.250 (0.393 → 0.534) | 0.243 → 0.268 (0.540 → 0.597) | 0.309 → 0.322 (0.631 → 0.633) |
+
+(Day 0: the base has attributes only; the image model also has the product text.)
+
+- **Cold start:** for brand-new styles, images add +0.02 winners caught on day 1 and +0.04 before launch (with text).
+  The gains are bigger for new colours of existing styles, because the photo links the product to its earlier colours'
+  sales.
+- **By garment type (day 1, units captured):** the largest gains are in fashion-led garments: trousers +0.09, knitwear
+  +0.08, ladies' dresses +0.05, girls' dresses/skirts +0.05, fancy jersey +0.04. There's no gain in basics and
+  functional items: jersey basic −0.005, shoes −0.02, outdoor −0.02. Of 33 departments with at least 25 winners,
+  23 gain on day 1 and 26 before launch. The per-department numbers rest on 25–70 winners each, so they are noisy.
+- **By launch month (day 1):** gains in 10 of 12 months; the largest are in October–November and April–June. May
+  and July are slightly negative.
+- **Pooling a style's colours** (E10f): adding the early sales of the colours launched in the same wave (on or before
+  the article) raises the style-level metric by +0.006 units captured (better in 6/7) and +0.004 winners caught
+  (6/7), but the article-level score only by +0.002 (3/7 falls), so it is not part of the model. Pooling the image score
+  over a wave adds nothing. Images alone lift the style-level units captured from 0.746 to 0.756 (6/7).
+
 For the retailer, the photos they already have for every style are worth using: on day 1 they are worth more than half of a
 second day of sales. The gain for genuinely new styles is modest with one photo and a
 generic model. Several photos per style, or an image model tuned to fashion, are the next things to try.
