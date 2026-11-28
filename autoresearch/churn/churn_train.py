@@ -943,8 +943,10 @@ def fit_predict(ctx):
         if PC_HIDE_PLACEHOLDER:            # the one 120k-customer code: prior rate and the median size
             ph = int(np.argmax(size))
             med = float(np.median(size[size > 0]))
-            te_tr = np.where(pc_tr == ph, prior, te_tr)
-            te_te = np.where(pc_te == ph, prior, te_te)
+            # where a row has no statistics at all (NaN), the placeholder stays NaN too: otherwise its "prior" value
+            # marks it apart from everyone else in those rows (a placeholder flag; bug found in C14b, fixed in C29)
+            te_tr = np.where((pc_tr == ph) & np.isfinite(te_tr), prior, te_tr)
+            te_te = np.where((pc_te == ph) & np.isfinite(te_te), prior, te_te)
             sz0 = sz
             sz = lambda pc: np.where(pc == ph, med, sz0(pc))                       # noqa: E731
         X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
