@@ -273,6 +273,22 @@ the W=0 and W=2 quantile ranges and the E49 W=0 variants).
   10+ launches): 0.649 vs naive 0.527 (E40). The lean model's 3-seed edge over E18a (+0.0027) is +0.001 over 4
   seeds: a simplification at no cost, not a gain.
 
+## A Villoid-like replica (E69, E72)
+
+`make_villoid_replica.py`: online purchases only, 2% of customers: 445,417 transactions (1.4% of H&M); a median
+of 1 unit in days 1–3 and 1.7 in weeks 2–8; departments with 15+ launches scored (75 per window, about 2,600
+launches). `plan_dump.py --data ~/.cache/hm_villoid --min-group 15`, then `villoid_eval.py`, `plan_sim.py` and
+`plan_sim2.py` on those dumps (`villoid_plan_sim.md`, `villoid_plan_sim2.md`).
+
+- **Ranking:** model 0.469 vs naive 0.362, **+0.108, 7/7 windows** (full H&M: +0.086). Pre-launch W=0: 0.449. Day-1
+  winners caught 0.176 vs 0.120.
+- **P&L:** E47 best pre-buy is 90% for both rules; the model gains **+2.5 (2-week lead time) / +2.4 (4 weeks)**
+  (H&M: +3.7 / +4.1). E52 drop-ship mix +2.3 / +3.1 / +3.6 / +4.1 / +5.3 at 0 / 20 / 40 / 60 / 100%. E50 open-to-buy
+  by the W=0 forecast +3.2 vs last year's shares (5/5). E49's season weights do not help here (W=0 0.445 vs 0.449).
+- **E72 ablations** (`batch_dump.py --data ... --flags USE_X=0 --min-group 15`): no images 0.458 (−0.011; W=0 0.434),
+  no launch waves 0.471 (+0.002), no customer signals 0.468 (−0.001). At Villoid scale the edge is pre-launch
+  information (photo, attributes, price, style history, department × season); the early-sales refinements add nothing.
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,

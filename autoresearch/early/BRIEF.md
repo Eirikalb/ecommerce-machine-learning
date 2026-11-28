@@ -31,6 +31,12 @@ the season P&L: about 60% of the H&M gain. With one or two sales per product the
 to aim at, so pre-buy about 90% and let the model do most of its work **before launch** (the pre-launch forecast
 alone captures 45%). The more brands sell on flexible terms, the more the model is worth.
 
+**What Villoid's data must have.** Removing one ingredient at a time at this size: product photos are worth the
+most (without them the ranking drops 1.1 points, the pre-launch forecast 1.5). Then come the department's history
+and season, price, and earlier colours of the style. The early-sales refinements that help at H&M (pooling a
+style's colours, counting repeat buyers) add nothing at one sale per product. In short: **good photos, clean
+product attributes and prices, and a style ID linking colours** matter more than clever use of the first days' sales.
+
 ## The headline at H&M scale: what it is worth in a realistic season
 
 A realistic buying set-up: most stock is bought before launch, and the rest is reordered after two days of sales

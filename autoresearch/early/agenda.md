@@ -260,6 +260,11 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   snapshots (2018-12 .. 2020-07), each a separate <590 s command; early_train then loads the snapshot for each
   article's launch month.
 
+## E69, E72 (Villoid replica; E70 MLP and E71 rank target still to do)
+- E69 replica (online only, 2% customers, depts >= 15): model 0.469 vs naive 0.362 (+0.108, 7/7), W0 0.449; P&L
+  E47 +2.5 / +2.4 (90% pre-buy best), E52 +2.3 .. +5.3, E50 +3.2. BRIEF headline now leads with these.
+- E72 ablations on the replica: images -0.011 (W0 -0.015), launch waves +0.002, customer signals -0.001.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

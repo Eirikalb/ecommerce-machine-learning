@@ -37,7 +37,7 @@ for g, k, w in jobs:
     if time.time() - t0 > a.budget - 130:      # a job takes up to ~2 minutes
         break
     lo, hi = WINDOWS_[w]
-env = [f"EARLY_FLAGS={a.flags}"] if a.flags else [f"EARLY_DROP_GROUP={g}", f"EARLY_ONBOARD_WEEKS={k}"]
+    env = [f"EARLY_FLAGS={a.flags}"] if a.flags else [f"EARLY_DROP_GROUP={g}", f"EARLY_ONBOARD_WEEKS={k}"]
     r = subprocess.run([sys.executable, os.path.join(HERE, "window_dump.py"), out, lo, hi] + extra + ["--env"] + env,
                        capture_output=True, text=True, timeout=400)
     print(r.stdout.strip() or f"FAILED {out}: {r.stderr[-300:]}", flush=True)
