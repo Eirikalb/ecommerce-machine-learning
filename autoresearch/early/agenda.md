@@ -216,6 +216,16 @@ Lessons:
   0.348 / 0.542 / 0.240 with the B-32 text. No gain; not run in the full model. The file stays for the recommender.
 - REPORT headline table now shows the current model (before launch 0.26 / 0.57, as good as the naive sort on 2 days of
   sales; day 1/2/3 0.27/0.31/0.32 wc, 0.59/0.62/0.64 uc).
+- `where_it_works.py` (pooled over the 7 windows' CSVs): pre-launch 0.25 wc vs naive day-2 0.22; the model adds most
+  over early sales in kids' wear (W2 0.27 vs naive 0.16), Divided, fancy jersey, trousers; ladies' dresses have the
+  best pre-launch shortlist (82% in the top half); knitwear and swimwear gain little over early sales.
+- `buying_sim.py --reorder-w 1` (W=1 CSVs): model proportional 70.9% served vs early sales 67.4% (equal 66.7%); the
+  model after one day beats early sales after two (68.6%).
+- E10w channel-normalised early price in the W>=1 models: -0.0023, falls 4/7. Discard.
+- E10x pre-launch trees: (15 leaves, min_child 50) W0 uc 0.547 vs 0.566; (63, 20) 0.568 / wc 0.255 (noise). Keep (31, 20).
+- E10y stacked pre-launch prior (OOF W=0 forecast + early surprise) in the W>=1 models: 0.6203 (+0.0011, falls 3/7).
+  Discard. The W=0 model now runs before the W loop; with STACK_W0 off the code reproduces 5a1a460 exactly.
+  (Logging slip fixed by hand: the --status run must happen before reverting a switch.)
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
