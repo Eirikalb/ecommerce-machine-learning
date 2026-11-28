@@ -1,0 +1,80 @@
+E14c where the pre-launch model and the outcome disagree: 23335 test launches in 7 windows (departments with >= 30 launches in the window)
+
+full W=0 model: within-department Spearman 0.359; scored top 25%: 5967 launches, of which busts (sold bottom half) 1799 (30.1%), hits (sold top 25%) 2619 (43.9%)
+  ranking accuracy (within-department Spearman) by garment brightness tercile: dark 0.339, mid 0.346, light 0.355; light - dark +0.016 [-0.025, +0.058] (100 product bootstraps)
+  attribute rate among busts vs hits (risk ratio, 95% cluster bootstrap over products); > 1 = over-represented among busts
+    shot_model       busts   4.7%  hits   3.9%  RR  1.19 [0.85, 1.59]  zero-shot 'on a model' label (audit: flat lays, category proxy)
+    shot_hanger      busts   4.0%  hits   4.3%  RR  0.94 [0.69, 1.27]  zero-shot 'hanger' label (audit: strappy lingerie/camis, category proxy)
+    frame_close      busts   4.2%  hits   3.8%  RR  1.09 [0.82, 1.44]  zero-shot 'cropped close-up' label (audit: mostly small accessories)
+    body_full        busts  40.7%  hits  33.3%  RR  1.22 [0.79, 1.89]  zero-shot 'full body' within 'on a model' (audit: kids' trousers/sets laid flat)
+    bg_scene_top5    busts   5.0%  hits   5.1%  RR  0.98 [0.74, 1.31]  most 'styled scene'-like 5% (no real scenes exist; category proxy)
+    fill_large       busts  51.7%  hits  51.4%  RR  1.00 [0.93, 1.08]  garment fills the frame: top vs bottom third of garment area within product type
+    bright_top       busts  47.2%  hits  41.0%  RR  1.15 [1.06, 1.25] *  light garment in the photo: top vs bottom third of brightness within product type
+    long_desc        busts  46.4%  hits  45.8%  RR  1.01 [0.93, 1.11]  long description: top vs bottom third of word count within product type
+    material_2plus   busts  53.8%  hits  53.3%  RR  1.01 [0.95, 1.07]  names 2+ materials / fabric words (vs 0-1)
+    material_any     busts  85.7%  hits  87.3%  RR  0.98 [0.95, 1.01]  names any material / fabric word (vs none)
+    fit_2plus        busts  46.6%  hits  51.1%  RR  0.91 [0.85, 0.98] *  2+ fit / cut words (vs 0-1)
+    fit_any          busts  72.7%  hits  75.2%  RR  0.97 [0.93, 1.01]  any fit / cut word (vs none)
+    sustain          busts  11.8%  hits  11.3%  RR  1.04 [0.87, 1.27]  mentions recycled / organic / sustainable / Tencel
+    occasion         busts   2.3%  hits   2.7%  RR  0.86 [0.57, 1.22]  mentions an occasion or use (party, sport, beach, ...)
+    word_recycled    busts   2.8%  hits   2.5%  RR  1.12 [0.79, 1.61]  mentions 'recycled'
+    word_organic     busts   8.3%  hits   8.5%  RR  0.98 [0.78, 1.24]  mentions 'organic'
+    word_sports      busts   2.1%  hits   2.3%  RR  0.94 [0.61, 1.45]  mentions 'sports'
+  residual (actual percentile - score percentile, within department) by attribute, controls product type x window; in percentile points:
+    shot_model        +1.1 [ -1.2,  +3.6]  (with 904)  zero-shot 'on a model' label (audit: flat lays, category proxy)
+    shot_hanger       +1.0 [ -1.9,  +4.1]  (with 779)  zero-shot 'hanger' label (audit: strappy lingerie/camis, category proxy)
+    frame_close       +1.0 [ -1.7,  +3.8]  (with 853)  zero-shot 'cropped close-up' label (audit: mostly small accessories)
+    body_full         -0.5 [ -8.0,  +6.8]  (with 393)  zero-shot 'full body' within 'on a model' (audit: kids' trousers/sets laid flat)
+    bg_scene_top5     -0.2 [ -2.6,  +2.3]  (with 1113)  most 'styled scene'-like 5% (no real scenes exist; category proxy)
+    fill_large        +0.3 [ -1.0,  +1.6]  (with 7631)  garment fills the frame: top vs bottom third of garment area within product type
+    bright_top        +2.5 [ +1.4,  +3.5] *  (with 7942)  light garment in the photo: top vs bottom third of brightness within product type
+    long_desc         +2.4 [ +0.9,  +3.8] *  (with 8058)  long description: top vs bottom third of word count within product type
+    material_2plus    +0.3 [ -1.0,  +1.6]  (with 12654)  names 2+ materials / fabric words (vs 0-1)
+    material_any      +0.1 [ -1.8,  +2.2]  (with 20159)  names any material / fabric word (vs none)
+    fit_2plus         +0.9 [ -0.5,  +2.2]  (with 12052)  2+ fit / cut words (vs 0-1)
+    fit_any           +2.0 [ +0.4,  +3.7] *  (with 17622)  any fit / cut word (vs none)
+    sustain           -0.1 [ -2.5,  +2.2]  (with 2950)  mentions recycled / organic / sustainable / Tencel
+    occasion          +2.8 [ -2.5,  +8.1]  (with 639)  mentions an occasion or use (party, sport, beach, ...)
+    word_recycled     -0.2 [ -3.2,  +2.9]  (with 796)  mentions 'recycled'
+    word_organic      +2.3 [ -1.8,  +6.5]  (with 1983)  mentions 'organic'
+    word_sports       +4.3 [ -1.4, +10.3]  (with 561)  mentions 'sports'
+
+image-only ridge (L-14): within-department Spearman 0.205; scored top 25%: 5961 launches, of which busts (sold bottom half) 2311 (38.8%), hits (sold top 25%) 2148 (36.0%)
+  ranking accuracy (within-department Spearman) by garment brightness tercile: dark 0.192, mid 0.187, light 0.181; light - dark -0.011 [-0.064, +0.029] (100 product bootstraps)
+  attribute rate among busts vs hits (risk ratio, 95% cluster bootstrap over products); > 1 = over-represented among busts
+    shot_model       busts   3.6%  hits   3.3%  RR  1.07 [0.74, 1.55]  zero-shot 'on a model' label (audit: flat lays, category proxy)
+    shot_hanger      busts   3.5%  hits   3.9%  RR  0.90 [0.66, 1.22]  zero-shot 'hanger' label (audit: strappy lingerie/camis, category proxy)
+    frame_close      busts   3.9%  hits   3.4%  RR  1.17 [0.85, 1.61]  zero-shot 'cropped close-up' label (audit: mostly small accessories)
+    body_full        busts  43.8%  hits  37.7%  RR  1.16 [0.76, 1.90]  zero-shot 'full body' within 'on a model' (audit: kids' trousers/sets laid flat)
+    bg_scene_top5    busts   6.0%  hits   5.1%  RR  1.17 [0.90, 1.52]  most 'styled scene'-like 5% (no real scenes exist; category proxy)
+    fill_large       busts  55.3%  hits  58.3%  RR  0.95 [0.90, 1.01]  garment fills the frame: top vs bottom third of garment area within product type
+    bright_top       busts  36.4%  hits  28.8%  RR  1.26 [1.14, 1.41] *  light garment in the photo: top vs bottom third of brightness within product type
+    long_desc        busts  50.7%  hits  50.6%  RR  1.00 [0.92, 1.09]  long description: top vs bottom third of word count within product type
+    material_2plus   busts  55.5%  hits  51.1%  RR  1.09 [1.02, 1.16] *  names 2+ materials / fabric words (vs 0-1)
+    material_any     busts  86.6%  hits  85.8%  RR  1.01 [0.98, 1.03]  names any material / fabric word (vs none)
+    fit_2plus        busts  51.0%  hits  53.1%  RR  0.96 [0.90, 1.02]  2+ fit / cut words (vs 0-1)
+    fit_any          busts  75.6%  hits  78.2%  RR  0.97 [0.93, 1.01]  any fit / cut word (vs none)
+    sustain          busts  13.4%  hits  10.7%  RR  1.25 [1.04, 1.52] *  mentions recycled / organic / sustainable / Tencel
+    occasion         busts   2.4%  hits   3.2%  RR  0.77 [0.52, 1.13]  mentions an occasion or use (party, sport, beach, ...)
+    word_recycled    busts   3.7%  hits   2.9%  RR  1.27 [0.88, 1.88]  mentions 'recycled'
+    word_organic     busts   8.7%  hits   7.4%  RR  1.19 [0.94, 1.50]  mentions 'organic'
+    word_sports      busts   1.9%  hits   2.8%  RR  0.70 [0.45, 1.08]  mentions 'sports'
+  residual (actual percentile - score percentile, within department) by attribute, controls product type x window; in percentile points:
+    shot_model        +0.5 [ -2.0,  +3.1]  (with 904)  zero-shot 'on a model' label (audit: flat lays, category proxy)
+    shot_hanger       -2.1 [ -5.5,  +1.1]  (with 779)  zero-shot 'hanger' label (audit: strappy lingerie/camis, category proxy)
+    frame_close       +2.0 [ -1.0,  +5.0]  (with 853)  zero-shot 'cropped close-up' label (audit: mostly small accessories)
+    body_full         -0.8 [ -7.9,  +6.4]  (with 393)  zero-shot 'full body' within 'on a model' (audit: kids' trousers/sets laid flat)
+    bg_scene_top5     -2.2 [ -5.1,  +0.4]  (with 1113)  most 'styled scene'-like 5% (no real scenes exist; category proxy)
+    fill_large        -4.0 [ -5.3,  -2.5] *  (with 7631)  garment fills the frame: top vs bottom third of garment area within product type
+    bright_top       +11.3 [+10.2, +12.5] *  (with 7942)  light garment in the photo: top vs bottom third of brightness within product type
+    long_desc         +0.3 [ -1.4,  +2.0]  (with 8058)  long description: top vs bottom third of word count within product type
+    material_2plus    +2.0 [ +0.6,  +3.5] *  (with 12654)  names 2+ materials / fabric words (vs 0-1)
+    material_any      +0.2 [ -1.8,  +2.2]  (with 20159)  names any material / fabric word (vs none)
+    fit_2plus         -1.2 [ -2.8,  +0.3]  (with 12052)  2+ fit / cut words (vs 0-1)
+    fit_any           -0.8 [ -2.5,  +1.0]  (with 17622)  any fit / cut word (vs none)
+    sustain           +0.7 [ -2.0,  +3.4]  (with 2950)  mentions recycled / organic / sustainable / Tencel
+    occasion          -0.5 [ -6.8,  +5.8]  (with 639)  mentions an occasion or use (party, sport, beach, ...)
+    word_recycled     +0.2 [ -3.2,  +3.7]  (with 796)  mentions 'recycled'
+    word_organic      +5.0 [ -0.1,  +9.7]  (with 1983)  mentions 'organic'
+    word_sports       +2.0 [ -4.6,  +8.1]  (with 561)  mentions 'sports'
+rss_peak 1.61 GB

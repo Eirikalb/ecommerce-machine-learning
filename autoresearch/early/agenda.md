@@ -302,6 +302,36 @@ Lessons:
   (analogs x3, photo stats, ranking probe x2, launch plan, bag 10, recency x2, tabular probe in W=0) moved units by
   -0.009..+0.008 with no robust gain. The code with all switches off reproduces a30e8be exactly.
 
+## E14: from prediction to what a content team can act on (2026-11-28 night)
+Code `content_analysis.py` (build / photo / desc / misses / profile / sheet); logs content_photo.txt,
+content_desc.txt, content_misses.txt, content_words.csv; contact sheets in sheets/; hand-off PHOTO_GUIDE.md; REPORT
+section "What a content team can act on". No model change; nothing logged to results_img.tsv.
+- Sample: launches from 2019-03-01 (earlier "launches" are mostly old-stock stragglers), photo available, pure-white
+  background dropped (pre-2018 photo convention = stale stock: median 0 units vs 34, median product code 542k vs
+  780k; before the filter "white background" showed -95%). Outcome log1p(units age 7..55). Controls: two-way FE
+  (product type x price band x launch quarter; department; product-code age decile x quarter) by alternating
+  demeaning; matched design: product + colour group + late-colour FE. Poisson cluster bootstrap over product codes
+  (1000 draws). Price band = tercile within product type of the launch-week price over the product type x channel
+  median (no online-share leak).
+- E14a photo_stats.py got prompt groups frame / bg / body / fold / pack / view / multi / styled (pt_<group>_<label>
+  in photo_type.parquet) and background colour px_bg_r/g/b (photo_pix.parquet; old parts in trash/photo_parts_v2).
+  AUDIT by contact sheets: every zero-shot style label is a category proxy (on-model top 0.5% = flat lays; close-up =
+  sunglasses/earrings; hanger = strappy lingerie; styled = jewellery sets and kids' outfit sets; back view =
+  scrunchies/shoes/bags; packaging = graphic prints). bg 'scene' prob > 0.5: none. So on-model / close-up / styled
+  background are untestable on H&M. Measurable: framing (fill) matched +4.3% [-1.0, +9.8]; light vs dark garment
+  -15.8% [-17.8, -13.6], matched -7.7% [-14.0, -1.3]; coloured bg (67) -33% [-55, -5], matched -15% n.s.
+- E14b descriptions: median 23 words; -2.8% per +10 words [-4.3, -1.2]; long vs short third -5.1% [-8.5, -1.8];
+  material/fit words ~0; sustainability -3.5% [-8.9, +1.8]; organic +7.0% [-1.7, +17.7]; recycled -4.4% n.s.;
+  occasion (3%, mostly 'sports') -15% [-25, -4]. Word screen 286 words, 80 with BH q < 0.05 (39 positive): design
+  features (jumper, silhouette, lapels, notch, buttoned, belt, tie, sewn-in up; earrings, UV-protective, layer, double,
+  decorated, embroidery, beads down).
+- E14c misses on the 7 W=0 prediction files (23,335 launches): full model top-25% scored = 30% busts / 44% hits;
+  light garments over-represented among busts RR 1.15 [1.06, 1.25] (image-only ridge 1.26 [1.13, 1.38]); 2+ fit words
+  under-represented RR 0.91 [0.85, 0.97]; nothing else. Ranking accuracy is the same for light and dark garments
+  (full 0.355 vs 0.339, image-only 0.181 vs 0.192, gaps n.s.), so the light-garment gap is colour demand, not a
+  photo-readability problem.
+- Possible follow-up (not done): drop the white-background stragglers from the model's training/test data.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

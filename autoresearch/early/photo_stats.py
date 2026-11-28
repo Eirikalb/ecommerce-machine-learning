@@ -28,8 +28,28 @@ PROMPTS = {
     "hanger": "a product photo of clothes on a hanger or an invisible mannequin",
     "detail": "a close-up photo of fabric texture",
 }
+# E14a: further zero-shot groups, each a softmax over its own prompts -> columns pt_<group>_<label>
+GROUPS = {
+    "frame": {"full": "a photo showing the whole garment from top to bottom",
+              "close": "a cropped close-up photo showing only part of the garment"},
+    "bg": {"plain": "a product photo on a plain studio background",
+           "scene": "a photo taken in a room, on a street or outdoors"},
+    "body": {"full": "a full-body photo of a model from head to toe",
+             "upper": "a photo of a model's upper body only"},
+    # presentation choices that do occur inside H&M's single packshot convention
+    "fold": {"folded": "a neatly folded garment",
+             "open": "a garment laid out flat and fully open"},
+    "pack": {"pack": "a product in its retail packaging with a label",
+             "bare": "a product without any packaging"},
+    "view": {"back": "the back view of a garment",
+             "front": "the front view of a garment"},
+    "multi": {"multi": "several items shown together as a multipack",
+              "single": "a single item shown on its own"},
+    "styled": {"styled": "an outfit styled with accessories and other clothes",
+               "alone": "one piece of clothing on its own"},
+}
 PIX_COLS = ["px_bright", "px_contrast", "px_sat", "px_bg", "px_dom_r", "px_dom_g", "px_dom_b", "px_dom_h", "px_dom_s",
-            "px_dom_v", "px_dom_share"]
+            "px_dom_v", "px_dom_share", "px_bg_r", "px_bg_g", "px_bg_b"]
 
 
 def img_path(aid):
@@ -43,9 +63,13 @@ def run_prompts():
     import clip_embed as ce
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
     txt, tok = ce.load_l14_text(dev)
-    with torch.no_grad():
-        T = txt(tok(list(PROMPTS.values())).to(dev)).float()
-        T = (T / T.norm(dim=-1, keepdim=True)).cpu().numpy()
+
+    def enc(texts):
+        with torch.no_grad():
+            T_ = txt(tok(list(texts)).to(dev)).float()
+            return (T_ / T_.norm(dim=-1, keepdim=True)).cpu().numpy()
+    T = enc(PROMPTS.values())
+    TG = {g: enc(p.values()) for g, p in GROUPS.items()}
     del txt
     import pyarrow.parquet as pq
     tab = pq.read_table(os.path.join(CACHE, "clip_vitl14.parquet"))
@@ -61,9 +85,17 @@ def run_prompts():
     for k, name in enumerate(PROMPTS):
         df[f"pt_{name}"] = P[:, k].astype(np.float32)
         df[f"pt_{name}_cos"] = S[:, k].astype(np.float32)
-    df.to_parquet(os.path.join(CACHE, "photo_type.parquet"), index=False)
     top = np.array(list(PROMPTS))[P.argmax(1)]
     print("photo type (argmax):", pd.Series(top).value_counts(normalize=True).round(3).to_dict(), flush=True)
+    for g, p in GROUPS.items():
+        Sg = E @ TG[g].T
+        Zg = np.exp(100 * (Sg - Sg.max(1, keepdims=True)))
+        Pg = Zg / Zg.sum(1, keepdims=True)
+        for k, lab in enumerate(p):
+            df[f"pt_{g}_{lab}"] = Pg[:, k].astype(np.float32)
+        tg = np.array(list(p))[Pg.argmax(1)]
+        print(f"{g} (argmax):", pd.Series(tg).value_counts(normalize=True).round(3).to_dict(), flush=True)
+    df.to_parquet(os.path.join(CACHE, "photo_type.parquet"), index=False)
 
 
 def kmeans_dom(px, k=3, it=8):
@@ -103,7 +135,8 @@ def pix_features(aid):
     sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
     c, share = kmeans_dom(fg)
     h, s, v = colorsys.rgb_to_hsv(*[float(x) for x in c])
-    return np.array([lum.mean(), lum.std(), sat.mean(), bg.mean(), c[0], c[1], c[2], h, s, v, share], np.float32)
+    return np.array([lum.mean(), lum.std(), sat.mean(), bg.mean(), c[0], c[1], c[2], h, s, v, share,
+                     bgcol[0], bgcol[1], bgcol[2]], np.float32)
 
 
 def run_pixels(budget):

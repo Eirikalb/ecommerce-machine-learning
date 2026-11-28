@@ -418,6 +418,38 @@ and the network has no department code.
 - `transfer_eval.py run --group Ladieswear [--modes full imgtext imgattr full_h3 full_h6] [--save-preds]` holds out an
   index group (one subprocess per window and model, cached and resumable), `report` prints the cold-start table and
   `buy` the held-out buying simulation.
+- `content_analysis.py build` (one pass over the transactions, about a minute), then `photo`, `desc`, `misses` and
+  `sheet --col <label> --out <file.jpg>` for the E14 content analysis below. Needs `photo_stats.py prompts|pixels|finish`
+  first (zero-shot photo labels and pixel stats in `~/.cache/hm/`).
+
+## What a content team can act on (E14)
+
+The pre-launch model has plateaued, so E14 asked a different question: which photo and description choices go with
+better sales? The data is 48,179 launches from Mar 2019 to Jul 2020 and units sold in weeks 2–8. Comparisons are
+within product type × price band × launch quarter, plus department and product-code age, and also between colours
+of the same product. Everything is correlational. The one-page hand-off is `PHOTO_GUIDE.md`.
+
+- **Photo style cannot be tested on H&M data.** Every product is one packshot on light grey with no model and no
+  scene. Text-prompted ViT-L-14 labels for on-model, hanger, close-up, styled, back view and packaging were audited
+  on contact sheets (`sheets/`): they pick up product category (accessories, strappy lingerie, outfit sets, graphic
+  prints), not photo style. Raw, they would have shown "hanger shots −8%" and "full-body model shots −15%". This fits
+  the E11b result, where the same labels added nothing to the model.
+- **Old photo conventions flag stale stock.** Pure-white backgrounds are H&M's pre-2018 convention. Articles with
+  them that "launch" in the data are old stock first seen late (median 0 units vs 34). They are dropped from E14.
+  They remain in the model's training and test data; removing them there has not been tried.
+- **Light colours sell less: −16% [−18, −14]** within type × price × season, and −8% [−14, −1] against darker colours
+  of the same product. They are also over-represented among the pre-launch model's top-ranked flops (risk ratio 1.15).
+  But the model ranks light garments as accurately as dark ones (within-department Spearman 0.355 vs 0.339), so this
+  is colour demand, not photos that are hard to read.
+- **Framing** (garment size in the frame): no association between colours of the same product (+4% [−1, +10]).
+- **Descriptions** (median 23 words of spec text): −2.8% per +10 words [−4.3, −1.2], probably because complex designs
+  get longer texts. Material and fit words show no association. Sustainability wording: −3.5% [−8.9, +1.8], no lift.
+  2+ fit words are slightly under-represented among the model's flops (risk ratio 0.91 [0.85, 0.97]). A screen of 286
+  words finds 80 linked to sales, but they name design features (lapels, belts, ties up; layered, decorated, beads
+  down): that is merchandising, not copy.
+- **For Villoid:** a content team learns little from a single-convention catalogue. The useful steps are to log the
+  photo style of every article, compare like with like, audit automatic labels by eye, and run split tests for
+  on-model vs flat lay, measuring conversion per product view.
 
 ## What three rounds taught us
 
@@ -486,3 +518,7 @@ the naive sort, and 27–32% after 1–3 days. In the buying simulation that is 
 over equal or early-sales allocation. Still not enough to bet buys on blindly: it favours safe, familiar looks and
 is weakest on bold, novel ones. The bigger gains will come from adding the missing data above (views, stock, sizes) and
 more photos per style, not from more modelling of purchases.
+
+For a content team, H&M's data has little to say. Its photos all follow one convention, so photo style cannot be
+tested, and no description choice goes with clearly higher sales. Learning that needs deliberate variation (split
+tests) and conversion data.

@@ -1,0 +1,60 @@
+E14a photo style and sales: launches from 2019-03-01 with a photo. Correlational: photo style is chosen by H&M per product and may track things we cannot see (range role, marketing push, stock depth).
+pure-white background (old photo convention): 434 launches, median product code 542074 vs 779902, median units weeks 2-8 0 vs 34, colours per product 1 vs 3: old-stock stragglers, not launches. Dropped from everything below.
+48179 launches 2019-03-01..2020-07-28
+shot type (zero-shot ViT-L-14, argmax): {'flat': 0.938, 'model': 0.034, 'hanger': 0.027, 'detail': 0.001}
+background colour (border median): {'grey': 0.998, 'coloured': 0.001, 'dark': 0.001}
+frame close-up share 0.043; styled-scene prob > 0.5: 0.0000 (so 'plain vs styled background' cannot be tested here)
+shot type by index group (1 Ladieswear, 2 Divided, 3 Menswear, 4 Baby/Children, 26 Sport):
+col_0           detail   flat  hanger  model
+index_group_no                              
+1                0.001  0.922   0.060  0.016
+2                0.001  0.968   0.015  0.016
+3                0.001  0.970   0.005  0.024
+4                0.001  0.933   0.003  0.063
+26               0.001  0.922   0.016  0.061
+
+E14a photo attributes: within product type x price band x launch quarter + department + product-code age decile (% difference in weeks 2-8 units, 95% cluster-bootstrap interval; raw = department-relative only)
+  shot_model         -0.6% [  -6.0,   +5.0]  n  46831 (with  1650)  raw   +1.1%  zero-shot 'on a model' label (audit: flat lays, category proxy)
+  shot_hanger        +6.6% [  -1.6,  +14.5]  n  46478 (with  1297)  raw   +4.4%  zero-shot 'hanger' label (audit: strappy lingerie/camis, category proxy)
+  shot_detail       -12.2% [ -43.2,  +22.3]  n  45232 (with    51)  raw  -15.0%  zero-shot 'fabric close-up' label
+  frame_close        -6.6% [ -12.4,   -0.9]  n  48179 (with  2068)  raw   -5.9%  zero-shot 'cropped close-up' label (audit: mostly small accessories)
+  body_full         -25.6% [ -36.6,  -11.7]  n   1650 (with   724)  raw  -13.7%  zero-shot 'full body' within 'on a model' (audit: kids' trousers/sets laid flat)
+  bg_scene_top5      +4.9% [  -0.5,  +10.8]  n  48179 (with  2409)  raw   +7.1%  most 'styled scene'-like 5% (no real scenes exist; category proxy)
+  bg_coloured       -32.6% [ -54.8,   -5.3]  n  48135 (with    67)  raw  -32.8%  tinted / coloured background (vs light grey)
+  bg_dark           -18.4% [ -46.3,  +22.4]  n  48112 (with    44)  raw  -17.0%  dark background (vs light grey)
+  fill_large         +0.8% [  -2.1,   +3.6]  n  32139 (with 16122)  raw   +3.6%  garment fills the frame: top vs bottom third of garment area within product type
+  bright_top        -15.8% [ -17.8,  -13.6]  n  32124 (with 16107)  raw  -16.6%  light garment in the photo: top vs bottom third of brightness within product type
+
+E14a photo attributes, matched: colours of the same product photographed differently (product + colour group + late-colour fixed effects; 'products' = products whose colours differ on the attribute)
+  shot_model         -4.2% [ -10.2,   +1.8]  products   765  zero-shot 'on a model' label (audit: flat lays, category proxy)
+  shot_hanger        +1.3% [  -6.5,  +10.1]  products   387  zero-shot 'hanger' label (audit: strappy lingerie/camis, category proxy)
+  shot_detail       -28.9% [ -59.2,  +13.7]  products    37  zero-shot 'fabric close-up' label
+  frame_close        -6.7% [ -13.9,   +0.1]  products   589  zero-shot 'cropped close-up' label (audit: mostly small accessories)
+  body_full         -25.0% [ -43.9,   +0.9]  products    41  zero-shot 'full body' within 'on a model' (audit: kids' trousers/sets laid flat)
+  bg_scene_top5      +0.4% [  -4.5,   +5.8]  products   962  most 'styled scene'-like 5% (no real scenes exist; category proxy)
+  bg_coloured       -15.2% [ -46.2,  +22.4]  products    43  tinted / coloured background (vs light grey)
+  bg_dark            +7.8% [ -26.7,  +47.9]  products    33  dark background (vs light grey)
+  fill_large         +4.3% [  -1.0,   +9.8]  products  1764  garment fills the frame: top vs bottom third of garment area within product type
+  bright_top         -7.7% [ -14.0,   -1.3]  products  4378  light garment in the photo: top vs bottom third of brightness within product type
+
+shot_model by index group (1 Ladieswear, 2 Divided, 3 Menswear, 4 Baby/Children, 26 Sport): cells design | matched within product
+  group 1    +11.6% [  -1.2,  +25.5] (with  290) |   -1.5% [ -14.5,  +14.3] products 147
+  group 2     +9.2% [ -10.2,  +35.1] (with  110) |   +7.1% [ -12.5,  +32.9] products 70
+  group 3     -7.6% [ -25.4,  +14.9] (with  134) |   -7.7% [ -24.3,  +12.0] products 72
+  group 4     -5.9% [ -12.1,   +1.4] (with 1025) |   -5.2% [ -12.8,   +2.5] products 441
+  group 26   -11.0% [ -28.4,  +10.8] (with   91) |   +0.7% [ -23.1,  +29.8] products 35
+
+shot_hanger by index group (1 Ladieswear, 2 Divided, 3 Menswear, 4 Baby/Children, 26 Sport): cells design | matched within product
+  group 1     +3.3% [  -5.6,  +13.6] (with 1095) |   +2.2% [  -7.5,  +13.0] products 288
+  group 2     +7.4% [ -15.3,  +35.7] (with  101) |   -6.1% [ -24.2,  +17.9] products 52
+
+frame_close by index group (1 Ladieswear, 2 Divided, 3 Menswear, 4 Baby/Children, 26 Sport): cells design | matched within product
+  group 1     -3.9% [ -11.5,   +4.2] (with 1054) |   -5.1% [ -14.8,   +5.2] products 269
+  group 2     -8.1% [ -21.4,   +6.8] (with  333) |   -3.3% [ -16.3,  +11.3] products 112
+  group 3    -10.7% [ -22.6,   +5.2] (with  276) |   -7.2% [ -20.4,  +12.5] products 74
+  group 4     -3.2% [ -14.8,   +9.1] (with  367) |   -8.8% [ -23.8,   +8.7] products 116
+
+shot_model by period (cells design | matched):
+  Mar 2019-Feb 2020    -1.5% [  -7.6,   +5.1] (with 1271) |   -2.8% [  -9.4,   +3.6] products 566
+  Mar 2020-Jul 2020    +2.4% [  -8.3,  +14.4] (with  379) |   -6.1% [ -20.1,   +8.0] products 177
+rss_peak 0.46 GB
