@@ -454,6 +454,71 @@ def expand(X, fw):
     return np.hstack([X[rows], wk[:, None].astype(np.float32)]), lab
 
 
+# C41: an MLP on the same features as a blend partner for the trees (logit blend with weight MLP_W; 0 = off).
+# Inputs: per column, NaN -> training median plus a missing flag, clip to the training 1st-99th percentile,
+# signed log for heavy tails, standardise. 2 hidden layers (256, 128), dropout 0.1, Adam, 4 epochs, batch 2048.
+MLP_W = 0.25
+MLP_EPOCHS = 4
+
+
+def _mlp_prep(X, stats=None):
+    X = X.astype(np.float32, copy=True)
+    if stats is None:
+        nanc = np.isnan(X).any(0)
+        med = np.nanmedian(X, axis=0)
+        med = np.where(np.isfinite(med), med, 0).astype(np.float32)
+        lo, hi = np.nanpercentile(X, [1, 99], axis=0)
+        lo, hi = np.nan_to_num(lo).astype(np.float32), np.nan_to_num(hi).astype(np.float32)
+        stats = {"nanc": nanc, "med": med, "lo": lo, "hi": hi}
+    miss = np.isnan(X[:, stats["nanc"]]).astype(np.float32)
+    X = np.where(np.isnan(X), stats["med"], X)
+    np.clip(X, stats["lo"], stats["hi"], out=X)
+    X = np.sign(X) * np.log1p(np.abs(X))
+    if "mu" not in stats:
+        stats["mu"], stats["sd"] = X.mean(0), X.std(0) + 1e-6
+    X = (X - stats["mu"]) / stats["sd"]
+    return np.hstack([X, miss]).astype(np.float32), stats
+
+
+def mlp_fit(X, y, seed, threads):
+    import torch
+    torch.manual_seed(seed)
+    torch.set_num_threads(threads)
+    A, st = _mlp_prep(X)
+    d = A.shape[1]
+    net = torch.nn.Sequential(torch.nn.Linear(d, 256), torch.nn.ReLU(), torch.nn.Dropout(0.1),
+                              torch.nn.Linear(256, 128), torch.nn.ReLU(), torch.nn.Dropout(0.1),
+                              torch.nn.Linear(128, 1))
+    opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+    At, yt = torch.from_numpy(A), torch.from_numpy(y.astype(np.float32))
+    del A
+    g = torch.Generator().manual_seed(seed)
+    lossf = torch.nn.BCEWithLogitsLoss()
+    net.train()
+    for _ in range(MLP_EPOCHS):
+        perm = torch.randperm(len(yt), generator=g)
+        for i in range(0, len(yt), 2048):
+            b = perm[i:i + 2048]
+            opt.zero_grad()
+            loss = lossf(net(At[b]).squeeze(1), yt[b])
+            loss.backward()
+            opt.step()
+    net.eval()
+    return net, st
+
+
+def mlp_predict(model, Xt):
+    import torch
+    net, st = model
+    B, _ = _mlp_prep(Xt, st)
+    out = []
+    with torch.no_grad():
+        Bt = torch.from_numpy(B)
+        for i in range(0, len(Bt), 65536):
+            out.append(torch.sigmoid(net(Bt[i:i + 65536]).squeeze(1)).numpy())
+    return np.concatenate(out).astype(np.float64)
+
+
 def _stack_inputs(*ps):
     return np.column_stack([np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6))) for p in ps])
 
@@ -1094,6 +1159,7 @@ def fit_predict(ctx):
     clf = lgb.train({**base, "objective": "binary", **CLF_PARAMS, **mono},
                     lgb.Dataset(X, y, weight=wts, feature_name=names), num_boost_round=CLF_ROUNDS)
     clf.free_dataset()                                               # the binned training copy (memory)
+    mlp = mlp_fit(X, y, ctx.seed, ctx.num_threads) if MLP_W else None   # C41
     bag = []
     for b in range(1, N_BAG):                                        # C27
         m_b = lgb.train({**base, "objective": "binary", **CLF_PARAMS, "seed": ctx.seed + 1000 * b},
@@ -1169,6 +1235,13 @@ def fit_predict(ctx):
     p_clf = clf.predict(Xt)
     if bag:
         p_clf = (p_clf + sum(m_b.predict(Xt) for m_b in bag)) / (1 + len(bag))
+    p_mlp = None
+    if mlp is not None:                                              # C41: logit blend with the MLP
+        p_mlp = mlp_predict(mlp, Xt)
+        lg = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))  # noqa: E731
+        p_gbdt = p_clf
+        p_clf = 1 / (1 + np.exp(-((1 - MLP_W) * lg(p_gbdt) + MLP_W * lg(p_mlp))))
+        LAST["p_gbdt"], LAST["p_mlp"] = p_gbdt, p_mlp
     LAST.update(Xt=Xt, test_ids=ctx.test_ids, money=money)
     if seg_models is not None:
         sgt = _segment(Xt, names)
@@ -1179,6 +1252,8 @@ def fit_predict(ctx):
         p_clf = SEG_W * p_seg + (1 - SEG_W) * p_clf
     out = {"p_churn": p_clf, "value": reg.predict(Xt)}
     dump = {"ids": ctx.test_ids, "p_clf": p_clf, "value": out["value"], "p_bg": Xt[:, names.index("bg_p_churn")]}
+    if p_mlp is not None:
+        dump.update(p_gbdt=LAST["p_gbdt"], p_mlp=p_mlp)
     if HAZARD or STACK:
         p_haz, surv = hazard_predict(haz, Xt)
         if STACK:
