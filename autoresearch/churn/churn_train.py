@@ -392,7 +392,7 @@ BLEND_W = 0.5                # weight of the classifier in the blend
 # C17: stacking. Base models GBDT, discrete-time hazard and BG/NBD; a logistic meta-learner on their logits, fitted
 # out of time: the base models are refitted on the older training cutoffs and predict the most recent one (whose
 # labels they never saw), the meta-learner is fitted there, then applied to the base models trained on all cutoffs.
-STACK = True
+STACK = False                # C17 full 0.826958 (+0.0003, 2 windows lost, below the bar): off
 DUMP_TAG = "exp"             # experiments dump as "exp"; the merged config's dumps are "best"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
 CLF_PARAMS = {}              # C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001

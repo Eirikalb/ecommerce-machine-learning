@@ -190,6 +190,59 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   already uses them (residual correlation has the opposite sign: the model leans on them slightly too much).
   No bet run: no candidate clears noise offline.
 
+## C14. Six-month horizon (`horizon6m.py`, `analysis_6m.md`, `results_6m.tsv`): a second harness
+
+- churn6 = no purchase in [T, T + 182); value6 = 6-month spend. Test dates 2019-10-22, 2019-12-17, 2020-02-11 and
+  2020-03-24 (the last with 182 days of outcome); training cutoffs every 28 days from 2019-03-26 with
+  t + 182 <= T (the most recent is 6–7 months old). churn_train unchanged; BG/NBD horizon 26 weeks. Base rate 0.356.
+- churn6 AP: model **0.6848** (ROC 0.805), BG/NBD 0.6341, RFM logistic 0.5662, recency 0.5028.
+- Value6: Spearman model log 0.601 / Tweedie 0.589 / BG/NBD × GG 0.543 / RFM ridge 0.521 / trailing spend 0.474.
+  Share of actual 6-month spend in the predicted top 10%: model 0.377, BG/NBD × GG 0.373 (oracle 0.513). Totals:
+  Tweedie 1.01–1.68× actual, BG/NBD 1.11–1.33× (the Oct–Dec 2019 dates over-predict: their outcome holds the
+  spring-2020 lockdowns).
+- Targeting: a 5% list by expected lost value covers 22.4% of the 6-month value at risk (BG/NBD expected lost
+  value 22.0%, P(churn) only 6.9%, recency 5.8%, top spend 8.8%, random 5.0%); worth_saving 0.380.
+- **The 56-day model ranks 6-month churn better** (0.6908 vs 0.6839 on the first 3 dates): fresher labels beat
+  a matching horizon. Logit blend 0.25 × 6-month + 0.75 × 56-day: 0.6928. The 6-month model covers more value at
+  risk (0.222 vs 0.206), so for lifetime-value targeting keep it.
+
+## C15. Taste embeddings (CLIP ViT-B/32 image embeddings): not kept, full 0.826819 (+0.0002)
+
+- PCA (16 dims) fitted per window on articles sold in the year before T. C15a: 8 PCs of the customer's mean,
+  distance from the average taste, spread, drift of the last 90 days from the 275 before (1 − cosine), cosine with
+  what sells in the last 28 days, projection on the sales trend. Screen +0.0002; full +0.00019, 5/6 windows up
+  (−0.0001 … +0.0006), below the bar. Peak memory 2.56 GB.
+- C15b: OOF ridge (alpha 10) from the 64-dim mean taste to churn, one feature: screen −0.0001.
+- C15c: fit of the new arrivals (max and top-10 mean cosine to articles first sold in the 28 days before t):
+  screen −0.0004.
+- What people buy is already in the department mix (C4); how it looks adds nothing for churn. (In the image
+  session the same embedding did help to predict which articles sell: supply, not demand.)
+
+## C16. Sequence features: not kept, screen −0.00005
+
+- OLS slope of log inter-purchase gap on its order, the last 3 gaps vs the earlier ones, and the last basket:
+  all items on markdown, markdown share, size and spend vs the customer's usual basket, online share. Nothing:
+  the C2 overdue ratios and decayed counts already hold the gap information.
+
+## C17. Stack of GBDT + discrete-time hazard + BG/NBD: not kept, full 0.826958 (+0.0003, 2 windows lost)
+
+- Logistic meta-learner on the three logits, fitted out of time: base models refitted on the older training
+  cutoffs predict the latest one, the meta-learner is fitted there, then applied to the base models trained on
+  all cutoffs. Meta weights GBDT 0.42–0.70, hazard 0.21–0.36, BG/NBD 0.08–0.26 (the sum < 1 shrinks the GBDT).
+- Per window vs C10c: +0.0003, −0.0003, +0.0006, −0.0004, +0.0009, +0.0009. Offline from the same run
+  (`analysis_c17_stack.md`): GBDT alone 0.82660, 0.5 GBDT + hazard 0.82684, fixed logit 0.45/0.35/0.2 0.82702.
+  The GBDT already holds what the other two know.
+
+## C18. Targeting economics (`economics.py`, `analysis_economics.md`)
+
+- Per 1,000 contacts from a top-5% list, 50% margin, one basket = the base's mean spend per purchase day (assumed
+  €40). Expected-lost-value list, 56 days: 551 churners, €64k value at risk; message (no incentive) +€1.6k /
+  +€3.2k / +€6.4k at 5 / 10 / 20% win-back; €5 voucher −€0.8k / +€0.7k / +€3.6k, break-even 7.7% (6 months
+  4.4%); 10%-of-basket voucher break-even 23.8% (6 months 12.8%). P(churn)-only list: +€0.5k for a message at 10%,
+  break-even 40% with a €5 voucher. Random: break-even 42%.
+- The incentive cost is the non-churners in the list (45%), who redeem it; heavy spenders have big baskets, so
+  percentage vouchers are expensive. Next step for a retailer: a randomised holdout to measure win-back.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by

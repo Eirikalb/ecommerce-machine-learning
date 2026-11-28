@@ -16,74 +16,83 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 
 **Robustness.** Three seeds: 0.82663, 0.82654, 0.82671 (sd 0.00008). Bootstrap 95% intervals per date are about
 ±0.0011. The model's lead over RFM is +0.046 to +0.087 per date, each with a paired interval of about ±0.001.
-It holds up in COVID: pre-COVID (2 dates) 0.826 vs RFM 0.777 (+0.049); COVID (4 dates) 0.827 vs RFM 0.767 (+0.060).
-At the June 2020 reopening RFM fell to 0.717 and recency to 0.667, while the model stayed at 0.804.
+It holds up in COVID: pre-COVID (2 dates) 0.826 vs RFM 0.777; COVID (4 dates) 0.827 vs RFM 0.767. At the June 2020
+reopening RFM fell to 0.717 while the model stayed at 0.804.
 
 ## What moved the needle (in order of size)
 
 1. **A classic customer-lifetime model as an input (+0.007).** BG/NBD, a 4-parameter "purchase rate + dropout"
-   model from 2005, fitted in 2 s with no labels, beats RFM regression on its own (0.803). Its strength is
-   shrinkage: it knows a customer with two purchases is uncertain.
-2. **Customer attributes (+0.003).** Age and newsletter/club flags. A retailer's CRM and email engagement would be
-   stronger here.
+   model from 2005, fitted in 2 s with no labels, beats RFM regression on its own (0.803).
+2. **Customer attributes (+0.003).** Age and newsletter/club flags. CRM and email engagement would be stronger.
 3. **Neighbours (+0.002).** The historical churn rate of other customers at the same (very granular) postal code:
-   households and buildings shop, and leave, together. Its gain was largest in the lockdown window.
+   households and buildings shop, and leave, together.
 4. **What people buy (+0.002).** Customers whose favourite department is fading from the assortment, and
    bargain hunters, churn more.
-5. **Same season last year (+0.001).** Whether the customer bought in this window a year ago (Christmas, sales).
-   It grows with history: a retailer with 3+ years of data gets it in every window.
+5. **Same season last year (+0.001).** Whether the customer bought in this window a year ago.
 
-What did **not** help: trend slopes, survival/time-to-event modelling (+0.0004), separate models for new vs loyal
-customers (−0.003), the neighbourhood's activity right now, more training data, bigger models. Above about 0.825,
-purchase data alone runs out of signal.
+What did **not** help (each below the +0.0005 bar on the full data): image-based taste (CLIP embeddings of what
+they bought, drift of recent taste, fit with new arrivals: +0.0002), purchase-sequence features (gap trends,
+markdown-only last baskets: 0), stacking the trees with a survival model and BG/NBD (+0.0003), survival modelling
+alone, separate models for new vs loyal customers (−0.003), neighbourhood activity now, more data, bigger models.
+Above about 0.825, purchase data alone runs out of signal; new signal must come from new data (returns, browsing,
+email, service contacts).
 
 ## The biggest lever is not the model: it is whom you contact
 
 - Contact the 10% **most likely to churn** and you reach mostly one-time, low-spend buyers: 92% of them do churn,
   but they hold only **7%** of the value at risk (random contact: 10%).
-- Rank by **expected lost value = P(churn) × recent spend** instead and the same 10% holds **33%** of the value at
-  risk (5×). Within the top-20% spenders, 25% vs 18%. This costs nothing: it re-ranks the same predictions.
-- Half of that group (55% churn) would have bought anyway. The next step is a **randomised holdout** to measure
-  uplift (who changes behaviour when contacted), not more prediction accuracy.
-- **Demo: `target_customers.py <date> <budget>`** writes the ranked list with P(churn), predicted 56-day spend,
-  expected lost value and the three strongest reasons per customer. With a **5% budget** it covers **21% of the
-  spend at risk** (2019-12-17: 21.5%; 2020-07-28: 20.6%). A random list covers 5%, recency ("longest silence") 3–4%,
-  and P(churn) alone 3%. The most common reasons are few purchase days in the year, the BG/NBD churn probability,
-  fading departments and, before Christmas, little spend in the same season last year.
+- Rank by **expected lost value = P(churn) × recent spend** instead and the same 10% holds **33%** (5×). It costs
+  nothing: it re-ranks the same predictions. **`target_customers.py <date> <budget>`** writes that list with
+  P(churn), predicted spend, expected lost value and three reasons per customer; a 5% list covers 21% of the
+  spend at risk (random 5%, recency 3–4%, P(churn) alone 3%).
+- **What a list is worth** (per 1,000 contacts, top-5% list, 56 days, 50% margin, basket assumed at €40; net
+  contribution at win-back rates of 5% / 10% / 20% of the contacted would-be churners):
+
+  | list | value at risk reached | message, no incentive | €5 voucher | break-even win-back with €5 voucher |
+  |---|---|---|---|---|
+  | expected lost value | €64k | +€1.6k / +€3.2k / +€6.4k | −€0.8k / +€0.7k / +€3.6k | 7.7% (6 months: 4.4%) |
+  | P(churn) only | €11k | +€0.3k / +€0.5k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 40% |
+  | random | €15k | +€0.4k / +€0.8k / +€1.5k | −€1.8k / −€1.5k / −€1.0k | 42% |
+
+  The cost of an incentive is the 45% of the list who would have bought anyway and redeem it; a 10%-off voucher on
+  these heavy spenders needs a 24% win-back to pay. So: send messages to the value-ranked list, and run a
+  **randomised holdout** before spending on incentives, to measure the real win-back (uplift).
+
+## Six months ahead (customer lifetime value)
+
+- A second harness (`horizon6m.py`) predicts no purchase in 182 days and 6-month spend (4 dates, Oct 2019 – Mar
+  2020). Churn PR-AUC: model 0.685, BG/NBD 0.634, RFM 0.566, recency 0.503. 6-month spend: rank correlation 0.60 vs
+  0.54 for BG/NBD × Gamma-Gamma, but the share of actual spend in the predicted top 10% is almost the same (37.7% vs
+  37.3%): for finding the top future spenders the 2005 model is nearly as good.
+- A 5% list by expected lost value covers **22% of the 6-month value at risk** (random 5%, P(churn) only 7%).
+- A model trained on 56-day labels ranks 6-month churn better than one trained on 6-month labels (0.691 vs 0.684):
+  6-month labels force training on data that is at least 6 months old. A 75/25 blend of the two scores 0.693.
 
 ## For value-based ad bidding
 
-- Use two value models: one tuned for **ranking** (L2 on log spend, Spearman 0.48 with actual spend) and a
-  **Tweedie** model for **money**. The log model under-predicts total spend by 45–65%; the Tweedie model's total is
-  within −16% to +23% per window, and its top decile holds 36–41% of actual spend.
-- The remaining money error is a **market-wide level shift** (Christmas, lockdown, reopening): churn probabilities
-  are well-ordered and calibrated within a window, but the average misses by up to 7 points (0.63 predicted vs
-  0.56 actual at the June 2020 reopening). Correct the level with the trading forecast before converting to bids.
+- Use two value models: an L2 model on log spend for **ranking** (Spearman 0.48) and a **Tweedie** model for
+  **money** (total within −16% to +23% per window; the log model under-predicts by 45–65%).
+- Churn probabilities are well-ordered and calibrated within a window, but the market-wide level misses by up to
+  7 points (0.63 predicted vs 0.56 actual at the June 2020 reopening). Correct the level with the trading forecast.
 
 ## Where the model is blind
 
-- **Loyal customers who simply stop** (12+ purchase days a year, top-20% spend: 8–9% of the base, churn 12–21%)
-  are the costliest misses. The model's AP within this segment is only 0.22–0.34. Shrinking baskets, lower prices, a
-  channel switch, lengthening gaps and narrowing departments were all tested as early warnings. None adds anything
-  beyond the model (best: +0.0002 AP in the segment). Stoppers' last months look like stayers'. Returns, browsing,
-  email opens and service contacts are the data to add.
+- **Loyal customers who simply stop** (12+ purchase days a year, top-20% spend: 8–9% of the base, churn 12–21%):
+  the model's AP within the segment is only 0.22–0.34. Shrinking baskets, lower prices, channel switches,
+  lengthening gaps and narrowing departments add nothing (best +0.0002). Their last months look like stayers'.
 - Single-purchase newcomers are 23% of the base and churn 86%; the model can barely tell them apart (ROC 0.65). A
   second-purchase programme is a product question, not a modelling one.
 
 ## Caveats
 
 - Customer attributes are a snapshot from the end of the data, not point-in-time.
-- **The placeholder postal code is not a leak.** One code holds 120k customers (9% of the table; 3–7% of each
-  date's base; 81–93% churn). If addresses were wiped when accounts lapsed, three things would hold, and none do:
-  - Placeholder customers would never buy again. In fact 6% bought in the last 28 days of the data, and 11–17% of
-    those counted as churned at a date bought again later.
-  - The oldest, most-lapsed cohort would hold most of them. In fact the 2018 first-purchase cohort is only 4.4%
-    placeholder, against 31% for the autumn-2019 cohort and 12–17% for the 2020 cohorts.
-  - Their share would grow with distance from the snapshot. In fact it moves between 3% and 7% with no trend.
+- **The placeholder postal code is not a leak.** One code holds 120k customers (3–7% of each date's base, churn
+  81–93%). If addresses were wiped when accounts lapsed, placeholder customers would never buy again (6% bought in
+  the last 28 days of the data), the oldest cohort would hold most of them (2018 cohort 4.4% vs autumn 2019 31%),
+  and their share would grow with distance from the snapshot (flat at 3–7%). It looks like a registration route
+  that captures no address. 0.8266 (placeholder hidden) is quoted; 0.8275 (placeholder used) is also admissible.
+- Offline metrics only. No returns, margins or contact costs are in the data; the € figures rest on the stated
+  assumptions (`economics.py` takes margin, voucher and basket value as flags).
 
-  It looks like a registration route used heavily in autumn 2019 that captures no address: a real, known-at-date
-  attribute of low-engagement accounts. **Verdict: 0.8266 (placeholder hidden) is honest, and 0.8275 (placeholder
-  used) is also admissible for H&M.** We quote 0.8266 because a retailer without that quirk gets that figure.
-- Offline metrics only. No returns, margins or contact costs are in the data.
-
-*Details per experiment: `agenda.md`; analysis tables: `analysis_best_full.md`; all runs: `results.tsv`.*
+*Details per experiment: `agenda.md`; analysis tables: `analysis_best_full.md`, `analysis_6m.md`,
+`analysis_economics.md`, `analysis_c17_stack.md`; all runs: `results.tsv`, `results_6m.tsv`.*
