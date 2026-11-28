@@ -257,6 +257,26 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   who else bought the exact product, not in what kind of product it is or how it looks.
 - Peak memory 2.73 GB (float32 stats, int32 indices; the first version peaked at 2.85).
 
+## C20. Postal rate computed like C19: merged, full 0.827984 (+0.00080 over C19b, 6/6 windows)
+
+- The C10 rate was out-of-fold by cid over the 600k sampled training rows. C20 computes it as C19 does: the
+  excess churn of the whole population at every training cutoff whose outcome ended before the row's cutoff,
+  summed and smoothed (m = 50), the customer's own past outcomes included; placeholder code hidden (excess 0).
+  About 10× the support, and training rows see what test rows see.
+- Per window vs C19b: +0.00027, +0.00053, +0.00158, +0.00173 (lockdown), +0.00034, +0.00034. Seed 1: 0.828255
+  (+0.00098 over C19b seed 1). Harness selftest (predictions unchanged with all data from T deleted): ok.
+- Peak memory 2.97 GB in the first part; freeing LightGBM's binned datasets after training cut it to ~2.0 GB
+  (predictions unchanged).
+
+## C21. Splitting C20 into neighbours and own history: not kept
+
+- C21: neighbours-only rate + own past excess churn (m = 1) + own count of past cutoffs: screen 0.817585; C21b
+  without the count 0.817826 — both below the C19b screen reference 0.818517 (C20 screen 0.820063). Explicit own
+  history shifts between training rows (few past cutoffs) and test rows (many) and hurts.
+- C21c, attribution: neighbours-only time-respecting rate, no own features: full 0.827801 (+0.00062 over C19b,
+  −0.00018 vs C20). Most of C20's gain is the better neighbour estimate; own history inside the smoothed rate adds
+  ~+0.0002.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by

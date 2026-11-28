@@ -12,21 +12,22 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 | "hasn't bought for a while" (recency rule) | 0.725 | 0.656 | 1.32× | 16% |
 | RFM logistic regression (standard practice) | 0.770 | 0.736 | 1.34× | 16% |
 | gradient-boosted trees on basic RFM (start) | 0.810 | 0.755 | 1.51× | 17% |
-| **final model + value-aware targeting** | **0.827** | **0.772** | **1.53×** | **25%** |
+| **final model + value-aware targeting** | **0.828** | **0.772** | **1.54×** | **25%** |
 
-**Robustness.** Final model, two seeds: 0.82718, 0.82727; the model before the last addition (product
-propensity), three seeds: 0.82663, 0.82654, 0.82671 (sd 0.00008). Bootstrap 95% intervals per date are about
-±0.0011. The model's lead over RFM is +0.046 to +0.087 per date, each with a paired interval of about ±0.001.
-It holds up in COVID: pre-COVID (2 dates) 0.826 vs RFM 0.777; COVID (4 dates) 0.827 vs RFM 0.767. At the June 2020
-reopening RFM fell to 0.717 while the model stayed at 0.804.
+**Robustness.** Final model, two seeds: 0.82798, 0.82826. An earlier version ran three seeds (0.82663, 0.82654,
+0.82671; sd 0.00008), and its bootstrap 95% intervals per date were about ±0.0011. The model's lead over RFM is
++0.048 to +0.087 per date, each with a paired interval of about ±0.001. It holds up in COVID: pre-COVID (2 dates)
+0.827 vs RFM 0.777; COVID (4 dates) 0.828 vs RFM 0.767. At the June 2020 reopening RFM fell to 0.717 while the model
+stayed at 0.804.
 
 ## What moved the needle (in order of size)
 
 1. **A classic customer-lifetime model as an input (+0.007).** BG/NBD, a 4-parameter "purchase rate + dropout"
    model from 2005, fitted in 2 s with no labels, beats RFM regression on its own (0.803).
-2. **Customer attributes (+0.003).** Age and newsletter/club flags. CRM and email engagement would be stronger.
-3. **Neighbours (+0.002).** The historical churn rate of other customers at the same (very granular) postal code:
-   households and buildings shop, and leave, together.
+2. **Neighbours (+0.003).** The historical churn rate of the customers at the same (very granular) postal code:
+   households and buildings shop, and leave, together. Its second half came from computing the rate the way it
+   is used, over everyone and only from outcomes known at the date, instead of on the training sample.
+3. **Customer attributes (+0.003).** Age and newsletter/club flags. CRM and email engagement would be stronger.
 4. **What people buy (+0.002).** Customers whose favourite department is fading from the assortment, and
    bargain hunters, churn more.
 5. **Same season last year (+0.001).** Whether the customer bought in this window a year ago.
@@ -55,7 +56,7 @@ email, service contacts).
   | list | value at risk reached | message, no incentive | €5 voucher | break-even win-back with €5 voucher |
   |---|---|---|---|---|
   | expected lost value | €64k | +€1.6k / +€3.2k / +€6.4k | −€0.8k / +€0.7k / +€3.6k | 7.6% (6 months: 4.4%) |
-  | P(churn) only | €11k | +€0.3k / +€0.6k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 35% |
+  | P(churn) only | €11k | +€0.3k / +€0.5k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 35% |
   | random | €15k | +€0.4k / +€0.8k / +€1.5k | −€1.8k / −€1.5k / −€1.0k | 42% |
 
   The cost of an incentive is the 45% of the list who would have bought anyway and redeem it; a 10%-off voucher on
@@ -94,7 +95,8 @@ email, service contacts).
   81–93%). If addresses were wiped when accounts lapsed, placeholder customers would never buy again (6% bought in
   the last 28 days of the data), the oldest cohort would hold most of them (2018 cohort 4.4% vs autumn 2019 31%),
   and their share would grow with distance from the snapshot (flat at 3–7%). It looks like a registration route
-  that captures no address. 0.8266 (placeholder hidden) is quoted; 0.8275 (placeholder used) is also admissible.
+  that captures no address. All quoted scores hide it; using it is admissible and was worth +0.0009 (0.8275 vs
+  0.8266 on an earlier version).
 - Offline metrics only. No returns, margins or contact costs are in the data; the € figures rest on the stated
   assumptions (`economics.py` takes margin, voucher and basket value as flags).
 
