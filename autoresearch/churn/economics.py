@@ -49,6 +49,7 @@ def main():
     a.add_argument("--margin", type=float, default=0.5)
     a.add_argument("--voucher", type=float, default=0.10)
     a.add_argument("--voucher-eur", type=float, default=5.0)
+    a.add_argument("--tag6", default="c14c")
     a.add_argument("--basket-eur", type=float, default=40.0)
     a.add_argument("--budget", type=float, default=0.05)
     a.add_argument("--out", default="")
@@ -61,7 +62,7 @@ def main():
     for d in cp.TEST_DATES + ["2020-03-24"]:
         T = cp.day(d)
         f56 = os.path.join(HERE, ".cache", "dumps", f"best_full_{d}_s0.npz")
-        f6 = os.path.join(HERE, ".cache", "dumps6", f"c14_{d}_s0.npz")
+        f6 = os.path.join(HERE, ".cache", "dumps6", f"{x.tag6}_{d}_s0.npz")
         for hname, f in (("56 days", f56), ("6 months", f6)):
             if not os.path.exists(f):
                 continue

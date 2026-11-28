@@ -295,6 +295,22 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - The first model-side change that helped (C12 capacity, C17 stacking did not): dropping trees during boosting
   keeps later trees from only correcting earlier ones, which matters with many correlated features.
 
+## C26–C29
+
+- C26a DART drop_rate 0.2: screen 0.821271 (−0.0003 vs C25 screen 0.821532), slower. Kept 0.1.
+- C27 two bagged DART classifiers (seeds s, s + 1000): screen 0.821851 (+0.0003) at 2× classifier time: off.
+- C28 renewal estimate from own gaps, P(gap > r + 56 | gap > r): screen 0.821538 (+0.000006): off.
+- **C29 bug fix**, found when C14 was re-run with the C25 model (6-month AP fell from 0.684 to 0.660): the
+  hidden placeholder code got the prior value even in training rows whose postal rate had no statistics (NaN),
+  so in those rows the feature was a placeholder flag, and at test (where every code has a rate) a split at the
+  prior sent about half of the customers down the placeholder branch. Now the placeholder stays NaN where the
+  rate is NaN. 56-day harness: only the first two windows had such rows; full **0.828832** (C25 0.828836;
+  windows 3–6 bit-identical). C29 is the reference best; C25's row is marked superseded.
+- C14 re-run with C29 (`analysis_6m.md`, bet C14 row in `results_6m.tsv`): 6-month model 0.6842 (unchanged: its
+  training rows have no product / postal statistics, since 182-day outcomes must have ended); the 56-day model
+  ranks 6-month churn at 0.6959 (first 3 dates; 0.6908 with C10c); best blend 0.25 / 0.75 0.6961. 5% list covers
+  22.7% of the 6-month value at risk.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by

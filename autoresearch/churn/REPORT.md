@@ -58,8 +58,8 @@ email, service contacts).
 
   | list | value at risk reached | message, no incentive | €5 voucher | break-even win-back with €5 voucher |
   |---|---|---|---|---|
-  | expected lost value | €64k | +€1.6k / +€3.2k / +€6.4k | −€0.8k / +€0.7k / +€3.6k | 7.6% (6 months: 4.4%) |
-  | P(churn) only | €11k | +€0.3k / +€0.5k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 35% |
+  | expected lost value | €64k | +€1.6k / +€3.2k / +€6.4k | −€0.8k / +€0.7k / +€3.6k | 7.7% (6 months: 4.4%) |
+  | P(churn) only | €11k | +€0.3k / +€0.5k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 39% |
   | random | €15k | +€0.4k / +€0.8k / +€1.5k | −€1.8k / −€1.5k / −€1.0k | 42% |
 
   The cost of an incentive is the 45% of the list who would have bought anyway and redeem it; a 10%-off voucher on
@@ -72,9 +72,10 @@ email, service contacts).
   2020). Churn PR-AUC: model 0.685, BG/NBD 0.634, RFM 0.566, recency 0.503. 6-month spend: rank correlation 0.60 vs
   0.54 for BG/NBD × Gamma-Gamma, but the share of actual spend in the predicted top 10% is almost the same (37.7% vs
   37.3%): for finding the top future spenders the 2005 model is nearly as good.
-- A 5% list by expected lost value covers **22% of the 6-month value at risk** (random 5%, P(churn) only 7%).
-- A model trained on 56-day labels ranks 6-month churn better than one trained on 6-month labels (0.691 vs 0.684):
-  6-month labels force training on data that is at least 6 months old. A 75/25 blend of the two scores 0.693.
+- A 5% list by expected lost value covers **23% of the 6-month value at risk** (random 5%, P(churn) only 7%).
+- **The 56-day model ranks 6-month churn better** than a model trained on 6-month labels (0.696 vs 0.684):
+  6-month labels force training on data at least 6 months old, and the neighbour and product statistics need
+  outcomes that have ended. Use the 56-day model's ranking; keep the 6-month model for the money level.
 
 ## For value-based ad bidding
 

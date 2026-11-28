@@ -6,8 +6,8 @@ Assumptions: gross margin 50% on recovered spend; one basket = the base's mean s
 
 | list | churners per 1,000 | value at risk per 1,000 (EUR) | share of all value at risk | message, 5% | message, 10% | message, 20% | EUR 5 voucher, 5% | EUR 5 voucher, 10% | EUR 5 voucher, 20% | break-even win-back: EUR 5 / 10% voucher |
 |---|---|---|---|---|---|---|---|---|---|---|
-| expected lost value (model) | 554 | 64,037 | 20.8% | +1,601 | +3,202 | +6,404 | -768 | +694 | +3,619 | 7.6% / 23.5% |
-| P(churn) only | 949 | 10,961 | 3.6% | +274 | +548 | +1,096 | -220 | -183 | -109 | 34.8% / 8.6% |
+| expected lost value (model) | 548 | 64,213 | 20.8% | +1,605 | +3,211 | +6,421 | -793 | +676 | +3,613 | 7.7% / 23.9% |
+| P(churn) only | 949 | 10,813 | 3.5% | +270 | +541 | +1,081 | -222 | -189 | -123 | 38.6% / 8.6% |
 | recency | 807 | 10,772 | 3.5% | +269 | +539 | +1,077 | -896 | -829 | -694 | 71.4% / 32.9% |
 | top trailing spend | 228 | 43,612 | 14.1% | +1,090 | +2,181 | +4,361 | -2,826 | -1,793 | +274 | 18.7% / 34.6% |
 | random | 602 | 15,435 | 5.0% | +386 | +772 | +1,544 | -1,753 | -1,518 | -1,047 | 42.3% / 30.5% |
@@ -16,8 +16,8 @@ Assumptions: gross margin 50% on recovered spend; one basket = the base's mean s
 
 | list | churners per 1,000 | value at risk per 1,000 (EUR) | share of all value at risk | message, 5% | message, 10% | message, 20% | EUR 5 voucher, 5% | EUR 5 voucher, 10% | EUR 5 voucher, 20% | break-even win-back: EUR 5 / 10% voucher |
 |---|---|---|---|---|---|---|---|---|---|---|
-| expected lost value (model) | 559 | 106,146 | 22.4% | +2,654 | +5,307 | +10,615 | +307 | +2,821 | +7,849 | 4.4% / 12.8% |
-| P(churn) only | 849 | 32,428 | 6.9% | +811 | +1,621 | +3,243 | -155 | +443 | +1,640 | 6.3% / 4.1% |
+| expected lost value (model) | 555 | 107,270 | 22.7% | +2,682 | +5,363 | +10,727 | +318 | +2,861 | +7,947 | 4.4% / 13.0% |
+| P(churn) only | 845 | 32,078 | 6.8% | +802 | +1,604 | +3,208 | -184 | +407 | +1,588 | 6.6% / 4.2% |
 | recency | 599 | 27,635 | 5.8% | +691 | +1,382 | +2,763 | -1,463 | -921 | +161 | 18.5% / 15.2% |
 | top trailing spend | 65 | 41,796 | 8.8% | +1,045 | +2,090 | +4,180 | -3,647 | -2,618 | -561 | 22.7% / 42.7% |
 | random | 354 | 23,506 | 5.0% | +588 | +1,175 | +2,351 | -2,729 | -2,229 | -1,231 | 32.3% / 25.2% |
