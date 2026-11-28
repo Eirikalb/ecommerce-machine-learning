@@ -18,11 +18,22 @@ USE_WX = True   # ablation switch: E11 weather features
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
+tx = split.tx
+# E29 new-brand cold start (off unless EARLY_DROP_GROUP is set, via window_dump.py --env): treat an index group as a
+# brand the retailer has never sold. Its train launches, its pre-test transactions and its launch history are removed,
+# so its test launches have only their own early sales, attributes, text and photo.
+DROP_GROUP = os.environ.get("EARLY_DROP_GROUP", "")
+if DROP_GROUP:
+    _gart = split.articles.index[split.articles["index_group_name"] == DROP_GROUP]
+    tr = tr[~tr.index.isin(_gart)]
+    tx = tx[~tx["article_id"].isin(_gart)]
+    split.launches = split.launches[~(split.launches["article_id"].isin(_gart)
+                                      & ~split.launches["article_id"].isin(te.index))]
+    print(f"E29: dropped {DROP_GROUP}: train {len(tr)}, tx {len(tx)}")
 ids = tr.index.append(te.index)
 first_day = pd.concat([tr["first_day"], te["first_day"]])
 
 # train articles' early rows (age < max W) from the pre-test transactions
-tx = split.tx
 m = tx["article_id"].isin(tr.index)
 early_tr = tx[m].copy()
 early_tr["age"] = (early_tr["day"] - early_tr["article_id"].map(first_day)).astype("int16")
