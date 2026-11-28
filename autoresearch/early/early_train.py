@@ -276,9 +276,49 @@ def e10_cols(cfg):
 
 
 IMG_E, IMG_E0 = e10_cols(E10), e10_cols(E10_W0)
+
+# ---- E10f: style (launch-wave) pooling. A wave = the colours of one product_code launched within 7 days of the
+# wave's first colour (as eval_v2's style metric). For article i, pool over the wave's colours j launched on or before
+# i (first_day_j <= first_day_i, i included): their first-W-day units are all known by day first_day_i + W.
+WAVE = dict(units=True, img=False)
+_pcw = pc_all.reindex(ids).values
+_fdw = first_day.loc[ids].values.astype(np.int64)
+wave_id = np.empty(len(ids), dtype=np.int64); _k = -1; _prev = None; _start = 0
+for _i in np.lexsort((_fdw, _pcw)):
+    if _pcw[_i] != _prev or _fdw[_i] > _start + 7:
+        _k += 1; _prev = _pcw[_i]; _start = _fdw[_i]
+    wave_id[_i] = _k
+
+
+def wave_pool(v, how="sum"):
+    """per article: aggregate of v over same-wave colours launched on or before it (v aligned to ids)."""
+    d = pd.DataFrame({"w": wave_id, "fd": _fdw, "v": v})
+    g = d.groupby(["w", "fd"])["v"].agg(["sum", "count", "max"]).reset_index().sort_values(["w", "fd"])
+    g["csum"] = g.groupby("w")["sum"].cumsum(); g["ccnt"] = g.groupby("w")["count"].cumsum()
+    g["cmax"] = g.groupby("w")["max"].cummax()
+    m = d.merge(g, on=["w", "fd"], how="left")
+    return {"sum": m["csum"].values, "count": m["ccnt"].values, "mean": (m["csum"] / m["ccnt"]).values,
+            "max": m["cmax"].values}[how]
+
+
+def wave_features(f):
+    out = pd.DataFrame(index=f.index)
+    if WAVE["units"]:
+        u = f["units"].reindex(ids).values
+        out["wave_units"] = pd.Series(wave_pool(u), index=ids).reindex(f.index).values
+        out["wave_n"] = pd.Series(wave_pool(u, "count"), index=ids).reindex(f.index).values
+        out["wave_share"] = f["units"].values / np.maximum(out["wave_units"].values, 1)
+        out["wave_units_per_colour"] = out["wave_units"] / out["wave_n"]
+    if WAVE["img"] and "img_score" in IMGF:
+        sc = IMGF["img_score"].reindex(ids).fillna(0).values
+        out["wave_img_mean"] = pd.Series(wave_pool(sc, "mean"), index=ids).reindex(f.index).values
+        out["wave_img_max"] = pd.Series(wave_pool(sc, "max"), index=ids).reindex(f.index).values
+    return out
+
 preds = {}
 for W in WINDOWS:
     F = build_features(W).join(SIB).join(SEAS).join(TXT).join(IMGF[IMG_E])
+    F = F.join(wave_features(F))
     p = 0
     for b in range(3):   # small bag: average log-predictions of 3 subsampled models
         mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
