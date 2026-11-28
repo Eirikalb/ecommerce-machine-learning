@@ -1,0 +1,12 @@
+61317 launches with a full 8-week outcome; 0.853 also sold on days 1-13
+day-0 mean price / days 1-13 median price: median 1.0000; |ratio - 1| < 1% for 0.497, < 5% for 0.653
+Spearman with the dept-relative weeks 2-8 outcome (launches that also sold on days 1-13):
+  p0_vs_dept       -0.133
+  p0_max_vs_dept   -0.126
+  later_vs_dept    -0.123
+  ratio            -0.063
+  on0              -0.203
+  n0               +0.128
+  ratio vs outcome beyond the later price: -0.066
+  p0_vs_dept vs outcome beyond the later price: -0.028
+All launches: Spearman(p0_vs_dept, rel) -0.068; launches with no sale on days 1-13: 9022 (their rel mean -1.22)

@@ -629,11 +629,23 @@ for W in WINDOWS:
 # E10u price: the launch price vs the department median. A retailer sets it before launch; here it is only visible as
 # the mean price of the launch-day transactions (every article sells on its day 0), so it carries a faint trace of the
 # day-0 channel mix.
-W0_PLUS = dict(sib=True, seas=True, tweedie=True, price=True)
+# price="cn": channel-normalised, so the day-0 online/store mix (itself predictive, -0.20) can't leak through the
+# price: each channel's day-0 mean price / that channel's department median over train launches, averaged over the
+# channels the article sold in on day 0 (diag_price0.py, price0_check.txt).
+W0_PLUS = dict(sib=True, seas=True, tweedie=True, price="cn")
 F = build_features(1).join(TXT).join(IMGF[IMG_E0]).join(SIB).join(SEAS)
+if W0_PLUS["price"] == "cn":
+    _e0 = pd.concat([early_tr[early_tr["age"] == 0], split.test_early(1)], ignore_index=True)
+    _e0 = _e0[_e0["age"] == 0]
+    _pc = _e0.groupby(["article_id", "sales_channel_id"])["price"].mean().rename("p").reset_index()
+    _pc["dept"] = art_dep.reindex(_pc["article_id"].values).values
+    _ref = _pc[_pc["article_id"].isin(tr.index)].groupby(["dept", "sales_channel_id"])["p"].median()
+    _pc["r"] = _pc["p"].values / _ref.reindex(pd.MultiIndex.from_arrays([_pc["dept"], _pc["sales_channel_id"]])).values
+    F["price0_cn"] = _pc.groupby("article_id")["r"].mean().reindex(F.index).values
+    del _e0, _pc, _ref
 pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["text"] else []) + IMG_E0
             + (list(SIB.columns) if W0_PLUS["sib"] else []) + (["te_dep_month"] if W0_PLUS["seas"] else [])
-            + (["price_vs_dept"] if W0_PLUS["price"] else []))
+            + {False: [], True: ["price_vs_dept"], "cn": ["price0_cn"]}[W0_PLUS["price"]])
 if W0_PLUS["tweedie"]:
     p = 0
     for b in range(3):
