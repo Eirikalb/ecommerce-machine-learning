@@ -22,6 +22,8 @@ USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
+RANK_BLEND = True   # E71: blend in a LightGBM trained on the within-department percentile target
+MLP_BLEND = False   # E70: blend in an MLP (3 seeds)
 USE_REACH = False   # E62b: point-in-time audience reach (reach_build.py); discarded (-0.010 on windows 0-3)
 USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
 USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
@@ -460,6 +462,31 @@ for W in WINDOWS:
     if USE_E7:
         F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS, TRW)
+    if RANK_BLEND or MLP_BLEND:   # E71 / E70: second learners, blended on the log scale (standardised, a = 0.5)
+        pl = preds[W]
+        z_ = lambda v: (v - v.mean()) / (v.std() + 1e-9)  # noqa: E731
+        if RANK_BLEND:   # E71: target = within-department percentile of weeks 2-8 units (train launches)
+            rk = tr["y"].groupby(art_dep.loc[tr.index].values).rank(pct=True).values
+            mr = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
+                                   subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
+                                   random_state=SEED, num_threads=NUM_THREADS)
+            mr.fit(F.loc[tr.index], rk, categorical_feature=ATTRS)
+            pl = 0.5 * pl + 0.5 * (pl.mean() + pl.std() * z_(mr.predict(F.loc[te.index])))
+        if MLP_BLEND:    # E70: MLP on standardised numeric features (median-filled + missing flags), 3 seeds
+            from sklearn.neural_network import MLPRegressor
+            num = [c for c in F.columns if c not in ATTRS]
+            Xa = F[num].astype(float)
+            Xa = pd.concat([Xa.fillna(Xa.loc[tr.index].median()), Xa.isna().astype(float).add_suffix("_na")], axis=1)
+            mu_, sd_ = Xa.loc[tr.index].mean(), Xa.loc[tr.index].std().replace(0, 1)
+            Xa = ((Xa - mu_) / sd_).clip(-6, 6).fillna(0)
+            pm = 0
+            for sd in range(3):
+                mm = MLPRegressor(hidden_layer_sizes=(128, 64), alpha=1e-3, learning_rate_init=1e-3, max_iter=60,
+                                  early_stopping=True, validation_fraction=0.1, n_iter_no_change=6, random_state=SEED * 10 + sd)
+                mm.fit(Xa.loc[tr.index].values, np.log1p(tr["y"].values))
+                pm = pm + mm.predict(Xa.loc[te.index].values) / 3
+            pl = 0.5 * pl + 0.5 * (pl.mean() + pl.std() * z_(pm))
+        preds[W] = pl
 
 # W=0 (before any sale), E43: all pre-launch information (attributes, season, text, photo, earlier colours of the
 # style, the department x month prior), lockdown launches down-weighted (TRW0)
