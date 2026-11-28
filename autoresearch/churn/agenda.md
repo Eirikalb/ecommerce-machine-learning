@@ -336,6 +336,17 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - With 4 training cutoffs the trees see 4 market values; a regime outside them falls into the nearest learned bin.
   It helps most where a training cutoff (2020-04-07, lockdown) resembles the test regime.
 
+- C35 seed 1: 0.829437 (+0.00079 over C29 seed 1). Calibration level still misses at the reopening (0.621
+  predicted vs 0.556 actual): the market features help the ranking, not the level.
+
+## C36–C37 (C35 screen reference 0.822158): not kept
+
+- C36 + the market churn rate of the last completed 56-day window and the online-share trend: screen 0.822034
+  (−0.0001).
+- C37 excess churn of the customer's channel × frequency segment in the last completed window: screen 0.821710
+  approx. (2019-12-17 +0.0002, 2020-06-02 −0.0012). At the reopening the most recent window misleads: it was the
+  lockdown.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by

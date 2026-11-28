@@ -153,7 +153,7 @@ USE_MARKET = True
 MARKET_PLUS = False          # C36 + last-window market churn rate, online-share trend: screen -0.0001: off
 
 
-SEG_NOW = True               # C37: excess churn of the customer's segment in the last completed 56-day window
+SEG_NOW = False              # C37 segment excess churn, last completed window: screen -0.0005 (06-02 -0.0012): off
 
 
 def _seg_key(tx, t, ids):
