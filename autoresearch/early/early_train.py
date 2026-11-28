@@ -13,6 +13,8 @@ from early_prepare import NUM_THREADS, SEED, WINDOWS, load_split, product_groups
 warnings.filterwarnings("ignore")
 split = load_split()
 
+USE_E7 = False   # ablation switch: launch-wave two-level features (E7c/E7d)
+USE_WX = True    # ablation switch: E11 weather features
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -264,8 +266,12 @@ def two_level(W, F):
 
 preds = {}
 for W in WINDOWS:
-    F = build_features(W).join(SIB).join(SEAS).join(TXT).join(weather_feats(W)).join(IMGF)
-    F = F.join(two_level(W, F))
+    F = build_features(W).join(SIB).join(SEAS).join(TXT)
+    if USE_WX:
+        F = F.join(weather_feats(W))
+    F = F.join(IMGF)
+    if USE_E7:
+        F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
 
 F = build_features(1)
