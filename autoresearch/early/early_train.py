@@ -68,7 +68,7 @@ launch = split.data_start + pd.to_timedelta(first_day.astype("int64"), unit="D")
 art_attr = split.articles.loc[ids, ATTRS]
 
 
-PRICE_CN_W = True     # E10w: + channel-normalised early price in the W>=1 models
+PRICE_CN_W = False    # E10w: + channel-normalised early price in the W>=1 models: -0.0023, falls 4/7
 
 
 def build_features(W):
