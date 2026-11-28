@@ -181,6 +181,12 @@ predictions. Its output is one more feature for the same LightGBM models.
   novelty features below. Feeding the network the price, earlier colours' sales and product type as well came closest:
   +0.012 and +0.002 on two seeds, but it lost the same two windows (Dec–Jan, Apr–May) both times, so it fails the
   "no more than 2 of 7 windows down" rule.
+- **Trend momentum doesn't help either.** Each launch got the recent sales momentum of its look (k-means clusters of the
+  photos, 100 or 300 of them) or of its dominant colour (from the pixels): its share of sales over the last 4–8
+  weeks against a year earlier and against the 8 weeks before. All are time-respecting, and all lowered the score
+  (−0.002 to −0.004) and the pre-launch units captured (−0.007 to −0.013). Neither did nearest-neighbour analogs
+  (the outcomes of the most similar past launches) at any k. What a look sold recently says less about a new launch
+  than a supervised reading of the photo does.
 
 **How solid is it?** Same paired bootstrap as for the first image step (200 resamples of test articles within each
 department, E10n vs d53a95a; full output in `e10n_bootstrap.txt`):
@@ -317,6 +323,42 @@ Winners caught = share of the department's true top 10% that is in the model's t
   (82% in the top half).
 - **Where it adds little:** knitwear and swimwear, where two days of sales alone do about as well (0.26–0.34), and
   girls' dresses and skirts (0.16 before launch). For these a buyer should lean on early sales.
+
+### Cold start: a brand the model has never seen
+
+To mimic onboarding a new brand, each of three H&M index groups was held out in turn: the model is trained only on
+the other groups' launches and scores the held-out group's launches, before launch and after 1 day, on the same 7
+windows (`transfer_eval.py`, full table in `transfer_results.txt`). Units captured, mean over the windows:
+
+| Held-out group | Random | Own history (normal model) | Full model, other groups only | Photo + text + price + catalogue attributes, other groups only | Photo + text + price only |
+|---|---|---|---|---|---|
+| **Before launch** | | | | | |
+| Ladieswear | 0.335 | 0.574 | 0.456 | 0.455 | 0.437 |
+| Divided | 0.317 | 0.559 | 0.489 | 0.451 | 0.439 |
+| Menswear | 0.320 | 0.665 | 0.411 | 0.388 | 0.376 |
+| **After 1 day of sales** (naive sort by day-1 units in brackets) | | | | | |
+| Ladieswear | | 0.604 | 0.528 | 0.532 (0.502) | 0.497 |
+| Divided | | 0.563 | 0.486 | 0.504 (0.481) | 0.485 |
+| Menswear | | 0.681 | 0.457 | 0.424 (0.444) | 0.426 |
+
+"Price" is the launch price relative to the product type; "catalogue attributes" are product type, pattern, colour and
+garment group, which any brand can map onto a shared taxonomy. Neither variant uses departments or brand history,
+and the network has no department code.
+
+**For a multi-brand retailer onboarding new brands:**
+- **The first buy of a brand with no history can already be ranked.** A model trained on other brands' launches, fed only the new
+  brand's photos, names and descriptions, prices and basic product type and colour, captures 0.45 of the winners'
+  units in Ladieswear and Divided before launch, against 0.32–0.34 at random and 0.56–0.57 once the brand's own
+  history is in the model. That is about half of the eventual value from day zero (50–55%). In Menswear, whose
+  customers and departments differ most from the rest, it is only a fifth.
+- **The photos and text do most of that work** (0.44 of the 0.45), but they do not transfer better than a full model
+  trained on other brands does. They are simply the part of the signal that exists before the brand has sold anything.
+- **After launch, use the brand's own early sales.** From the first day of sales the cross-brand model is no better
+  than sorting by the brand's own day-1 sales (0.50–0.53 vs 0.48–0.50; Menswear 0.42 vs 0.44). The model trained with
+  the brand's own history is clearly better (0.56–0.68), so the history a brand builds up in its first months is what
+  makes the forecast valuable.
+- **Caveat:** H&M's index groups share one design team, one customer base and one photo style. A genuinely different
+  brand, photographed differently and sold to different customers, will transfer less than this.
 
 ### How to run it
 
