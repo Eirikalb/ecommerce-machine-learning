@@ -43,7 +43,7 @@ FT_EPOCHS = 2
 BASE_WA_WEEKS = 16       # after the next-item base fit, week-ahead passes over this many weeks before the origin
 WA_LOGQ = False          # logQ correction in the week-ahead loss. Off, sampled softmax learns ~ log p(i) - log q(i),
                          # i.e. scores with popularity^WA_QPOW taken out (B17a: that helped)
-WA_QPOW = 1.0            # week-ahead negatives drawn from (4-week count + 1) ** WA_QPOW
+WA_QPOW = 0.75           # week-ahead negatives drawn from (4-week count + 1) ** WA_QPOW
 
 
 def _disk_path(seed, origin, day):
