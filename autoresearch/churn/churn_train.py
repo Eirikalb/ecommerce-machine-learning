@@ -153,6 +153,33 @@ USE_MARKET = True
 MARKET_PLUS = False          # C36 + last-window market churn rate, online-share trend: screen -0.0001: off
 
 
+SEG_NOW = True               # C37: excess churn of the customer's segment in the last completed 56-day window
+
+
+def _seg_key(tx, t, ids):
+    """Segment at t: online-share band (0, (0, .5), [.5, 1), 1) x purchase-day band (1, 2-3, 4-7, 8+), 180 days."""
+    w = tx.between(t - LOOKBACK, t)
+    n = int(max(ids.max(), w.cid.max())) + 1
+    items = np.bincount(w.cid, minlength=n)[ids].astype(np.float64)
+    on = np.bincount(w.cid, weights=(w.ch == 2).astype(np.float64), minlength=n)[ids] / np.maximum(items, 1)
+    kc, _ = purchase_days(w)
+    nd = np.bincount(kc, minlength=n)[ids]
+    ob = np.where(on == 0, 0, np.where(on < 0.5, 1, np.where(on < 1, 2, 3)))
+    return ob * 4 + np.digitize(nd, [2, 4, 8])
+
+
+def seg_now(tx, t, ids):
+    t0 = t - 56
+    if t0 - LOOKBACK < 0:
+        return ["seg_excess_last"], np.full((len(ids), 1), np.nan, np.float32)
+    pop = np.unique(tx.between(t0 - LOOKBACK, t0).cid)
+    churn = ~np.isin(pop, np.unique(tx.between(t0, t).cid), assume_unique=True)
+    k0 = _seg_key(tx, t0, pop)
+    rate = (np.bincount(k0, weights=churn.astype(np.float64), minlength=16) + 1) / (np.bincount(k0, minlength=16) + 2)
+    ex = rate - churn.mean()
+    return ["seg_excess_last"], ex[_seg_key(tx, t, ids)][:, None].astype(np.float32)
+
+
 def market(tx, t, ids):
     w = tx.between(t - 28, t)
     on = float((w.ch == 2).mean()) if len(w) else np.nan
@@ -951,6 +978,9 @@ def build(tx, t, ids, rng, articles=None, customers=None, pstats=None):
     if USE_MARKET:
         n12, X12 = market(tx, t, ids)
         names, X = names + n12, np.hstack([X, X12])
+    if SEG_NOW:
+        n13, X13 = seg_now(tx, t, ids)
+        names, X = names + n13, np.hstack([X, X13])
     return names, X
 
 
