@@ -88,6 +88,8 @@ def main():
     dept = art.department_no.astype("category").cat.codes.values.astype(np.int64)
     ptype = art.product_type_no.astype("category").cat.codes.values.astype(np.int64)
     colour = art.perceived_colour_master_id.astype("category").cat.codes.values.astype(np.int64)
+    prod = art.product_code.astype("category").cat.codes.values.astype(np.int64)
+    igroup = art.index_group_name.astype("category").cat.codes.values.astype(np.int64)
     first_sale = np.full(na, 1 << 20, np.int64)
     for s in range(0, len(tx), 4_000_000):
         np.minimum.at(first_sale, np.searchsorted(aid, tx.art[s:s + 4_000_000]), tx.day[s:s + 4_000_000].astype(np.int64))
@@ -101,10 +103,13 @@ def main():
     has_img[ci] = True
     del t
     print(f"articles and CLIP loaded, {time.time() - t0:.0f}s", flush=True)
-    rankers = ["global best sellers", "own past articles", "own departments", "own product types",
-               "new arrivals, own taste", "new arrivals, image", "mix"]
+    rankers = ["global best sellers", "own past articles", "own products, other colours", "own departments",
+               "own product types", "new arrivals, own taste", "new arrivals, image", "mix", "mix 2"]
     agg = {r: {"first": [], "all": [], "hit": []} for r in rankers}
-    desc = {"repeat article": [], "own top-2 departments": [], "new arrival": [], "best seller (top 1%)": []}
+    desc = {"repeat article (bought before)": [], "same product, another colour": [], "own top-2 departments": [],
+            "own top-2 product types": [], "own top index group (ladies / men / kids / divided / sport)": [],
+            "new arrival, launched in the 28 days before T": [], "launched after T (cannot be shown at T)": [],
+            "best seller (top 1% of the 28 days before T)": []}
     ncust = 0
     rng = np.random.default_rng(0)
     for d in x.dates:
@@ -129,6 +134,8 @@ def main():
         dept_top = {k: sold28[v] for k, v in dept_top.items()}
         pt_top = top_by(u28[sold28], ptype[sold28], 40)
         pt_top = {k: sold28[v] for k, v in pt_top.items()}
+        prod_top = top_by(u28[sold28], prod[sold28], 10)
+        prod_top = {k: sold28[v] for k, v in prod_top.items()}
         new = np.nonzero((first_sale >= T - 28) & (first_sale < T))[0]
         new_by_dept = top_by(u28[new], dept[new], 200)
         new_by_dept = {k: new[v] for k, v in new_by_dept.items()}
@@ -174,13 +181,26 @@ def main():
             act_all = set(oa.tolist())
             # descriptive
             hist = set(ha.tolist())
-            dcnt = np.bincount(dept[ha], minlength=1) if len(ha) else np.zeros(1)
-            top2 = set(np.argsort(-dcnt)[:2].tolist()) if len(ha) else set()
+            hprod = set(prod[ha].tolist())
             items = oa[od == firstday[i]]
-            desc["repeat article"].append(np.mean([a_ in hist for a_ in items]))
+
+            def topk(key, k):
+                if not len(ha):
+                    return set()
+                c = np.bincount(key[ha])
+                return set(np.argsort(-c)[:k].tolist())
+            top2, top2t, top1g = topk(dept, 2), topk(ptype, 2), topk(igroup, 1)
+            desc["repeat article (bought before)"].append(np.mean([a_ in hist for a_ in items]))
+            desc["same product, another colour"].append(np.mean([(prod[a_] in hprod) and (a_ not in hist)
+                                                                 for a_ in items]))
             desc["own top-2 departments"].append(np.mean([dept[a_] in top2 for a_ in items]))
-            desc["new arrival"].append(np.mean(first_sale[items] >= T - 28))
-            desc["best seller (top 1%)"].append(np.mean(best1[items]))
+            desc["own top-2 product types"].append(np.mean([ptype[a_] in top2t for a_ in items]))
+            desc["own top index group (ladies / men / kids / divided / sport)"].append(
+                np.mean([igroup[a_] in top1g for a_ in items]))
+            desc["new arrival, launched in the 28 days before T"].append(
+                np.mean((first_sale[items] >= T - 28) & (first_sale[items] < T)))
+            desc["launched after T (cannot be shown at T)"].append(np.mean(first_sale[items] >= T))
+            desc["best seller (top 1% of the 28 days before T)"].append(np.mean(best1[items]))
             # rankers
             L = {"global best sellers": glob}
             if len(ha):
@@ -209,6 +229,12 @@ def main():
                 L["new arrivals, own taste"] = fill(lst, L["own departments"])
                 L["new arrivals, image"] = fill(list(img_rank[i]), glob)
                 L["mix"] = fill(own[:4] + L["own departments"][:8], glob)
+                # other colours of the customer's own products, still selling (units in the 28 days before T)
+                variants = []
+                for pr_ in dict.fromkeys(prod[np.array(own)]):
+                    variants += [v for v in prod_top.get(int(pr_), []) if v not in hist][:2]
+                L["own products, other colours"] = fill(variants, glob)
+                L["mix 2"] = fill(own[:4] + variants[:4] + L["own departments"][:4], glob)
             else:
                 for r in rankers[1:]:
                     L[r] = glob
