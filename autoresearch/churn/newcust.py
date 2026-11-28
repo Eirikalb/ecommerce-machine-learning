@@ -44,7 +44,26 @@ TE_M = 20.0
 SNAPSHOT = False             # include FN / Active / club / newsletter (snapshot from Sep 2020; age always in)
 EXTRA = False                # C54: repeat-value TEs, article age at purchase, household activity at the postal code
 STORE = os.path.join(HERE, ".cache", "newcust")
+CUR_STORE = [STORE]
 OUT = []
+
+
+def pooled(store, H):
+    """Metrics over all test cohorts of a horizon together (small cohorts at Villoid scale)."""
+    zs = [np.load(os.path.join(store, f"{A}.npz")) for A in TESTS
+          if os.path.exists(os.path.join(store, f"{A}.npz")) and f"V{H}" in np.load(os.path.join(store, f"{A}.npz"))]
+    if not zs:
+        return None
+    c = {k: np.concatenate([z[k] for z in zs]) for k in ("s_log", "s_mon", "s_fb", "s_rep", "first", f"V{H}")}
+    V = c[f"V{H}"]
+    R = np.maximum(V - c["first"], 0)
+    return {"n": len(V), "sp_model": float(spearmanr(c["s_log"], V).statistic),
+            "sp_first": float(spearmanr(c["first"], V).statistic),
+            "lift_model": lift_prop(V, c["s_mon"]), "lift_first": lift_prop(V, c["s_fb"]), "lift_oracle": lift_prop(V, V),
+            "dim_model": lift_prop_dim(V, c["s_mon"]), "dim_first": lift_prop_dim(V, c["s_fb"]),
+            "top20_model": lift_top(V, c["s_mon"], 0.2), "top20_first": lift_top(V, c["s_fb"], 0.2),
+            "rsp_model": float(spearmanr(c["s_rep"], R).statistic), "rsp_first": float(spearmanr(c["first"], R).statistic),
+            "first_share": float(c["first"].sum() / V.sum())}
 
 
 def say(s=""):
@@ -113,7 +132,8 @@ class Data:
         pc = np.full(n, -1, np.int64)
         pc[cust.cid.values] = cust.postal_code.cat.codes.values
         self.pc = pc
-        self.pc_size = np.bincount(pc[pc >= 0]).astype(np.float64)
+        seen = pc[np.unique(tx.cid)]                       # only customers in this data (the replica's own)
+        self.pc_size = np.bincount(seen[seen >= 0], minlength=int(pc.max()) + 1).astype(np.float64)
         self.ph = int(np.argmax(self.pc_size))
         print(f"data ready: {len(np.unique(self.b_cid))} new customers since {cp.date(BURN)}, "
               f"{time.time() - t0:.0f}s", flush=True)
@@ -309,6 +329,10 @@ def run_window(D, A_date, horizons, seed=0):
            "train_from": cp.date(BURN), "train_to": cp.date(A - H_TRAIN - 1), "snapshot": SNAPSHOT,
            "importance": [(k, float(v)) for k, v in imp[:12]],
            "importance_repeat": [(k, float(v)) for k, v in imp_rep[:12]], "wall_s": 0.0, "h": {}}
+    arrays = {"s_log": s_log, "s_mon": s_mon, "s_fb": s_fb, "s_rep": s_rep, "first": first_spend}
+    for H in horizons:
+        arrays[f"V{H}"] = D.value(ids_te, H)[0]
+    np.savez(os.path.join(CUR_STORE[0], f"{A_date}.npz"), **arrays)    # for pooled metrics over cohorts
     for H in horizons:
         V, rep = D.value(ids_te, H)
         R = np.maximum(V - first_spend, 0)                           # repeat value: after the first order
@@ -467,6 +491,15 @@ def report(out, prof=None):
               f"{mean('rtop10_model'):.1%} vs {mean('rtop10_first_basket'):.1%} (oracle {mean('rtop10_oracle'):.1%}); "
               f"predicted top half holds {mean('rtop50_model'):.2f}× vs {mean('rtop50_first_basket'):.2f}× the average"
               f" repeat value. Neighbours' value alone: Spearman {mean('sp_neighbours'):.3f}.\n"]
+        main_store = STORE + "_extra" if _load(STORE + "_extra") else STORE
+        pl = pooled(main_store, H)
+        if pl:
+            L.append(f"Pooled over the {len(rs)} cohorts ({pl['n']:,} new customers): Spearman model {pl['sp_model']:.3f} / "
+                     f"first-order spend {pl['sp_first']:.3f}; per krone, bids ∝ E[V] {pl['lift_model']:.2f}× / "
+                     f"{pl['lift_first']:.2f}× (oracle {pl['lift_oracle']:.2f}×), with diminishing returns "
+                     f"{pl['dim_model']:.2f}× / {pl['dim_first']:.2f}×; top 20% {pl['top20_model']:.2f}× / "
+                     f"{pl['top20_first']:.2f}×; repeat Spearman {pl['rsp_model']:.3f} / {pl['rsp_first']:.3f}; first "
+                     f"order {pl['first_share']:.0%} of value.\n")
         if rs and "lift_dim_model" in rs[0]["h"][H]:
             L.append(f"With diminishing returns (acquisitions of a customer type grow with spend^0.5), bids ∝ E[V] buy "
                      f"{mean('lift_dim_model'):.2f}× (model) / {mean('lift_dim_first_basket'):.2f}× (first-order "
@@ -508,9 +541,14 @@ def main():
     a.add_argument("--snapshot", action="store_true")
     a.add_argument("--profile", action="store_true")
     a.add_argument("--extra", action="store_true")
+    a.add_argument("--data", default="hm", choices=["hm", "villoid"])
     x = a.parse_args()
-    global SNAPSHOT, EXTRA
+    global SNAPSHOT, EXTRA, STORE
     SNAPSHOT, EXTRA = x.snapshot, x.extra
+    if x.data == "villoid":                # C61: the Villoid-scale replica (online only, 2% of customers)
+        cp.DATA = os.path.expanduser("~/.cache/hm_villoid")
+        cp.CACHE = os.path.join(HERE, ".cache", "villoid")
+        STORE = STORE + "_villoid"
     if x.profile:
         cp._watchdog(585)
         D = Data()
@@ -520,6 +558,7 @@ def main():
         cp._watchdog(585)
         store = STORE + ("_snap" if SNAPSHOT else "") + ("_extra" if EXTRA else "")
         os.makedirs(store, exist_ok=True)
+        CUR_STORE[0] = store
         D = Data()
         for A in x.windows:
             r = run_window(D, A, TESTS[A])
