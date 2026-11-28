@@ -32,17 +32,22 @@ def say(s=""):
     OUT.append(s)
 
 
-def run(model, ci, seed, desc):
+def run(model, ci, seed, desc, sets=()):
     cp.SEED = seed
+    import ast
     import churn_train as ct
-    ct.DUMP_TAG = "villoid" if model == "best" else ""
+    for s in sets:                                       # ablations: --set USE_POSTAL=False ...
+        k, v = s.split("=", 1)
+        assert hasattr(ct, k), k
+        setattr(ct, k, ast.literal_eval(v))
+    ct.DUMP_TAG = ("villoid" if model == "best" else "") if not sets else ""
     ct.BG_ONLY = model == "bgnbd"
     res = cp.evaluate("full", ct.fit_predict, with_baselines=True, ci=ci)
     cp._summary(res, "full")
     if ci:
         cp._write_ci(res, "full", f"villoid_{model}")
     cp._log(res, "full", f"villoid_{model}", "base", desc or f"Villoid replica (online only, 2%): {model}")
-    if model == "best" and seed == 0:
+    if model == "best" and seed == 0 and not sets:
         cp._log(res, "full", "villoid_recency", "base", "Villoid replica: recency rule", sub="recency")
         cp._log(res, "full", "villoid_rfm", "base", "Villoid replica: RFM logistic", sub="rfm")
 
@@ -96,11 +101,12 @@ def main():
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--desc", default="")
     a.add_argument("--out", default="")
+    a.add_argument("--set", nargs="*", default=[])
     x = a.parse_args()
     cp._watchdog(585)
     t0 = time.time()
     if x.cmd == "run":
-        run(x.model, x.ci, x.seed, x.desc)
+        run(x.model, x.ci, x.seed, x.desc, x.set)
     else:
         lists(x.out)
     print(f"done in {time.time() - t0:.0f}s, peak {max(cp._PEAK[0], cp._rss_gb()):.2f} GB")
