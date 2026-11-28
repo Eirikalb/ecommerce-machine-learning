@@ -76,3 +76,33 @@ Results:
   The "pre-launch 0.16" in REPORT.md never had text; the fair pre-launch reference is 0.194.
 - E10d1 CLIP text ridge score in W>=1 and W=0: 0.5951 (+0.0003, falls 3/7); W=0 0.192 (vs 0.194). Not kept: like E2,
   the TF-IDF ridge already holds the text signal.
+- E10a1 OOF image ridge score (512-d CLIP -> log target minus department mean, alpha 10, 5 random folds, as text_score):
+  **0.6061 (+0.0112, falls 1/7). KEEP** (a045482). First bet of the agenda over the +0.004 bar.
+  Variants: product_code-grouped folds 0.6075 (+0.0014 vs a045482, 3/7 falls, style -0.006), alpha 3 0.6052, alpha 30
+  0.6047: noise, kept alpha 10 and random folds.
+- E10a5 PCA image dims on top of the score: 16 dims 0.6108 (+0.0047, 2/7), **8 dims 0.6133 (+0.0072, 1/7) KEEP**
+  (fe95341), 32 dims 0.6129 (+0.0068, 1/7). At W=0, PCA instead of the score: 0.204 / 0.204 / 0.203 (score: 0.207).
+- E10b visual analogs on fe95341: k=20 0.6129 (-0.0004, 4/7 falls), k=50 0.6121 (-0.0012, 4/7). Not kept.
+- E10c visual trend on fe95341: 91-day pool 0.6090 (-0.0043, 5/7), 182-day pool 0.6095 (-0.0038, 4/7). Not kept. At W=0
+  it adds +0.006 / +0.008 winners caught, but per window it falls in 2/7: unproven.
+- E10d image + CLIP text: separate ridges 0.6090 (-0.0043, 5/7); one ridge on [image, text] 0.6107 (-0.0026, 4/7).
+- Final d53a95a (= fe95341 W>=1 model; W=0 = attrs + TF-IDF text + image score + PCA 8): **0.613276**, vs 0.594853 for
+  c6493d5: **+0.0184, better in 7/7 windows** (+0.005..+0.039), style_uc 0.7462 -> 0.7555 (6/7).
+- W=0 (pre-launch) winners caught, 7-window mean: attrs 0.158; attrs + images 0.191 (up 7/7); attrs + text 0.194;
+  attrs + text + images 0.211 (up 5/7 over attrs + text). Units captured 0.436 / 0.498 / 0.477 / 0.493.
+- Where the gain comes from (7 windows, base vs final, `diag_newstyle.py` in the session scratchpad): 72% of winners are
+  new styles (no earlier colour launched). W=1 winners caught: new styles 0.262 -> 0.275 (+0.014, 5/7), repeat colours
+  0.257 -> 0.283 (+0.026). W=0: new styles 0.179 -> 0.212 (+0.033, 4/7; includes the text), repeat colours 0.165 ->
+  0.278 (+0.113, 7/7): the image recognises an earlier colour's look and its outcome, which the W=0 model otherwise lacks.
+Lessons:
+- Images are the first source to break the purchases-only plateau: +0.018 on the 7-window score, better in every window,
+  and the gain is largest at W=1 (+0.031 units captured), where purchase information is thinnest. It shrinks as sales
+  accumulate (W=3 +0.007 units), so the image mostly substitutes for early sales, not adds to them.
+- The supervised form wins again (as with text in E2): one ridge from the embedding to the department-relative outcome,
+  plus a few PCA dims for the trees to split on. Unsupervised analogs and trend centroids in the same space fail, as
+  analogs did in E1, E2b and E3. The ridge learns "what a winning look is" from all of train; kNN outcome means are
+  noisier and mean something different early in train than in test.
+- CLIP text adds nothing over TF-IDF, alone or with the image. What the photo carries (cut, print, styling) is what the
+  description and attributes do not.
+- For brand-new styles the gain is real but modest (+0.01 winners caught at W=1). A real retailer with several photos
+  per style, and a stronger or fashion-tuned image model, could test whether that grows.
