@@ -307,7 +307,7 @@ def attrs(customers, ids):
 # C6: survival framing. Discrete-time hazard over the 8 weeks after the cutoff: one row per customer-week at risk,
 # label = first purchase in that week. P(churn) = prod_k (1 - h_k). Also gives the time to next purchase.
 
-HAZARD = True
+HAZARD = False               # C6 full 0.823925 (+0.0004 over C5, below the bar): off
 HAZ_PER_CUTOFF = 75_000
 WEEKS = 8
 
@@ -342,7 +342,14 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c6"              # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c7a"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+
+# C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
+# (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
+# "p_trail" = P(churn) x trailing 180-day spend, "p_cond" = P(churn) x E[spend | buys] = expected lost value.
+VALUE_MODE = "tweedie"
+TWEEDIE_P = 1.5
+TARGET_MODE = "p_trail"
 
 
 def build(tx, t, ids, rng, articles=None, customers=None):
@@ -383,8 +390,17 @@ def fit_predict(ctx):
                 bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, num_threads=ctx.num_threads,
                 seed=ctx.seed, verbose=-1, deterministic=True, force_row_wise=True)
     clf = lgb.train({**base, "objective": "binary"}, lgb.Dataset(X, y, feature_name=names), num_boost_round=400)
-    reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X, np.log1p(v * 100), feature_name=names),
-                    num_boost_round=300)
+    if VALUE_MODE == "tweedie":
+        reg = lgb.train({**base, "objective": "tweedie", "tweedie_variance_power": TWEEDIE_P},
+                        lgb.Dataset(X, v * 100, feature_name=names), num_boost_round=300)
+    else:
+        reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X, np.log1p(v * 100), feature_name=names),
+                        num_boost_round=300)
+    cond = None
+    if VALUE_MODE == "hurdle" or TARGET_MODE == "p_cond":
+        b = v > 0                                                    # E[spend | buys in the 56 days]
+        cond = lgb.train({**base, "objective": "gamma"}, lgb.Dataset(X[b], v[b] * 100, feature_name=names),
+                         num_boost_round=300)
     haz = None
     if HAZARD:
         fw = np.concatenate(fws)
@@ -405,8 +421,19 @@ def fit_predict(ctx):
         p_haz, surv = hazard_predict(haz, Xt)
         out["p_churn"] = {"clf": p_clf, "hazard": p_haz, "blend": BLEND_W * p_clf + (1 - BLEND_W) * p_haz}[P_MODE]
         dump.update(p_haz=p_haz, surv=surv.astype(np.float32))
+    p = out["p_churn"]
+    if cond is not None:
+        e_cond = cond.predict(Xt)
+        dump["e_cond"] = e_cond
+        if VALUE_MODE == "hurdle":
+            out["value"] = (1 - p) * e_cond
+    trail = Xt[:, names.index("M180")].astype(np.float64)
+    out["target"] = {"p": p, "p_trail": p * trail, "p_cond": p * (e_cond if cond is not None else trail)}[TARGET_MODE]
+    dump["value_raw"] = out["value"] if VALUE_MODE != "log" else np.expm1(out["value"])
+    dump["p_final"] = p
+    dump["target"] = out["target"]
     if DUMP_TAG:
-        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "dumps")
+        d =os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "dumps")
         os.makedirs(d, exist_ok=True)
         np.savez(os.path.join(d, f"{DUMP_TAG}_{ctx.mode}_{ctx.T_date}_s{ctx.seed}.npz"), **dump)
     return out
