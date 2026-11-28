@@ -63,3 +63,16 @@ and no loss in more than 2 of 6 windows (full-run seed sd 0.00019).
   and whether the assortment still serves it. Fading-department exposure and bargain hunting both raise churn.
 - The block now aggregates only the requested customers' rows (identical features, 2.5–6× faster): the first C4
   full run took 897 s.
+
+## C5. Customer attributes (branch bet/C5): merged, full 0.823533 (+0.0034 over C4, 6/6 windows)
+
+- Age, FN, Active, club_member_status, fashion_news_frequency: +0.0034, every window +0.0014 to +0.0054.
+- Ablation, age only: 0.821739 (+0.0016). So age carries half of the gain; the newsletter / club / Active flags the
+  other half (+0.0018).
+- **Caveat: customers.parquet is a snapshot from the end of the data (Sep 2020).** The flags may postdate T. The
+  gain does not grow toward the snapshot date (2019-10-22 +0.0043, 2020-07-28 +0.0032), and LEFT CLUB has only 467
+  customers, so a large leak is unlikely, but the flags' gain is an upper bound. A retailer's CRM would have them
+  point-in-time.
+- Lesson: on top of behaviour, attributes add about a fifth as much as the behavioural features did over recency
+  RFM (0.0034 vs the GBDT's 0.04 over RFM). Engagement flags (newsletter) are the closest proxy here to the email
+  engagement a retailer would have.
