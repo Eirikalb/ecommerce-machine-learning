@@ -449,9 +449,9 @@ PC_HIDE_PLACEHOLDER = True   # C10c: hide the placeholder code (3% of customers,
 PC_MODE = "time"             # "oof" (C10c: OOF by cid over the sampled training rows) or "time" (C20: as C19, the
                              # excess churn of the whole population at the cutoffs whose outcome ended before the
                              # row's cutoff, the customer's own past outcomes included)
-PC_SPLIT = True              # C21: neighbours-only rate + the customer's own past excess churn and count, apart
+PC_SPLIT = False             # C21: neighbours-only rate + the customer's own past excess churn and count, apart
                              # (screen 0.817585; C21b without the count 0.817826; C19b screen 0.818517, C20 0.820063)
-PC_OWN_FEATS = False         # C21c: neighbours-only rate, no own features (to attribute C20's gain)
+PC_OWN_FEATS = False         # C21c: neighbours-only rate, no own features: full 0.827801 (C20 0.827984): off
 OWN_M = 1.0
 
 
