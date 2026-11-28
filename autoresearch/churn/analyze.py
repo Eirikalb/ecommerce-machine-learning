@@ -98,6 +98,22 @@ def stack(res):
     say("| mean | " + " | ".join(f"{v / len(res):.5f}" for v in tot) + " |")
 
 
+def mlp(res):
+    """C41: AP of the logit blend of the trees and the MLP by MLP weight."""
+    lg = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))     # noqa: E731
+    ws = [0.0, 0.1, 0.25, 0.4, 0.5, 0.75, 1.0]
+    say("## Trees + MLP logit blend (AP by MLP weight)\n")
+    say("| window | " + " | ".join(f"w={w}" for w in ws) + " | corr(logits) |")
+    say("|---" * (len(ws) + 2) + "|")
+    tot = np.zeros(len(ws))
+    for r in res:
+        a, b = lg(r["p_gbdt"]), lg(r["p_mlp"])
+        row = np.array([ap(r["y"], (1 - w) * a + w * b) for w in ws])
+        tot += row
+        say(f"| {r['window']} | " + " | ".join(f"{v:.5f}" for v in row) + f" | {np.corrcoef(a, b)[0, 1]:.3f} |")
+    say("| mean | " + " | ".join(f"{v / len(res):.5f}" for v in tot) + " | |")
+
+
 def calib(res):
     say("## Calibration (10 bins of predicted P(churn))")
     for r in res:
@@ -280,7 +296,7 @@ def main():
     whats = ["blend", "calib", "segments", "target", "errors"] if args.what == "all" else args.what.split(",")
     for w in whats:
         {"blend": blend, "calib": calib, "segments": segments, "target": target, "errors": errors,
-         "value": value, "stack": stack}[w](res)
+         "value": value, "stack": stack, "mlp": mlp}[w](res)
         say()
     if args.out:
         open(args.out, "w").write("\n".join(OUT) + "\n")
