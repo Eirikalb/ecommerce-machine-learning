@@ -40,10 +40,13 @@ DISK_DIR = os.path.expanduser("~/.cache/hm/seq_snapshots")
 FT_MODE = "wa"           # weekly fine-tune: "ar" next-item within the week, "wa" week-ahead (state at week start
                          # predicts every item bought that week, which is how the model is used at inference)
 FT_EPOCHS = 2
+BASE_WA_WEEKS = 16       # after the next-item base fit, week-ahead passes over this many weeks before the origin
 
 
 def _disk_path(seed, origin, day):
     cfg = f"{SEQ_VERSION}_L{SEQ_L}_d{SEQ_D}_e{SEQ_EPOCHS}_b{SEQ_BASE_DAYS}_bs{SEQ_BATCH}_n{SEQ_NEG}_s{seed}"
+    if BASE_WA_WEEKS:
+        cfg += f"_bwa{BASE_WA_WEEKS}x{FT_EPOCHS}"
     if day != origin and FT_MODE != "ar":   # the base snapshot doesn't depend on the fine-tune mode
         cfg += f"_ft{FT_MODE}{FT_EPOCHS}"
     return os.path.join(DISK_DIR, f"{cfg}_o{origin.date()}_t{day.date()}.pt")
@@ -65,7 +68,13 @@ def model_at(tx, article_ids, day, seed):
     else:
         m.origin = day
         if not m.load_disk(day):
-            m.fit(tx[(tx["t_dat"] >= day - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < day)], SEQ_EPOCHS)
+            if not m.load_base_ar(day):
+                m.fit(tx[(tx["t_dat"] >= day - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < day)], SEQ_EPOCHS)
+            for k in range(BASE_WA_WEEKS, 0, -1):     # oldest first; week k ends before `day`
+                t = day - pd.Timedelta(days=7 * k)
+                part = tx[(tx["t_dat"] >= t - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < t + pd.Timedelta(days=7))]
+                for _ in range(FT_EPOCHS):
+                    m.fit_week_ahead(part, t)
             m.save_disk(day)
     m.snapshot(day)
     return m
@@ -258,6 +267,16 @@ class SeqModel:
         p = _disk_path(self.seed, self.origin, day)
         torch.save(self._state()[:3], p + ".tmp")
         os.replace(p + ".tmp", p)
+
+    def load_base_ar(self, day):
+        """Reuse a cached next-item-only base snapshot (same settings, no week-ahead passes) when there is one."""
+        global BASE_WA_WEEKS
+        keep = BASE_WA_WEEKS
+        BASE_WA_WEEKS = 0
+        try:
+            return self.load_disk(day)
+        finally:
+            BASE_WA_WEEKS = keep
 
     def load_disk(self, day):
         p = _disk_path(self.seed, self.origin, day)
