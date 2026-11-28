@@ -48,3 +48,18 @@ and no loss in more than 2 of 6 windows (full-run seed sd 0.00019).
   window (all within ±0.0004). Screen −0.0001.
 - Lesson: the C2 window counts (1/2/4/8/26 weeks) and decayed counts already let the trees form any trend they need.
   Explicit slopes are a reparametrisation, not new information.
+
+## C4. Mix and behaviour (branch bet/C4): merged, full 0.820136 (+0.0019 over C2, 6/6 windows)
+
+- Discount share and mean price ÷ the article's max price in the year before T (the "full price"), online share
+  over 90 days and its shift vs the 90 days before, number of departments / product groups / index groups bought in
+  the year, and the favourite department's trend in the whole assortment (items in the last 28 days ÷ the 84 days
+  before), the favourite's share of the customer's items, and the item-weighted trend of their department mix.
+- Every window gained: +0.0012 to +0.0027 (largest in 2019-10-22 and 2019-12-17). Screen +0.0027 agreed.
+- Gain importance on one screen window: the three department-trend features about 1.2% each, discount and price
+  features about 0.8–0.9%, online share 0.9%. BG/NBD P(churn) alone is 35% of the gain; n_days_365 14%; 90-day
+  decayed purchase days 12%; overdue 5%.
+- Lesson: this is the first bet that adds information the purchase timeline does not hold: *what* a customer buys
+  and whether the assortment still serves it. Fading-department exposure and bargain hunting both raise churn.
+- The block now aggregates only the requested customers' rows (identical features, 2.5–6× faster): the first C4
+  full run took 897 s.
