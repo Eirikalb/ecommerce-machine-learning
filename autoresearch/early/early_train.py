@@ -212,7 +212,7 @@ P_y = tr["y"].reindex(P_s).fillna(0).values
 def lgb_bag(X, y, Xp, cats):
     p = 0
     for b in range(3):   # small bag: average log-predictions of 3 subsampled models
-        mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=15, min_child_samples=40,
+        mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                                 subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                 objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                 num_threads=NUM_THREADS, extra_trees=True)
