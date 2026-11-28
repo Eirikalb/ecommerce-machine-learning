@@ -3134,5 +3134,223 @@
     "postal code": 0.02026160457221588
    }
   }
+ },
+ "c98": {
+  "hm": {
+   "test_customers": 169933,
+   "first_order_share_of_value": 0.5320746271436059,
+   "first_week_share_of_value": 0.5720379411038288,
+   "repeat_within_7_days": 0.08221475522706008,
+   "spearman_day0": 0.698040025473235,
+   "spearman_day7": 0.7331500216766965,
+   "bids": {
+    "day 0 (first order), no cap": {
+     "lift_constant_cpa": 1.4386521602699813,
+     "lift_diminishing": 1.1867742314368799,
+     "cv_of_values_sent": 0.6173282694138967
+    },
+    "day 0 (first order), capped at p99": {
+     "lift_constant_cpa": 1.4386521602699813,
+     "lift_diminishing": 1.1867742314368799,
+     "cv_of_values_sent": 0.6173282694138967
+    },
+    "day 0 (first order), capped at p95": {
+     "lift_constant_cpa": 1.4386521602699813,
+     "lift_diminishing": 1.1867742314368799,
+     "cv_of_values_sent": 0.6173282694138967
+    },
+    "day 7 (first week), no cap": {
+     "lift_constant_cpa": 1.51187243996359,
+     "lift_diminishing": 1.2166841920647902,
+     "cv_of_values_sent": 0.6675615200113137
+    },
+    "day 7 (first week), capped at p99": {
+     "lift_constant_cpa": 1.51187243996359,
+     "lift_diminishing": 1.2166841920647902,
+     "cv_of_values_sent": 0.6675615200113137
+    },
+    "day 7 (first week), capped at p95": {
+     "lift_constant_cpa": 1.3688213414961692,
+     "lift_diminishing": 1.1691139247447502,
+     "cv_of_values_sent": 0.5093825503766007
+    },
+    "perfect foresight": {
+     "lift_constant_cpa": 2.979521473131389,
+     "lift_diminishing": 1.708031033542409,
+     "cv_of_values_sent": 1.4069546805534956
+    }
+   }
+  },
+  "villoid": {
+   "test_customers": 3176,
+   "first_order_share_of_value": 0.5573734702637091,
+   "first_week_share_of_value": 0.5990342412950791,
+   "repeat_within_7_days": 0.08217884130982368,
+   "spearman_day0": 0.7505764158066142,
+   "spearman_day7": 0.7823896794429958,
+   "bids": {
+    "day 0 (first order), no cap": {
+     "lift_constant_cpa": 1.5818373079825727,
+     "lift_diminishing": 1.255830143204914,
+     "cv_of_values_sent": 0.7306026108715603
+    },
+    "day 0 (first order), capped at p99": {
+     "lift_constant_cpa": 1.5818373079825727,
+     "lift_diminishing": 1.255830143204914,
+     "cv_of_values_sent": 0.7306026108715603
+    },
+    "day 0 (first order), capped at p95": {
+     "lift_constant_cpa": 1.5746805419873457,
+     "lift_diminishing": 1.2535956833493782,
+     "cv_of_values_sent": 0.722633710504854
+    },
+    "day 7 (first week), no cap": {
+     "lift_constant_cpa": 1.6758143087067903,
+     "lift_diminishing": 1.2932491480047044,
+     "cv_of_values_sent": 0.7894202765657506
+    },
+    "day 7 (first week), capped at p99": {
+     "lift_constant_cpa": 1.6758143087067903,
+     "lift_diminishing": 1.2932491480047044,
+     "cv_of_values_sent": 0.7894202765657506
+    },
+    "day 7 (first week), capped at p95": {
+     "lift_constant_cpa": 1.6648296880531352,
+     "lift_diminishing": 1.289869666611451,
+     "cv_of_values_sent": 0.7780348504650392
+    },
+    "perfect foresight": {
+     "lift_constant_cpa": 2.995707133870339,
+     "lift_diminishing": 1.7326265624674702,
+     "cv_of_values_sent": 1.4126949896811904
+    }
+   },
+   "money_eur": {
+    "mean_first_order": 41.562149774980675,
+    "mean_first_week": 44.66870453175399,
+    "mean_6_month_value": 74.56786516106777,
+    "p99_first_order": 199.94207643601112
+   }
+  }
+ },
+ "c99": {
+  "segments": {
+   "new": {
+    "customers": 1816,
+    "churn": 0.84,
+    "2pt": {
+     "weeks_10pct_holdout": 64.4698972099853,
+     "weeks_50_50": 23.209162995594713
+    },
+    "5pt": {
+     "weeks_10pct_holdout": 10.315183553597649,
+     "weeks_50_50": 3.7134660792951535
+    },
+    "10pt": {
+     "weeks_10pct_holdout": 2.578795888399412,
+     "weeks_50_50": 0.9283665198237884
+    }
+   },
+   "one-off": {
+    "customers": 1900,
+    "churn": 0.88,
+    "2pt": {
+     "weeks_10pct_holdout": 48.41543859649122,
+     "weeks_50_50": 17.42955789473684
+    },
+    "5pt": {
+     "weeks_10pct_holdout": 7.746470175438594,
+     "weeks_50_50": 2.788729263157894
+    },
+    "10pt": {
+     "weeks_10pct_holdout": 1.9366175438596485,
+     "weeks_50_50": 0.6971823157894735
+    }
+   },
+   "loyal, full price": {
+    "customers": 1633,
+    "churn": 0.37,
+    "2pt": {
+     "weeks_10pct_holdout": 124.34537660747087,
+     "weeks_50_50": 44.76433557868951
+    },
+    "5pt": {
+     "weeks_10pct_holdout": 19.895260257195336,
+     "weeks_50_50": 7.162293692590322
+    },
+    "10pt": {
+     "weeks_10pct_holdout": 4.973815064298834,
+     "weeks_50_50": 1.7905734231475805
+    }
+   },
+   "loyal, deal-seeking": {
+    "customers": 872,
+    "churn": 0.35,
+    "2pt": {
+     "weeks_10pct_holdout": 227.26809378185519,
+     "weeks_50_50": 81.81651376146787
+    },
+    "5pt": {
+     "weeks_10pct_holdout": 36.362895005096824,
+     "weeks_50_50": 13.090642201834857
+    },
+    "10pt": {
+     "weeks_10pct_holdout": 9.090723751274206,
+     "weeks_50_50": 3.2726605504587143
+    }
+   },
+   "occasional, lapsing": {
+    "customers": 2561,
+    "churn": 0.73,
+    "2pt": {
+     "weeks_10pct_holdout": 67.04256149941428,
+     "weeks_50_50": 24.135322139789142
+    },
+    "5pt": {
+     "weeks_10pct_holdout": 10.726809839906284,
+     "weeks_50_50": 3.8616515423662623
+    },
+    "10pt": {
+     "weeks_10pct_holdout": 2.681702459976571,
+     "weeks_50_50": 0.9654128855915656
+    }
+   },
+   "occasional, active": {
+    "customers": 2098,
+    "churn": 0.66,
+    "2pt": {
+     "weeks_10pct_holdout": 93.17318080711787,
+     "weeks_50_50": 33.542345090562435
+    },
+    "5pt": {
+     "weeks_10pct_holdout": 14.907708929138858,
+     "weeks_50_50": 5.366775214489989
+    },
+    "10pt": {
+     "weeks_10pct_holdout": 3.7269272322847145,
+     "weeks_50_50": 1.3416938036224972
+    }
+   }
+  },
+  "value_list": {
+   "2pt": {
+    "control_10pct": 5180.9333333333325,
+    "weeks_10pct": 87.51576576576575,
+    "per_arm_50": 9325.679999999998,
+    "weeks_50": 31.505675675675672
+   },
+   "5pt": {
+    "control_10pct": 828.9493333333331,
+    "weeks_10pct": 14.002522522522518,
+    "per_arm_50": 1492.1087999999995,
+    "weeks_50": 5.040908108108106
+   },
+   "10pt": {
+    "control_10pct": 207.23733333333328,
+    "weeks_10pct": 3.5006306306306296,
+    "per_arm_50": 373.0271999999999,
+    "weeks_50": 1.2602270270270266
+   }
+  }
  }
 }

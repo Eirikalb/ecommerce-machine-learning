@@ -4,7 +4,9 @@
 descriptive number is full H&M (31.8M purchases, 1.4M customers, Sep 2018 – Sep 2020); every euro figure is the
 Villoid replica (online only, 2% of customers, €409 per data price unit). Data: `case_data.json` (keys in
 brackets), tables in `analysis_case_c92.md`, `_c93.md`, `_c94.md`; model numbers in `MODEL_CARD.md` and
-`REPORT.md`; reproduce with `case_data.py c92|c93|c94` and the `BRIEF.md` commands.*
+`REPORT.md`; the operating view in `RETENTION_PIPELINE.md`, `BIDDING_SPEC.md` and `MEASUREMENT_PLAN.md`
+(`analysis_bidding.md`, `analysis_measure.md`); reproduce with `case_data.py c92|c93|c94`, `bidding.py`,
+`measure.py`, `retention_pipeline.py` and the `BRIEF.md` commands.*
 
 ## 1. The question
 
@@ -127,3 +129,57 @@ Profiles at 2019-09-24 (pre-COVID, 182 days of follow-up):
    warning slope in the data.
 4. Log every contact (who, when, what) and keep CRM flags point-in-time, so the next model can tell intent from
    H&M's own marketing.
+
+## 10. What operating it needs
+
+The study had two years of purchases, a customer snapshot and article attributes. A retailer deciding with this
+needs much more. For each area: what the study had, what is needed, and why it matters.
+
+| area | the study had | needed | why it matters |
+|---|---|---|---|
+| **Email and app engagement** | a newsletter flag and a club status, both a Sep-2020 snapshot | opens, clicks, app sessions, unsubscribes and bounces per customer and send, point in time | engagement is the earliest warning before purchases stop (the purchase-only model tops out at PR-AUC 0.83; the loyal customers who stop are nearly invisible, 0.24–0.35); an unsubscribe ends the channel whatever the score says |
+| **Consent and contact caps** | nothing; the pipeline assumes everyone reachable (37% hold the newsletter flag) | consent per channel and purpose, its date, global suppressions, a frequency cap across all campaigns, not just retention | without consent the list is not contactable. A cap shared with other campaigns changes who is left: in the demo a 28-day cap alone cut the list's share of the value at risk from 21% to 10% in three weeks |
+| **Campaign and incentive cost** | assumed: messages free, a €5 voucher redeemed by everyone who buys | cost per send by channel (email, SMS, app push, paid social retargeting), voucher face value, redemption and stacking rules | break-even win-back rates hinge on these: 6.0% for a €5 voucher on the value list at Villoid size, 23–41% on whole segments. The cost per contact sets how deep the list should go: a contact pays only while expected lost value × win-back × margin exceeds it (the demo's list ran from €74 to €36 of expected lost value per customer across three waves) |
+| **Uplift (treatment and control history)** | none: no one in the data was knowingly contacted or held out | every past send with its arm (treated or holdout), offer and channel; then uplift models (who responds *because* of the contact) | the model ranks who will lapse, not who can be won back. Without holdout history every euro figure rests on an assumed 5–10% win-back; the newsletter gap (+3.6 points at equal frequency) cannot be split into intent and H&M's own emails |
+| **ROAS and acquisition cost by channel** | none; acquisition cost assumed at 100 / 200 / 400 NOK | CPC, CPA, conversions and spend by channel, campaign and audience; attribution windows | sets where between 1.2× and 1.6× value-based bidding lands (auction dynamics, `BIDDING_SPEC.md`) and the payback month |
+| **Returns and refunds** | none; value = gross spend | returns per order line, refunds, exchange behaviour | fashion e-commerce return rates are high: a customer's net value and the conversion value to bid on can be much lower than gross spend, and serial returners would rank as valuable |
+| **Service contacts** | none | complaints, delivery failures, contact reasons, satisfaction scores | a bad delivery or an unresolved complaint is a likely direct cause of lapse that no purchase pattern shows, and a reason to call, not email |
+| **CRM integration and feedback loop** | CSV lists from a script (`retention_pipeline.py`) | the scores and lists pushed to the CRM or the email tool, the contact log written back, readouts 56 days later joined automatically | without the loop the holdout can't be read, the model trains on outcomes its own campaigns changed, and nobody notices when the list drifts |
+
+## 11. From research to operations
+
+**A weekly pipeline (C96, `retention_pipeline.py`, `RETENTION_PIPELINE.md`).** One run fits on data before the
+wave date (about 23 seconds at Villoid size). It scores the 11.8k active customers and drops anyone listed in the
+last 28 days, in either arm. It ranks by expected lost value, takes 5% (592), and holds out 10% by a stable hash
+of the customer id. It writes the contact and holdout lists and logs aggregates: score distribution, suppression
+counts, list make-up, arm balance, readout date.
+- *Lesson 1:* the cap must cover both arms. Capping only the treated let last week's holdout back onto the list:
+  21% of it, 0.68 standard deviations richer in expected lost value.
+- *Lesson 2:* a weekly 5% list with a 28-day cap runs down the ranking (21% → 13% → 10% of the value at risk in
+  three weeks). Size the list to the cap.
+- *Lesson 3:* the A/A backtest gave holdout-minus-treated differences of +2 to +6 points from ~65 holdout
+  customers a wave (standard error ~6 points). One wave measures nothing.
+
+**The gap table (C97, section 10).** Engagement, consent, costs, uplift history, acquisition costs, returns,
+service contacts and the CRM loop. The research has none of them; operating needs all of them.
+
+**Value-based bidding (C98, `BIDDING_SPEC.md`).** Send a calibrated expected 6-month value per first-order band
+(20 bands at H&M, about 10 at Villoid, refreshed monthly), times margin and minus expected returns. Send it at
+day 0 and restate it at day 7 if the platform allows: the first week adds +0.07 to +0.10 per krone at constant
+cost (H&M 1.44× → 1.51×, replica 1.58× → 1.68×), +0.03 with diminishing returns. The calibration table caps
+noise by itself; a further 95th-percentile cap costs value. At Villoid's size the order-value table is as good as
+the lifetime model (1.60× vs 1.63×). Payback at a 400 NOK CAC: month 4–6 with flat bids, month 1 with value bids
+at constant cost, month 2–4 once value bidding raises CPCs (CAC +4–6%). Diminishing returns hold the real gain
+to 1.13–1.29×; test it with a geo split scored on 6-month value per krone, not on first-order ROAS.
+
+**Measurement (C99, `MEASUREMENT_PLAN.md`).** A 2-point lift per segment takes 17–82 weeks with a 50/50 split
+and one to four years with a 10% holdout; on the weekly value list, 32 weeks (50/50) or 88 weeks (10% holdout).
+A 5-point lift takes 3–13 weeks per segment with 50/50 and 5 weeks on the list. So: time-limited 50/50 tests for
+big, decisive differences (voucher vs message vs nothing); a persistent 10% holdout pooled over a year for the
+programme's total effect; measure the return rate, not spend; a monthly report of volume, ranking quality,
+level, pooled lift with intervals, money with its interval, running experiments and arm balance.
+
+**Bottom line.** The research gives the ranking (value-ranked lists reach 21% of the value at risk with 5% of the
+customers) and the arithmetic of when contacting pays. Operating it needs consent, costs, a contact log and,
+above all, holdout history. At Villoid's size that history accumulates slowly, so the first year's job is to
+collect it, with big 50/50 tests, a standing holdout and every contact logged.

@@ -602,6 +602,25 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   recency / frequency / spend 56%, BG/NBD 29%, features at least partly shaped by H&M about 10% (flags 2.5%).
 - **C95** `CASE_OUTLINE.md`: nine sections with claims, numbers and data keys.
 
+## C96–C100: the operating view
+
+- **C96** `retention_pipeline.py` + `RETENTION_PIPELINE.md` (replica, waves 2020-06-30 / 07-07 / 07-14): fit ~23 s,
+  11.8k active, 5% list 592, 10% sha256-hashed persistent holdout (70 / 64 / 68), list share of expected lost
+  value 21.4% / 12.9% / 10.2% under a 28-day cap; A/A readout holdout minus treated +6.4 / +2.4 / +5.2 points (s.e.
+  ~6); predicted base churn 65% vs realised 71–72%. Bugs found and fixed: the cap first covered only the treated,
+  so the holdout re-entered (21% of the next list, expected-lost-value SMD −0.68); segment names with commas were
+  unquoted in the CSV. Lists with ids go to `.cache/pipeline_run/` (git-ignored).
+- **C97** `CASE_OUTLINE.md` §10 "What operating it needs": engagement, consent and caps, campaign and incentive
+  cost, uplift history, ROAS / CAC by channel, returns, service contacts, CRM loop; had / needed / why.
+- **C98** `bidding.py` + `BIDDING_SPEC.md`: calibrated (20 bins) E[6-month value]: day 0 vs day 7, constant CPA H&M
+  1.44× → 1.51×, replica 1.58× → 1.68×; diminishing returns 1.19× → 1.22×, 1.26× → 1.29×; perfect foresight
+  2.98× / 3.00× (1.71× / 1.73×). Rank correlation day 0 0.698 / day 7 0.733 (replica 0.751 / 0.782); 8.2% buy again
+  within 7 days. A p95 cap on calibrated values costs value (H&M day 7 1.51× → 1.37×), p99 changes nothing.
+- **C99** `measure.py` + `MEASUREMENT_PLAN.md`: weeks to detect a lift in the 56-day return rate, whole segments
+  every 4 weeks: 2 points 48–227 weeks (10% holdout) / 17–82 (50-50); 5 points 8–36 / 3–13; value list 2 points 88
+  / 32 weeks, 5 points 14 / 5. Monthly report template.
+- **C100** `CASE_OUTLINE.md` §11 "From research to operations".
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
