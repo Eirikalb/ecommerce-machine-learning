@@ -142,7 +142,7 @@ USE_SEQ = False              # C16 screen 0.817999 (-0.00005 vs C10c screen 0.81
 # C28: renewal estimate from the customer's own gaps in the year: among their gaps longer than the current silence
 # r, the share longer than r + 56 (P(no purchase in the next 56 days | silent for r)), smoothed with a prior of
 # RENEW_A pseudo-gaps at the population rate; and the share of their gaps longer than r.
-USE_RENEW = True
+USE_RENEW = False            # C28 screen 0.821538 (+0.000006 vs C25 0.821532): off
 RENEW_A = 2.0
 
 
