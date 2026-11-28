@@ -147,6 +147,11 @@ Lessons:
   image features): 0.6153 (+0.0020, falls 4/7), style_uc 0.7619 (+0.0064). Not merged. Same pattern as E10f: wave
   pooling helps the style-level metric (+0.006 both times) but not the article-level score once images are in; half
   of E7c's gain without images is already covered by the image score (it recognises the style).
+- E10k, a second image ridge on what day-1 sales leave unexplained (log outcome - log1p(day-1 units), dept-relative),
+  W>=1 models only: 0.6109 (-0.0024, falls 4/7). Not kept: the trees already combine img_score with early units.
+- Closing note for the image bet: 11 variants since d53a95a (encoders, second models, per-group, analogs, trends, CLIP
+  text, wave pooling x2, E7c, residual score) and none clears the merge rule. d53a95a stays the image model:
+  +0.018 over 4 seeds, 26/28 window x seed pairs up.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitb32.parquet`: 105,100 rows, `article_id` int32 + `e0..e511` float16, L2-normalised OpenCLIP
