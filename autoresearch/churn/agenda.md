@@ -436,6 +436,24 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   new arrivals by CLIP similarity 0.0018.
 - **C63** REPORT: "What to put in the win-back message" and "At Villoid's scale".
 
+## C70–C73: the parent's "C63–C66" (payback, promotions, small-scale economics), renumbered
+
+- **C70** payback (`payback.py`, `analysis_payback*.md`): scale assumption 1 data unit = 4,700 NOK (mean basket
+  ~460 NOK = €40, mean item 131 NOK; replica 141), gross margin 50%. Month-12 margin per new customer: 2019 Q1
+  829 NOK (online 940, store 661), Q2 737, Q3 623; replica Q1 930, Q3 613. CAC 100 / 200 pay back in month 1 (the
+  first order); CAC 400 in month 2–6 online, 5–8 store. Value-based bids on the 12-month cohorts (CAC 400): flat
+  month 4–6 → ROAS or predicted-value bids month 1 (constant CAC; month-12 margin 849 / 856 vs 606), month 2–4 with
+  diminishing returns (average CAC × 1.04–1.06).
+- **C71** promotion responsiveness (`promo.py`): 30.3% of items are bought at a discount (replica 20.3%). On the
+  value-ranked list, terciles 2% / 17% / 50%: win-back 35.8% / 51.6% / 48.6%, the model's predicted 37.0% / 52.1% /
+  49.3%; weekly return rate in discount-heavy vs light weeks 1.15 / 1.15 / 1.19; first return basket on discount
+  21% / 33% / 43%. Replica: 33.7% / 46.9% / 43.2% (predicted 32.3% / 44.8% / 42.6%), weekly ratios 1.01 / 1.27 / 1.10
+  (noisy, ~540 per list).
+- **C72** economics on the replica (`economics.py --data villoid --eur-per-unit 409`): 544 contacts per wave; per
+  1,000: €74.8k value at risk, message +€1.9k / +€3.7k / +€7.5k, €5 voucher −€0.3k / +€1.4k / +€4.8k, break-even 6.0%
+  (10% voucher 22.8%); holdout 4,450 per arm for a 5% win-back on the churn rate (1,118 for 10%, 280 for 20%).
+- **C73** REPORT: "Acquisition payback", "Promotion-responsive customers and vouchers", the Villoid list table.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

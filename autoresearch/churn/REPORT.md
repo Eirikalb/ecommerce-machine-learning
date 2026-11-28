@@ -111,6 +111,45 @@ only on earlier cohorts whose outcome had ended.
   flat bids, and even perfect foresight only 1.5×. Expect a gain between those bounds, and validate it with a geo
   or holdout test before moving budget.
 
+## Acquisition payback (`payback.py`)
+
+Cumulative gross margin per new customer by month since the first order, and the month it covers the acquisition
+cost (CAC). **Scale assumption:** H&M's prices are rescaled in the data; we take 1 data unit = 4,700 NOK, which
+makes the mean basket ~460 NOK (= the €40 used in the retention tables) and the mean item ~130 NOK. Gross margin
+50% of spend, before returns and shipping: with fashion e-commerce return rates the real margin is lower and every
+payback month later.
+
+| acquired, first order | margin month 1 | month 3 | month 6 | month 12 | payback at CAC 100 / 200 / 400 NOK |
+|---|---|---|---|---|---|
+| 2019 Q1, online | 346 | 467 | 652 | 940 | month 1 / 1 / 2 |
+| 2019 Q1, in store | 215 | 306 | 446 | 661 | 1 / 1 / 5 |
+| 2019 Q2, online | 370 | 457 | 568 | 776 | 1 / 1 / 2 |
+| 2019 Q3, online | 304 | 369 | 453 | 646 | 1 / 1 / 5 |
+| 2019 Q4, online | 283 | 338 | 426 | (8 months of data) | 1 / 1 / 6 |
+| Villoid replica, 2019 Q1 / Q3 | 352 / 297 | 472 / 362 | 650 / 428 | 930 / 613 | 1 / 1 / 2 and 5 |
+
+- The first order alone pays a 100–200 NOK acquisition cost. At 400 NOK, payback takes 2–6 months for online
+  customers and 5–8 for store customers; customers acquired in the second half of the year (autumn, Christmas)
+  are worth less and pay back later.
+- Value-based bids shorten payback (12-month cohorts, CAC 400): flat bids pay back in month 4–6; bids in proportion
+  to the order value (ROAS) or to the predicted value in month 1 at constant cost per acquisition (month-12 margin
+  849 / 856 vs 606 NOK); month 2–4 with diminishing returns, where the average cost per acquisition rises ~5%.
+
+## Promotion-responsive customers and vouchers (`promo.py`)
+
+Discount = price below 95% of the article's median price in the 8 weeks before. On the value-ranked list, by tercile
+of the share of items a customer bought at a discount in the past year (2% / 17% / 50%):
+
+- Win-back within 56 days: 36% / 52% / 49%. **The churn model already predicts this** (37% / 52% / 49%):
+  responsiveness adds no information about who returns.
+- Sale weeks lift everyone's return about equally: the weekly return rate is 1.15× / 1.15× / 1.19× higher in
+  discount-heavy weeks for the three terciles. Responsive customers do not return *because* of sales much more than
+  others.
+- When they return, responsive customers buy on discount anyway (43% of the first basket vs 21% for full-price
+  buyers), so a voucher sent to them mostly subsidises what they would buy. Time win-back messages to sales (helps
+  everyone, costs nothing), and test vouchers by tercile in the holdout before targeting them. The replica shows the
+  same (win-back 34% / 47% / 43%, predicted 32% / 45% / 43%).
+
 ## Budgets: getting the churn level right (`level.py`)
 
 - The model's window-level churn rate misses by 3.3 points on average (up to 6.5 at the June 2020 reopening). With
@@ -171,6 +210,18 @@ basket held, and how well 12 articles chosen on the day of the list would have m
   0.77 vs 0.75; there are too few customers to learn the repeat part). Value-based bidding still pays: 1.6× the
   value per krone of flat bidding at constant cost, 1.2× with diminishing returns, all of it from reporting the
   order value.
+- **What a list is worth at this size** (top 5% = 544 contacts per wave; prices at the fixed scale of the payback
+  section, mean basket €49; per 1,000 contacts, 56 days, 50% margin):
+
+  | list | value at risk reached | message, no incentive | €5 voucher | break-even win-back with €5 voucher |
+  |---|---|---|---|---|
+  | expected lost value | €75k | +€1.9k / +€3.7k / +€7.5k | −€0.3k / +€1.4k / +€4.8k | 6.0% |
+  | P(churn) only | €9k | +€0.2k / +€0.5k / +€0.9k | −€0.4k / −€0.3k / −€0.3k | never |
+  | random | €19k | +€0.5k / +€0.9k / +€1.9k | −€1.3k / −€1.0k / −€0.4k | 27% |
+
+  A wave is worth about €2k of contribution at a 10% win-back (544 × €3.7k / 1,000). The real limit is
+  measurement: detecting a 5% win-back needs ~4,450 customers per arm, about 16 waves; within a wave or two only a
+  15–20% win-back is measurable (280 per arm at 20%).
 - Win-back content (1,344 returners): the customer's own past articles are again the best 12 to show (MAP@12
   0.0086, a hit in 9% of first return baskets), ahead of department best sellers (0.0049) and new arrivals.
 - For a retailer of this size: BG/NBD or RFM × trailing spend for the retention list, the order value for
@@ -204,5 +255,6 @@ basket held, and how well 12 articles chosen on the day of the list would have m
 
 *Details per experiment: `agenda.md`; analysis tables: `analysis_best_full.md`, `analysis_6m.md`,
 `analysis_economics.md`, `analysis_newcust.md`, `analysis_level.md`, `analysis_timing.md`, `analysis_winback.md`,
-`analysis_villoid.md`, `analysis_newcust_villoid.md`, `analysis_c17_stack.md`; all runs: `results.tsv`,
-`results_6m.tsv`, `results_villoid.tsv`.*
+`analysis_villoid.md`, `analysis_newcust_villoid.md`, `analysis_payback.md`, `analysis_payback_villoid.md`,
+`analysis_promo.md`, `analysis_promo_villoid.md`, `analysis_economics_villoid.md`, `analysis_c17_stack.md`; all
+runs: `results.tsv`, `results_6m.tsv`, `results_villoid.tsv`.*
