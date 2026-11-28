@@ -79,3 +79,16 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   Either way, pruning candidates keeps losing (as in B1): the ranker uses low-unique-recall sources as context.
 - Memory: B6c's worker peaks at 2.4 GB on top of the parent's 5.2, over the 7 GB cap. Fixed next without changing
   the model (int32 index matrices, filter by customer before copying, free the MPS cache).
+  That only got it to 2.31 GB; the real peak was the CLIP PCA (both 512-d tables as float32, ~1 GB), now cached in
+  `~/.cache/hm/clip_pca64.npz` (identical values).
+
+## B9 relative seq features + speed
+- B9a seq_rel (seq_score minus the customer's max) + seq_crank: killed at 2160 s in week 3, weeks 1-2 +0.00007 each.
+  seq_rel took 0.08 gain right away. Another loop was using the GPU: the SASRec base fit took 531 s instead of 200.
+- B9b seq_rel only, candidates by one concat + groupby(first) instead of ~10 chained outer merges: killed again
+  (weeks 0.038028 / 0.037448). Per-week cost: seq ~630 s under contention, candidates 5 x 50 s, ranker 70 s.
+- Fix: SASRec snapshots are cached on disk (`~/.cache/hm/seq_snapshots`, keyed by config, chain origin and day,
+  bump SEQ_VERSION on model changes), and `seq_warm.py` fills them before a run. Each snapshot still only uses rows
+  before its own day. This moves ~300 s (uncontended) to ~600 s (contended) of SASRec training outside the timed
+  run, the same way the CLIP vectors are precomputed: wall_s from here on excludes it. A cold run takes about
+  wall_s + 300 s.
