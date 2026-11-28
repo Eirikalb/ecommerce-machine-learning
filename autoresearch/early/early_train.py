@@ -169,7 +169,8 @@ MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3
            patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
-MLP_TAB = False      # E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
+ENS_TAB = True       # E10z4: W>=1 = average of two bags, one with img_mlp, one with tab_mlp (needs MLP_TAB "both")
+MLP_TAB = "both"     # E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
                      # E10z3 (tab probe in W=0 only: uc +0.008 but 4/7 falls). All not merged. the probe also reads the pre-launch tabular facts (price, earlier colours, season, text
                      # score, product type / colour / pattern one-hot), so it can learn look x price / history interactions
 
@@ -538,7 +539,7 @@ def e10_cols(cfg, w0=False):
     if cfg["ctxt"]:
         c += ["ctxt_score"]
     if MLP["on"] and (MLP["w0"] or not w0):
-        c += ["img_mlp"] + (["tab_mlp"] if MLP_TAB == "both" and w0 else [])   # E10z3: tab probe in W=0 only
+        c += ["img_mlp"] + (["tab_mlp"] if MLP_TAB == "both" and ENS_TAB and not w0 else [])
     if NOV["on"] and (NOV["w0"] if w0 else NOV["w1"]):
         c += list(NOV["cols"])
     return c
@@ -726,14 +727,17 @@ for W in WINDOWS:
     F = F.join(wave_features(F))
     if E7:
         F = F.join(two_level(W, F))
+    _sets = ([[c for c in F.columns if c != "tab_mlp"], [c for c in F.columns if c != "img_mlp"]]
+             if ENS_TAB and "tab_mlp" in F.columns else [list(F.columns)])
     p = 0
-    for b in range(3):   # small bag: average log-predictions of 3 subsampled models
-        mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
-                                subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
-                                objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
-                                num_threads=NUM_THREADS, extra_trees=True)
-        mdl.fit(F.loc[tr.index], tr["y"], categorical_feature=ATTRS)
-        p = p + np.log(mdl.predict(F.loc[te.index])) / 3
+    for cs in _sets:
+        for b in range(3):   # small bag: average log-predictions of 3 subsampled models
+            mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
+                                    subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
+                                    objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
+                                    num_threads=NUM_THREADS, extra_trees=True)
+            mdl.fit(F.loc[tr.index, cs], tr["y"], categorical_feature=ATTRS)
+            p = p + np.log(mdl.predict(F.loc[te.index, cs])) / (3 * len(_sets))
     preds[W] = p
 
 report(preds)
