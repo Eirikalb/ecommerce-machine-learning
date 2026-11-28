@@ -549,7 +549,7 @@ def e10_cols(cfg, w0=False):
 
 # E11b: photo-type (zero-shot ViT-L-14 prompts) and pixel features (brightness, contrast, saturation, background share,
 # dominant garment colour) from photo_stats.py; pre-launch information, W=0 model (w1: also the W>=1 models)
-PHOTO = dict(on=True, w1=False, cols=[])
+PHOTO = dict(on=False, w1=False, cols=[])   # E11b: W0 uc +0.008 seed 0 (4/7), -0.002 seed 1: not kept
 if PHOTO["on"]:
     import os as _os
     _ph = pd.read_parquet(_os.path.expanduser("~/.cache/hm/photo_type.parquet")).set_index("article_id").join(
