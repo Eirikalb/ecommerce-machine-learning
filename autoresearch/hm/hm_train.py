@@ -3,6 +3,7 @@
 Starting point: the notebook baseline's candidates (repurchase, bought-together, popular) plus a small ranker.
 """
 import gc
+import time
 
 import scipy.sparse as sp
 from scipy.sparse.linalg import svds
@@ -75,6 +76,7 @@ def item_embeddings(past, t0):
 def week_candidates(t0, customers, seqm=None):
     """Candidates + features for customers, for the week starting t0, from transactions strictly before t0.
     seqm must be fitted only on data before t0."""
+    t_wc = time.monotonic()
     past = tx[tx["t_dat"] < t0]
     cset = pd.Index(customers)
 
@@ -212,10 +214,15 @@ def week_candidates(t0, customers, seqm=None):
             newpool = adec[adec.index.isin(new)].sort_values(ascending=False).index[:1000].to_numpy()
             parts.append(hm_clip.nearest(c_row, c_U, newpool, N_CLIP))
 
-    c = rep
-    for q in parts:
-        c = c.merge(q, on=["cid", "article_id"], how="outer")
+    # one concat + groupby instead of ~10 chained outer merges (each part has unique (cid, article_id) keys, so
+    # first() = the outer-merge value); rows come out sorted by (cid, article_id)
+    c = pd.concat([rep] + parts, ignore_index=True)
     del rep, bt, pop, pa, pcv, parts
+    c = c.groupby(["cid", "article_id"], sort=True, as_index=False).first()
+    fc = [k for k in c.columns if k not in ("cid", "article_id")]
+    c[fc] = c[fc].astype("float32")
+    c["cid"] = c["cid"].astype("int32")
+    c["article_id"] = c["article_id"].astype("int32")
     for v in SOURCES.values():
         if v not in c.columns:
             c[v] = np.float32(np.nan)
@@ -235,7 +242,6 @@ def week_candidates(t0, customers, seqm=None):
     # relative to the customer's other candidates (the scale of a dot product varies per customer)
     g = c.groupby("cid")["seq_score"]
     c["seq_rel"] = (c["seq_score"] - g.transform("max")).astype("float32")
-    c["seq_crank"] = g.rank(ascending=False, method="first").astype("float32")
     del g
     if USE_CLIP:
         c["clip_cos"] = hm_clip.pair_cos(cid_arr, aid_arr, c_row, c_U)
@@ -287,13 +293,14 @@ def week_candidates(t0, customers, seqm=None):
     c["a_bage"] = c["article_id"].map(bage["mean"]).astype("float32")
     c["age_z"] = ((c["c_age"] - c["a_bage"]) / (c["article_id"].map(bage["std"]) + 1)).astype("float32")
     del r12, bage
-    return c.sort_values("cid").reset_index(drop=True), popular
+    print(f"  candidates {t0.date()}: {len(c):,} rows in {time.monotonic() - t_wc:.0f}s", flush=True)
+    return c.sort_values("cid", kind="stable").reset_index(drop=True), popular
 
 
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
            "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank", "seq": "seq_rank", "clip": "clip_rank"}
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos",
-         "seq_rank", "seq_score", "seq_rel", "seq_crank", "clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+         "seq_rank", "seq_score", "seq_rel","clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "c_rebuy", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
@@ -344,7 +351,9 @@ def fit_predict(split):
     ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
                             min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
                             eval_at=[12], num_threads=NUM_THREADS, seed=SEED, deterministic=True, verbose=-1)
+    t_fit = time.monotonic()
     ranker.fit(train[FEATS], train["y"], group=groups)
+    print(f"  ranker fit: {len(train):,} rows in {time.monotonic() - t_fit:.0f}s", flush=True)
     imp = pd.Series(ranker.booster_.feature_importance("gain"), index=FEATS).sort_values(ascending=False)
     print("  top gain:", "  ".join(f"{k} {v / imp.sum():.3f}" for k, v in imp.head(12).items()), flush=True)
     del train
