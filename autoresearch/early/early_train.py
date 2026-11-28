@@ -169,7 +169,7 @@ MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3
            patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
-MLP_TAB = True       # E10z: the probe also reads the pre-launch tabular facts (price, earlier colours, season, text
+MLP_TAB = "both"     # E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2, img+txt AND tab probes; the probe also reads the pre-launch tabular facts (price, earlier colours, season, text
                      # score, product type / colour / pattern one-hot), so it can learn look x price / history interactions
 
 
@@ -291,11 +291,18 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
     # one realisation of it and compare cleanly.
     import hashlib
     import json
-    _mkey = hashlib.sha1(json.dumps([MLP, IMG_FILE, TXT_FILE, IMG_FOLD, SEED, float(split.test_start_day), len(tr),
-                                     len(te), int(ids.values.astype(np.int64).sum() % 1000003)]
-                                    + ([MLP_FOLD] if MLP_FOLD != "random" else []) + (["tab"] if MLP_TAB else []),
-                                    sort_keys=True, default=str).encode()).hexdigest()[:12]
-    _mpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mlp_cache", f"{_mkey}.npy")
+    _tab_main = MLP_TAB is True          # "both": the main probe is img+txt, the tabular one is loaded from its cache
+
+    def _mlp_key(tab):
+        return hashlib.sha1(json.dumps([MLP, IMG_FILE, TXT_FILE, IMG_FOLD, SEED, float(split.test_start_day), len(tr),
+                                        len(te), int(ids.values.astype(np.int64).sum() % 1000003)]
+                                       + ([MLP_FOLD] if MLP_FOLD != "random" else []) + (["tab"] if tab else []),
+                                       sort_keys=True, default=str).encode()).hexdigest()[:12]
+    _mdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mlp_cache")
+    _mkey = _mlp_key(_tab_main)
+    _mpath = os.path.join(_mdir, f"{_mkey}.npy")
+    if MLP["on"] and MLP_TAB == "both":   # E10z2: the tabular probe's cached output as a second feature
+        IMGF["tab_mlp"] = np.load(os.path.join(_mdir, f"{_mlp_key(True)}.npy"))
     if MLP["on"] and os.path.exists(_mpath):
         IMGF["img_mlp"] = np.load(_mpath)
         print(f"E10m: cached probe {_mkey}", flush=True)
@@ -306,7 +313,7 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         _blocks = [Ei] if "img" in MLP["inp"] else []
         if "txt" in MLP["inp"]:
             _blocks.append(_emb(os.path.join(_c, TXT_FILE))[0])
-        if MLP_TAB:
+        if _tab_main:
             _blocks.append(_mlp_tab())
         X = np.hstack(_blocks) if len(_blocks) > 1 else _blocks[0].copy()
         del _blocks
@@ -321,7 +328,7 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         X /= _sd
         # with the wider tabular input the inputs are stored in fp16 on the device (cast per batch in forward); the
         # fp32 copy plus training pushed the largest window over the 3 GB watchdog
-        Xd = torch.from_numpy(X.astype(np.float16) if MLP_TAB else X).to(_dev)
+        Xd = torch.from_numpy(X.astype(np.float16) if _tab_main else X).to(_dev)
         del X
         dcode = pd.factorize(dep_ids)[0]
         Dd = torch.tensor(dcode, dtype=torch.long, device=_dev)
@@ -530,7 +537,7 @@ def e10_cols(cfg, w0=False):
     if cfg["ctxt"]:
         c += ["ctxt_score"]
     if MLP["on"] and (MLP["w0"] or not w0):
-        c += ["img_mlp"]
+        c += ["img_mlp"] + (["tab_mlp"] if MLP_TAB == "both" else [])
     if NOV["on"] and (NOV["w0"] if w0 else NOV["w1"]):
         c += list(NOV["cols"])
     return c
