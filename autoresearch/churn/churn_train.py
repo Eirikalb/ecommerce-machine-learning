@@ -136,6 +136,9 @@ def bg_features(tx, t, ids, rng):
 
 HIST = 365
 USE_RICH = True
+# C16: sequence. Trend of the inter-purchase times (OLS slope of log gap on its order, and the last 3 gaps vs the
+# earlier ones) and the last basket: all items on markdown, markdown share, size and spend vs the usual, channel.
+USE_SEQ = True
 
 
 def rich_rfm(tx, t, ids):
@@ -189,6 +192,26 @@ def rich_rfm(tx, t, ids):
             "rate_365": rate, "overdue": rec / mean_gap, "overdue_last": rec / lastgap, "overdue_rate": rec * rate,
             "overdue_z": (rec - mean_gap) / std_gap,
         })
+        if USE_SEQ and len(gc):
+            starts = np.r_[0, np.nonzero(np.diff(gc))[0] + 1]
+            lens = np.diff(np.r_[starts, len(gc)])
+            idx = (np.arange(len(gc)) - np.repeat(starts, lens)).astype(np.float64)
+            lg = np.log1p(gap)
+            S1 = np.bincount(gc, weights=idx, minlength=n)
+            S2 = np.bincount(gc, weights=idx ** 2, minlength=n)
+            Sg = np.bincount(gc, weights=lg, minlength=n)
+            Sig = np.bincount(gc, weights=idx * lg, minlength=n)
+            den = ng * S2 - S1 ** 2
+            out["log_gap_slope"] = np.where(ng >= 3, (ng * Sig - S1 * Sg) / np.where(den > 0, den, np.nan), np.nan)
+            late = (np.repeat(lens, lens) - 1 - idx) < 3
+            nl = np.bincount(gc[late], minlength=n).astype(np.float64)
+            ml = np.bincount(gc[late], weights=gap[late], minlength=n) / np.maximum(nl, 1)
+            ne = ng - nl
+            me = np.bincount(gc[~late], weights=gap[~late], minlength=n) / np.maximum(ne, 1)
+            out["gap_last3_ratio"] = np.where(ne >= 2, ml / me, np.nan)
+        elif USE_SEQ:
+            out["log_gap_slope"] = np.full(n, np.nan)
+            out["gap_last3_ratio"] = np.full(n, np.nan)
     names = list(out)
     X = np.column_stack([np.asarray(out[k])[ids].astype(np.float32) for k in names])
     X[~np.isfinite(X)] = np.nan
@@ -277,8 +300,26 @@ def mix(tx, t, ids, articles):
     out["fav_dept_share"] = favshare
     out["mix_trend"] = np.bincount(kc, weights=c * trend[kdp], minlength=m) / np.maximum(tot, 1)
     out["fav_dept_code"] = np.where(fav >= 0, fav, np.nan)
+    seq = []
+    if USE_SEQ:                                       # C16: the last basket (all items bought on the last day)
+        lastd = np.full(m, -1, np.int32)
+        np.maximum.at(lastd, p, dy)
+        lb = dy == lastd[p]
+        nb = np.bincount(p[lb], minlength=m).astype(np.float64)
+        db = np.bincount(p[lb], weights=disc[lb], minlength=m)
+        sb = np.bincount(p[lb], weights=price[lb].astype(np.float64), minlength=m)
+        ndays = np.bincount(np.unique(p * 512 + (t - dy)) // 512, minlength=m).astype(np.float64)
+        iy = np.bincount(p, minlength=m).astype(np.float64)
+        sy = np.bincount(p, weights=price.astype(np.float64), minlength=m)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            out["last_all_disc"] = np.where(nb > 0, (db == nb).astype(np.float64), np.nan)
+            out["last_disc_share"] = np.where(nb > 0, db / nb, np.nan)
+            out["last_items_rel"] = np.where(nb > 0, nb / (iy / ndays), np.nan)
+            out["last_spend_rel"] = np.where(nb > 0, sb / (sy / ndays), np.nan)
+            out["last_online"] = np.where(nb > 0, np.bincount(p[lb], weights=on[lb], minlength=m) / nb, np.nan)
+        seq = ["last_all_disc", "last_disc_share", "last_items_rel", "last_spend_rel", "last_online"]
     order = ["disc_share_180", "price_rel_180", "online_share_90", "online_shift", "n_depts", "n_pgroups",
-             "n_igroups", "fav_dept_trend", "fav_dept_share", "mix_trend"] + (["fav_dept_code"] if USE_DEPT_TE else [])
+             "n_igroups", "fav_dept_trend", "fav_dept_share", "mix_trend"] + (["fav_dept_code"] if USE_DEPT_TE else []) + seq
     X = np.column_stack([np.asarray(out[k], np.float64).astype(np.float32) for k in order])
     return order, X
 
@@ -484,7 +525,7 @@ class Tx_sub:
 # of their purchases around it, the drift of the last 90 days from the 275 days before (1 - cosine), and how close
 # their taste is to what sells now (cosine with the last 28 days' sales) and to where sales are moving (projection on
 # the sales mean of the last 28 days minus the 84 before).
-USE_TASTE = True
+USE_TASTE = False            # C15a full 0.826819 (+0.0002, 5/6 windows up, below the bar): off
 TASTE_K = 8
 TASTE_DIM = 16
 TASTE_SUP = False            # C15b: OOF ridge from the 64-dim mean taste to churn: screen 0.817955 (-0.0001), off
