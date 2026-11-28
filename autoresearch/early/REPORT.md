@@ -146,6 +146,42 @@ catches are the *wearable* versions: plain long-sleeved high-neck tops and jumpe
 confident misses are *statement* versions of the same trends: a sleeveless glitter tank, a zebra slip dress, a satin wrap
 dress. Dresses are the weak spot (0 of the top 8). The first days of sales then separate the two kinds.
 
+### What this would mean for a buyer
+
+A simple buying simulation (`buying_sim.py`) over all 7 windows: 446 department × window pairs, 3.6 million units of
+demand. Per department, the buyer buys exactly its total demand: 70% before launch and a 30% reorder after 2 days of
+sales. We vary only *how* the stock is spread across the new articles.
+
+| Policy (before launch → after 2 days) | Unmet demand on winners | Overstock on losers | Reorder landing on winners | Demand served |
+|---|---|---|---|---|
+| Equal → equal (no information) | 683k units (67%) | 1,142k | 9% | 66.7% |
+| Equal → top 10% by day 1–2 sales (naive) | 582k (57%) | 872k | 26% | 62.2% |
+| Photo model → model's top 10% | **496k (49%)** | **699k** | **33%** | 62.6% |
+| Equal → in proportion to day 1–2 sales | 610k (60%) | 984k | 17% | 68.6% |
+| Photo model → in proportion to the model | 557k (55%) | 878k | 14% | **70.3%** |
+
+Winners = the department's true top 10% by week 2–8 units; losers = its bottom half. The percentage after unmet demand
+is the share of winners' demand left unserved. Overstock is stock left over on losers.
+
+- **Reordering into the predicted top 10%** puts a third of the reorder on true winners (naive rule 26%, equal 9%).
+  Against the naive rule, that leaves 86k fewer units unmet on winners (−15%) and 173k fewer units overstocked on
+  losers (−20%), better in 7/7 windows. Against equal allocation, overstock on losers falls by 39%.
+- **But a top-10% rule is too blunt on its own.** It piles 30% of the volume onto 10% of the articles, so total demand
+  served falls below equal allocation (62.6% vs 66.7%). A false positive gets a lot of stock.
+- **Reordering in proportion to the prediction** is the better policy, and the model wins there too. It serves 70.3% of
+  demand, against 68.6% for reordering on early sales and 66.7% for equal: 61k more units sold than the naive
+  proportional rule and 130k more than equal, better in 7/7 windows against both. It also leaves 9% less unmet
+  demand on winners and 11% less overstock on losers than the naive proportional rule (7/7).
+- **The photo alone, before any sale,** is already worth using for the initial buy. Splitting the first 70% by the
+  pre-launch prediction instead of equally serves 68.9% instead of 66.7% of demand and cuts overstock on losers by 14%
+  (7/7 windows). That is as much as reordering on early sales achieves.
+
+**Assumptions, stated plainly.** Demand = observed week 2–8 sales. Those sales were capped by H&M's real stock, so true
+winners' demand is understated, which favours no policy in particular. The department total is assumed known; only
+the split is decided. The reorder arrives in time for weeks 2–8. There are no sizes, lead times, minimum order
+quantities or markdowns. The numbers show *direction and relative size*, not a profit forecast. Per-window results are
+in `buying_sim.tsv`.
+
 ### How to run it
 
 ```bash
@@ -164,6 +200,9 @@ dress. Dresses are the weak spot (0 of the top 8). The first days of sales then 
 - It reproduces the logged 7-window results: Oct–Nov 2019, W=0 units captured 0.464, W=2 0.599. Apr–May 2020: 0.479 /
   0.619.
 - `gallery_build.py` builds the GALLERY.md tables and copies the shown photos into `gallery/`.
+- `buying_sim.py` reads every `predictions/winners_*_W0.csv` / `_W2.csv` pair (run `predict_winners.py --w 0 2` for all
+  7 windows: starts 2019-06-01, -08-01, -10-01, -12-01, 2020-02-01, -04-01, -06-01) and prints the policy table.
+  `--initial 0.5` changes the pre-launch share of the buy.
 
 ## What three rounds taught us
 
