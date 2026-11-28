@@ -198,6 +198,53 @@ basket held, and how well 12 articles chosen on the day of the list would have m
 - So: lead with a few of their own favourites, add a "new in" block for their main index group, and treat the email
   as a reminder, not a prediction (even the best list hits the basket only 1 time in 13).
 
+## Launch audiences: who buys a new product in its first two weeks? (`launch.py`)
+
+For 1,200 launches (an article's first sale day; 200 per 28-day window, six windows), the customers active before
+the window were ranked by how likely they were to buy it in its first 14 days, from data before the window only.
+
+| ranker | H&M: share of the launch's buyers in the top 1,000 / 5,000 | Villoid replica: in the top 100 / 500 |
+|---|---|---|
+| the department's most frequent buyers | 4.7% / 12.0% | **13.9% / 30.2%** |
+| learned re-ranker (department, product type, colour, price band, image taste, recency, value) | **4.8% / 13.6%** | 7.1% / 25.0% |
+| product-type buyers | 3.2% / 9.0% | 9.8% / 25.1% |
+| image taste (CLIP similarity) | 1.0% / 3.7% | 4.3% / 14.9% |
+| random | 0.14% / 0.7% | 0.9% / 4.6% |
+
+- Launches are bought by few people early (30 of 717k active customers at H&M, 1.7 of 11k on the replica), so
+  even a list 34× better than random reaches only 1–2 buyers per 1,000 emails. The department's frequent buyers
+  are the audience; a learned model adds a little at H&M scale (+1.6 points in the top 5,000) and loses on the
+  replica, where 200 launches give it too few buyers to learn from. Image taste alone is weak.
+- **A launch email does not pay on its own.** If it lifted the audience's purchase probability by 20%, an email to
+  the top 5,000 would add 0.8 early buyers per launch at H&M (2.7% of its buyers) and 0.08 on the replica (top
+  500). It adds 0.2 / 0.05 units in the first three days, against a median of 3 / 1, which leaves the noise of
+  the early-winner signal unchanged (1/√n: 0.58 → 0.58 and 1.00 → 1.00). Send "new in your department" digests
+  that bundle many launches, not one email per launch, and do not count on them to sharpen the early reading.
+
+## Who Villoid's customers are likely to be (`segments.py`, replica: online only, 2% of customers)
+
+Six rule-based segments of the active base (means over six dates; money at the fixed scale of the payback
+section):
+
+| segment | customers | revenue (180 days) | value at risk | churn in 56 days | spend per customer, 180 days | bought on discount |
+|---|---|---|---|---|---|---|
+| new: first purchase in the last 90 days | 17% | 7% | 12% | 84% | €54 | 23% |
+| one-off: one purchase day in the year | 17% | 6% | 12% | 88% | €45 | 22% |
+| loyal, full price: 6+ purchase days a year | 15% | 38% | 22% | 37% | €305 | 14% |
+| loyal, deal-seeking: 6+ days, 30%+ on discount | 8% | 15% | 8% | 35% | €227 | 44% |
+| occasional, lapsing: 2–5 days, none in 60 days | 24% | 16% | 23% | 73% | €81 | 22% |
+| occasional, active: 2–5 days, one in 60 days | 19% | 17% | 23% | 66% | €109 | 22% |
+
+- **A quarter of the customers carry half the business:** the two loyal segments (23%) bring 53% of revenue and
+  churn only 35–37% per 56 days. Keep them with service and newness, not vouchers. The full-price loyalists hold
+  more value at risk (22%) than any single other segment.
+- **The occasional middle is where retention money goes:** 43% of customers and 46% of the value at risk, with
+  churn of 66–73%. This is the value-ranked list's main hunting ground.
+- **New and one-off customers** are a third of the base but 13% of revenue. Their 84–88% churn is the
+  second-purchase problem (nudge in weeks 2–6). The churn model's average for each segment matches the actual rate
+  within 2 points, so the segments can be read off the model's scores.
+- Children's wear is 1–3% of items in every segment: the online sample holds no "family" segment.
+
 ## At Villoid's scale (online only, 2% of the customers: `replica.py`, `analysis_villoid.md`)
 
 - 10–12k customers in the base per date. The model still beats RFM on every date: PR-AUC 0.852 vs 0.814, +0.037
@@ -256,5 +303,6 @@ basket held, and how well 12 articles chosen on the day of the list would have m
 *Details per experiment: `agenda.md`; analysis tables: `analysis_best_full.md`, `analysis_6m.md`,
 `analysis_economics.md`, `analysis_newcust.md`, `analysis_level.md`, `analysis_timing.md`, `analysis_winback.md`,
 `analysis_villoid.md`, `analysis_newcust_villoid.md`, `analysis_payback.md`, `analysis_payback_villoid.md`,
-`analysis_promo.md`, `analysis_promo_villoid.md`, `analysis_economics_villoid.md`, `analysis_c17_stack.md`; all
+`analysis_promo.md`, `analysis_promo_villoid.md`, `analysis_economics_villoid.md`, `analysis_launch.md`,
+`analysis_launch_villoid.md`, `analysis_segments_villoid.md`, `analysis_c17_stack.md`; all
 runs: `results.tsv`, `results_6m.tsv`, `results_villoid.tsv`.*

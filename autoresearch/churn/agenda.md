@@ -454,6 +454,25 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   (10% voucher 22.8%); holdout 4,450 per arm for a 5% win-back on the churn rate (1,118 for 10%, 280 for 20%).
 - **C73** REPORT: "Acquisition payback", "Promotion-responsive customers and vouchers", the Villoid list table.
 
+## C74–C76: launch audiences, launch emails, segments
+
+- **C74** (`launch.py`, `analysis_launch*.md`): 1,200 launches (200 per 28-day window, six windows); customers active
+  at the window start, features from before it; target = bought the article in its first 14 days. H&M (717k
+  active, 29.7 buyers per launch): share of buyers in the top 1,000 / 5,000: department's frequent buyers 4.7% /
+  12.0%, department last 90 days 3.4% / 9.9%, product type 3.2% / 9.0%, CLIP 1.0% / 3.7%, learned re-ranker
+  (LightGBM on candidates, trained on the previous window's launches) 4.8% / 13.6%; random 0.14% / 0.70%. Replica
+  (10.9k active, 1.7 buyers per launch), top 100 / 500: department 13.9% / 30.2%, learned 7.1% / 25.0%, product type
+  9.8% / 25.1%, CLIP 4.3% / 14.9%; random 0.9% / 4.6%.
+- **C75**: email to the top N, relative lift 10% / 20%: H&M top 5,000 adds 0.40 / 0.81 buyers per launch (1.4% /
+  2.7% of its 14-day buyers), 0.10 / 0.21 units in days 1–3 (median 3); replica top 500 adds 0.04 / 0.08 buyers,
+  0.03 / 0.05 units in days 1–3 (median 1, 73% of launches sell ≤ 1 unit in 3 days). The 3-day count's noise does
+  not move.
+- **C76** (`segments.py`, `analysis_segments_villoid.md`): six rule-based segments on the replica (a "family" rule
+  held ~0% and was replaced by splitting the occasional customers by recency). Loyal full price 15% of customers,
+  38% of revenue, 22% of value at risk, churn 37%; loyal deal-seeking 8% / 15% / 8% / 35%; occasional lapsing
+  24% / 16% / 23% / 73%; occasional active 19% / 17% / 23% / 66%; new 17% / 7% / 12% / 84%; one-off 17% / 6% / 12% /
+  88%. Model's mean P(churn) per segment within 2 points of the actual rate.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
