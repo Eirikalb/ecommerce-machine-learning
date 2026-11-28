@@ -13,7 +13,7 @@ import hm_clip
 
 SEQ_L = 32
 SEQ_D = 96
-SEQ_EPOCHS = 4
+SEQ_EPOCHS = 3
 SEQ_BASE_DAYS = 365      # history used for the base fit (and as context for the weekly fine-tunes)
 SEQ_BATCH = 1024
 SEQ_NEG = 2048

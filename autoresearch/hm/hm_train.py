@@ -238,9 +238,21 @@ def week_candidates(t0, customers, seqm=None):
     cid_arr, aid_arr = c["cid"].to_numpy(), c["article_id"].to_numpy()
     if USE_SEQ and seqm is not None:
         c["seq_score"] = seqm.scores(cid_arr, aid_arr, s_row, s_H, s_E)
-        del s_row, s_H, s_E
+        # short-term intent: SASRec item-vector cosine of the candidate with the customer's latest purchase
+        last = hist.sort_values("t_dat", kind="stable").groupby("cid")["article_id"].last()
+        En = s_E / (np.linalg.norm(s_E, axis=1, keepdims=True) + 1e-9)
+        li = seqm.ids.get_indexer(last.reindex(cid_arr).fillna(-1).astype("int32").to_numpy()) + 1
+        ci = seqm.ids.get_indexer(aid_arr) + 1
+        ok = (li > 0) & (ci > 0)
+        lc = np.full(len(c), np.nan, dtype="float32")
+        for st in range(0, len(lc), 2_000_000):
+            o = np.flatnonzero(ok[st:st + 2_000_000]) + st
+            lc[o] = np.einsum("ij,ij->i", En[ci[o]], En[li[o]])
+        c["seq_lastcos"] = lc
+        del s_row, s_H, s_E, En, li, ci, ok, lc, last
     else:
         c["seq_score"] = np.float32(np.nan)
+        c["seq_lastcos"] = np.float32(np.nan)
     # relative to the customer's other candidates (the scale of a dot product varies per customer)
     g = c.groupby("cid")["seq_score"]
     c["seq_rel"] = (c["seq_score"] - g.transform("max")).astype("float32")
@@ -269,6 +281,9 @@ def week_candidates(t0, customers, seqm=None):
     cn = hist.groupby("cid").size().rename("c_n6w").astype("float32")
     c = c.join(cn, on="cid").join(cust_age.rename("c_age"), on="cid")
     c["c_n6w"] = c["c_n6w"].fillna(0)
+    c1 = hist[hist["t_dat"] >= t0 - pd.Timedelta(days=7)].groupby("cid").size()
+    c["c_n1w"] = c["cid"].map(c1).fillna(0).astype("float32")   # purchases last week (recent buyers dominate MAP)
+    del c1
     for col, nm in (("product_type_no", "c_pt_share"), ("department_no", "c_dep_share"),
                      ("colour_group_code", "c_col_share"), ("garment_group_no", "c_gg_share")):
         hc = pd.DataFrame({"cid": hist["cid"].to_numpy(), col: art[col].reindex(hist["article_id"].to_numpy()).to_numpy()})
@@ -302,7 +317,7 @@ def week_candidates(t0, customers, seqm=None):
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
            "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank", "seq": "seq_rank", "clip": "clip_rank"}
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos",
-         "seq_rank", "seq_score", "seq_rel","clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+         "seq_rank", "seq_score", "seq_rel", "seq_lastcos", "clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_n1w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "c_rebuy", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
