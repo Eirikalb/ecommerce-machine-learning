@@ -377,6 +377,48 @@ def profile(D):
     return L
 
 
+def second(D):
+    """C55: timing of the second purchase for new customers (cohorts 2019-01 .. 2020-03, followed 182 days)."""
+    ids = D.cohort(cp.day("2019-01-01"), cp.day("2020-03-25"))
+    f = D.first[ids].astype(np.int64)
+    tx = D.tx
+    nxt = np.full(len(ids), 1 << 20, np.int64)
+    pos = np.full(len(D.first), -1, np.int64)
+    pos[ids] = np.arange(len(ids))
+    w = tx.between(int(f.min()) + 1, int(f.max()) + 183)
+    p = pos[w.cid]
+    k = p >= 0
+    p, dy = p[k], w.day[k].astype(np.int64)
+    later = (dy > f[p]) & (dy <= f[p] + 182)
+    np.minimum.at(nxt, p[later], dy[later])
+    gap = np.where(nxt < (1 << 20), nxt - f, 10_000)
+    names, X, _, _ = D.feats(ids)
+    col = lambda c: X[:, names.index(c)].astype(np.float64)                    # noqa: E731
+    groups = [("all new customers", np.ones(len(ids), bool)), ("first order online", col("online") >= 0.5),
+              ("first order in store", col("online") < 0.5), ("all items on markdown", col("markdown_share") == 1),
+              ("first order 5+ items", col("items") >= 5), ("first order 1 item", col("items") == 1)]
+    days = [7, 14, 28, 56, 91, 182]
+    L = ["## C55. When do new customers buy a second time? (cohorts Jan 2019 – Mar 2020)\n",
+         "| first order | " + " | ".join(f"2nd purchase by day {d}" for d in days) + " | median days to the 2nd "
+         "purchase (among those within 182) |", "|---|" + "---|" * (len(days) + 1)]
+    for lab, m in groups:
+        g = gap[m]
+        L.append(f"| {lab} | " + " | ".join(f"{(g <= d).mean():.1%}" for d in days) +
+                 f" | {np.median(g[g <= 182]):.0f} |")
+    L += ["", "Chance of a second purchase in the next 56 days for a new customer who has not bought again by day d:\n",
+          "| day d | " + " | ".join(lab for lab, _ in groups) + " |", "|---|" + "---|" * len(groups)]
+    for d in (14, 28, 42, 56, 84, 112):
+        cells = []
+        for _, m in groups:
+            g = gap[m]
+            still = g > d
+            cells.append(f"{((g > d) & (g <= d + 56)).sum() / max(still.sum(), 1):.1%}" if d + 56 <= 182 else
+                         f"{((g > d) & (g <= 182)).sum() / max(still.sum(), 1):.1%}*")
+        L.append(f"| {d} | " + " | ".join(cells) + " |")
+    L.append("\n\\* the window is cut at day 182 (fewer than 56 days left).")
+    return L
+
+
 def _load(store):
     rows = []
     for A in TESTS:
@@ -471,7 +513,8 @@ def main():
     SNAPSHOT, EXTRA = x.snapshot, x.extra
     if x.profile:
         cp._watchdog(585)
-        report(x.out, profile(Data()))
+        D = Data()
+        report(x.out, profile(D) + [""] + second(D))
         return
     if not x.report_only:
         cp._watchdog(585)
