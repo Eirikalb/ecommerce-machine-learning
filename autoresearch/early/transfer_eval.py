@@ -41,16 +41,20 @@ from transfer_eval import metrics
 _ld = rv.make_window_loader(ep, LO, HI)
 IG = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"), columns=["article_id", "index_group_name"]
                      ).drop_duplicates("article_id").set_index("article_id")["index_group_name"]
+BASE = MODE.split("_h")[0]
+HIST = int(MODE.split("_h")[1]) if "_h" in MODE else 0      # months of the held-out group's own history allowed
 def _wrap(*a, **k):
     s = _ld(*a, **k)
-    s.train = s.train[IG.reindex(s.train.index).values != GROUP]
+    other = IG.reindex(s.train.index).values != GROUP
+    recent = s.train["first_day"].values >= s.test_start_day - 56 - 30 * HIST
+    s.train = s.train[other | (recent if HIST else False)]
     s.test = s.test[IG.reindex(s.test.index).values == GROUP]
     return s
 ep.load_split = _wrap
 cap = {}
 ep.report = lambda p: cap.update(p)
 g = runpy.run_path(os.path.join(HERE, "early_train.py"), run_name="__main__",
-                   init_globals={"_OVERRIDE": {"FEATURE_MODE": MODE}})
+                   init_globals={"_OVERRIDE": {"FEATURE_MODE": BASE}})
 st = ep._STATE
 te_idx = g["te"].index
 y = pd.Series(np.asarray(st["y_test"], dtype=float), index=np.asarray(st["test_ids"])).reindex(te_idx).values
@@ -84,11 +88,11 @@ def metrics(y, p, dep, min_dept=MIN_DEPT):
     return (cn / cd if cd > 0 else float("nan")), (ca / nw if nw > 0 else float("nan")), nd
 
 
-def run(group, budget):
+def run(group, budget, modes=None):
     from rolling_eval import WINDOWS_
     os.makedirs(CACHE, exist_ok=True)
     t0 = time.time()
-    for mode in MODES:
+    for mode in (modes or MODES):
         for i, (lo, hi) in enumerate(WINDOWS_):
             path = os.path.join(CACHE, f"{group}_{mode}_{i}.json")
             if os.path.exists(path):
@@ -147,19 +151,24 @@ def report(log_file):
     say("E13a transfer to an unseen index group: mean over the 7 windows (G's departments with >= 30 launches)")
     say("units captured / winners caught; W=0 random = 0.10 winners caught")
     names = {"full": "full model, transferred", "imgtext": "image + text + price, transferred",
-             "imgattr": "image + text + price + catalogue attributes, transferred"}
+             "imgattr": "image + text + price + catalogue attributes, transferred",
+             "full_h3": "full model + the group's last 3 months of launches", "full_h6":
+             "full model + the group's last 6 months of launches"}
+    modes_all = MODES + [m for m in ("full_h3", "full_h6") if glob.glob(os.path.join(CACHE, f"*_{m}_*.json"))]
     say("| Held-out group | Model | Before launch | Day 1 |")
     say("|---|---|---|---|")
     per = []
     for g in GROUPS:
         r = {m: [json.load(open(os.path.join(CACHE, f"{g}_{m}_{i}.json"))) for i in range(7)
-                 if os.path.exists(os.path.join(CACHE, f"{g}_{m}_{i}.json"))] for m in MODES}
+                 if os.path.exists(os.path.join(CACHE, f"{g}_{m}_{i}.json"))] for m in modes_all}
         mean = lambda m, k: np.nanmean([x[k] for x in r[m]])   # noqa: E731
         ib = inbrand(g)
         say(f"| {g} | random | {ib['rand']:.3f} / 0.100 | {ib['rand']:.3f} / 0.100 |")
         say(f"| {g} | in-brand (trained with the group's own history) | {ib[0][0]:.3f} / {ib[0][1]:.3f} | "
             f"{ib[1][0]:.3f} / {ib[1][1]:.3f} |")
-        for m in MODES:
+        for m in modes_all:
+            if len(r[m]) == 0:
+                continue
             if len(r[m]) < 7:
                 say(f"| {g} | {names[m]} | incomplete ({len(r[m])}/7) | |")
                 continue
@@ -181,5 +190,7 @@ if __name__ == "__main__":
     ap.add_argument("--group", default="Ladieswear")
     ap.add_argument("--budget", type=float, default=420)
     ap.add_argument("--log-file", default="")
+    ap.add_argument("--modes", nargs="+", default=None, help="e.g. full_h3 full_h6: full model + 3 / 6 months of the "
+                                                             "held-out group's own most recent finished launches")
     a = ap.parse_args()
-    run(a.group, a.budget) if a.what == "run" else report(a.log_file)
+    run(a.group, a.budget, a.modes) if a.what == "run" else report(a.log_file)
