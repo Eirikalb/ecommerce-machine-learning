@@ -10,7 +10,11 @@ a white square before the CLIP transform, so the whole garment is kept (H&M shot
 would cut the hem or collar). Resumable: image chunks of 4096 articles are saved to clip_parts/ and the script stops
 cleanly after --budget seconds, so it can run under a 10-minute foreground timeout and be started again.
 
-Usage: python -I clip_embed.py image|text|finish [--budget 540]
+Usage: python -I clip_embed.py image|text|finish [--budget 540] [--model clip|resnet50]
+
+--model resnet50 (E10h leakage check): torchvision ResNet-50, ImageNet-1k weights (data from ~2012, long before the
+H&M 2018-2020 catalogue, unlike LAION-2B, crawled up to 2021). 2048-d average-pooled features, reduced to 512 dims by
+PCA over all images at the finish step, then L2-normalised: ~/.cache/hm/resnet50_in1k.parquet (r0..r511 float16).
 """
 import argparse
 import os
@@ -61,7 +65,20 @@ class Images(torch.utils.data.Dataset):
             return torch.zeros(3, 224, 224), 0
 
 
+MODEL_KIND = "clip"
+
+
 def load_model():
+    if MODEL_KIND == "resnet50":
+        import torchvision
+        torch.set_num_threads(3)
+        dev = "mps" if torch.backends.mps.is_available() else "cpu"
+        w = torchvision.models.ResNet50_Weights.IMAGENET1K_V2
+        m = torchvision.models.resnet50(weights=w)
+        m.fc = torch.nn.Identity()
+        m.eval().to(dev)
+        m.encode_image = m.forward
+        return m, w.transforms(), None, dev
     import open_clip
     torch.set_num_threads(3)
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -79,12 +96,13 @@ def mps_gb():
 
 def run_images(budget):
     os.makedirs(PARTS, exist_ok=True)
+    pre_tag = "img_" if MODEL_KIND == "clip" else "r50_"
     arts = pd.read_parquet(os.path.join(CACHE, "articles.parquet"), columns=["article_id"])["article_id"].values
     have = np.array([os.path.exists(img_path(a)) for a in arts])
     ids = np.sort(arts[have]).astype(np.int64)
     print(f"articles {len(arts)}, with image {len(ids)} ({have.mean():.3f})", flush=True)
     todo = [c for c in range(0, len(ids), CHUNK)
-            if not os.path.exists(os.path.join(PARTS, f"img_{c // CHUNK:04d}.npz"))]
+            if not os.path.exists(os.path.join(PARTS, f"{pre_tag}{c // CHUNK:04d}.npz"))]
     if not todo:
         return True
     model, pre, _, dev = load_model()
@@ -100,11 +118,12 @@ def run_images(budget):
             for _ in range((len(cid) + BATCH - 1) // BATCH):
                 x, ok = next(it)
                 e = model.encode_image(x.to(dev))
-                e = e / e.norm(dim=-1, keepdim=True)
+                if MODEL_KIND == "clip":
+                    e = e / e.norm(dim=-1, keepdim=True)
                 embs.append(e.float().cpu().numpy().astype(np.float16))
                 oks.append(ok.numpy())
             E, OK = np.concatenate(embs), np.concatenate(oks).astype(bool)
-            np.savez(os.path.join(PARTS, f"img_{c // CHUNK:04d}.npz"), ids=cid[OK], emb=E[OK])
+            np.savez(os.path.join(PARTS, f"{pre_tag}{c // CHUNK:04d}.npz"), ids=cid[OK], emb=E[OK])
             ch = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1e9
             print(f"chunk {c // CHUNK}: {len(cid)} imgs ({(~OK).sum()} unreadable) {len(cid) / (time.time() - tc):.0f}"
                   f" img/s  rss_peak main {rss_gb():.2f} GB, worker {ch:.2f} GB  mps {mps_gb():.2f} GB"
@@ -134,7 +153,33 @@ def run_text():
           f" mps {mps_gb():.2f} GB", flush=True)
 
 
+def finish_r50():
+    fs = sorted(f for f in os.listdir(PARTS) if f.startswith("r50_"))
+    n, mu, C = 0, None, None
+    for f in fs:                                             # streaming mean / covariance, 2048 x 2048
+        X = np.load(os.path.join(PARTS, f))["emb"].astype(np.float64)
+        mu = X.sum(0) if mu is None else mu + X.sum(0)
+        C = X.T @ X if C is None else C + X.T @ X
+        n += len(X)
+    mu /= n; C = C / n - np.outer(mu, mu)
+    ev, V = np.linalg.eigh(C)
+    V = V[:, ::-1][:, :512]
+    print(f"PCA 2048 -> 512 keeps {ev[::-1][:512].sum() / ev.sum():.3f} of the variance")
+    ids, Z = [], []
+    for f in fs:
+        z = np.load(os.path.join(PARTS, f))
+        P = (z["emb"].astype(np.float32) - mu.astype(np.float32)) @ V.astype(np.float32)
+        Z.append((P / np.linalg.norm(P, axis=1, keepdims=True)).astype(np.float16)); ids.append(z["ids"])
+    E = np.concatenate(Z)
+    df = pd.DataFrame(E, columns=[f"r{j}" for j in range(E.shape[1])])
+    df.insert(0, "article_id", np.concatenate(ids).astype(np.int32))
+    df.to_parquet(os.path.join(CACHE, "resnet50_in1k.parquet"), index=False)
+    print(f"resnet50 parquet: {len(df)} articles from {len(fs)} chunks")
+
+
 def finish():
+    if MODEL_KIND == "resnet50":
+        return finish_r50()
     fs = sorted(f for f in os.listdir(PARTS) if f.startswith("img_"))
     parts = [np.load(os.path.join(PARTS, f)) for f in fs]
     ids = np.concatenate([p["ids"] for p in parts]).astype(np.int32)
@@ -150,7 +195,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["image", "text", "finish"])
     ap.add_argument("--budget", type=float, default=540)
+    ap.add_argument("--model", default="clip", choices=["clip", "resnet50"])
     a = ap.parse_args()
+    MODEL_KIND = a.model
     if a.what == "image":
         sys.exit(0 if run_images(a.budget) else 2)
     elif a.what == "text":
