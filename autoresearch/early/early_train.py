@@ -776,7 +776,7 @@ pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["
             + {False: [], True: ["price_vs_dept"], "cn": ["price0_cn"]}[W0_PLUS["price"]])
 if W0_PLUS["tweedie"]:
     p = 0
-    W0_BAG = 10    # E12b: bag size of the pre-launch model (was 3)
+    W0_BAG = 3     # E12b: bag size of the pre-launch model; 10: uc 0.5655 vs 0.5659 (no gain)
     for b in range(W0_BAG):
         m0 = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=W0_TREE[0], min_child_samples=W0_TREE[1],
                                subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
