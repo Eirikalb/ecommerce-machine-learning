@@ -10,8 +10,9 @@ import lightgbm as lgb
 from scipy.optimize import minimize
 from scipy.special import gammaln, hyp2f1
 
-PER_CUTOFF = 100_000          # training customers sampled per training cutoff (C1-C30: 150k)
+PER_CUTOFF = 150_000          # training customers sampled per training cutoff (C1-C30: 150k)
 N_TRAIN_CUTOFFS = 6           # most recent training cutoffs used (C1-C30: 4). C31: same rows, more seasons
+ROW_BUDGET = 600_000          # C31b: PER_CUTOFF = ROW_BUDGET / cutoffs used (200k x 3, 150k x 4, 100k x 6); 0 = off
 LOOKBACK = 180
 LAST = {}                     # the last fitted models, for analysis only
 USE_BG = True                 # C1: BG/NBD + Gamma-Gamma outputs as features
@@ -914,10 +915,11 @@ def fit_predict(ctx):
     pstats = prod_stats(ctx) if USE_PROD_TE else None
     if USE_PROMO:
         promo_basis(ctx.tx, ctx.T, ctx.articles)
+    per_cut = ROW_BUDGET // len(ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]) if ROW_BUDGET else PER_CUTOFF
     for t in ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]:
         ids = ctx.population(t)
-        if len(ids) > PER_CUTOFF:
-            ids = np.sort(rng.choice(ids, PER_CUTOFF, replace=False))
+        if len(ids) > per_cut:
+            ids = np.sort(rng.choice(ids, per_cut, replace=False))
         names, X = build(ctx.tx, t, ids, rng, ctx.articles, ctx.customers, pstats)
         c, s = ctx.labels(t, ids)
         Xs.append(X); ys.append(c); vs.append(s); idl.append(ids)
