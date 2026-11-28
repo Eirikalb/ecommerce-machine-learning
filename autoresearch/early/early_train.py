@@ -584,6 +584,8 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
             _bin = np.where(_s < 0.15, _ach, _chr).astype(np.int64)
             _momentum(_bin, _pp.index.values.astype(np.int64), 28, "colmom")
         del _E16m
+    if use["pca"]:
+        from sklearn.decomposition import PCA
         k = max(E10["pca"], E10_W0["pca"])
         pca = PCA(k, random_state=SEED).fit(Ei[pos_tr[hi[pos_tr]]])
         Z = pca.transform(Ei).astype("float32"); Z[~hi] = np.nan
