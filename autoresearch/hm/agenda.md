@@ -161,3 +161,11 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   so dropping logQ takes popularity^0.75 *out* of the scores. The popular / pop_age / trend sources and a_n1w etc.
   already give the ranker popularity, so a SASRec score free of it is the more complementary feature.
 - B17b N_SEQ 60 / N_POP 20 on top: 0.040102, tie (recall 0.227). B17c negatives from pop^1.0: 0.040064, tie.
+
+## Error analysis 2 (B17a, week 2020-08-19; `analysis_0819_b17a.txt`)
+- MAP that week 0.0316 (B6c) -> 0.0341 (+8%), up in every customer segment; the gain is broad, not one segment.
+- Items first sold <= 7 days ago: recall 0.09 -> 0.157, top12 0.036 -> 0.062 (CLIP-initialised SASRec items at
+  work). 8-28 days: 0.24 -> 0.31. 29-90 days stays low at 0.166 (vs 0.21 for 91+ days): mid-age items are missed.
+- Seq source unique recall 0.026 -> 0.045, now the largest unique contributor ahead of pairs (0.031).
+- Rebuys: top12 0.66 -> 0.63, the one thing that slipped; still the highest-yield item group.
+- Ranking remains the limit: 30% of found truth items reach the top 12.
