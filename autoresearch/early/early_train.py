@@ -169,6 +169,33 @@ MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3
            patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
+MLP_TAB = True       # E10z: the probe also reads the pre-launch tabular facts (price, earlier colours, season, text
+                     # score, product type / colour / pattern one-hot), so it can learn look x price / history interactions
+
+
+def _mlp_tab():
+    """pre-launch tabular inputs for the probe, aligned to ids (all known before launch, as in the W=0 model)."""
+    T = pd.DataFrame(index=ids)
+    T["seas"] = SEAS["te_dep_month"].reindex(ids).values
+    T["txt"] = TXT["text_score"].reindex(ids).values
+    S_ = SIB.reindex(ids)
+    for c in ("psib_n", "psib_any"):
+        T[c] = np.log1p(S_[c].fillna(0).values)
+    for c in ("psib_u28_mean", "psib_u28_max", "psib_u28_last"):
+        T[c] = np.log1p(np.nan_to_num(S_[c].values.astype(float)))
+    T["psib_has"] = S_["psib_u28_mean"].notna().astype(float).values
+    mo = launch.loc[ids].dt.month.values
+    T["msin"], T["mcos"] = np.sin(2 * np.pi * mo / 12), np.cos(2 * np.pi * mo / 12)
+    e0 = pd.concat([early_tr[early_tr["age"] == 0], split.test_early(1)], ignore_index=True)
+    e0 = e0[e0["age"] == 0]
+    pc = e0.groupby(["article_id", "sales_channel_id"])["price"].mean().rename("p").reset_index()
+    pc["dept"] = art_dep.reindex(pc["article_id"].values).values
+    ref = pc[pc["article_id"].isin(tr.index)].groupby(["dept", "sales_channel_id"])["p"].median()
+    pc["r"] = pc["p"].values / ref.reindex(pd.MultiIndex.from_arrays([pc["dept"], pc["sales_channel_id"]])).values
+    T["price"] = np.log(np.nan_to_num(pc.groupby("article_id")["r"].mean().reindex(ids).values, nan=1.0))
+    oh = [pd.get_dummies(art_attr[c].loc[ids].astype(str)).values.astype(np.float32)
+          for c in ("product_type_no", "colour_group_code", "graphical_appearance_no")]
+    return np.hstack([np.nan_to_num(T.values.astype(np.float32))] + oh)
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
 NOV = dict(on=False, days=365, recent=28, w0=True, w1=False, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
 for _k, _v in globals().get("_OVERRIDE", {}).items():   # diag scripts: runpy.run_path(init_globals={"_OVERRIDE": ..})
@@ -266,7 +293,7 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
     import json
     _mkey = hashlib.sha1(json.dumps([MLP, IMG_FILE, TXT_FILE, IMG_FOLD, SEED, float(split.test_start_day), len(tr),
                                      len(te), int(ids.values.astype(np.int64).sum() % 1000003)]
-                                    + ([MLP_FOLD] if MLP_FOLD != "random" else []),
+                                    + ([MLP_FOLD] if MLP_FOLD != "random" else []) + (["tab"] if MLP_TAB else []),
                                     sort_keys=True, default=str).encode()).hexdigest()[:12]
     _mpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mlp_cache", f"{_mkey}.npy")
     if MLP["on"] and os.path.exists(_mpath):
@@ -279,6 +306,8 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         _blocks = [Ei] if "img" in MLP["inp"] else []
         if "txt" in MLP["inp"]:
             _blocks.append(_emb(os.path.join(_c, TXT_FILE))[0])
+        if MLP_TAB:
+            _blocks.append(_mlp_tab())
         X = np.hstack(_blocks) if len(_blocks) > 1 else _blocks[0].copy()
         del _blocks
         okm = hi if "img" in MLP["inp"] else np.ones(len(ids), bool)
@@ -286,6 +315,7 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         _rm[pos_tr[okm[pos_tr]]] = True
         _mu = X.mean(0, where=_rm)                       # no copy of the train rows (memory: seed-3 run hit 3.14 GB)
         _sd = X.std(0, where=_rm) + 1e-6
+        _sd[_sd < 1e-3] = 1.0                            # constant on train (e.g. a one-hot seen only in test)
         del _rm
         X -= _mu
         X /= _sd
