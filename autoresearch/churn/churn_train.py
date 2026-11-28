@@ -396,7 +396,9 @@ BLEND_W = 0.5                # weight of the classifier in the blend
 STACK = False                # C17 full 0.826958 (+0.0003, 2 windows lost, below the bar): off
 DUMP_TAG = "exp"             # experiments dump as "exp"; the merged config's dumps are "best"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
-CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.2, "skip_drop": 0.5, "learning_rate": 0.1}
+CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_rate": 0.1}
+                             # C26a drop_rate 0.2: screen 0.821271 (-0.0003 vs 0.821532)
+N_BAG = 2                    # C27: average N_BAG classifiers with different seeds (LightGBM bagging, DART drops)
                              # C25 DART (above); C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
 CLF_ROUNDS = 400             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
@@ -972,6 +974,12 @@ def fit_predict(ctx):
     clf = lgb.train({**base, "objective": "binary", **CLF_PARAMS}, lgb.Dataset(X, y, weight=wts, feature_name=names),
                     num_boost_round=CLF_ROUNDS)
     clf.free_dataset()                                               # the binned training copy (memory)
+    bag = []
+    for b in range(1, N_BAG):                                        # C27
+        m_b = lgb.train({**base, "objective": "binary", **CLF_PARAMS, "seed": ctx.seed + 1000 * b},
+                        lgb.Dataset(X, y, weight=wts, feature_name=names), num_boost_round=CLF_ROUNDS)
+        m_b.free_dataset()
+        bag.append(m_b)
     seg_models = None
     if SEGMENT:                                                      # C8: one classifier per segment
         sg = _segment(X, names)
@@ -1039,6 +1047,8 @@ def fit_predict(ctx):
         st = ridge_all.predict(np.nan_to_num(Xt[:, hd].astype(np.float64)))
         Xt = np.hstack([Xt[:, keep_cols], st[:, None].astype(np.float32)])
     p_clf = clf.predict(Xt)
+    if bag:
+        p_clf = (p_clf + sum(m_b.predict(Xt) for m_b in bag)) / (1 + len(bag))
     LAST.update(Xt=Xt, test_ids=ctx.test_ids, money=money)
     if seg_models is not None:
         sgt = _segment(Xt, names)
