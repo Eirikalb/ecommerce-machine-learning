@@ -153,7 +153,45 @@ Lessons:
   text, wave pooling x2, E7c, residual score) and none clears the merge rule. d53a95a stays the image model:
   +0.018 over 4 seeds, 26/28 window x seed pairs up.
 
+### E10 round 3 (2026-11-28 afternoon): stronger encoder, trained probe, fusion, novelty
+- E10l ViT-L-14 laion2b_s32b_b82k (`clip_embed.py image --model clip_l14`, vision tower only in fp16, built from the
+  config and filled from the memory-mapped .bin, peak RSS 1.4-2.5 GB + 1.7 GB MPS, ~30 img/s, 9 resumable runs ~55 min;
+  `~/.cache/hm/clip_vitl14.parquet`, e0..e767) in the d53a95a recipe: 0.6127 (-0.0006, 3/7 falls). Discard. Probe
+  (`probe_embed.py`: fit on a window's train, score the feature alone on its test): L-14 ridge correlates better with
+  the dept-relative outcome (0.277 vs 0.244, 7/7) but its own top-10% pick is not better (uc 0.462 vs 0.472).
+- E10m trained probe: MLP (PyTorch, MPS; embedding standardised + 16-d learned department embedding -> 256 -> 128 -> 1,
+  GELU, dropout 0.3, AdamW 1e-3 / wd 1e-4, early stopping on 10% of the fit set, bag of 3) on the dept-relative log
+  outcome, OOF on the 5 random folds like img_score, as feature img_mlp (W>=1 and W=0). Probe alone (uc / wc): B-32
+  ridge .472/.179, B-32 MLP .507/.212, L-14 MLP .515/.214. In the model (L-14, on top of ridge + PCA 8): 0.6133 (+0.0000,
+  falls 4/7) but W=0 winners caught 0.229 vs 0.211. Discard on the score.
+- E10n image + text fusion in the MLP ([L-14 image, CLIP B-32 text], 1280 inputs): probe .540/.241, the best probe. In
+  the model **0.6178 (+0.0045 vs d53a95a, falls 2/7), style +0.0148, W=0 wc 0.238 / uc 0.536 (vs 0.211 / 0.494). KEEP
+  (709f76a).** Earlier the linear forms of fusion failed (E10d: one ridge on [image, text] -0.0026); the MLP with the
+  department embedding is what makes text and image add up.
+- Reproducibility: MPS training leaves low-bit differences between runs that LightGBM amplifies (same window, W=1 units
+  0.572 vs 0.560). Torch on CPU segfaults next to LightGBM (two OpenMP runtimes) and is too slow anyway. So the probe is
+  now cached on disk per (window, config) in `.mlp_cache/`, and variants on top of it compare cleanly. Realisations of
+  E10n vs d53a95a: seed 0 +0.0045 / +0.0025 / +0.0059 (5a1a460, the cached reference, 0.619224), seed 1 +0.0087 /
+  +0.0108 (vs d53a95a seed 1 = 0.6131). Mean **+0.0065**, always 2/7 falls, the same two windows (Oct-Nov 2019 and
+  Feb-Mar 2020, the lockdown launches).
+- Memory: the embedding loader now reads arrow straight into float16 (no pandas copies); the first novelty run hit
+  the 3 GB watchdog (3.17 GB), after the fix peaks are 1.1-2.3 GB.
+- E10o visual novelty (`diag_novelty.py`, window 2020-06; output in novelty_w6.txt): nov_max = highest cosine
+  similarity of the L-14 photo to the same department's launches of the past 365 days (other colours of the product
+  excluded). **Novelty is bad, in every season.** Spearman of similarity with the dept-relative outcome: train +0.14,
+  test +0.16; by season +0.12..+0.16, by month +0.08 (Oct) .. +0.24 (Dec), never negative. Winner rate by within-
+  department novelty quintile, most familiar -> most novel: train 12.0% / 11.3 / 9.9 / 8.8 / 6.6%, test 7.0% .. 2.4%.
+  Beyond the image score it is still +0.03 (train) / +0.10 (test). As features (max / top-5 / 28-day / last-year
+  similarity, pool size) on 5a1a460: 0.6207 (+0.0015, falls 2/7), style +0.009. Discard. In the W=0 model only:
+  W=0 wc seed 0 0.247 vs 0.238, seed 1 0.242 vs 0.243 on the same cached probe. Not robust; discard.
+- Lesson: the encoder was never the bottleneck (B-16, L-14 no better); the head was. A small nonlinear probe with a
+  department embedding turns the same embeddings into a better feature than one global ridge, and only that head
+  lets image and text add up. Its gain is mostly before launch and on day 1, as with the first image result.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
+`~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
+OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but
+not better for picking early winners with a ridge; with the MLP probe + CLIP text it is the E10n keep.
 `~/.cache/hm/clip_vitb32.parquet`: 105,100 rows, `article_id` int32 + `e0..e511` float16, L2-normalised OpenCLIP
 ViT-B-32 laion2b_s34b_b79k image embeddings (white-padded square). `~/.cache/hm/clip_text_vitb32.parquet`: 105,542 rows,
 `article_id` int32 + `t0..t511` float16, L2-normalised CLIP text of prod_name + ". " + detail_desc.
