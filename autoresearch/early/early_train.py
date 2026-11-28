@@ -197,9 +197,9 @@ def two_level(W, F):
     mt = multi[itr] & (T_tr > 0)
     sh_true = tr["y"].values[mt] / T_tr[mt]
     errs = {}
-    for a in (0.5, 1, 2, 4, 8, 16, 32):
+    for a in (0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 1e6):   # multinomial log-likelihood of the future units
         sh = (own[itr][mt] + a * pi[itr][mt]) / (pool[itr][mt] + a)
-        errs[a] = float((T_tr[mt] * (sh - sh_true) ** 2).sum())
+        errs[a] = -float((tr["y"].values[mt] * np.log(sh)).sum())
     a = min(errs, key=errs.get)
     share = np.where(multi, (own + a * pi) / (pool + a), 1.0)
     S = F.copy()
