@@ -11,8 +11,8 @@ import torch.nn as nn
 import hm_clip
 
 SEQ_L = 32
-SEQ_D = 64
-SEQ_EPOCHS = 2
+SEQ_D = 96
+SEQ_EPOCHS = 3
 SEQ_BASE_DAYS = 182      # history used for the base fit
 SEQ_BATCH = 1024
 SEQ_NEG = 2048
