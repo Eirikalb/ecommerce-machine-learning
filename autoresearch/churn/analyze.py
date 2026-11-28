@@ -146,11 +146,15 @@ def target(res):
     }
     if "e_cond" in res[0]:
         rules["P(churn) x E[spend | buys] (C7 expected lost value)"] = lambda r: final_p(r) * r["e_cond"]
+        rules["P(churn) x sqrt(trail x E[spend | buys])"] = lambda r: final_p(r) * np.sqrt(r["trail"] * r["e_cond"])
         rules["E[spend | buys]"] = lambda r: r["e_cond"]
-    say("| rule | " + " | ".join(f"lost value in top {int(k * 100)}%" for k in ks) + " | churn rate top 10% |")
-    say("|---" * (len(ks) + 2) + "|")
+    say("Columns: share of all lost value in the top k% of the base; `ws` = the harness worth_saving (share of the "
+        "top-20%-spend segment's lost value in its top 10%); `fwd` = share of the *next-56-day spend of the "
+        "segment's buyers* that the same 10% holds (contacting people who would buy anyway).\n")
+    say("| rule | " + " | ".join(f"top {int(k * 100)}%" for k in ks) + " | ws | fwd | churn rate top 10% |")
+    say("|---" * (len(ks) + 4) + "|")
     for name, f in rules.items():
-        cap = np.zeros(len(ks)); cr = 0.0
+        cap = np.zeros(len(ks)); cr = 0.0; ws = 0.0; fwd = 0.0
         for r in res:
             s = f(r)
             lost = r["y"] * r["trail"] * 56 / 180
@@ -158,7 +162,24 @@ def target(res):
             c = np.cumsum(lost[o]) / lost.sum()
             cap += [c[int(k * len(o)) - 1] for k in ks]
             cr += r["y"][o[: int(0.1 * len(o))]].mean()
-        say(f"| {name} | " + " | ".join(f"{v / len(res):.3f}" for v in cap) + f" | {cr / len(res):.3f} |")
+            ws += cp.worth_saving(r["y"], r["trail"], s)
+            val = np.argsort(-r["trail"], kind="mergesort")[: int(np.ceil(0.2 * len(o)))]
+            flag = val[np.argsort(-s[val], kind="mergesort")[: int(np.ceil(0.1 * len(val)))]]
+            fwd += r["spend"][flag].sum() / r["spend"][val].sum()
+        n = len(res)
+        say(f"| {name} | " + " | ".join(f"{v / n:.3f}" for v in cap) + f" | {ws / n:.4f} | {fwd / n:.3f} | {cr / n:.3f} |")
+
+
+def value(res):
+    say("## Value model: money calibration (predicted vs actual 56-day spend, x100 price units)")
+    say("| window | sum pred / sum actual | top-decile pred share | top-decile actual share | Spearman |")
+    say("|---|---|---|---|---|")
+    from scipy.stats import spearmanr
+    for r in res:
+        v = r.get("value_raw", np.expm1(r["value"]))
+        o = np.argsort(-v)[: len(v) // 10]
+        say(f"| {r['window']} | {v.sum() / r['spend'].sum():.3f} | {v[o].sum() / v.sum():.3f} | "
+            f"{r['spend'][o].sum() / r['spend'].sum():.3f} | {spearmanr(v, r['spend']).statistic:.4f} |")
 
 
 def errors(res):
@@ -197,7 +218,8 @@ def main():
     res = load(args.tag, args.mode, args.seed)
     whats = ["blend", "calib", "segments", "target", "errors"] if args.what == "all" else args.what.split(",")
     for w in whats:
-        {"blend": blend, "calib": calib, "segments": segments, "target": target, "errors": errors}[w](res)
+        {"blend": blend, "calib": calib, "segments": segments, "target": target, "errors": errors,
+         "value": value}[w](res)
         say()
     if args.out:
         open(args.out, "w").write("\n".join(OUT) + "\n")

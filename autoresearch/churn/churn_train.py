@@ -342,14 +342,15 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c7b"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c7"             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
 # "p_trail" = P(churn) x trailing 180-day spend, "p_cond" = P(churn) x E[spend | buys] = expected lost value.
-VALUE_MODE = "hurdle"
+VALUE_MODE = "log"           # C7a/b: Tweedie and hurdle lose value Spearman (0.456, 0.449 vs 0.485 screen)
 TWEEDIE_P = 1.5
-TARGET_MODE = "p_cond"
+MONEY = True                 # with "log": also fit a Tweedie E[spend] (dumped as value_raw; right money level)
+TARGET_MODE = "p_trail"      # C7a: worth_saving 0.195 -> 0.256 screen
 
 
 def build(tx, t, ids, rng, articles=None, customers=None):
@@ -396,6 +397,10 @@ def fit_predict(ctx):
     else:
         reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X, np.log1p(v * 100), feature_name=names),
                         num_boost_round=300)
+    money = None
+    if MONEY and VALUE_MODE == "log":                                # E[spend] in money, for bidding
+        money = lgb.train({**base, "objective": "tweedie", "tweedie_variance_power": TWEEDIE_P},
+                          lgb.Dataset(X, v * 100, feature_name=names), num_boost_round=300)
     cond = None
     if VALUE_MODE == "hurdle" or TARGET_MODE == "p_cond":
         b = v > 0                                                    # E[spend | buys in the 56 days]
@@ -429,7 +434,8 @@ def fit_predict(ctx):
             out["value"] = (1 - p) * e_cond
     trail = Xt[:, names.index("M180")].astype(np.float64)
     out["target"] = {"p": p, "p_trail": p * trail, "p_cond": p * (e_cond if cond is not None else trail)}[TARGET_MODE]
-    dump["value_raw"] = out["value"] if VALUE_MODE != "log" else np.expm1(out["value"])
+    dump["value_raw"] = out["value"] if VALUE_MODE != "log" else (money.predict(Xt) if money is not None
+                                                                   else np.expm1(out["value"]))
     dump["p_final"] = p
     dump["target"] = out["target"]
     if DUMP_TAG:
