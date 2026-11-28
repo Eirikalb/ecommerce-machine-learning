@@ -147,6 +147,18 @@ USE_RENEW = False            # C28 screen 0.821538 (+0.000006 vs C25 0.821532): 
 # C30: weekly rhythm. Share of the customer's purchase days in the year on Saturday / Sunday, number of distinct
 # weekdays used, and the share of purchase days in the first week of a month (payday shoppers).
 USE_WEEK = False            # C30 screen 0.821370 (see the C29 screen reference in agenda)
+# C35: market state at the cutoff (the same value for every customer at t): online share of the items sold in the
+# last 28 days, and units sold in the last 28 days vs the same 28 days one year earlier (NaN before the data).
+USE_MARKET = True
+
+
+def market(tx, t, ids):
+    w = tx.between(t - 28, t)
+    on = float((w.ch == 2).mean()) if len(w) else np.nan
+    ly = tx.between(t - 365 - 28, t - 365) if t - 365 - 28 >= 0 else None
+    yoy = len(w) / max(len(ly), 1) if ly is not None else np.nan
+    names = ["mkt_online_28", "mkt_yoy_28"]
+    return names, np.column_stack([np.full(len(ids), on), np.full(len(ids), yoy)]).astype(np.float32)
 RENEW_A = 2.0
 
 
@@ -923,6 +935,9 @@ def build(tx, t, ids, rng, articles=None, customers=None, pstats=None):
     if USE_PROMO:
         n11, X11 = promo(tx, t, ids, articles)
         names, X = names + n11, np.hstack([X, X11])
+    if USE_MARKET:
+        n12, X12 = market(tx, t, ids)
+        names, X = names + n12, np.hstack([X, X12])
     return names, X
 
 
