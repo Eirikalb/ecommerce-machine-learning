@@ -282,9 +282,11 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         X = np.hstack(_blocks) if len(_blocks) > 1 else _blocks[0].copy()
         del _blocks
         okm = hi if "img" in MLP["inp"] else np.ones(len(ids), bool)
-        _ref = X[pos_tr[okm[pos_tr]]]
-        _mu, _sd = _ref.mean(0), _ref.std(0) + 1e-6
-        del _ref
+        _rm = np.zeros((len(ids), 1), bool)
+        _rm[pos_tr[okm[pos_tr]]] = True
+        _mu = X.mean(0, where=_rm)                       # no copy of the train rows (memory: seed-3 run hit 3.14 GB)
+        _sd = X.std(0, where=_rm) + 1e-6
+        del _rm
         X -= _mu
         X /= _sd
         Xd = torch.tensor(X, dtype=torch.float32, device=_dev)
