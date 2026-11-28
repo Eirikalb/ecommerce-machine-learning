@@ -41,7 +41,9 @@ FT_MODE = "wa"           # weekly fine-tune: "ar" next-item within the week, "wa
                          # predicts every item bought that week, which is how the model is used at inference)
 FT_EPOCHS = 2
 BASE_WA_WEEKS = 16       # after the next-item base fit, week-ahead passes over this many weeks before the origin
-WA_LOGQ = False          # logQ (popularity) correction in the week-ahead loss; off lets scores keep popularity
+WA_LOGQ = False          # logQ correction in the week-ahead loss. Off, sampled softmax learns ~ log p(i) - log q(i),
+                         # i.e. scores with popularity^WA_QPOW taken out (B17a: that helped)
+WA_QPOW = 1.0            # week-ahead negatives drawn from (4-week count + 1) ** WA_QPOW
 
 
 def _disk_path(seed, origin, day):
@@ -49,7 +51,7 @@ def _disk_path(seed, origin, day):
     if BASE_WA_WEEKS:
         cfg += f"_bwa{BASE_WA_WEEKS}x{FT_EPOCHS}"
         if not WA_LOGQ:
-            cfg += "nlq"
+            cfg += "nlq" + ("" if WA_QPOW == 0.75 else f"{WA_QPOW}")
     if day != origin and FT_MODE != "ar":   # the base snapshot doesn't depend on the fine-tune mode
         cfg += f"_ft{FT_MODE}{FT_EPOCHS}"
     return os.path.join(DISK_DIR, f"{cfg}_o{origin.date()}_t{day.date()}.pt")
@@ -141,11 +143,11 @@ class SeqModel:
         S[np.searchsorted(ucode, cid[m]), SEQ_L - 1 - pos_from_end[m]] = idx[m]
         return ucode, S
 
-    def _set_q(self, tx_part):
+    def _set_q(self, tx_part, power=0.75):
         cnt = np.bincount(self.ids.get_indexer(tx_part["article_id"].to_numpy()) + 1, minlength=len(self.ids) + 1)
         cnt = cnt.astype("float64")
         cnt[0] = 0
-        p = (cnt + 1.0) ** 0.75
+        p = (cnt + 1.0) ** power
         p[0] = 0
         self.q = p / p.sum()
         self.logq = torch.from_numpy(np.log(self.q + 1e-12).astype("float32")).to(DEV)
@@ -215,7 +217,7 @@ class SeqModel:
         """One epoch: the hidden state after each customer's purchases before t scores every item they bought in
         [t, t + 7) (sampled softmax per (customer, item) pair)."""
         t_start = time.monotonic()
-        self._set_q(part[part["t_dat"] >= t - pd.Timedelta(days=28)])
+        self._set_q(part[part["t_dat"] >= t - pd.Timedelta(days=28)], WA_QPOW)
         wk = part.loc[part["t_dat"] >= t, ["cid", "article_id"]].drop_duplicates()
         ctx = part[(part["t_dat"] < t) & part["cid"].isin(wk["cid"].unique())]
         ucode, S = self._sequences(ctx, None)
