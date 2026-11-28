@@ -61,3 +61,21 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   0.008 from 9 candidates; clip_cos isn't in the top-12 gain. CLIP already reaches the ranker through SASRec's item
   vectors (learned + linear(CLIP)), which is the supervised use the early-winner loop also found works; raw cosine adds
   nothing on top.
+
+## Error analysis (B6c, week 2020-08-19, before check and val weeks; `analyze.py`, output `analysis_0819.txt`)
+- MAP 0.0316 that week. Ranking is the main limit: of truth items that are in the candidates, only 30% end up in
+  the top 12 (42% <= 24, 81% <= 100, 91% <= 150).
+- By recency: customers who bought in the last 7 days score 0.081 and supply 47% of all MAP; 15+ days ago ~0.02.
+  No purchase in a year (9.6% of customers): 0.0075, 2% of MAP. Older customers score higher (60+ 0.046 vs <22 0.025).
+- Items: never sold before the week 3.8% of purchases (unreachable); first sold <= 7 days ago 7.8% with recall only
+  0.09 (top12 0.036); 8-28 days 18% at recall 0.24. Rebuys are 3.9% of purchases: recall 1.0, top12 0.66.
+- Unique recall per source: pair 0.031, seq 0.026, trend 0.010, pop 0.008, rep 0.007, pop_age 0.005, pc 0.004,
+  emb 0.004.
+
+## B8 candidate count / recall — not merged
+- B8a new arrivals (20 best sellers last week among items first sold <= 7 days ago): recall +0.004, map 0.038202
+  (+0.00005, 2/3 weeks), tie.
+- B8b = B8a + pop_age 30 -> 10 + seq worker history 400 -> 250 days: 0.038006 (-0.00014). Confounded, my mistake.
+  Either way, pruning candidates keeps losing (as in B1): the ranker uses low-unique-recall sources as context.
+- Memory: B6c's worker peaks at 2.4 GB on top of the parent's 5.2, over the 7 GB cap. Fixed next without changing
+  the model (int32 index matrices, filter by customer before copying, free the MPS cache).

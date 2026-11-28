@@ -232,6 +232,11 @@ def week_candidates(t0, customers, seqm=None):
         del s_row, s_H, s_E
     else:
         c["seq_score"] = np.float32(np.nan)
+    # relative to the customer's other candidates (the scale of a dot product varies per customer)
+    g = c.groupby("cid")["seq_score"]
+    c["seq_rel"] = (c["seq_score"] - g.transform("max")).astype("float32")
+    c["seq_crank"] = g.rank(ascending=False, method="first").astype("float32")
+    del g
     if USE_CLIP:
         c["clip_cos"] = hm_clip.pair_cos(cid_arr, aid_arr, c_row, c_U)
         del c_row, c_U
@@ -288,7 +293,7 @@ def week_candidates(t0, customers, seqm=None):
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
            "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank", "seq": "seq_rank", "clip": "clip_rank"}
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos",
-         "seq_rank", "seq_score", "clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+         "seq_rank", "seq_score", "seq_rel", "seq_crank", "clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "c_rebuy", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 

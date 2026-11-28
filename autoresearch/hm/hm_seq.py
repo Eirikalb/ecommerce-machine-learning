@@ -43,7 +43,9 @@ def _worker(conn, seed, article_ids):
             elif cmd == "cust":
                 cids, t0 = arg
                 assert t0 <= hs
-                row, H = m.customer_vectors(tx[tx["t_dat"] < t0], cids)
+                t = tx[tx["cid"].isin(cids)]          # customers first: avoids copying the whole history
+                row, H = m.customer_vectors(t[t["t_dat"] < t0], None)
+                del t
                 out = (row.index.to_numpy(), H)
             elif cmd == "items":
                 out = m.item_matrix()

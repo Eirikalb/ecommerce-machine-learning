@@ -103,7 +103,7 @@ class SeqModel:
         ucode, start, counts = np.unique(cid, return_index=True, return_counts=True)
         pos_from_end = (start + counts)[np.searchsorted(ucode, cid)] - np.arange(len(cid)) - 1
         m = pos_from_end < SEQ_L
-        S = np.zeros((len(ucode), SEQ_L), dtype="int64")
+        S = np.zeros((len(ucode), SEQ_L), dtype="int32")
         S[np.searchsorted(ucode, cid[m]), SEQ_L - 1 - pos_from_end[m]] = idx[m]
         return ucode, S
 
@@ -133,7 +133,7 @@ class SeqModel:
             perm = self.rng.permutation(n)
             for st in range(0, n, SEQ_BATCH):
                 b = perm[st:st + SEQ_BATCH]
-                seq = torch.from_numpy(S[b]).to(DEV)
+                seq = torch.from_numpy(S[b].astype("int64")).to(DEV)
                 inp, tgt = seq[:, :-1], seq[:, 1:]
                 if min_target_day is not None:
                     w = torch.from_numpy(self._new[b][:, 1:]).to(DEV)
@@ -158,6 +158,10 @@ class SeqModel:
                 steps += 1
         print(f"  seq fit: {n:,} seqs, {steps} steps, loss {tot / max(steps, 1):.3f}, "
               f"{time.monotonic() - t_start:.0f}s", flush=True)
+        del S, t
+        self._new = None
+        if DEV.type == "mps":
+            torch.mps.empty_cache()
 
     def step_week(self, tx, t):
         """Fine-tune on the week starting t (targets in [t, t+7), context from before): afterwards the model has
@@ -181,7 +185,7 @@ class SeqModel:
         row = np.searchsorted(ucode, cid)
         pos_from_end = (start + counts)[row] - np.arange(len(cid)) - 1
         m = pos_from_end < SEQ_L + 1
-        S = np.zeros((len(ucode), SEQ_L + 1), dtype="int64")
+        S = np.zeros((len(ucode), SEQ_L + 1), dtype="int32")
         N = np.zeros((len(ucode), SEQ_L + 1), dtype=bool)
         S[row[m], SEQ_L - pos_from_end[m]] = idx[m]
         N[row[m], SEQ_L - pos_from_end[m]] = new[m]
@@ -195,9 +199,11 @@ class SeqModel:
         ucode, S = self._sequences(past, customers)
         out = []
         for st in range(0, len(S), 4096):
-            h = self.model(torch.from_numpy(S[st:st + 4096]).to(DEV))[:, -1]
+            h = self.model(torch.from_numpy(S[st:st + 4096].astype("int64")).to(DEV))[:, -1]
             out.append(h.float().cpu().numpy())
         H = np.concatenate(out) if out else np.zeros((0, SEQ_D), dtype="float32")
+        if DEV.type == "mps":
+            torch.mps.empty_cache()
         return pd.Series(np.arange(len(ucode)), index=ucode), H
 
     @torch.no_grad()
