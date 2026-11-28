@@ -301,6 +301,36 @@ def run_window(D, A_date, horizons, seed=0):
     return res
 
 
+def profile(D):
+    """Descriptive: 6-month repeat rate and value of new customers by first-order traits (cohorts 2019-01..2020-03)."""
+    ids = D.cohort(cp.day("2019-01-01"), cp.day("2020-03-25"))
+    V, rep = D.value(ids, 182)
+    names, X, _, _ = D.feats(ids)
+    col = lambda k: X[:, names.index(k)].astype(np.float64)                   # noqa: E731
+    first = col("spend") / 100
+    R = np.maximum(V - first, 0)
+    q = np.quantile(first, [0.25, 0.5, 0.75])
+    kids = [k for k in names if k.startswith("share_baby")]
+    groups = [("all new customers", np.ones(len(ids), bool)),
+              ("first order online", col("online") >= 0.5), ("first order in store", col("online") < 0.5),
+              ("all items on markdown", col("markdown_share") == 1), ("no item on markdown", col("markdown_share") == 0),
+              ("kids' items in the first order", col(kids[0]) > 0) if kids else ("-", np.zeros(len(ids), bool)),
+              ("first order: 1 item", col("items") == 1), ("first order: 5+ items", col("items") >= 5),
+              ("first-order spend: bottom quarter", first <= q[0]), ("first-order spend: top quarter", first > q[2]),
+              ("age < 25", col("age") < 25), ("age 25-39", (col("age") >= 25) & (col("age") < 40)),
+              ("age 40+", col("age") >= 40),
+              ("acquired on a peak day (2x the median day)", col("day_vol_ratio") >= 2)]
+    L = ["## Who becomes a valuable customer (descriptive, cohorts Jan 2019 – Mar 2020, 6 months)\n",
+         "| first order | share of new customers | buys again in 6 months | 6-month value (index) | repeat value (index) |",
+         "|---|---|---|---|---|"]
+    for lab, m in groups:
+        if m.sum() == 0:
+            continue
+        L.append(f"| {lab} | {m.mean():.1%} | {rep[m].mean():.1%} | {V[m].mean() / V.mean():.2f} | "
+                 f"{R[m].mean() / R.mean():.2f} |")
+    return L
+
+
 def _load(store):
     rows = []
     for A in TESTS:
@@ -310,7 +340,7 @@ def _load(store):
     return rows
 
 
-def report(out):
+def report(out, prof=None):
     rows = _load(STORE)
     snap = {r["window"]: r for r in _load(STORE + "_snap")}
     L = ["# C50: the value of a new customer from the first order (value-based ad bidding)\n",
@@ -354,6 +384,11 @@ def report(out):
             L.append(f"Sensitivity, with the snapshot flags: Spearman {np.mean([s['sp_model'] for s in ss]):.3f}, "
                      f"repeat Spearman {np.mean([s['rsp_model'] for s in ss]):.3f}, per krone bids ∝ E[V] "
                      f"{np.mean([s['lift_prop_model'] for s in ss]):.2f}× (same cohorts).\n")
+    pf = os.path.join(STORE, "profile.json")
+    if prof is not None:
+        json.dump(prof, open(pf, "w"))
+    if os.path.exists(pf):
+        L += json.load(open(pf)) + [""]
     if rows:
         L.append("## What drives a new customer's value (gain importance, last cohort)\n")
         L.append("Total value: " + ", ".join(k for k, _ in rows[-1]["importance"]) + ".\n")
@@ -370,9 +405,14 @@ def main():
     a.add_argument("--out", default="")
     a.add_argument("--report-only", action="store_true")
     a.add_argument("--snapshot", action="store_true")
+    a.add_argument("--profile", action="store_true")
     x = a.parse_args()
     global SNAPSHOT
     SNAPSHOT = x.snapshot
+    if x.profile:
+        cp._watchdog(585)
+        report(x.out, profile(Data()))
+        return
     if not x.report_only:
         cp._watchdog(585)
         store = STORE + ("_snap" if SNAPSHOT else "")
