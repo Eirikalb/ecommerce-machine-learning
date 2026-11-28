@@ -874,6 +874,7 @@ def fit_predict(ctx):
                 seed=ctx.seed, verbose=-1, deterministic=True, force_row_wise=True)
     clf = lgb.train({**base, "objective": "binary", **CLF_PARAMS}, lgb.Dataset(X, y, feature_name=names),
                     num_boost_round=CLF_ROUNDS)
+    clf.free_dataset()                                               # the binned training copy (memory)
     seg_models = None
     if SEGMENT:                                                      # C8: one classifier per segment
         sg = _segment(X, names)
@@ -886,10 +887,12 @@ def fit_predict(ctx):
     else:
         reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X, np.log1p(v * 100), feature_name=names),
                         num_boost_round=300)
+    reg.free_dataset()
     money = None
     if MONEY and VALUE_MODE == "log":                                # E[spend] in money, for bidding
         money = lgb.train({**base, "objective": "tweedie", "tweedie_variance_power": TWEEDIE_P},
                           lgb.Dataset(X, v * 100, feature_name=names), num_boost_round=300)
+        money.free_dataset()
     cond = None
     if VALUE_MODE == "hurdle" or TARGET_MODE == "p_cond":
         b = v > 0                                                    # E[spend | buys in the 56 days]
@@ -904,6 +907,7 @@ def fit_predict(ctx):
         Xh, yh = expand(X[sel], fw[sel])
         haz = lgb.train({**base, "objective": "binary"}, lgb.Dataset(Xh, yh, feature_name=names + ["week"]),
                         num_boost_round=400)
+        haz.free_dataset()
         del Xh, yh
     meta = None
     if STACK:                                                        # C17: out-of-time meta-learner
