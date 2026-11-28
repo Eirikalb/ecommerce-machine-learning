@@ -197,6 +197,9 @@ department, E10n vs d53a95a; full output in `e10n_bootstrap.txt`):
   and Sport. Knitwear and swimwear lose a little (−0.05 units captured on day 1).
 - **The photo + text network alone, without attributes,** is as good before launch (0.495 units captured) as the whole
   photo-only model with attributes and text (0.493).
+- **Four seeds, current model vs d53a95a** (each seed reruns both, the network trained afresh per seed): day 1–3 score
+  +0.006 / +0.011 / +0.007 / +0.011 (seeds 0–3), **mean +0.009, positive on every seed**; before-launch units captured
+  0.566 / 0.563 / 0.575 / 0.571 against 0.494 / 0.501 / 0.503 / 0.502, **about +0.07 on every seed**.
 
 **Is a novel look good or bad?** For every launch we measured how similar its photo is to the same department's
 launches of the past year (other colours of the same product excluded). **Familiar sells, in every season.** Among
