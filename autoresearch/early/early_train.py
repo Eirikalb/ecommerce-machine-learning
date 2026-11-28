@@ -39,6 +39,12 @@ if DROP_GROUP:
     split.launches = split.launches[~(split.launches["article_id"].isin(_gart)
                                       & ~split.launches["article_id"].isin(te.index))]
     print(f"E29: dropped {DROP_GROUP}: train {len(tr)}, tx {len(tx)}")
+DROP_PERIOD = os.environ.get("EARLY_DROP_TRAIN_PERIOD", "")   # E40: "YYYY-MM-DD,YYYY-MM-DD", off by default
+if DROP_PERIOD:
+    _lo, _hi = (pd.Timestamp(x) for x in DROP_PERIOD.split(","))
+    _ld = split.data_start + pd.to_timedelta(tr["first_day"].astype("int64"), unit="D")
+    tr = tr[~((_ld >= _lo) & (_ld <= _hi)).values]
+    print(f"E40: dropped train launches {_lo.date()}..{_hi.date()}: train {len(tr)}")
 ids = tr.index.append(te.index)
 first_day = pd.concat([tr["first_day"], te["first_day"]])
 
