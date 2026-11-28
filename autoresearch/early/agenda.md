@@ -135,7 +135,15 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   all-seed average per window (I1: 4 seeds). E18a 2-seed vs I1 4-seed: +0.0063, falls 1/7 (-0.0003). Merged.
 - Buyers' past winner-hit rate (E3) and channel split (E4b) had failed earlier; not repeated.
 
-## Summary (v3)
+## E19. Department-specific models: not merged
+- E19a, separate bags for the 3 departments with the most train units, 0.5/0.5 log blend with the global model:
+  windows 0-5 -0.0037 vs E18a, falls 3/6 (window 6 hit the time limit). Too few rows per department.
+
+## Summary (v3, final)
+Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
+Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.
+
+## Summary (v3, before E18)
 Best **I1 0188024: 0.612605** (seed 1 0.612206), vs 0.594853 at the start of v3. Kept: E7c+E7d launch waves,
 E11a weather, E10 images. Headline (seed 0, mean of 7 windows): winners caught 0.26/0.30/0.30 vs naive
 0.18/0.23/0.24; units captured 0.58/0.62/0.63 vs 0.49/0.54/0.56.

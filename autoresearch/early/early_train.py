@@ -87,6 +87,15 @@ def weather_feats(W):
     return out
 
 
+# E18b: per (product_code, customer) the first purchase day in the pre-test history, for early buyers only, so a
+# buyer counts as "style-loyal" when they bought another colour of the same style before this launch
+_cset = np.union1d(early_tr["cid"].unique(), split.test_early(max(WINDOWS))["cid"].unique())
+_mk = np.isin(tx["cid"].values, _cset)
+_key = pc_all.reindex(tx["article_id"].values[_mk]).values.astype(np.int64) * 2 ** 21 + tx["cid"].values[_mk]
+HMIN = pd.Series(tx["day"].values[_mk]).groupby(_key).min()
+del _cset, _mk, _key
+
+
 def build_features(W):
     e = pd.concat([early_tr[early_tr["age"] < W], split.test_early(W)], ignore_index=True)
     e["online"] = (e["sales_channel_id"] == 2).astype("float32")
@@ -107,6 +116,11 @@ def build_features(W):
     f["rep_day_buyers"] = (bd["nunique"] > 1).groupby(level=0).sum()
     f["multi_unit_buyers"] = (bd["size"] > 1).groupby(level=0).sum()
     f[["rep_day_buyers", "multi_unit_buyers"]] = f[["rep_day_buyers", "multi_unit_buyers"]].fillna(0)
+    eb = e[["article_id", "cid"]].drop_duplicates()
+    kb = pc_all.reindex(eb["article_id"].values).values.astype(np.int64) * 2 ** 21 + eb["cid"].values
+    loyal = HMIN.reindex(kb).values < first_day.reindex(eb["article_id"].values).values
+    f["style_loyal_buyers"] = pd.Series(loyal.astype("float32")).groupby(eb["article_id"].values).sum()
+    f["style_loyal_buyers"] = f["style_loyal_buyers"].fillna(0)
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
     f["last_vs_first"] = f["units_last_day"] / f["units_day0"].replace(0, np.nan)
     f["price_vs_dept"] = f["avg_price"] / art_dep.map(dept_price).values
