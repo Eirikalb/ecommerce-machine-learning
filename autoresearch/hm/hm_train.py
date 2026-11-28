@@ -38,7 +38,7 @@ N_TOP_PT = 2            # how many of the customer's top product types
 USE_SEQ = True          # SASRec customer state: seq_score feature for every candidate
 SEQ_MODELS = 2        # SASRec seeds SEED, SEED+1, ...; seq_score = sum of their scores
 N_SEQ = 40         # SASRec nearest items from the top SEQ_POOL by decayed popularity, 0 = feature only
-SEQ_POOL = 3000
+SEQ_POOL = 8000
 USE_CLIP = False        # CLIP customer taste vector: clip_cos feature
 N_CLIP = 0              # CLIP nearest new items (first sold within CLIP_NEW_DAYS), 0 = feature only
 CLIP_NEW_DAYS = 14
