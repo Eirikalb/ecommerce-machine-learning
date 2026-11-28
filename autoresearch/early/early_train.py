@@ -156,6 +156,27 @@ for fo in range(5):
 txt[pos_te] = Ridge(alpha=3.0).fit(Xt[pos_tr], resid).predict(Xt[pos_te])
 TXT = pd.DataFrame({"text_score": txt}, index=ids)
 del Xt
+# E10 (ported from claude/images-nov27-a4fde0, d53a95a): CLIP ViT-B-32 image embedding -> OOF ridge (alpha 10) on the
+# same department-relative log target as the text score, + 8 PCA dims (fit on train images) + has_img. Pre-launch.
+import pyarrow.parquet as pq   # noqa: E402
+from sklearn.decomposition import PCA   # noqa: E402
+_t = pq.read_table(os.path.expanduser("~/.cache/hm/clip_vitb32.parquet")).to_pandas().set_index("article_id")
+hi = ids.isin(_t.index)
+Ei = np.nan_to_num(_t.reindex(ids).to_numpy(np.float32))
+del _t
+img = np.full(len(ids), np.nan)
+ok_tr = hi[pos_tr]
+for fo in range(5):
+    fit, app = pos_tr[(fold_t != fo) & ok_tr], pos_tr[(fold_t == fo) & ok_tr]
+    img[app] = Ridge(alpha=10.0).fit(Ei[fit], resid[fit]).predict(Ei[app])
+app = pos_te[hi[pos_te]]
+img[app] = Ridge(alpha=10.0).fit(Ei[pos_tr[ok_tr]], resid[ok_tr]).predict(Ei[app])
+IMGF = pd.DataFrame({"img_score": img}, index=ids)
+Z = PCA(8, random_state=SEED).fit(Ei[pos_tr[ok_tr]]).transform(Ei).astype("float32")
+Z[~hi] = np.nan
+for j in range(8):
+    IMGF[f"img_pc{j}"] = Z[:, j]
+del Ei, Z
 # E7: launch wave = other colours of the same product_code launched within 7 days before .. W-1 days after this one.
 # Point-in-time: a sibling's rows count only at its age < max(WINDOWS) (the harness view) and before day d + W.
 fd_u = pd.concat([fd_all, te["first_day"]]).astype("int64")
@@ -243,7 +264,7 @@ def two_level(W, F):
 
 preds = {}
 for W in WINDOWS:
-    F = build_features(W).join(SIB).join(SEAS).join(TXT).join(weather_feats(W))
+    F = build_features(W).join(SIB).join(SEAS).join(TXT).join(weather_feats(W)).join(IMGF)
     F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
 
