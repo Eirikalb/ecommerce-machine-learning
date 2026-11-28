@@ -231,8 +231,9 @@ def _art_maps(articles):
     if "ids" not in _ART:
         a = articles.sort_values("article_id")
         _ART["ids"] = a.article_id.values.astype(np.int64)
-        for col in ("department_no", "product_group_name", "index_group_no"):
+        for col in ("department_no", "product_group_name", "index_group_no", "product_code"):
             _ART[col] = a[col].astype("category").cat.codes.values.astype(np.int32)
+        _ART["n_prod"] = int(_ART["product_code"].max()) + 1
     return _ART
 
 
@@ -651,6 +652,63 @@ def taste(tx, t, ids, articles):
     return names, X
 
 
+# C19: product churn propensity. For each product_code, the excess churn (label minus the cutoff's mean) of the
+# customers who bought it in the 180 days before a training cutoff, summed over the cutoffs whose outcome ended
+# before the row's own cutoff (so training rows see what test rows see), smoothed towards 0 with PROD_M. Per
+# customer: item mean over the 180 days, the last basket's mean, and the max.
+USE_PROD_TE = True
+PROD_M = 30.0
+PROD_H = 56                  # the label horizon (horizon6m.py sets 182)
+
+
+def prod_stats(ctx):
+    A = _art_maps(ctx.articles)
+    out = []
+    for t in ctx.train_cutoffs:
+        ids = ctx.population(t)
+        y, _ = ctx.labels(t, ids)
+        w = ctx.tx.between(t - LOOKBACK, t)
+        yr = y[np.searchsorted(ids, w.cid)].astype(np.float64) - y.mean()
+        pc = A["product_code"][np.searchsorted(A["ids"], w.art)]
+        out.append((t, np.bincount(pc, weights=yr, minlength=A["n_prod"]),
+                    np.bincount(pc, minlength=A["n_prod"]).astype(np.float64)))
+    return out
+
+
+def prod_feats(tx, t, ids, stats, articles):
+    A = _art_maps(articles)
+    S = np.zeros(A["n_prod"])
+    C = np.zeros(A["n_prod"])
+    for tj, s, c in stats:
+        if tj + PROD_H <= t:
+            S += s
+            C += c
+    names = ["prod_te_mean", "prod_te_last", "prod_te_max"]
+    if C.sum() == 0:
+        return names, np.full((len(ids), 3), np.nan, np.float32)
+    te = S / (C + PROD_M)
+    w = tx.between(t - LOOKBACK, t)
+    n = int(max(ids.max(), w.cid.max())) + 1
+    pos = np.full(n, -1, np.int64)
+    pos[ids] = np.arange(len(ids))
+    p = pos[w.cid]
+    k = p >= 0
+    p, dy = p[k], w.day[k].astype(np.int32)
+    v = te[A["product_code"][np.searchsorted(A["ids"], w.art[k])]]
+    m = len(ids)
+    cnt = np.bincount(p, minlength=m).astype(np.float64)
+    mean = np.bincount(p, weights=v, minlength=m) / np.maximum(cnt, 1)
+    lastd = np.full(m, -1, np.int32)
+    np.maximum.at(lastd, p, dy)
+    lb = dy == lastd[p]
+    lmean = np.bincount(p[lb], weights=v[lb], minlength=m) / np.maximum(np.bincount(p[lb], minlength=m), 1)
+    mx = np.full(m, -np.inf)
+    np.maximum.at(mx, p, v)
+    X = np.column_stack([mean, lmean, mx]).astype(np.float32)
+    X[cnt == 0] = np.nan
+    return names, X
+
+
 def _segment(X, names):
     if SEGMENT == "tenure":
         return (X[:, names.index("tenure")] >= 180).astype(np.int8)
@@ -658,7 +716,7 @@ def _segment(X, names):
     return np.digitize(nd, [2, 5, 12]).astype(np.int8)
 
 
-def build(tx, t, ids, rng, articles=None, customers=None):
+def build(tx, t, ids, rng, articles=None, customers=None, pstats=None):
     names, X = feats(tx, t, ids)
     if USE_BG:
         n2, X2 = bg_features(tx, t, ids, rng)
@@ -681,6 +739,9 @@ def build(tx, t, ids, rng, articles=None, customers=None):
     if USE_TASTE:
         n9, X9 = taste(tx, t, ids, articles)
         names, X = names + n9, np.hstack([X, X9])
+    if pstats is not None:
+        n10, X10 = prod_feats(tx, t, ids, pstats, articles)
+        names, X = names + n10, np.hstack([X, X10])
     return names, X
 
 
@@ -692,11 +753,12 @@ def fit_predict(ctx):
     Xs, ys, vs, fws, idl = [], [], [], [], []
     if USE_TASTE:
         taste_basis(ctx.tx, ctx.T, ctx.articles)
+    pstats = prod_stats(ctx) if USE_PROD_TE else None
     for t in ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]:
         ids = ctx.population(t)
         if len(ids) > PER_CUTOFF:
             ids = np.sort(rng.choice(ids, PER_CUTOFF, replace=False))
-        names, X = build(ctx.tx, t, ids, rng, ctx.articles, ctx.customers)
+        names, X = build(ctx.tx, t, ids, rng, ctx.articles, ctx.customers, pstats)
         c, s = ctx.labels(t, ids)
         Xs.append(X); ys.append(c); vs.append(s); idl.append(ids)
         if HAZARD or STACK:
@@ -802,7 +864,7 @@ def fit_predict(ctx):
         print(f"    stack meta [gbdt, hazard, bgnbd] coef {LAST['meta'][0]} intercept {LAST['meta'][1]}", flush=True)
     LAST.update(clf=clf, reg=reg, haz=haz, names=names)
     del X
-    _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers)
+    _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers, pstats)
     if pc_extra is not None:
         Xt = np.hstack([Xt, pc_extra])
     if dept_te is not None:
