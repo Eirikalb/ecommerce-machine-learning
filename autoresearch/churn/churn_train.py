@@ -145,7 +145,7 @@ USE_SEQ = False              # C16 screen 0.817999 (-0.00005 vs C10c screen 0.81
 USE_RENEW = False            # C28 screen 0.821538 (+0.000006 vs C25 0.821532): off
 # C30: weekly rhythm. Share of the customer's purchase days in the year on Saturday / Sunday, number of distinct
 # weekdays used, and the share of purchase days in the first week of a month (payday shoppers).
-USE_WEEK = True
+USE_WEEK = False            # C30 screen 0.821370 (see the C29 screen reference in agenda)
 RENEW_A = 2.0
 
 
