@@ -68,6 +68,9 @@ launch = split.data_start + pd.to_timedelta(first_day.astype("int64"), unit="D")
 art_attr = split.articles.loc[ids, ATTRS]
 
 
+PRICE_CN_W = True     # E10w: + channel-normalised early price in the W>=1 models
+
+
 def build_features(W):
     e = pd.concat([early_tr[early_tr["age"] < W], split.test_early(W)], ignore_index=True)
     e["online"] = (e["sales_channel_id"] == 2).astype("float32")
@@ -86,6 +89,12 @@ def build_features(W):
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
     f["last_vs_first"] = f["units_last_day"] / f["units_day0"].replace(0, np.nan)
     f["price_vs_dept"] = f["avg_price"] / art_dep.map(dept_price).values
+    if PRICE_CN_W:   # E10w: channel-normalised price over the first W days (as the pre-launch price0_cn)
+        pc = e.groupby(["article_id", "sales_channel_id"])["price"].mean().rename("p").reset_index()
+        pc["dept"] = art_dep.reindex(pc["article_id"].values).values
+        ref = pc[pc["article_id"].isin(tr.index)].groupby(["dept", "sales_channel_id"])["p"].median()
+        pc["r"] = pc["p"].values / ref.reindex(pd.MultiIndex.from_arrays([pc["dept"], pc["sales_channel_id"]])).values
+        f["price_cn"] = pc.groupby("article_id")["r"].mean()
     # standing in the winner group: log units minus the mean of same-group, same-split launches in [d-6, d]
     lu = np.log1p(f["units"])
     dfx = pd.DataFrame({"g": wgrp.loc[f.index].values, "d": first_day.loc[f.index].values,

@@ -316,6 +316,7 @@ Winners caught = share of the department's true top 10% that is in the model's t
 - `buying_sim.py` reads every `predictions/winners_*_W0.csv` / `_W2.csv` pair (run `predict_winners.py --w 0 2` for all
   7 windows: starts 2019-06-01, -08-01, -10-01, -12-01, 2020-02-01, -04-01, -06-01) and prints the policy table.
   `--initial 0.5` changes the pre-launch share of the buy.
+- `where_it_works.py` reads the same CSV pairs and prints winners caught by index group and garment group.
 
 ## What three rounds taught us
 
