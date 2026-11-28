@@ -20,7 +20,7 @@ SEQ_NEG = 2048
 DEV = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 
-_snapshots = {}   # day -> (model state, optimizer state), each fitted only on data before that day
+_snapshots = {}   # (seed, day) -> (model state, optimizer state, rng state, origin), fitted on data before day
 
 
 def _copy_state(sd):
@@ -47,11 +47,11 @@ def model_at(tx, article_ids, day, seed):
     multiple of 7 days back) and fine-tunes it forward one week at a time; else fits a base model. Every snapshot
     is also kept on disk, keyed by config, chain origin (base day) and day, so a later run skips the training."""
     m = SeqModel(article_ids, seed)
-    prior = [d for d in _snapshots if d <= day and (day - d).days % 7 == 0]
+    prior = [d for (s, d) in _snapshots if s == seed and d <= day and (day - d).days % 7 == 0]
     if prior:
         d = max(prior)
-        m.origin = _snapshots[d][3]
-        m.load(_snapshots[d])
+        m.origin = _snapshots[(seed, d)][3]
+        m.load(_snapshots[(seed, d)])
         while d < day:
             m.step_week(tx, d)
             d = d + pd.Timedelta(days=7)
@@ -212,9 +212,9 @@ class SeqModel:
         return True
 
     def snapshot(self, day):
-        _snapshots[day] = self._state()
-        for d in sorted(_snapshots)[:-2]:
-            del _snapshots[d]
+        _snapshots[(self.seed, day)] = self._state()
+        for k in sorted(k for k in _snapshots if k[0] == self.seed)[:-2]:
+            del _snapshots[k]
 
     def _sequences_with_days(self, t, min_target_day):
         t = t.sort_values(["cid", "t_dat"], kind="stable")

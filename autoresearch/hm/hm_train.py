@@ -35,6 +35,7 @@ N_TREND = 20            # trending candidates (last week vs the 4 before), 0 = o
 N_PT = 0                # popular items within each of the customer's top product types, 0 = off
 N_TOP_PT = 2            # how many of the customer's top product types
 USE_SEQ = True          # SASRec customer state: seq_score feature for every candidate
+SEQ_MODELS = 2          # SASRec seeds SEED, SEED+1, ...; seq_score = sum of their scores
 N_SEQ = 40             # SASRec nearest items from the top SEQ_POOL by decayed popularity, 0 = feature only
 SEQ_POOL = 3000
 USE_CLIP = False        # CLIP customer taste vector: clip_cos feature
@@ -314,7 +315,7 @@ def fit_predict(split):
     # oldest label week first, so the sequence model can be rolled forward one week at a time
     seqm = None
     if USE_SEQ:
-        seqm = hm_seq.client(split.articles["article_id"].to_numpy(), SEED)
+        seqm = hm_seq.client(split.articles["article_id"].to_numpy(), [SEED + k for k in range(SEQ_MODELS)])
         seqm.set_holdout(HS)
         seqm.model_at(HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS))
     for w in range(N_TRAIN_WEEKS, 0, -1):

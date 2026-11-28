@@ -14,9 +14,12 @@ import pandas as pd
 SEQ_HIST_DAYS = 400
 
 
-def _worker(conn, seed, article_ids):
+def _worker(conn, seeds, article_ids):
+    """One model per seed. Customer states and item vectors come back concatenated across models, so a dot product
+    in the parent is the sum of the per-model scores."""
     import hm_seq_model as M
-    tx = hs = m = None
+    tx = hs = None
+    ms = []
     while True:
         cmd, arg = conn.recv()
         try:
@@ -34,21 +37,23 @@ def _worker(conn, seed, article_ids):
                 out = len(tx)
             elif cmd == "model_at":
                 assert arg <= hs
-                m = M.model_at(tx, article_ids, arg, seed)
+                ms = [M.model_at(tx, article_ids, arg, s) for s in seeds]
                 out = None
             elif cmd == "step":
                 assert arg + pd.Timedelta(days=7) <= hs
-                m.step_week(tx, arg)
+                for m in ms:
+                    m.step_week(tx, arg)
                 out = None
             elif cmd == "cust":
                 cids, t0 = arg
                 assert t0 <= hs
                 t = tx[tx["cid"].isin(cids)]          # customers first: avoids copying the whole history
-                row, H = m.customer_vectors(t[t["t_dat"] < t0], None)
+                t = t[t["t_dat"] < t0]
+                res = [m.customer_vectors(t, None) for m in ms]
                 del t
-                out = (row.index.to_numpy(), H)
+                out = (res[0][0].index.to_numpy(), np.hstack([r[1] for r in res]))
             elif cmd == "items":
-                out = m.item_matrix()
+                out = np.hstack([m.item_matrix() for m in ms])
             elif cmd == "rss":
                 import resource
                 out = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9   # bytes on macOS
@@ -60,11 +65,11 @@ def _worker(conn, seed, article_ids):
 
 
 class SeqClient:
-    def __init__(self, article_ids, seed):
+    def __init__(self, article_ids, seeds):
         self.ids = pd.Index(np.asarray(article_ids, dtype="int32"))
         ctx = mp.get_context("spawn")
         self.conn, child = ctx.Pipe()
-        self.proc = ctx.Process(target=_worker, args=(child, seed, self.ids.to_numpy()), daemon=True)
+        self.proc = ctx.Process(target=_worker, args=(child, list(seeds), self.ids.to_numpy()), daemon=True)
         self.proc.start()
         self.hs = None
 
@@ -128,8 +133,8 @@ class SeqClient:
 _client = None
 
 
-def client(article_ids, seed):
+def client(article_ids, seeds):
     global _client
     if _client is None:
-        _client = SeqClient(article_ids, seed)
+        _client = SeqClient(article_ids, seeds)
     return _client
