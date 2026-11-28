@@ -150,7 +150,7 @@ USE_WEEK = False            # C30 screen 0.821370 (see the C29 screen reference 
 # C35: market state at the cutoff (the same value for every customer at t): online share of the items sold in the
 # last 28 days, and units sold in the last 28 days vs the same 28 days one year earlier (NaN before the data).
 USE_MARKET = True
-MARKET_PLUS = True           # C36: + the market churn rate of the last completed 56-day window, online-share trend
+MARKET_PLUS = False          # C36 + last-window market churn rate, online-share trend: screen -0.0001: off
 
 
 def market(tx, t, ids):
