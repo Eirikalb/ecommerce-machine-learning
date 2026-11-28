@@ -24,17 +24,24 @@ c6493d5 model is shown for comparison.
 | Before launch + text + images (sibling W=0 model, d53a95a) | 0.21 / – / – / – | 0.49 / – / – / – |
 | **Naive:** sort by units sold | – / 0.18 / 0.23 / 0.24 | – / 0.49 / 0.54 / 0.56 |
 | Purchases-only best (32857a7: attributes, text, sibling history, launch waves) | – / 0.25 / 0.29 / 0.31 | – / 0.56 / 0.61 / 0.63 |
-| **With images (I1, 0188024: + CLIP images, weather)** | – / **0.26 / 0.30 / 0.30** | – / **0.58 / 0.62 / 0.63** |
+| With images (I1, 0188024: + CLIP images, weather) | – / 0.26 / 0.30 / 0.30 | – / 0.58 / 0.62 / 0.63 |
+| **Final: I1 + buyer signals (E18a, 0b60695: repeat-day and multi-unit buyers)** | – / **0.26 / 0.29 / 0.31** | – / **0.60 / 0.63 / 0.63** |
 
 Seed 0, mean over the 7 windows (`robustness.md`, `robust.py`). The 7-window score (units captured, mean of
-W=1–3): purchases-only 0.5991, I1 0.6126. Over 4 seeds I1 scores 0.6126 / 0.6122 / 0.6144 / 0.6135 (mean 0.6132,
-sd 0.001). The image gain is almost all in days 1 and 2, when there are only one or two sales to go on.
+W=1–3): purchases-only 0.5991, I1 0.6126, E18a 0.6182. Over 4 seeds: I1 0.6126 / 0.6122 / 0.6144 / 0.6135
+(mean 0.6132); E18a 0.6182 / 0.6208 / 0.6144 / 0.6204 (mean 0.6184, +0.0053, seed-averaged score up in 7/7
+windows). The image gain is almost all in days 1 and 2, when there are only one or two sales to go on; the buyer
+signals (did an early buyer come back on another day, or take two?) add most at day 1.
 
-**Robustness** (department bootstrap within each window, 1000 draws, paired across models):
-- I1 vs naive: +0.081 [+0.057, +0.106] over all 7 windows. Ahead in 6/7 windows; the exception is Feb–Apr 2020
-  (−0.020 [−0.071, +0.035]), whose launches ran into the lockdown.
-- I1 vs purchases-only: +0.013 [+0.001, +0.025] (P = 0.99). Pre-COVID +0.009 [−0.004, +0.022], COVID +0.019
-  [−0.001, +0.039]. Up in 6/7 windows (Jun–Aug 2019 −0.008).
+**Style level** (a buyer decides per style: colours of one style launched within 7 days pooled, units captured
+within department, `style_uc` in eval_v2): naive 0.598, purchases-only 0.751, I1 0.765, E18a 0.763. A model
+trained on style totals directly (E7b) did worse at both levels than summing article predictions.
+
+**Robustness of E18a** (department bootstrap within each window, 1000 draws, paired across models):
+- vs naive: +0.086 [+0.061, +0.112] over all 7 windows. Ahead in 6/7 windows; the exception is Feb–Apr 2020
+  (−0.026 [−0.079, +0.023]), whose launches ran into the lockdown.
+- vs purchases-only: +0.018 [+0.008, +0.030] (P > 0.999). Pre-COVID +0.019 [+0.004, +0.035], COVID +0.017
+  [+0.000, +0.034]. Up in 6/7 windows (Jun–Aug 2019 −0.001). (I1 alone: +0.013 [+0.001, +0.025].)
 - Per-window intervals on the score itself are ±0.05–0.07, so single windows say little; the pooled numbers carry
   the conclusion.
 - Memory: peak RSS 1.9–2.7 GB per window (seed 2 reached 2.71 GB, above the 2.5 GB loop target but under the
@@ -106,6 +113,9 @@ both windows.
 | E11 Stockholm weather | 4 daily features | −0.0002 alone; +0.003 with E7d (2 seeds +0.004) | **merged** with E7d (C1) |
 | E12 tilt toward the raw early count | b = 0.15 | +0.005 in-sample, −0.005 leave-one-window-out | no |
 | E13–E16 (growth image score, mixed ensemble, smaller trees, seasonal image target) | – | −0.002 … +0.002 | no |
+| E17 ensemble purchases-only + images (rank or log blend) | log 0.6 / 0.4 | +0.003 (leave-one-window-out) | no |
+| E18 customer-level early signals | repeat-day + multi-unit buyers | +0.005 seed 0, +0.0053 over 4 seeds, 7/7 | **merged** |
+| E19 department-specific models (3 largest departments) | 0.5 / 0.5 blend with global | −0.004 | no |
 
 **What worked:** information the purchase log does not already contain (product images, product text, weather),
 and pooling the sparse early sales across the colours of one style. **What didn't:** re-describing the same early

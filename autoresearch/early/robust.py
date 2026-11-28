@@ -10,6 +10,8 @@ import sys
 import numpy as np
 
 D1, D2, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+NAME = sys.argv[4] if len(sys.argv) > 4 else "I1"          # short name of model A
+LABEL = sys.argv[5] if len(sys.argv) > 5 else "with images (I1)"
 B, RNG = 1000, np.random.default_rng(0)
 
 
@@ -35,14 +37,14 @@ for wi in range(7):
     preds = {"attrs (W=0)": {0: b["p0"][s]}}
     preds["naive"] = {W: a[f"naive{W}"][s] for W in (1, 2, 3)}
     preds["purchases-only (32857a7)"] = {W: b[f"p{W}"][s] for W in (1, 2, 3)}
-    preds["with images (I1)"] = {W: a[f"p{W}"][s] for W in (1, 2, 3)}
+    preds[LABEL] = {W: a[f"p{W}"][s] for W in (1, 2, 3)}
     rnd = [per_group(y, grp, RNG.random(len(y))) for _ in range(50)]
     preds["random"] = None
     rows[wi] = {m: ({W: per_group(y, grp, p) for W, p in d.items()} if d else None) for m, d in preds.items()}
     rows[wi]["random_arr"] = rnd
 
-models = ["random", "attrs (W=0)", "naive", "purchases-only (32857a7)", "with images (I1)"]
-lines = ["# Robustness of I1 (seed 0 dumps; 7 rolling windows)", "", "## Headline (mean over the 7 windows)", "",
+models = ["random", "attrs (W=0)", "naive", "purchases-only (32857a7)", LABEL]
+lines = [f"# Robustness of {NAME} (seed 0 dumps; 7 rolling windows)", "", "## Headline (mean over the 7 windows)", "",
          "| Signal | winners caught W0 / W1 / W2 / W3 | units captured W0 / W1 / W2 / W3 |", "|---|---|---|"]
 for m in models:
     wc, uc = [], []
@@ -64,10 +66,10 @@ def score(arrs, idx):
 
 
 lines += ["", "## Per window: score (mean units captured W1-3) with 95% department-bootstrap intervals", "",
-          "| window | I1 | I1 - naive | I1 - purchases-only |", "|---|---|---|---|"]
+          f"| window | {NAME} | {NAME} - naive | {NAME} - purchases-only |", "|---|---|---|---|"]
 boots = {}
 for wi in range(7):
-    A, N, P = rows[wi]["with images (I1)"], rows[wi]["naive"], rows[wi]["purchases-only (32857a7)"]
+    A, N, P = rows[wi][LABEL], rows[wi]["naive"], rows[wi]["purchases-only (32857a7)"]
     n = len(A[1])
     full = np.arange(n)
     bs = np.array([[score(A, ix), score(N, ix), score(P, ix)] for ix in (RNG.integers(0, n, n) for _ in range(B))])
@@ -79,7 +81,8 @@ for wi in range(7):
     lines.append(f"| {wi} | {pt[0]:.4f} [{np.percentile(bs[:, 0], 2.5):.4f}, {np.percentile(bs[:, 0], 97.5):.4f}] | "
                  f"{ci(bs[:, 0] - bs[:, 1], pt[0] - pt[1])} | {ci(bs[:, 0] - bs[:, 2], pt[0] - pt[2])} |")
 lines += ["", "## Pooled periods (mean of window scores; bootstrap draws combined across windows)", "",
-          "| period | I1 | I1 - naive | I1 - purchases-only | P(I1 > purchases-only) |", "|---|---|---|---|---|"]
+          f"| period | {NAME} | {NAME} - naive | {NAME} - purchases-only | P({NAME} > purchases-only) |",
+          "|---|---|---|---|---|"]
 for name, ws in (("all 7", range(7)), ("pre-COVID (Jun 2019-Jan 2020)", range(4)), ("COVID (Feb-Jul 2020)", range(4, 7))):
     bs = np.mean([boots[w] for w in ws], axis=0)
     d1, d2 = bs[:, 0] - bs[:, 1], bs[:, 0] - bs[:, 2]
