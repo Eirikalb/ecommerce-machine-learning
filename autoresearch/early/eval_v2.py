@@ -89,14 +89,14 @@ os._exit(0)
 '''
 
 
-def run_window(lo, hi, key):
+def run_window(lo, hi, key, seed="0"):
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, f"{key}_{lo}_{hi}.json")
     if os.path.exists(path):
         return json.load(open(path))
     code = f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nMIN_WAVES = {MIN_WAVES}\n" + CHILD
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                       env={**os.environ, "EARLY_SEED": "0"}, timeout=420)
+                       env={**os.environ, "EARLY_SEED": seed}, timeout=420)
     line = [l for l in r.stdout.splitlines() if l.startswith("RESULT ")]
     if not line:
         kill = [l for l in r.stdout.splitlines() if l.startswith("BUDGET_KILL")]
@@ -114,17 +114,18 @@ def main():
     ap.add_argument("--status", default="")
     ap.add_argument("--no-log", action="store_true")
     ap.add_argument("--vs", default="")
+    ap.add_argument("--seed", default="0", help="EARLY_SEED; non-zero seeds get their own cache key (use with --no-log)")
     ap.add_argument("--log", default="v2", help="results_<log>.tsv / results_<log>_windows.tsv (E10 uses img)")
     a = ap.parse_args()
     src = (open(os.path.join(HERE, "early_train.py"), "rb").read() + open(os.path.join(HERE, "early_prepare.py"), "rb").read()
            + CHILD.encode() + str(MIN_WAVES).encode())
-    key = hashlib.sha1(src).hexdigest()[:10]
+    key = hashlib.sha1(src).hexdigest()[:10] + ("" if a.seed == "0" else f"_s{a.seed}")
     commit = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True,
                             cwd=HERE).stdout.strip()
     res = {}
     for lo, hi in MODES[a.mode]:
         try:
-            res[(lo, hi)] = run_window(lo, hi, key)
+            res[(lo, hi)] = run_window(lo, hi, key, a.seed)
         except Exception as e:                      # noqa: BLE001
             print(f"CRASH {e}")
             res = None
