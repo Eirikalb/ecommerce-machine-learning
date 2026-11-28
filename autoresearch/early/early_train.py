@@ -168,11 +168,13 @@ Ei = np.nan_to_num(_t.reindex(ids).to_numpy(np.float32))
 del _t
 img = np.full(len(ids), np.nan)
 ok_tr = hi[pos_tr]
+resid_img = ly_tr - te_dm.loc[tr.index].values   # E16a: outcome vs the OOF department x launch-month prior
+
 for fo in range(5):
     fit, app = pos_tr[(fold_t != fo) & ok_tr], pos_tr[(fold_t == fo) & ok_tr]
-    img[app] = Ridge(alpha=10.0).fit(Ei[fit], resid[fit]).predict(Ei[app])
+    img[app] = Ridge(alpha=10.0).fit(Ei[fit], resid_img[fit]).predict(Ei[app])
 app = pos_te[hi[pos_te]]
-img[app] = Ridge(alpha=10.0).fit(Ei[pos_tr[ok_tr]], resid[ok_tr]).predict(Ei[app])
+img[app] = Ridge(alpha=10.0).fit(Ei[pos_tr[ok_tr]], resid_img[ok_tr]).predict(Ei[app])
 IMGF = pd.DataFrame({"img_score": img}, index=ids)
 Z = PCA(8, random_state=SEED).fit(Ei[pos_tr[ok_tr]]).transform(Ei).astype("float32")
 Z[~hi] = np.nan
@@ -273,9 +275,6 @@ for W in WINDOWS:
     if USE_E7:
         F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
-    # E14a: feature-diverse ensemble, average with a bag that does not see the E7 wave features
-    F2 = F.drop(columns=["st_logT", "st_logshare", "st_two_level"])
-    preds[W] = 0.5 * preds[W] + 0.5 * lgb_bag(F2.loc[tr.index], tr["y"], F2.loc[te.index], ATTRS)
 
 F = build_features(1)
 pre_cols = ATTRS + ["launch_month", "launch_dow"]
