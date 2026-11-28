@@ -753,7 +753,7 @@ if W0_PLUS["price"] == "cn":
 # E12a launch plan (known to the buyer before launch): colours of the same product launched within +-3 days, launches
 # of the same department within +-3 days, and same-product colours launched the same day. Counts over all launches
 # (train, gap and test), from per-(key, day) counts shifted by -3..+3 days.
-W0_PLUS["plan"] = True
+W0_PLUS["plan"] = False   # E12a: W0 uc 0.5609 vs 0.5659, wc 0.2581: not kept
 if W0_PLUS["plan"]:
     _fdu = pd.concat([fd_all, te["first_day"]]).astype("int64")
     _fdu = _fdu[~_fdu.index.duplicated()]
