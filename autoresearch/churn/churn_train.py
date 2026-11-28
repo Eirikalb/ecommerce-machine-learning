@@ -656,55 +656,73 @@ def taste(tx, t, ids, articles):
 # customers who bought it in the 180 days before a training cutoff, summed over the cutoffs whose outcome ended
 # before the row's own cutoff (so training rows see what test rows see), smoothed towards 0 with PROD_M. Per
 # customer: item mean over the 180 days, the last basket's mean, and the max.
-USE_PROD_TE = True
+USE_PROD_TE = True           # C19 full 0.827104 (+0.00047, 5/6 windows up: just under the bar)
 PROD_M = 30.0
 PROD_H = 56                  # the label horizon (horizon6m.py sets 182)
+ART_TE = True                # C19b: article-level excess churn, shrunk towards its product's (M = PROD_M)
 
 
 def prod_stats(ctx):
+    """Per training cutoff: (t, sum of excess churn per article, item count per article), float32."""
     A = _art_maps(ctx.articles)
+    na = len(A["ids"])
     out = []
     for t in ctx.train_cutoffs:
         ids = ctx.population(t)
         y, _ = ctx.labels(t, ids)
         w = ctx.tx.between(t - LOOKBACK, t)
-        yr = y[np.searchsorted(ids, w.cid)].astype(np.float64) - y.mean()
-        pc = A["product_code"][np.searchsorted(A["ids"], w.art)]
-        out.append((t, np.bincount(pc, weights=yr, minlength=A["n_prod"]),
-                    np.bincount(pc, minlength=A["n_prod"]).astype(np.float64)))
+        yr = y.astype(np.float32) - np.float32(y.mean())
+        ai = np.searchsorted(A["ids"], w.art).astype(np.int32)
+        s = np.bincount(ai, weights=yr[np.searchsorted(ids, w.cid)], minlength=na).astype(np.float32)
+        out.append((t, s, np.bincount(ai, minlength=na).astype(np.float32)))
+        del ai
     return out
 
 
 def prod_feats(tx, t, ids, stats, articles):
     A = _art_maps(articles)
-    S = np.zeros(A["n_prod"])
-    C = np.zeros(A["n_prod"])
+    na = len(A["ids"])
+    Sa = np.zeros(na)
+    Ca = np.zeros(na)
     for tj, s, c in stats:
         if tj + PROD_H <= t:
-            S += s
-            C += c
-    names = ["prod_te_mean", "prod_te_last", "prod_te_max"]
-    if C.sum() == 0:
-        return names, np.full((len(ids), 3), np.nan, np.float32)
-    te = S / (C + PROD_M)
+            Sa += s
+            Ca += c
+    names = ["prod_te_mean", "prod_te_last", "prod_te_max"] + (["art_te_mean", "art_te_last"] if ART_TE else [])
+    if Ca.sum() == 0:
+        return names, np.full((len(ids), len(names)), np.nan, np.float32)
+    pc = A["product_code"]
+    Sp = np.bincount(pc, weights=Sa, minlength=A["n_prod"])
+    Cp = np.bincount(pc, weights=Ca, minlength=A["n_prod"])
+    te_p = (Sp / (Cp + PROD_M))[pc]                                  # per article: its product's excess churn
+    te_a = (Sa + PROD_M * te_p) / (Ca + PROD_M)
     w = tx.between(t - LOOKBACK, t)
     n = int(max(ids.max(), w.cid.max())) + 1
-    pos = np.full(n, -1, np.int64)
-    pos[ids] = np.arange(len(ids))
+    pos = np.full(n, -1, np.int32)
+    pos[ids] = np.arange(len(ids), dtype=np.int32)
     p = pos[w.cid]
     k = p >= 0
-    p, dy = p[k], w.day[k].astype(np.int32)
-    v = te[A["product_code"][np.searchsorted(A["ids"], w.art[k])]]
+    p, dy = p[k], w.day[k]
+    ai = np.searchsorted(A["ids"], w.art[k]).astype(np.int32)
     m = len(ids)
     cnt = np.bincount(p, minlength=m).astype(np.float64)
-    mean = np.bincount(p, weights=v, minlength=m) / np.maximum(cnt, 1)
-    lastd = np.full(m, -1, np.int32)
+    lastd = np.full(m, -1, np.int16)
     np.maximum.at(lastd, p, dy)
     lb = dy == lastd[p]
-    lmean = np.bincount(p[lb], weights=v[lb], minlength=m) / np.maximum(np.bincount(p[lb], minlength=m), 1)
-    mx = np.full(m, -np.inf)
-    np.maximum.at(mx, p, v)
-    X = np.column_stack([mean, lmean, mx]).astype(np.float32)
+    nlb = np.maximum(np.bincount(p[lb], minlength=m), 1)
+    cols = []
+    for te, full in ((te_p, True), (te_a, ART_TE)):
+        if not full:
+            continue
+        v = te[ai]
+        cols.append(np.bincount(p, weights=v, minlength=m) / np.maximum(cnt, 1))
+        cols.append(np.bincount(p[lb], weights=v[lb], minlength=m) / nlb)
+        if te is te_p:
+            mx = np.full(m, -np.inf)
+            np.maximum.at(mx, p, v)
+            cols.append(mx)
+        del v
+    X = np.column_stack(cols).astype(np.float32)
     X[cnt == 0] = np.nan
     return names, X
 

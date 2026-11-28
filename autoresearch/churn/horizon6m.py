@@ -150,6 +150,7 @@ def part(tag, windows, seed):
     import churn_train as ct
     ct.TAU_W = H6 / 7.0                      # BG/NBD P(churn) and expected purchases over 26 weeks
     ct.DUMP_TAG = ""                         # the 56-day dumps stay untouched
+    ct.PROD_H = H6                           # C19 product stats only from cutoffs whose 182-day outcome ended
     tx = cp._load("full")
     cust, art = cp._customers("full"), cp._articles()
     for d in windows:
