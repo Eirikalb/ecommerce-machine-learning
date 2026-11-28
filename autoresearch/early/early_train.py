@@ -150,12 +150,25 @@ IMG_ALPHA = 10.0
 IMG_RESID = False                # E10k: second image ridge on the outcome beyond day-1 sales (W>=1 models only)
 IMG_BY_GROUP = False              # E10j: one image ridge per index group (Ladies / Divided / Mens / Kids / Sport)
 IMG_FILE2 = ""                     # E10h2: a second image file -> extra ridge score img2_score ("" = off)
-IMG_FILE = "clip_vitb32.parquet"   # E10h: "resnet50_in1k.parquet" = ImageNet-1k ResNet-50 (pre-2018 data)
+IMG_FILE = "clip_vitl14.parquet"   # E10h: "resnet50_in1k.parquet" = ImageNet-1k ResNet-50 (pre-2018 data); E10l: L-14
 IMG_JOINT = False          # E10d: img_score from one ridge on [image, CLIP text] embeddings (1024 dims)
 TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finished in the last TREND_DAYS days
+# E10m trained probe: a small MLP (PyTorch) from the embedding (+ a learned department embedding) to the dept-relative
+# outcome, OOF like img_score, as feature img_mlp (W>=1 and W=0). inp: img | img+txt (E10n, + CLIP text) | txt.
+# target: resid (log outcome - dept mean, as the ridge) | pct (percentile within department, centred and scaled).
+MLP = dict(on=False, inp="img", target="resid", demb=16, hidden=256, drop=0.3, wd=1e-4, lr=1e-3, epochs=60,
+           patience=4, bags=1, dev="mps", w0=True)
+TXT_FILE = "clip_text_vitb32.parquet"
+# E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
+NOV = dict(on=False, days=365, recent=28, w0=True, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
+for _k, _v in globals().get("_OVERRIDE", {}).items():   # diag scripts: runpy.run_path(init_globals={"_OVERRIDE": ..})
+    if isinstance(globals().get(_k), dict):
+        globals()[_k].update(_v)
+    else:
+        globals()[_k] = _v
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
-if any(use.values()):
+if any(use.values()) or MLP["on"] or NOV["on"]:
     import os
     import pyarrow.parquet as pq
     _c = os.path.expanduser("~/.cache/hm")
@@ -198,7 +211,7 @@ if any(use.values()):
         Et, ht = _emb(os.path.join(_c, "clip_text_vitb32.parquet"))
         _ridge_score(Et, ht, "ctxt_score")
         del Et
-    img_on = use["pca"] or use["score"] or use["knn"] or use["trend"]
+    img_on = use["pca"] or use["score"] or use["knn"] or use["trend"] or NOV["on"] or (MLP["on"] and "img" in MLP["inp"])
     _img_path = os.environ.get("E10_IMG_PATH", os.path.join(_c, IMG_FILE))     # env override: smoke tests only
     Ei, hi = _emb(_img_path) if img_on else (None, None)
     if img_on:
@@ -219,6 +232,145 @@ if any(use.values()):
         E2, h2 = _emb(os.path.join(_c, IMG_FILE2))
         _ridge_score(E2, h2, "img2_score")
         del E2
+    if MLP["on"]:
+        import torch
+        torch.set_num_threads(NUM_THREADS)
+        _dev = "mps" if MLP["dev"] == "mps" and torch.backends.mps.is_available() else "cpu"
+        _blocks = [Ei] if "img" in MLP["inp"] else []
+        if "txt" in MLP["inp"]:
+            _blocks.append(_emb(os.path.join(_c, TXT_FILE))[0])
+        X = np.hstack(_blocks) if len(_blocks) > 1 else _blocks[0]
+        okm = hi if "img" in MLP["inp"] else np.ones(len(ids), bool)
+        _ref = X[pos_tr[okm[pos_tr]]]
+        X = (X - _ref.mean(0)) / (_ref.std(0) + 1e-6)
+        del _ref, _blocks
+        Xd = torch.tensor(X, dtype=torch.float32, device=_dev)
+        del X
+        dcode = pd.factorize(dep_ids)[0]
+        Dd = torch.tensor(dcode, dtype=torch.long, device=_dev)
+        if MLP["target"] == "pct":
+            _t = pd.Series(ly_tr).groupby(art_attr["department_no"].loc[tr.index].values).rank(pct=True).values
+            _t = (_t - 0.5) * np.sqrt(12)
+        else:
+            _t = resid
+        Yf = np.zeros(len(ids), np.float32); Yf[pos_tr] = _t
+        Yd = torch.tensor(Yf, device=_dev)
+
+        class _Probe(torch.nn.Module):
+            def __init__(s, din, nd):
+                super().__init__()
+                h, p, de = MLP["hidden"], MLP["drop"], MLP["demb"]
+                s.emb = torch.nn.Embedding(nd, de) if de else None
+                s.net = torch.nn.Sequential(torch.nn.Dropout(0.1), torch.nn.Linear(din + de, h), torch.nn.GELU(),
+                                            torch.nn.Dropout(p), torch.nn.Linear(h, h // 2), torch.nn.GELU(),
+                                            torch.nn.Dropout(p), torch.nn.Linear(h // 2, 1))
+
+            def forward(s, x, d):
+                if s.emb is not None:
+                    x = torch.cat([x, s.emb(d)], 1)
+                return s.net(x).squeeze(1)
+
+        def _fit_pred(fit, app, seed):
+            """fit on `fit` (10% of it held out for early stopping), predict `app`."""
+            torch.manual_seed(seed)
+            rs = np.random.RandomState(seed)
+            fit = rs.permutation(fit)
+            nv = len(fit) // 10
+            va, ft = torch.tensor(fit[:nv], device=_dev), fit[nv:]
+            net = _Probe(Xd.shape[1], int(dcode.max()) + 1).to(_dev)
+            opt = torch.optim.AdamW(net.parameters(), lr=MLP["lr"], weight_decay=MLP["wd"])
+            best, state, bad = np.inf, None, 0
+            for _ep in range(MLP["epochs"]):
+                net.train()
+                perm = torch.tensor(rs.permutation(ft), device=_dev)
+                for i in range(0, len(perm), 512):
+                    b = perm[i:i + 512]
+                    loss = torch.nn.functional.mse_loss(net(Xd[b], Dd[b]), Yd[b])
+                    opt.zero_grad()
+                    loss.backward()
+                    opt.step()
+                net.eval()
+                with torch.no_grad():
+                    vl = torch.nn.functional.mse_loss(net(Xd[va], Dd[va]), Yd[va]).item()
+                if vl < best - 1e-4:
+                    best, bad = vl, 0
+                    state = {k: v.detach().clone() for k, v in net.state_dict().items()}
+                else:
+                    bad += 1
+                    if bad >= MLP["patience"]:
+                        break
+            net.load_state_dict(state)
+            net.eval()
+            at = torch.tensor(app, device=_dev)
+            with torch.no_grad():
+                return net(Xd[at], Dd[at]).float().cpu().numpy(), _ep + 1, best
+
+        out = np.full(len(ids), np.nan)
+        okt = okm[pos_tr]
+        jobs = [(pos_tr[(fold_i != fo) & okt], pos_tr[(fold_i == fo) & okt]) for fo in range(5)]
+        jobs.append((pos_tr[okt], pos_te[okm[pos_te]]))
+        for j, (fit, app) in enumerate(jobs):
+            acc = 0
+            for b in range(MLP["bags"]):
+                pr, ne, bl = _fit_pred(fit, app, SEED * 1000 + j * 10 + b)
+                acc = acc + pr / MLP["bags"]
+            out[app] = acc
+            print(f"E10m fit {j}: {ne} epochs, inner val mse {bl:.4f}", flush=True)
+        IMGF["img_mlp"] = out
+        _o = out[pos_tr]; _m = np.isfinite(_o)
+        _msg = f"E10m OOF corr with target: mlp {np.corrcoef(_o[_m], _t[_m])[0, 1]:.4f}"
+        if "img_score" in IMGF:
+            _r = IMGF["img_score"].values[pos_tr]; _m2 = _m & np.isfinite(_r)
+            _msg += (f", ridge {np.corrcoef(_r[_m2], _t[_m2])[0, 1]:.4f}, mlp vs ridge "
+                     f"{np.corrcoef(_r[_m2], _o[_m2])[0, 1]:.4f}")
+        print(_msg, flush=True)
+        del Xd, Dd, Yd
+    if NOV["on"]:
+        # E10o: pool = every launch of the same department (train, gap and earlier test launches) with an image,
+        # launched 0..days days before the article, other colours of its product_code excluded. Images only, so all
+        # pre-launch information. nov_max / nov_top5: highest / mean top-5 cosine similarity over the last `days` days;
+        # nov_recent: highest over the last `recent` days; nov_lastyear: highest over launches 335..395 days earlier.
+        _t = pq.read_table(_img_path).to_pandas().set_index("article_id")
+        _fdu = pd.concat([fd_all, te["first_day"]]).astype("int64")
+        _fdu = _fdu[~_fdu.index.duplicated()]
+        _pid = _fdu.index[_fdu.index.isin(_t.index)]
+        Ep = _t.reindex(_pid).to_numpy(np.float32)
+        del _t
+        pdp = dep_all.reindex(_pid).values
+        pfd = _fdu.reindex(_pid).values
+        ppc = pc_all.reindex(_pid).values
+        pidv = _pid.values.astype(np.int64)
+        pcq = pc_all.reindex(ids).values
+        aidv = ids.values.astype(np.int64)
+        nc = {n: np.full(len(ids), np.nan) for n in NOV["cols"]}
+        for d in np.unique(dep_ids):
+            q = np.where((dep_ids == d) & hi)[0]
+            p = np.where(pdp == d)[0]
+            if len(q) == 0 or len(p) < 10:
+                continue
+            for s0 in range(0, len(q), 1500):
+                qq = q[s0:s0 + 1500]
+                S = Ei[qq] @ Ep[p].T
+                dd = fdv[qq][:, None] - pfd[p][None, :]
+                base = (pcq[qq][:, None] != ppc[p][None, :]) & (aidv[qq][:, None] != pidv[p][None, :])
+                m = base & (dd >= 0) & (dd <= NOV["days"])
+                n_ = m.sum(1)
+                Sm = np.where(m, S, -np.inf)
+                kk = min(5, len(p))
+                top = -np.partition(-Sm, kk - 1, axis=1)[:, :kk]
+                ok = n_ >= 5
+                nc["nov_n"][qq] = n_
+                nc["nov_max"][qq[ok]] = top.max(1)[ok]
+                nc["nov_top5"][qq[ok]] = top.mean(1)[ok]
+                for name, lo_, hi_ in (("nov_recent", 0, NOV["recent"]), ("nov_lastyear", 335, 395)):
+                    mr = base & (dd >= lo_) & (dd <= hi_)
+                    v = np.where(mr, S, -np.inf).max(1)
+                    okr = mr.any(1)
+                    nc[name][qq[okr]] = v[okr]
+                del S, dd, base, m, Sm
+        for n in NOV["cols"]:
+            IMGF[n] = nc[n]
+        del Ep
     if use["pca"]:
         from sklearn.decomposition import PCA
         k = max(E10["pca"], E10_W0["pca"])
@@ -294,6 +446,10 @@ def e10_cols(cfg, w0=False):
         c += ["trend_win_minus_lose", "trend_win_sim"]
     if cfg["ctxt"]:
         c += ["ctxt_score"]
+    if MLP["on"] and (MLP["w0"] or not w0):
+        c += ["img_mlp"]
+    if NOV["on"] and (NOV["w0"] or not w0):
+        c += list(NOV["cols"])
     return c
 
 

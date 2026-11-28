@@ -13,6 +13,7 @@ cleanly after --budget seconds, so it can run under a 10-minute foreground timeo
 Usage: python -I clip_embed.py image|text|finish [--budget 540] [--model clip|resnet50]
 
 --model clip_b16: OpenCLIP ViT-B-16 laion2b_s34b_b88k (E10i, a stronger image model) -> clip_vitb16.parquet (e0..e511).
+--model clip_l14: OpenCLIP ViT-L-14 laion2b_s32b_b82k (E10l), vision tower only in fp16 -> clip_vitl14.parquet (e0..e767).
 --model resnet50 (E10h leakage check): torchvision ResNet-50, ImageNet-1k weights (data from ~2012, long before the
 H&M 2018-2020 catalogue, unlike LAION-2B, crawled up to 2021). 2048-d average-pooled features, reduced to 512 dims by
 PCA over all images at the finish step, then L2-normalised: ~/.cache/hm/resnet50_in1k.parquet (r0..r511 float16).
@@ -83,10 +84,47 @@ def load_model():
     import open_clip
     torch.set_num_threads(3)
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
+    if MODEL_KIND == "clip_l14":
+        return load_l14(dev)
     mname, ptag = (MODEL, PRETRAINED) if MODEL_KIND == "clip" else ("ViT-B-16", "laion2b_s34b_b88k")
     model, _, pre = open_clip.create_model_and_transforms(mname, pretrained=ptag)
     model.eval().to(dev)
     return model, pre, open_clip.get_tokenizer(mname), dev
+
+
+def load_l14(dev):
+    """E10l: OpenCLIP ViT-L-14 laion2b_s32b_b82k, vision tower only, fp16. Built from the model config and filled
+    tensor by tensor from the safetensors file, so the full fp32 CLIP model (1.7 GB) and a second copy of its state dict
+    are never in memory together (peak ~1.3 GB instead of ~3.4 GB)."""
+    import open_clip
+    from huggingface_hub import hf_hub_download
+    from open_clip.model import _build_vision_tower
+    from open_clip.transform import image_transform
+    from safetensors import safe_open
+    cfg = open_clip.get_model_config("ViT-L-14")
+    pc = open_clip.get_pretrained_cfg("ViT-L-14", "laion2b_s32b_b82k")
+    vis = _build_vision_tower(cfg["embed_dim"], cfg["vision_cfg"], quick_gelu=cfg.get("quick_gelu", False)).half()
+    from huggingface_hub import list_repo_files
+    repo = pc["hf_hub"].strip("/")
+    files = list_repo_files(repo)
+    if "open_clip_model.safetensors" in files:
+        path = hf_hub_download(repo, "open_clip_model.safetensors")
+        with safe_open(path, framework="pt") as f:
+            sd = {k[len("visual."):]: f.get_tensor(k).half() for k in f.keys() if k.startswith("visual.")}
+    else:                                   # laion L-14 has only the torch .bin: memory-mapped, so no RAM copy
+        path = hf_hub_download(repo, "open_clip_pytorch_model.bin")
+        full = torch.load(path, map_location="cpu", mmap=True, weights_only=True)
+        full = full.get("state_dict", full)
+        sd = {k[len("visual."):]: v.half() for k, v in full.items() if k.startswith("visual.")}
+        del full
+    vis.load_state_dict(sd, strict=True)
+    del sd
+    vis.eval().to(dev)
+    vis.encode_image = lambda x: vis(x.half())
+    pre = image_transform(cfg["vision_cfg"]["image_size"], is_train=False, mean=pc["mean"], std=pc["std"])
+    print(f"ViT-L-14 vision tower loaded: {sum(p.numel() for p in vis.parameters()) / 1e6:.0f}M params, "
+          f"mean {pc['mean']}, rss_peak {rss_gb():.2f} GB", flush=True)
+    return vis, pre, None, dev
 
 
 def mps_gb():
@@ -98,7 +136,7 @@ def mps_gb():
 
 def run_images(budget):
     os.makedirs(PARTS, exist_ok=True)
-    pre_tag = {"clip": "img_", "resnet50": "r50_", "clip_b16": "b16_"}[MODEL_KIND]
+    pre_tag = {"clip": "img_", "resnet50": "r50_", "clip_b16": "b16_", "clip_l14": "l14_"}[MODEL_KIND]
     arts = pd.read_parquet(os.path.join(CACHE, "articles.parquet"), columns=["article_id"])["article_id"].values
     have = np.array([os.path.exists(img_path(a)) for a in arts])
     ids = np.sort(arts[have]).astype(np.int64)
@@ -182,7 +220,8 @@ def finish_r50():
 def finish():
     if MODEL_KIND == "resnet50":
         return finish_r50()
-    tag, outf = ("b16_", "clip_vitb16.parquet") if MODEL_KIND == "clip_b16" else ("img_", "clip_vitb32.parquet")
+    tag, outf = {"clip_b16": ("b16_", "clip_vitb16.parquet"), "clip_l14": ("l14_", "clip_vitl14.parquet")}.get(
+        MODEL_KIND, ("img_", "clip_vitb32.parquet"))
     fs = sorted(f for f in os.listdir(PARTS) if f.startswith(tag))
     parts = [np.load(os.path.join(PARTS, f)) for f in fs]
     ids = np.concatenate([p["ids"] for p in parts]).astype(np.int32)
@@ -198,7 +237,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["image", "text", "finish"])
     ap.add_argument("--budget", type=float, default=540)
-    ap.add_argument("--model", default="clip", choices=["clip", "resnet50", "clip_b16"])
+    ap.add_argument("--model", default="clip", choices=["clip", "resnet50", "clip_b16", "clip_l14"])
     a = ap.parse_args()
     MODEL_KIND = a.model
     if a.what == "image":
