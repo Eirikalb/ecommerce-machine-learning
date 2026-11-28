@@ -446,6 +446,42 @@ PC_EXCL_SELF = True          # C10b: test rows exclude their own past rows too (
 PC_HIDE_PLACEHOLDER = True   # C10c: hide the placeholder code (3% of customers, churn 0.81; possibly wiped data)
 
 
+PC_MODE = "time"             # "oof" (C10c: OOF by cid over the sampled training rows) or "time" (C20: as C19, the
+                             # excess churn of the whole population at the cutoffs whose outcome ended before the
+                             # row's cutoff, the customer's own past outcomes included)
+
+
+def postal_stats(ctx):
+    postal(ctx.customers, ctx.test_ids[:1])
+    pcmap = _CUST["pc"]
+    npc = int(pcmap.max()) + 2
+    out = []
+    for t in ctx.train_cutoffs:
+        ids = ctx.population(t)
+        y, _ = ctx.labels(t, ids)
+        pc = pcmap[np.minimum(ids, len(pcmap) - 1)]
+        k = np.where((pc >= 0) & (ids < len(pcmap)), pc, npc - 1)
+        out.append((t, np.bincount(k, weights=y - y.mean(), minlength=npc),
+                    np.bincount(k, minlength=npc).astype(np.float64)))
+    return out
+
+
+def postal_time_te(stats, t, ids):
+    pcmap = _CUST["pc"]
+    npc = int(pcmap.max()) + 2
+    S, C = np.zeros(npc), np.zeros(npc)
+    for tj, s, c in stats:
+        if tj + PROD_H <= t:
+            S += s
+            C += c
+    pc = pcmap[np.minimum(ids, len(pcmap) - 1)]
+    k = np.where((pc >= 0) & (ids < len(pcmap)), pc, npc - 1)
+    te = S[k] / (C[k] + PC_PRIOR_M)
+    if C.sum() == 0:
+        te[:] = np.nan
+    return te, pc
+
+
 def postal(customers, ids):
     if "pc" not in _CUST:
         n = int(customers.cid.max()) + 1
@@ -787,14 +823,21 @@ def fit_predict(ctx):
     if USE_POSTAL:
         ids_all = np.concatenate(idl).astype(np.int64)
         pc_tr, pc_te = postal(ctx.customers, ids_all), postal(ctx.customers, ctx.test_ids)
-        te_tr, te_te = postal_te(pc_tr, y.astype(np.float64), ids_all % 5, pc_te, ids_all,
-                                 ctx.test_ids.astype(np.int64))
+        if PC_MODE == "time":                                        # C20
+            pst = postal_stats(ctx)
+            cuts = ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]
+            te_tr = np.concatenate([postal_time_te(pst, t, a)[0] for t, a in zip(cuts, idl)])
+            te_te = postal_time_te(pst, ctx.T, ctx.test_ids)[0]
+            prior = 0.0                                              # excess churn: the prior is 0
+        else:
+            te_tr, te_te = postal_te(pc_tr, y.astype(np.float64), ids_all % 5, pc_te, ids_all,
+                                     ctx.test_ids.astype(np.int64))
+            prior = float(y.mean())
         size = _CUST["pc_size"]
         sz = lambda pc: np.where(pc >= 0, size[np.maximum(pc, 0)], np.nan)          # noqa: E731
         if PC_HIDE_PLACEHOLDER:            # the one 120k-customer code: prior rate and the median size
             ph = int(np.argmax(size))
             med = float(np.median(size[size > 0]))
-            prior = float(y.mean())
             te_tr = np.where(pc_tr == ph, prior, te_tr)
             te_te = np.where(pc_te == ph, prior, te_te)
             sz0 = sz
