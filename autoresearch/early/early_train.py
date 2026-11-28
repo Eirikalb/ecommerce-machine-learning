@@ -333,7 +333,7 @@ def wave_features(f):
 # ---- C2: E7c from claude/early-v3-ca58e3 (32857a7), ported onto the image model. Launch wave = other colours of the
 # same product_code launched within 7 days before .. W-1 days after this one. Point-in-time: a sibling's rows count
 # only at its age < max(WINDOWS) and before day d + W. The style model sees all article features, images included.
-E7 = True
+E7 = False   # C2 (0bd1bb4): +0.0020 vs d53a95a, falls 4/7, style_uc +0.0064; not merged
 if E7:
     fd_u = pd.concat([fd_all, te["first_day"]]).astype("int64")
     fd_u = fd_u[~fd_u.index.duplicated()]

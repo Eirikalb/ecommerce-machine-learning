@@ -120,6 +120,10 @@ Pooled over the 7 windows: 2,139 department winners, 72% of them new styles with
   the article) raises the style-level metric by +0.006 units captured (better in 6/7) and +0.004 winners caught
   (6/7), but the article-level score only by +0.002 (3/7 falls), so it is not part of the model. Pooling the image score
   over a wave adds nothing. Images alone lift the style-level units captured from 0.746 to 0.756 (6/7).
+- **Images + the early loop's best feature** (C2): the purchase-only loop's one keep, a two-level style × colour-share
+  model of the launch wave (+0.004 without images), on top of the image model: +0.002 (4/7 windows fall), style level
+  +0.006. Not merged. Once the image is in, much of what the wave model added is already known: the photo identifies
+  the style. If the retailer plans per style rather than per colour, wave pooling is the better choice (0.762 vs 0.756).
 
 For the retailer, the photos they already have for every style are worth using: on day 1 they are worth more than half of a
 second day of sales. The gain for genuinely new styles is modest with one photo. A larger generic

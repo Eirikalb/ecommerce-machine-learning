@@ -141,6 +141,12 @@ Lessons:
   `seed`): seed 2 0.5965 -> 0.6159 (+0.0194, 7/7), seed 3 0.5895 -> 0.6087 (+0.0191, 7/7). Over seeds 0-3 the gain is
   +0.018 on average, up in 26/28 window x seed pairs; COVID windows +0.025, pre-COVID +0.012..0.015 on each seed.
   With that, the E10 follow-on list (robustness, E10f, E10g, CLIP text tower) is complete.
+- C2, best image model + best early-loop feature. The early-v3 loop (claude/early-v3-ca58e3) kept only E7c (32857a7,
+  launch-wave two-level features, +0.0042 there); its Poisson-Gamma shrinkage (E8) was rejected (-0.002/-0.004), and
+  the C1 combo (E7d + weather) was a near-miss. E7c ported onto d53a95a (`E7` switch; the style model also sees the
+  image features): 0.6153 (+0.0020, falls 4/7), style_uc 0.7619 (+0.0064). Not merged. Same pattern as E10f: wave
+  pooling helps the style-level metric (+0.006 both times) but not the article-level score once images are in; half
+  of E7c's gain without images is already covered by the image score (it recognises the style).
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitb32.parquet`: 105,100 rows, `article_id` int32 + `e0..e511` float16, L2-normalised OpenCLIP
