@@ -168,13 +168,11 @@ Ei = np.nan_to_num(_t.reindex(ids).to_numpy(np.float32))
 del _t
 img = np.full(len(ids), np.nan)
 ok_tr = hi[pos_tr]
-resid_img = ly_tr - te_dm.loc[tr.index].values   # E16a: outcome vs the OOF department x launch-month prior
-
 for fo in range(5):
     fit, app = pos_tr[(fold_t != fo) & ok_tr], pos_tr[(fold_t == fo) & ok_tr]
-    img[app] = Ridge(alpha=10.0).fit(Ei[fit], resid_img[fit]).predict(Ei[app])
+    img[app] = Ridge(alpha=10.0).fit(Ei[fit], resid[fit]).predict(Ei[app])
 app = pos_te[hi[pos_te]]
-img[app] = Ridge(alpha=10.0).fit(Ei[pos_tr[ok_tr]], resid_img[ok_tr]).predict(Ei[app])
+img[app] = Ridge(alpha=10.0).fit(Ei[pos_tr[ok_tr]], resid[ok_tr]).predict(Ei[app])
 IMGF = pd.DataFrame({"img_score": img}, index=ids)
 Z = PCA(8, random_state=SEED).fit(Ei[pos_tr[ok_tr]]).transform(Ei).astype("float32")
 Z[~hi] = np.nan
@@ -214,7 +212,7 @@ P_y = tr["y"].reindex(P_s).fillna(0).values
 def lgb_bag(X, y, Xp, cats):
     p = 0
     for b in range(3):   # small bag: average log-predictions of 3 subsampled models
-        mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
+        mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=15, min_child_samples=40,
                                 subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                 objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                 num_threads=NUM_THREADS, extra_trees=True)
