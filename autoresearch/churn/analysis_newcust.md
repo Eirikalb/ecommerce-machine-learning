@@ -62,6 +62,30 @@ Sensitivity, with the snapshot flags: Spearman 0.581, repeat Spearman 0.249, per
 | 1-2 other active customers at the postal code | 35.5% | 53.0% | 1.06 | 1.10 |
 | 3+ other active customers at the postal code | 34.9% | 54.0% | 1.09 | 1.15 |
 
+## C55. When do new customers buy a second time? (cohorts Jan 2019 – Mar 2020)
+
+| first order | 2nd purchase by day 7 | 2nd purchase by day 14 | 2nd purchase by day 28 | 2nd purchase by day 56 | 2nd purchase by day 91 | 2nd purchase by day 182 | median days to the 2nd purchase (among those within 182) |
+|---|---|---|---|---|---|---|---|
+| all new customers | 10.7% | 15.1% | 21.3% | 30.0% | 37.8% | 49.4% | 38 |
+| first order online | 11.3% | 15.5% | 21.0% | 28.9% | 36.1% | 47.5% | 37 |
+| first order in store | 9.3% | 14.3% | 21.9% | 32.4% | 41.3% | 53.3% | 40 |
+| all items on markdown | 9.7% | 13.8% | 19.8% | 27.9% | 35.1% | 45.9% | 38 |
+| first order 5+ items | 13.2% | 18.1% | 24.2% | 33.1% | 41.0% | 52.9% | 34 |
+| first order 1 item | 8.8% | 12.8% | 18.8% | 27.2% | 34.5% | 45.7% | 41 |
+
+Chance of a second purchase in the next 56 days for a new customer who has not bought again by day d:
+
+| day d | all new customers | first order online | first order in store | all items on markdown | first order 5+ items | first order 1 item |
+|---|---|---|---|---|---|---|
+| 14 | 21.6% | 19.7% | 25.8% | 20.1% | 22.6% | 20.2% |
+| 28 | 19.3% | 17.6% | 22.9% | 17.6% | 20.4% | 17.8% |
+| 42 | 17.5% | 16.0% | 20.7% | 15.7% | 18.6% | 16.0% |
+| 56 | 16.0% | 14.8% | 18.8% | 14.3% | 17.2% | 14.6% |
+| 84 | 13.5% | 12.7% | 15.3% | 12.1% | 14.7% | 12.3% |
+| 112 | 11.6% | 11.1% | 12.7% | 10.4% | 12.5% | 10.6% |
+
+\* the window is cut at day 182 (fewer than 56 days left).
+
 ## What drives a new customer's value (gain importance, last cohort)
 
 Total value: spend, items, household_active, max_price, online, prod_repeat_te, mean_price, age, art_age_mean, mkt_online_28, pc_size, prod_value_te.

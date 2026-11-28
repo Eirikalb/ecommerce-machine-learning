@@ -149,7 +149,9 @@ customers (no purchase in the 56 days after the contact; €40 basket):
   the model's AP within the segment is only 0.24–0.35. Shrinking baskets, lower prices, channel switches,
   lengthening gaps and narrowing departments add nothing on top of it (≤ 0). Their last months look like stayers'.
 - Single-purchase newcomers are 23% of the base and churn 86%; the model can barely tell them apart (ROC 0.65). A
-  second-purchase programme is a product question, not a modelling one.
+  second-purchase programme is a product question, not a modelling one. Its timing: 21% of new customers buy again
+  within 4 weeks and 49% within 6 months (median 38 days). One still waiting at day 14 has a 22% chance of buying in
+  the next 56 days, at day 56 16%, at day 112 12%: no cliff, so nudge in weeks 2–6.
 
 ## Caveats
 

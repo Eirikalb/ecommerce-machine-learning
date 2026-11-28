@@ -411,6 +411,14 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   The household count is the top repeat-value feature: 3+ other active customers at the code 1.15× repeat value,
   none 1.05× (the placeholder code's customers are lower).
 
+## C55. Second-purchase timing for new customers (`newcust.py --profile`)
+
+- Cohorts Jan 2019 – Mar 2020, followed 182 days: second purchase by day 7 10.7%, 14 15.1%, 28 21.3%, 56 30.0%,
+  91 37.8%, 182 49.4%; median 38 days among those who return. Store first orders return more (53% vs 48%
+  online), 5+ item orders sooner (median 34 days).
+- Conditional: no second purchase yet at day 14 → 21.6% within the next 56 days; day 56 → 16.0%; day 112 → 11.6%.
+  A smooth decay, no cliff.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
