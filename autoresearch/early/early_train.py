@@ -777,12 +777,14 @@ pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["
 if W0_PLUS["tweedie"]:
     p = 0
     W0_BAG = 3     # E12b: bag size of the pre-launch model; 10: uc 0.5655 vs 0.5659 (no gain)
+    W0_RECENCY = 180   # E12d: sample weight exp(-(test start - launch day) / tau) in the W=0 fit (0 = off)
+    _w0w = (np.exp(-(cut_day - first_day.loc[tr.index].values.astype(float)) / W0_RECENCY) if W0_RECENCY else None)
     for b in range(W0_BAG):
         m0 = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=W0_TREE[0], min_child_samples=W0_TREE[1],
                                subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                num_threads=NUM_THREADS, extra_trees=True)
-        m0.fit(F.loc[tr.index, pre_cols], tr["y"], categorical_feature=ATTRS)
+        m0.fit(F.loc[tr.index, pre_cols], tr["y"], sample_weight=_w0w, categorical_feature=ATTRS)
         p = p + np.log1p(m0.predict(F.loc[te.index, pre_cols])) / W0_BAG   # log1p scale, as the L2 model
     preds[0] = p
 else:
