@@ -11,6 +11,7 @@ from scipy.special import gammaln, hyp2f1
 PER_CUTOFF = 150_000          # training customers sampled per training cutoff
 N_TRAIN_CUTOFFS = 4           # most recent training cutoffs used
 LOOKBACK = 180
+LAST = {}                     # the last fitted models, for analysis only
 USE_BG = True                 # C1: BG/NBD + Gamma-Gamma outputs as features
 BG_ONLY = False               # C1: return the BG/NBD model alone
 
@@ -312,6 +313,7 @@ def fit_predict(ctx):
     clf = lgb.train({**base, "objective": "binary"}, lgb.Dataset(X, y, feature_name=names), num_boost_round=400)
     reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X, np.log1p(v * 100), feature_name=names),
                     num_boost_round=300)
+    LAST.update(clf=clf, reg=reg, names=names)
     del X
     _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles)
     return {"p_churn": clf.predict(Xt), "value": reg.predict(Xt)}
