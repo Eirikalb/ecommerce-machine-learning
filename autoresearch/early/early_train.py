@@ -662,7 +662,7 @@ else:
 
 # E10y: stacked pre-launch prior for the W>=1 models: the pre-launch model's forecast (log1p units; out-of-fold on the
 # 5 random folds for train articles, the full pre-launch model for test) and the early-sales surprise against it.
-STACK_W0 = True
+STACK_W0 = False   # E10y: +0.0011, falls 3/7 (not merged)
 PRE = pd.DataFrame(index=ids)
 if STACK_W0:
     oof0 = np.zeros(len(tr))
