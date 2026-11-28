@@ -108,6 +108,9 @@ def build_features(W):
     f["multi_unit_buyers"] = (bd["size"] > 1).groupby(level=0).sum()
     f[["rep_day_buyers", "multi_unit_buyers"]] = f[["rep_day_buyers", "multi_unit_buyers"]].fillna(0)
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
+    # E18c: the same signals as shares of the early buyers
+    f["rep_day_share"] = f["rep_day_buyers"] / f["buyers"].replace(0, np.nan)
+    f["multi_unit_share"] = f["multi_unit_buyers"] / f["buyers"].replace(0, np.nan)
     f["last_vs_first"] = f["units_last_day"] / f["units_day0"].replace(0, np.nan)
     f["price_vs_dept"] = f["avg_price"] / art_dep.map(dept_price).values
     # standing in the winner group: log units minus the mean of same-group, same-split launches in [d-6, d]
