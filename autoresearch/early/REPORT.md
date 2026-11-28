@@ -260,6 +260,32 @@ is the share of winners' demand left unserved. Overstock is stock left over on l
   pre-launch prediction instead of equally serves 70.3% instead of 66.7% of demand (photo-only model 68.9%) and cuts
   overstock on losers by 18% (7/7 windows). That is more than reordering on early sales achieves (68.6%).
 
+### Where it works
+
+Pooled over the 7 windows (23,335 launches, 2,139 winners; `where_it_works.py`, full table in `where_it_works.txt`).
+Winners caught = share of the department's true top 10% that is in the model's top 10%; random = 0.10.
+
+| | Winners | Before launch | After 2 days | Naive sort, 2 days | Pre-launch shortlist sold in top half |
+|---|---|---|---|---|---|
+| **All departments** | 2,139 | **0.25** | **0.30** | 0.22 | 74% |
+| Ladieswear | 918 | 0.26 | 0.32 | 0.27 | 77% |
+| Baby/Children | 754 | 0.22 | 0.27 | 0.16 | 71% |
+| Divided | 298 | 0.28 | 0.31 | 0.20 | 75% |
+| Menswear | 121 | 0.35 | 0.39 | 0.33 | 74% |
+| Ladies' dresses | 131 | 0.29 | 0.34 | 0.24 | 82% |
+| Fancy jersey | 632 | 0.27 | 0.31 | 0.20 | 76% |
+| Trousers | 67 | 0.25 | 0.39 | 0.21 | 72% |
+| Knitwear | 136 | 0.21 | 0.27 | 0.26 | 72% |
+| Swimwear | 65 | 0.29 | 0.34 | 0.34 | 75% |
+
+- **Before a single sale, the model's shortlist beats the naive sort after 2 days of sales** (0.25 vs 0.22 winners
+  caught), and three in four of its picks sell in the top half of their department.
+- **The model adds most where early sales say least:** kids' wear (0.27 vs 0.16 for the naive sort after 2 days),
+  Divided, fancy jersey and trousers. Ladies' dresses, the photo-driven category, have the best pre-launch shortlist
+  (82% in the top half).
+- **Where it adds little:** knitwear and swimwear, where two days of sales alone do about as well (0.26–0.34), and
+  girls' dresses and skirts (0.16 before launch). For these a buyer should lean on early sales.
+
 **Assumptions, stated plainly.** Demand = observed week 2–8 sales. Those sales were capped by H&M's real stock, so true
 winners' demand is understated, which favours no policy in particular. The department total is assumed known; only
 the split is decided. The reorder arrives in time for weeks 2–8. There are no sizes, lead times, minimum order
