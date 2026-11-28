@@ -22,6 +22,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("date")
 ap.add_argument("out")
 ap.add_argument("--calib", required=True)
+ap.add_argument("--calib-pat", default="win{}.npz")   # E81: e.g. plan{}.npz for plan_dump.py outputs
+ap.add_argument("--data", default="")                 # E81: data folder (e.g. ~/.cache/hm_villoid)
 a = ap.parse_args()
 _keep = os.dup(1)
 _log = os.open(a.out.replace(".csv", ".log"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
@@ -39,6 +41,8 @@ import rolling_eval as rv  # noqa: E402
 
 date = pd.Timestamp(a.date)
 lo, hi = (date - pd.Timedelta(days=13)).date().isoformat(), (date + pd.Timedelta(days=1)).date().isoformat()
+if a.data:
+    ep.DATA_DIR = os.path.expanduser(a.data)
 ep.load_split = rv.make_window_loader(ep, lo, hi)
 ep.report = lambda p: None
 g = runpy.run_path(os.path.join(HERE, "early_train.py"), run_name="__main__")
@@ -84,7 +88,7 @@ for W in (1, 2, 3):
     for k, (wlo, whi) in enumerate(rv.WINDOWS_):
         if pd.Timestamp(wlo) <= date < pd.Timestamp(whi):
             continue
-        z = np.load(os.path.join(a.calib, f"win{k}.npz"), allow_pickle=True)
+        z = np.load(os.path.join(a.calib, a.calib_pat.format(k)), allow_pickle=True)
         s = z["scored"]
         y, grp, p = z["y"][s], z["grp"][s], z[f"p{W}"][s]
         xs.append(pd.Series(p).groupby(grp).rank(pct=True).values)
@@ -102,7 +106,8 @@ out = pd.DataFrame({"article_id": ids.values, "product": arts["prod_name"].value
                     "launched": launch.dt.date.values, "days_of_sales": days_seen})
 out["photo"] = [p if os.path.exists(p) else "" for p in
                 (os.path.expanduser(f"~/.cache/hm/images/{str(i).zfill(10)[:3]}/{str(i).zfill(10)}.jpg") for i in ids)]
-cols = {c: np.full(len(ids), np.nan) for c in ("units_so_far", "p_winner", "p10", "p50", "p90", "target_stock")}
+cols = {c: np.full(len(ids), np.nan) for c in ("units_so_far", "p_winner", "p10", "p50", "p90", "target_stock",
+                                                "target_stock_poisson")}
 reasons = [""] * len(ids)
 for W in (1, 2, 3):
     sel = days_seen == W
@@ -120,6 +125,8 @@ for W in (1, 2, 3):
     l10, l50, l90 = q[0.1] - 0.36, q[0.5], q[0.9] + 0.08
     cols["p10"][sel], cols["p50"][sel], cols["p90"][sel] = np.expm1(np.minimum(l10, l50)), np.expm1(l50), np.expm1(np.maximum(l90, l50))
     cols["target_stock"][sel] = np.expm1(l50 + norm.ppf(0.6) * np.maximum((l90 - l50) / norm.ppf(0.9), 1e-3))
+    from scipy.stats import poisson as _po     # E77/E81: count-based (Poisson) target, the default reorder rule
+    cols["target_stock_poisson"][sel] = _po.ppf(0.6, np.maximum(np.exp(np.asarray(g["preds"][W])[sel]), 1e-6))
     Fx = frame(W, e7=False)
     mx = lgb.LGBMRegressor(n_estimators=400, objective="tweedie", tweedie_variance_power=1.3, extra_trees=True, **prm)
     mx.fit(Fx.loc[tr.index], tr["y"], categorical_feature=ATTRS)
