@@ -21,6 +21,7 @@ USE_CUST = True
 USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
+W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
@@ -333,6 +334,11 @@ F = build_features(1).join(SIB).join(SEAS).join(TXT).join(IMGF)
 pre_cols = ATTRS + ["launch_month", "launch_dow"]
 if W0_FULL:
     pre_cols = pre_cols + list(SIB.columns) + list(SEAS.columns) + list(TXT.columns) + list(IMGF.columns)
+if W0_PRICE_SEASON:   # E49: launch price (set before launch; proxied by the first day's paid price) + season weights
+    pre_cols = pre_cols + ["avg_price", "price_vs_dept"]
+    _tm = set(launch.loc[te.index].dt.month.unique())
+    TRW0 = TRW0 * np.where(launch.loc[tr.index].dt.month.isin(_tm).values, 2.0, 1.0)
+    TRW0 = TRW0 / TRW0.mean()
 m0 = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1,
                        random_state=SEED, num_threads=NUM_THREADS)
 m0.fit(F.loc[tr.index, pre_cols], ytr, sample_weight=TRW0, categorical_feature=ATTRS)
