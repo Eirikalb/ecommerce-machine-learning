@@ -40,3 +40,11 @@ and no loss in more than 2 of 6 windows (full-run seed sd 0.00019).
   C1's gain; on top of it they are largely redundant.
 - More training data (300k customers per cutoff and all training cutoffs instead of 4 × 150k): 0.818561, +0.0003 more,
   below the bar, and 622 s instead of 411 s. Not kept. The model is not data-starved at 600k rows.
+
+## C3. Trajectory (branch bet/C3): not merged, full 0.818247 (−0.000005)
+
+- Least-squares slopes over six 28-day bins of purchase days, spend and items (absolute and relative to the mean),
+  last 3 months vs the 3 before, basket-size slope and latest basket vs mean, active months: no change in any
+  window (all within ±0.0004). Screen −0.0001.
+- Lesson: the C2 window counts (1/2/4/8/26 weeks) and decayed counts already let the trees form any trend they need.
+  Explicit slopes are a reparametrisation, not new information.
