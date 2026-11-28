@@ -146,3 +146,8 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   out of sample) fell 7.15 -> 6.87 for the 08-05 week.
 - seq_rel's gain share went to 0.375 (from ~0.13): the ranker now leans mostly on the sequence model.
 - Ideas: more pretraining weeks (32, the whole 365 days), drop the next-item base entirely, three seeds.
+
+## B16 follow-ups on B15b
+- B16a week-ahead pretraining over 40 weeks: 0.039927 (+0.00008, week 3 -0.0003), tie. The out-of-sample
+  first-epoch loss on the 08-05 week was flat (6.877 vs 6.872 at 16 weeks), and that loss did track the result
+  here, unlike the in-sample fine-tune loss used for B13b/B13c.
