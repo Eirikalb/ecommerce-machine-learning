@@ -319,7 +319,9 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         del _rm
         X -= _mu
         X /= _sd
-        Xd = torch.tensor(X, dtype=torch.float32, device=_dev)
+        # with the wider tabular input the inputs are stored in fp16 on the device (cast per batch in forward); the
+        # fp32 copy plus training pushed the largest window over the 3 GB watchdog
+        Xd = torch.from_numpy(X.astype(np.float16) if MLP_TAB else X).to(_dev)
         del X
         dcode = pd.factorize(dep_ids)[0]
         Dd = torch.tensor(dcode, dtype=torch.long, device=_dev)
@@ -341,6 +343,7 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
                                             torch.nn.Dropout(p), torch.nn.Linear(h // 2, 1))
 
             def forward(s, x, d):
+                x = x.float()
                 if s.emb is not None:
                     x = torch.cat([x, s.emb(d)], 1)
                 return s.net(x).squeeze(1)
