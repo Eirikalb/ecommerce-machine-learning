@@ -243,6 +243,11 @@ Lessons:
   reproduces it exactly (0.619224, W0 0.5659 / 0.2554, checked after E10z4).
 - E10o3 novelty retested in the current pre-launch model (W=0 only): winners caught +0.009 on both seeds (6/7, 5/7)
   but units captured +0.002 / -0.003. It catches more top-10% articles but not the biggest ones. Discard (units rule).
+- E10aa detail crops: top and bottom half of each photo, padded square, ViT-B-32 (~1.5x the effective resolution of
+  the full shot; `clip_embed.py image|finish --model clip_top|clip_bot`, 6 min each; `~/.cache/hm/clip_vitb32_top.parquet`
+  and `clip_vitb32_bot.parquet`, e0..e511). Probe [L-14, text, top, bottom] bag 5: corr 0.332 / uc 0.544 / wc 0.241
+  vs 0.348 / 0.542 / 0.240 without the crops. No gain; not run in the full model. Finer detail from the same single
+  photo is not where the missing signal is.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

@@ -47,8 +47,8 @@ def img_path(aid):
 
 
 class Images(torch.utils.data.Dataset):
-    def __init__(self, ids, preprocess):
-        self.ids, self.pre = ids, preprocess
+    def __init__(self, ids, preprocess, crop="full"):
+        self.ids, self.pre, self.crop = ids, preprocess, crop
 
     def __len__(self):
         return len(self.ids)
@@ -59,6 +59,9 @@ class Images(torch.utils.data.Dataset):
             im.draft("RGB", (448, 448))
             im = im.convert("RGB")
             w, h = im.size
+            if self.crop != "full":     # E10aa: top / bottom half, ~1.5x the effective resolution of the full shot
+                im = im.crop((0, 0, w, h // 2) if self.crop == "top" else (0, h // 2, w, h))
+                w, h = im.size
             s = max(w, h)
             sq = Image.new("RGB", (s, s), (255, 255, 255))
             sq.paste(im, ((s - w) // 2, (s - h) // 2))
@@ -86,7 +89,8 @@ def load_model():
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
     if MODEL_KIND == "clip_l14":
         return load_l14(dev)
-    mname, ptag = (MODEL, PRETRAINED) if MODEL_KIND == "clip" else ("ViT-B-16", "laion2b_s34b_b88k")
+    mname, ptag = (MODEL, PRETRAINED) if MODEL_KIND in ("clip", "clip_top", "clip_bot") else \
+        ("ViT-B-16", "laion2b_s34b_b88k")
     model, _, pre = open_clip.create_model_and_transforms(mname, pretrained=ptag)
     model.eval().to(dev)
     return model, pre, open_clip.get_tokenizer(mname), dev
@@ -159,7 +163,9 @@ def mps_gb():
 
 def run_images(budget):
     os.makedirs(PARTS, exist_ok=True)
-    pre_tag = {"clip": "img_", "resnet50": "r50_", "clip_b16": "b16_", "clip_l14": "l14_"}[MODEL_KIND]
+    pre_tag = {"clip": "img_", "resnet50": "r50_", "clip_b16": "b16_", "clip_l14": "l14_", "clip_top": "top_",
+               "clip_bot": "bot_"}[MODEL_KIND]
+    crop = {"clip_top": "top", "clip_bot": "bot"}.get(MODEL_KIND, "full")
     arts = pd.read_parquet(os.path.join(CACHE, "articles.parquet"), columns=["article_id"])["article_id"].values
     have = np.array([os.path.exists(img_path(a)) for a in arts])
     ids = np.sort(arts[have]).astype(np.int64)
@@ -170,7 +176,7 @@ def run_images(budget):
         return True
     model, pre, _, dev = load_model()
     order = np.concatenate([ids[c:c + CHUNK] for c in todo])   # chunks back to back, CHUNK is a multiple of BATCH
-    dl = torch.utils.data.DataLoader(Images(order, pre), batch_size=BATCH, num_workers=3,
+    dl = torch.utils.data.DataLoader(Images(order, pre, crop), batch_size=BATCH, num_workers=3,
                                      multiprocessing_context="spawn")
     it = iter(dl)
     t0 = time.time()
@@ -250,7 +256,8 @@ def finish_r50():
 def finish():
     if MODEL_KIND == "resnet50":
         return finish_r50()
-    tag, outf = {"clip_b16": ("b16_", "clip_vitb16.parquet"), "clip_l14": ("l14_", "clip_vitl14.parquet")}.get(
+    tag, outf = {"clip_b16": ("b16_", "clip_vitb16.parquet"), "clip_l14": ("l14_", "clip_vitl14.parquet"),
+                 "clip_top": ("top_", "clip_vitb32_top.parquet"), "clip_bot": ("bot_", "clip_vitb32_bot.parquet")}.get(
         MODEL_KIND, ("img_", "clip_vitb32.parquet"))
     fs = sorted(f for f in os.listdir(PARTS) if f.startswith(tag))
     parts = [np.load(os.path.join(PARTS, f)) for f in fs]
@@ -267,7 +274,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["image", "text", "finish"])
     ap.add_argument("--budget", type=float, default=540)
-    ap.add_argument("--model", default="clip", choices=["clip", "resnet50", "clip_b16", "clip_l14"])
+    ap.add_argument("--model", default="clip", choices=["clip", "resnet50", "clip_b16", "clip_l14", "clip_top",
+                                                       "clip_bot"])
     a = ap.parse_args()
     MODEL_KIND = a.model
     if a.what == "image":
