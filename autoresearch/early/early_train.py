@@ -169,8 +169,8 @@ MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3
            patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
-ENS_TAB = True       # E10z4: W>=1 = average of two bags, one with img_mlp, one with tab_mlp (needs MLP_TAB "both")
-MLP_TAB = "both"     # E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
+ENS_TAB = False      # E10z4: W>=1 = average of two bags, one with img_mlp, one with tab_mlp: +0.0039, 3/7 falls
+MLP_TAB = False      # E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
                      # E10z3 (tab probe in W=0 only: uc +0.008 but 4/7 falls). All not merged. the probe also reads the pre-launch tabular facts (price, earlier colours, season, text
                      # score, product type / colour / pattern one-hot), so it can learn look x price / history interactions
 
