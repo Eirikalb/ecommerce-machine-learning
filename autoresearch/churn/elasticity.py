@@ -120,6 +120,16 @@ def main():
         f"before. Difference in differences against uncut articles of the same department, weeks −2..−1 vs 0..1.\n")
     say(f"**Pooled elasticity {e_pool:.2f}** (90% interval {e_pool - 1.645 * se_pool:.2f} to "
         f"{e_pool + 1.645 * se_pool:.2f}); the notebook's event study (weeks 0–3 vs −1, fixed effects): −1.06.\n")
+    ua_ = E[:, 4]
+    ctrl = did - np.log((ua_ + 0.5) / (ub + 0.5))                        # = -log(control after / before)
+    rob = [("smoothing +1 instead of +0.5", np.log((ua_ + 1) / (ub + 1)) + ctrl, np.ones(len(did), bool)),
+           ("only events with 5+ units in the two weeks before", did, ub >= 5),
+           ("the notebook's transform: log(1 + weekly units)", np.log1p(ua_ / 2) - np.log1p(ub / 2) + ctrl,
+            np.ones(len(did), bool))]
+    say("Robustness of the pooled value: " + "; ".join(
+        f"{nm} {slope(v[m], xx[m])[0]:.2f}" for nm, v, m in rob) + ". With one or two units a week, log(1 + units) "
+        "compresses proportional changes (1 → 2 units counts as +0.41 instead of +0.69), which pulls the notebook's "
+        "estimate towards zero.\n")
     # per department
     deps = []
     for d in np.unique(d_):
