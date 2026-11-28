@@ -478,6 +478,102 @@ class Tx_sub:
         self.day, self.cid = w.day[m], w.cid[m]
 
 
+# C15: taste. CLIP ViT-B/32 image embeddings of the articles (~/.cache/hm/clip_vitb32.parquet, L2-normalised),
+# reduced by a PCA fitted on the articles sold in the year before T (unsupervised, known at T). Per customer over the
+# year before t: the mean taste vector (first TASTE_K components), its distance from the average taste, the spread
+# of their purchases around it, the drift of the last 90 days from the 275 days before (1 - cosine), and how close
+# their taste is to what sells now (cosine with the last 28 days' sales) and to where sales are moving (projection on
+# the sales mean of the last 28 days minus the 84 before).
+USE_TASTE = True
+TASTE_K = 8
+TASTE_DIM = 16
+TASTE_FILE = os.path.expanduser("~/.cache/hm/clip_vitb32.parquet")
+_EMB = {}
+
+
+def taste_basis(tx, T, articles):
+    A = _art_maps(articles)
+    na = len(A["ids"])
+    if "raw" not in _EMB:
+        import pyarrow.parquet as pq
+        t = pq.read_table(TASTE_FILE)
+        aid = t.column("article_id").to_numpy().astype(np.int64)
+        raw = np.zeros((na, 512), np.float32)
+        idx = np.searchsorted(A["ids"], aid)
+        ok = (idx < na) & (A["ids"][np.minimum(idx, na - 1)] == aid)
+        for j in range(512):
+            raw[idx[ok], j] = t.column(f"e{j}").to_numpy()[ok]
+        del t
+        has = np.zeros(na, bool)
+        has[idx[ok]] = True
+        _EMB["raw"], _EMB["has"] = raw, has
+    if _EMB.get("T") == T:
+        return
+    raw, has = _EMB["raw"], _EMB["has"]
+    w = tx.between(max(0, T - 365), T)
+    sold = np.zeros(na, bool)
+    sold[np.searchsorted(A["ids"], np.unique(w.art))] = True
+    m = sold & has
+    mu = raw[m].mean(0)
+    Xc = raw[m] - mu
+    _, V = np.linalg.eigh(Xc.T @ Xc / len(Xc))
+    del Xc
+    V = V[:, ::-1][:, :TASTE_DIM]
+    P = np.zeros((na, TASTE_DIM), np.float32)
+    P[has] = (raw[has] - mu) @ V
+    _EMB.update(P=P, sq=(P.astype(np.float64) ** 2).sum(1), T=T)
+
+
+def taste(tx, t, ids, articles):
+    A = _art_maps(articles)
+    P, has, sq = _EMB["P"], _EMB["has"], _EMB["sq"]
+    w = tx.between(max(0, t - 365), t)
+    ai = np.searchsorted(A["ids"], w.art)
+    dy = w.day.astype(np.int32)
+    ok = has[ai]
+    # what sells: the sales-weighted mean taste of the last 28 days and of the 84 days before
+    r28 = ok & (dy >= t - 28)
+    p84 = ok & (dy < t - 28) & (dy >= t - 112)
+    now = P[ai[r28]].mean(0).astype(np.float64)
+    trend = now - P[ai[p84]].mean(0).astype(np.float64)
+    n = int(max(ids.max(), w.cid.max())) + 1
+    pos = np.full(n, -1, np.int64)
+    pos[ids] = np.arange(len(ids))
+    p = pos[w.cid]
+    keep = (p >= 0) & ok
+    p, ai, dy = p[keep], ai[keep], dy[keep]
+    m = len(ids)
+    rec = dy >= t - 90
+    c_all = np.bincount(p, minlength=m).astype(np.float64)
+    c_rec = np.bincount(p[rec], minlength=m).astype(np.float64)
+    S_all = np.empty((m, TASTE_DIM))
+    S_rec = np.empty((m, TASTE_DIM))
+    for j in range(TASTE_DIM):
+        v = P[ai, j].astype(np.float64)
+        S_all[:, j] = np.bincount(p, weights=v, minlength=m)
+        S_rec[:, j] = np.bincount(p[rec], weights=v[rec], minlength=m)
+    sq_all = np.bincount(p, weights=sq[ai], minlength=m)
+    c_old = c_all - c_rec
+    with np.errstate(divide="ignore", invalid="ignore"):
+        mean = S_all / c_all[:, None]
+        mrec = S_rec / c_rec[:, None]
+        mold = (S_all - S_rec) / c_old[:, None]
+        nm = np.sqrt((mean ** 2).sum(1))
+
+        def cos(a, b):
+            return (a * b).sum(1) / (np.sqrt((a ** 2).sum(1)) * np.sqrt((b ** 2).sum(1)))
+        cols = {f"taste_pc{j}": mean[:, j] for j in range(TASTE_K)}
+        cols["taste_dist"] = nm
+        cols["taste_spread"] = np.sqrt(np.maximum(sq_all / c_all - nm ** 2, 0))
+        cols["taste_drift"] = np.where((c_rec > 0) & (c_old > 0), 1 - cos(mrec, mold), np.nan)
+        cols["taste_fit_now"] = cos(mean, now[None, :])
+        cols["taste_trend"] = (mean @ trend) / np.sqrt((trend ** 2).sum())
+    names = list(cols)
+    X = np.column_stack([np.asarray(cols[k], np.float64).astype(np.float32) for k in names])
+    X[~np.isfinite(X)] = np.nan
+    return names, X
+
+
 def _segment(X, names):
     if SEGMENT == "tenure":
         return (X[:, names.index("tenure")] >= 180).astype(np.int8)
@@ -505,6 +601,9 @@ def build(tx, t, ids, rng, articles=None, customers=None):
     if USE_LOCAL:
         n8, X8 = local_activity(tx, t, ids, customers)
         names, X = names + n8, np.hstack([X, X8])
+    if USE_TASTE:
+        n9, X9 = taste(tx, t, ids, articles)
+        names, X = names + n9, np.hstack([X, X9])
     return names, X
 
 
@@ -514,6 +613,8 @@ def fit_predict(ctx):
         names, X = bg_features(ctx.tx, ctx.T, ctx.test_ids, rng)
         return {"p_churn": X[:, names.index("bg_p_churn")], "value": X[:, names.index("bg_value")]}
     Xs, ys, vs, fws, idl = [], [], [], [], []
+    if USE_TASTE:
+        taste_basis(ctx.tx, ctx.T, ctx.articles)
     for t in ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]:
         ids = ctx.population(t)
         if len(ids) > PER_CUTOFF:
