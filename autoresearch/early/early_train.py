@@ -15,7 +15,7 @@ split = load_split()
 
 USE_E7 = True    # ablation switch: launch-wave two-level features (E7c/E7d)
 USE_WX = True   # ablation switch: E11 weather features
-USE_TXT = True   # E31 ablation switches: TF-IDF text score, CLIP image features, E18 customer signals
+USE_TXT = False  # E31 ablation switches: TF-IDF text score, CLIP image features, E18 customer signals
 USE_IMG = True
 USE_CUST = True
 USE_BREL = False  # E33 (discarded): brand-relative features (image / text score z-scored and price percentile within index group)
