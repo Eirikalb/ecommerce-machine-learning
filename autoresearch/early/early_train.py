@@ -280,7 +280,7 @@ IMG_E, IMG_E0 = e10_cols(E10), e10_cols(E10_W0)
 # ---- E10f: style (launch-wave) pooling. A wave = the colours of one product_code launched within 7 days of the
 # wave's first colour (as eval_v2's style metric). For article i, pool over the wave's colours j launched on or before
 # i (first_day_j <= first_day_i, i included): their first-W-day units are all known by day first_day_i + W.
-WAVE = dict(units=True, img=False)
+WAVE = dict(units=True, img=True)
 _pcw = pc_all.reindex(ids).values
 _fdw = first_day.loc[ids].values.astype(np.int64)
 wave_id = np.empty(len(ids), dtype=np.int64); _k = -1; _prev = None; _start = 0
