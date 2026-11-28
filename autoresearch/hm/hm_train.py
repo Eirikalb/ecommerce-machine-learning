@@ -293,12 +293,17 @@ def fit_predict(split):
                             min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
                             eval_at=[12], num_threads=NUM_THREADS, seed=SEED, deterministic=True, verbose=-1)
     ranker.fit(train[FEATS], train["y"], group=groups)
+    ranker2 = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
+                             min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.6,
+                             eval_at=[12], num_threads=NUM_THREADS, seed=SEED + 1000, deterministic=True, verbose=-1)
+    ranker2.fit(train[FEATS], train["y"], group=groups)
     del train
     gc.collect()
 
     # ---- inference ----
     cands, popular = week_candidates(HS, split.target_customers)
-    cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS)
+    cands["score"] = (ranker.predict(cands[FEATS], num_threads=NUM_THREADS)
+                      + ranker2.predict(cands[FEATS], num_threads=NUM_THREADS)).astype("float32")
     cands = cands.sort_values(["cid", "score"], ascending=[True, False])
     top = cands.groupby("cid").head(K)
     lists = top.groupby("cid")["article_id"].apply(list).to_dict()
