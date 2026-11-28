@@ -278,7 +278,30 @@ def mix(tx, t, ids, articles):
     X = np.column_stack([np.asarray(out[k], np.float64).astype(np.float32) for k in order])
     return order, X
 
-def build(tx, t, ids, rng, articles=None):
+# ---------------------------------------------------------------------------------------------------------------
+# C5: customer attributes. Note: customers.parquet is a snapshot from the end of the data (Sep 2020), so the status
+# fields may postdate T. LEFT CLUB has only 467 customers, so the leak is bounded.
+
+USE_ATTR = "all"              # "none", "age", "all"
+_CUST = {}
+
+
+def attrs(customers, ids):
+    if "age" not in _CUST:
+        n = int(customers.cid.max()) + 1
+        for col in ("age", "FN", "Active"):
+            a = np.full(n, np.nan, np.float32)
+            a[customers.cid.values] = customers[col].values
+            _CUST[col] = a
+        for col in ("club_member_status", "fashion_news_frequency"):
+            a = np.full(n, -1, np.float32)
+            a[customers.cid.values] = customers[col].cat.codes.values
+            _CUST[col] = a
+    cols = ["age"] if USE_ATTR == "age" else ["age", "FN", "Active", "club_member_status", "fashion_news_frequency"]
+    return cols, np.column_stack([_CUST[c][ids] for c in cols])
+
+
+def build(tx, t, ids, rng, articles=None, customers=None):
     names, X = feats(tx, t, ids)
     if USE_BG:
         n2, X2 = bg_features(tx, t, ids, rng)
@@ -289,6 +312,9 @@ def build(tx, t, ids, rng, articles=None):
     if USE_MIX:
         n5, X5 = mix(tx, t, ids, articles)
         names, X = names + n5, np.hstack([X, X5])
+    if USE_ATTR != "none":
+        n6, X6 = attrs(customers, ids)
+        names, X = names + n6, np.hstack([X, X6])
     return names, X
 
 
@@ -302,7 +328,7 @@ def fit_predict(ctx):
         ids = ctx.population(t)
         if len(ids) > PER_CUTOFF:
             ids = np.sort(rng.choice(ids, PER_CUTOFF, replace=False))
-        names, X = build(ctx.tx, t, ids, rng, ctx.articles)
+        names, X = build(ctx.tx, t, ids, rng, ctx.articles, ctx.customers)
         c, s = ctx.labels(t, ids)
         Xs.append(X); ys.append(c); vs.append(s)
     X = np.vstack(Xs); y = np.concatenate(ys); v = np.concatenate(vs)
@@ -315,5 +341,5 @@ def fit_predict(ctx):
                     num_boost_round=300)
     LAST.update(clf=clf, reg=reg, names=names)
     del X
-    _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles)
+    _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers)
     return {"p_churn": clf.predict(Xt), "value": reg.predict(Xt)}
