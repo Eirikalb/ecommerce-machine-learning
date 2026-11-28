@@ -158,6 +158,20 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   68.6% naive-proportional (+36k units, +1.5%, 5/7 windows) and 66.7% equal; all-on-top-10% cuts unmet winner
   demand most (51.6% vs 57.6% naive) but sells less overall.
 
+## E27-E31: trust and usefulness (no merges; E18a stays)
+- E27 untouched holdout: launches 2020-08-01..08-18, 35-day horizon (target days 7-34), depts >= 10 launches
+  (72 depts, 1195 launches), scored once: E18a 0.633, I1 0.634, naive 0.527; E18a - naive +0.106 [-0.019, +0.228].
+  Jun-Jul 2020 at the same horizon: +0.117 [+0.031, +0.205]. Driver window_dump.py overrides HORIZON / DATA_DIR in
+  a copy of the harness namespace (harness untouched).
+- E28 customer subsamples (make_subsample.py; ~/.cache/hm_sub02/05/20): edge over naive +0.104 / +0.096 / +0.101 /
+  +0.086 at 2 / 5 / 20 / 100%; levels fall (model 0.505 at 2%). scale_curve.md / .svg.
+- E29 index group as an unseen brand (EARLY_DROP_GROUP switch): Ladieswear 0.562 vs naive 0.543 vs seen 0.644;
+  Divided 0.484 / 0.493 / 0.548; Menswear 0.489 / 0.544 / 0.655. No transfer.
+- E30 quantile P10/P50/P90: raw coverage 71%; LOO log-shift calibration 80.0%, P90/P10 11.5x vs 24.6x, pinball -9..-12%.
+- E31 ablations on E18a: no images -0.0185, no E7 -0.0051, no weather -0.0047, no E18 (= I1) -0.005, no text
+  +0.0029 (seed 1 +0.0011; 2-seed +0.0020, falls 3/7 and 4/7, COVID windows down). Lean model = E18a minus text;
+  E18a kept as the reported model.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

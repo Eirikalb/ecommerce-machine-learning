@@ -57,6 +57,78 @@ trained on style totals directly (E7b) did worse at both levels than summing art
   The limit is information. The day-3 model is worth about a week of waiting for the naive sort (naive after 7 days:
   0.54). Training the same features inside the test window, with no time shift, reaches only about 0.61–0.64.
 
+## How far to trust it (E27–E31)
+
+**Untouched holdout (E27).** The latest launches the data allows, after all 7 windows and never used for any choice:
+launches 1–18 August 2020. The data ends 22 September, so the outcome is **weeks 2–5 (days 7–34), not 2–8**, and
+departments with at least 10 launches are scored (72 departments, 1,195 launches). Scored once, no tuning
+(`window_dump.py`, `score_npz.py`):
+
+| Aug 2020 holdout, 4-week outcome | Units captured, mean day 1–3 | Winners caught day 1 / 2 / 3 |
+|---|---|---|
+| Naive sort | 0.527 | 0.10 / 0.20 / 0.16 |
+| I1 (images) | 0.634 | 0.25 / 0.28 / 0.28 |
+| **E18a (final)** | **0.633** | **0.24 / 0.29 / 0.27** |
+
+E18a − naive = **+0.106 [−0.019, +0.228]** (department bootstrap). The same models on Jun–Jul 2020 under the same
+4-week outcome: +0.117 [+0.031, +0.205]. The edge carries over to unseen launches at the same size as in-sample,
+but 18 days of launches are too few to pin it down; I1 and E18a are indistinguishable there.
+
+**A much smaller retailer (E28).** Customers were kept at random (all their purchases) at 2%, 5% and 20% of H&M's
+volume; the model was retrained and scored on each sample, 7 windows, harness rule (`make_subsample.py`,
+`scale_curve.py`, chart `scale_curve.svg`):
+
+![Edge over the naive sort at smaller volumes](scale_curve.svg)
+
+| Customers kept | Transactions | Median units, days 1–3 / weeks 2–8 | Naive | Model | Edge | Windows up |
+|---|---|---|---|---|---|---|
+| 2% | 0.6M | 1 / 3 | 0.400 | 0.505 | +0.104 | 7/7 |
+| 5% | 1.6M | 1 / 5 | 0.451 | 0.547 | +0.096 | 7/7 |
+| 20% | 6.4M | 1 / 12 | 0.492 | 0.593 | +0.101 | 6/7 |
+| 100% | 31.8M | 3 / 47 | 0.532 | 0.618 | +0.086 | 6/7 |
+
+Both rules get worse as volume falls, but **the model's edge over the naive sort does not shrink**. At a retailer
+the size of a 2–5% H&M sample, early sales are 1–2 units, so the photo, text and history carry the ranking. The
+caveat: the sample keeps H&M's full assortment, photos and history, which a small multi-brand retailer would have
+only for its own brands (next point).
+
+**A brand the retailer has never sold (E29).** One index group at a time was treated as a new brand: its train
+launches, transactions and launch history were removed, and only its own departments were scored (`brand_eval.py`):
+
+| Held-out group | Naive | Model, group never seen | Model, group seen in training |
+|---|---|---|---|
+| Ladieswear | 0.543 | 0.562 (+0.019, 4/7 windows) | 0.644 |
+| Divided | 0.493 | 0.484 (−0.009) | 0.548 |
+| Menswear | 0.544 | 0.489 (−0.055) | 0.655 |
+
+**The model does not transfer to a new brand.** Without the brand's own history it is no better than the naive
+sort. Before launch it is close to random (0.33–0.39). Its edge is learned per brand: department priors, what the
+brand's winning photos and descriptions look like, earlier colours. For a new brand, use the naive sort until it
+has a season of sales of its own.
+
+**Forecast ranges for stock decisions (E30).** LightGBM quantile models give P10/P50/P90 of weeks 2–8 units on the
+E18a features (`quantile_dump.py`, `quantile_eval.py`, `quantiles.md`). Raw, the ranges are too narrow: 71% of
+outcomes fall inside P10–P90 (target 80%), because launches in a test window sell less than the training history
+suggests. A fixed widening in log space (P10 × e^−0.38, P90 × e^+0.07, chosen on 6 windows and tested on the 7th)
+brings coverage to **80.0% at day 1 and 80.2% at day 2**. The calibrated range is a factor of about 11 from P10 to
+P90, against 25 for a no-model range (the department's spread of past outcomes), with 9–12% lower pinball loss. For
+a buyer: on day 1, an article forecast at P50 = 100 units will, 8 times in 10, sell between about P10 and P90.
+Budget the initial buy near P50 and keep reorder capacity for the gap to P90.
+
+**Lean model (E31).** E18a with one feature group removed at a time (7 windows, seed 0, vs 0.6182):
+
+| Removed | Score | Change | Windows down |
+|---|---|---|---|
+| Product images (CLIP) | 0.5996 | −0.019 | 6/7 |
+| Launch waves (E7) | 0.6131 | −0.005 | 6/7 |
+| Weather | 0.6134 | −0.005 | 6/7 |
+| Customer signals (E18) = I1 | 0.6126 | −0.005 (4 seeds) | 7/7 seed-averaged |
+| TF-IDF text score | 0.6210 | +0.003 (2 seeds: +0.002) | 3/7 and 4/7 |
+
+The minimal model within 0.003 of the best is **E18a without the text score**: once the photo is in, the
+description adds nothing on average (it still helps in the COVID windows, so E18a keeps it). Every other group
+costs at least 0.005. Without the launch waves the model runs twice as fast for 0.005 less.
+
 ## For a buyer: what day-1 to day-3 sales buy you (final model E18a, seed 0, 7 windows)
 
 **Days of waiting saved** (`buyer_tables.md`, `buyer_tables.py`). After 1 day of sales the model captures 0.595 of
