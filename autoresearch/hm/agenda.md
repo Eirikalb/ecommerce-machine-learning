@@ -37,3 +37,17 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B5a LambdaRank + binary classifier, rank average: 0.037068 (-0.0003), 1703 s. The binary model drags the ranker down.
 - Full runs now go in the background (the Bash tool caps foreground calls at 10 min); screens are skipped because
   `HM_SAMPLE=...` needs an env prefix and the 20% screen mis-ranked B2 anyway.
+- B5b two seed-bagged LambdaRank models (colsample 0.8 / 0.6), score sum: 0.037396 (+0.00003, tie) at 1962 s. Not
+  merged: bagging the same features buys nothing, and it doubles training time. Ensembles stop here.
+
+## B6 sequence model — merged, full 0.037902 (+0.00054 over B3d), 1695 s
+- SASRec, 2 layers, d 64, last 32 purchases, sampled softmax (2048 negatives, popularity^0.75, logQ correction). Item
+  vector = learned embedding + linear(CLIP 64-d PCA), so new items have a vector before anyone buys them.
+- Leak-free schedule: base fit (2 epochs, 182 days) before the oldest label week, then a 1-epoch fine-tune on each
+  week's targets as the loop moves forward. The base snapshot is cached and rolled forward for the next holdout, so
+  only one base fit (~105 s) per run; fine-tunes ~8 s each.
+- PyTorch and LightGBM can't share a process here (two libomp: lgb-first segfaults, torch-first deadlocks), so the
+  model runs in a spawned worker (`hm_seq.py` client, `hm_seq_model.py` model) that reads its own pre-holdout rows;
+  lightgbm is imported lazily inside fit_predict. Worker peak RSS 1.8 GB on top of the parent's 4.8.
+- seq_score is the top feature by gain (0.18, ahead of rep_days). The seq source adds recall 0.043 from 18 candidates
+  (wk1 train), and total recall goes 0.179 -> 0.192. All three weeks rose: +0.0007 / +0.0007 / +0.0002.
