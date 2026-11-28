@@ -89,14 +89,14 @@ os._exit(0)
 '''
 
 
-def run_window(lo, hi, key):
+def run_window(lo, hi, key, seed=0):
     os.makedirs(CACHE, exist_ok=True)
-    path = os.path.join(CACHE, f"{key}_{lo}_{hi}.json")
+    path = os.path.join(CACHE, f"{key}_{lo}_{hi}.json" if seed == 0 else f"{key}_{lo}_{hi}_s{seed}.json")
     if os.path.exists(path):
         return json.load(open(path))
     code = f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nMIN_WAVES = {MIN_WAVES}\n" + CHILD
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                       env={**os.environ, "EARLY_SEED": "0"}, timeout=420)
+                       env={**os.environ, "EARLY_SEED": str(seed)}, timeout=420)
     line = [l for l in r.stdout.splitlines() if l.startswith("RESULT ")]
     if not line:
         kill = [l for l in r.stdout.splitlines() if l.startswith("BUDGET_KILL")]
@@ -114,8 +114,10 @@ def main():
     ap.add_argument("--status", default="")
     ap.add_argument("--no-log", action="store_true")
     ap.add_argument("--vs", default="")
+    ap.add_argument("--seed", type=int, default=0, help="EARLY_SEED; logged as mode full_s<seed>")
     ap.add_argument("--only", default="", help="comma-separated window indices: fill the cache only, no log")
     a = ap.parse_args()
+    label = a.mode if a.seed == 0 else f"{a.mode}_s{a.seed}"
     src = (open(os.path.join(HERE, "early_train.py"), "rb").read() + open(os.path.join(HERE, "early_prepare.py"), "rb").read()
            + CHILD.encode() + str(MIN_WAVES).encode())
     key = hashlib.sha1(src).hexdigest()[:10]
@@ -128,7 +130,7 @@ def main():
         a.no_log, a.vs = True, ""
     for lo, hi in wins:
         try:
-            res[(lo, hi)] = run_window(lo, hi, key)
+            res[(lo, hi)] = run_window(lo, hi, key, a.seed)
         except Exception as e:                      # noqa: BLE001
             print(f"CRASH {e}")
             res = None
@@ -148,7 +150,7 @@ def main():
             base = {}
             for l in open(wp).read().splitlines()[1:]:
                 f = l.split("\t")
-                if f[0] == a.vs and f[1] == a.mode:
+                if f[0] == a.vs and f[1] == label:
                     base[f[3]] = (float(f[4]), float(f[10]) if len(f) > 10 else float("nan"))
             d = [(f"{lo}..{hi}", v["score"] - base[f"{lo}..{hi}"][0], v["style_uc"] - base[f"{lo}..{hi}"][1])
                  for (lo, hi), v in res.items() if f"{lo}..{hi}" in base]
@@ -165,14 +167,14 @@ def main():
     if not os.path.exists(rp):
         open(rp, "w").write("\t".join(HEADER) + "\n")
     sty = f"{mean('style_uc'):.4f}" if res else "0"
-    open(rp, "a").write("\t".join(row + [a.status or "?", a.desc.replace("\t", " "), a.mode, a.bet, sty]) + "\n")
+    open(rp, "a").write("\t".join(row + [a.status or "?", a.desc.replace("\t", " "), label, a.bet, sty]) + "\n")
     if res:
         wp = os.path.join(HERE, "results_v2_windows.tsv")
         if not os.path.exists(wp):
             open(wp, "w").write("\t".join(WHEADER) + "\n")
         with open(wp, "a") as f:
             for (lo, hi), v in res.items():
-                f.write(f"{commit}\t{a.mode}\t{a.bet}\t{lo}..{hi}\t{v['score']:.4f}\t{v['w0_uc']:.4f}\t{v['w1_uc']:.4f}"
+                f.write(f"{commit}\t{label}\t{a.bet}\t{lo}..{hi}\t{v['score']:.4f}\t{v['w0_uc']:.4f}\t{v['w1_uc']:.4f}"
                         f"\t{v['w2_uc']:.4f}\t{v['w3_uc']:.4f}\t{v['w1_wc']:.4f}\t{v['style_uc']:.4f}\t{v['style_wc']:.4f}"
                         f"\t{v['naive_style_uc']:.4f}\n")
 
