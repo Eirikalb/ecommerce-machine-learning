@@ -344,7 +344,7 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "best"
+DUMP_TAG = "exp"             # experiments dump as "exp"; the merged config's dumps are "best"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
 CLF_PARAMS = {}              # C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
 CLF_ROUNDS = 400             # predictions per window into .cache/dumps for offline analysis ("" = off)
@@ -489,7 +489,7 @@ TASTE_K = 8
 TASTE_DIM = 16
 TASTE_SUP = False            # C15b: OOF ridge from the 64-dim mean taste to churn: screen 0.817955 (-0.0001), off
 TASTE_ALPHA = 10.0
-TASTE_NEW = True             # C15c: fit of the new arrivals (first sold in the 28 days before t) with the taste
+TASTE_NEW = False            # C15c: new-arrival fit (max / top-10 cosine): screen 0.817624 (-0.0004), off
 TASTE_FILE = os.path.expanduser("~/.cache/hm/clip_vitb32.parquet")
 _EMB = {}
 
