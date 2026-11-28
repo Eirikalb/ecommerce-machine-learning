@@ -54,10 +54,11 @@ def seg(by, min_win=0):
         if s["winner"].sum() < min_win or den == 0:
             continue
         r = {"segment": key, "articles": len(s), "winners": int(s["winner"].sum()), "winner_units": int(den)}
-        for W in (1, 3):
+        for W in (1, 2, 3):
             r[f"model_uc_W{W}"] = s.loc[s[f"top_p{W}"], "y"].sum() / den
             r[f"naive_uc_W{W}"] = s.loc[s[f"top_naive{W}"], "y"].sum() / den
             r[f"model_wc_W{W}"] = (s["winner"] & s[f"top_p{W}"]).sum() / s["winner"].sum()
+            r[f"naive_wc_W{W}"] = (s["winner"] & s[f"top_naive{W}"]).sum() / s["winner"].sum()
         r["lost_units_W3"] = int(den - s.loc[s["top_p3"], "y"].sum())
         out.append(r)
     t = pd.DataFrame(out)
@@ -77,6 +78,12 @@ def md(t, cols, n=None, sort=None):
 C = ["segment", "winners", "winner_units", "model_uc_W1", "naive_uc_W1", "model_uc_W3", "naive_uc_W3", "model_wc_W3",
      "lost_share_W3"]
 parts = ["# Error analysis, 7 rolling windows (model at the current commit, seed 0)", ""]
+df["all"] = "all (pooled over windows)"
+H = ["segment"] + [f"{a}_{m}_W{W}" for m in ("wc", "uc") for W in (1, 2, 3) for a in ("model", "naive")]
+parts += ["## Headline", md(seg("all"), H), ""]
+pw = seg("win")
+parts += ["## Per window", md(pw, H), "",
+          "Mean over windows: " + ", ".join(f"{c} {pw[c].mean():.3f}" for c in H[1:]), ""]
 parts += ["## By index group", md(seg("index_group"), C, sort="winner_units"), ""]
 parts += ["## By launch season", md(seg("season"), C), ""]
 parts += ["## By season x period", md(seg(["covid", "season"]), C), ""]

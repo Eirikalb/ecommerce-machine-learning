@@ -110,6 +110,19 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   elsewhere +0.007. Leave-one-window-out: -0.0046 (global) and -0.0055 (dress-specific). Both summer windows
   (Jun-Aug 2019 and 2020) lose 0.013-0.045. Not robust.
 
+## E13-E16 on I1: none merged
+- E13b, second image ridge on growth (log future minus log day 1-3 units): -0.0002, falls 5/7.
+- E14a, 0.5 I1 bag + 0.5 bag without the E7 features: +0.0005, falls 3/7.
+- E15b, final bag num_leaves 15 / min_child 40: +0.0021 (falls 3/7), seed 1 -0.0016: 2-seed +0.0003. E15c
+  (7 / 80): -0.0029, falls 5/7.
+- E16a, image ridge target vs the dept x launch-month prior: -0.0007, falls 3/7.
+- Note: I1's seed-0 Dec-Jan window (0.660) is 0.020 above its seed-1 value, so most bets "fall" there.
+
+## Summary (v3)
+Best **I1 0188024: 0.612605** (seed 1 0.612206), vs 0.594853 at the start of v3. Kept: E7c+E7d launch waves,
+E11a weather, E10 images. Headline (seed 0, mean of 7 windows): winners caught 0.26/0.30/0.30 vs naive
+0.18/0.23/0.24; units captured 0.58/0.62/0.63 vs 0.49/0.54/0.56.
+
 ## Summary (v2)
 Best full score **0.594853** (c6493d5), vs 0.592320 at the start of the agenda, with less code. None of the 6 bets
 cleared +0.004. Updated rolling numbers (seed 0, 7 windows): winners caught W=1/2/3 0.24/0.29/0.31 vs naive

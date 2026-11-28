@@ -1,5 +1,23 @@
 # Error analysis, 7 rolling windows (model at the current commit, seed 0)
 
+## Headline
+| segment | model_wc_W1 | naive_wc_W1 | model_wc_W2 | naive_wc_W2 | model_wc_W3 | naive_wc_W3 | model_uc_W1 | naive_uc_W1 | model_uc_W2 | naive_uc_W2 | model_uc_W3 | naive_uc_W3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all (pooled over windows) | 0.260 | 0.175 | 0.295 | 0.228 | 0.301 | 0.243 | 0.583 | 0.497 | 0.624 | 0.548 | 0.633 | 0.567 |
+
+## Per window
+| segment | model_wc_W1 | naive_wc_W1 | model_wc_W2 | naive_wc_W2 | model_wc_W3 | naive_wc_W3 | model_uc_W1 | naive_uc_W1 | model_uc_W2 | naive_uc_W2 | model_uc_W3 | naive_uc_W3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.000 | 0.274 | 0.165 | 0.327 | 0.241 | 0.335 | 0.244 | 0.580 | 0.491 | 0.642 | 0.543 | 0.665 | 0.561 |
+| 1.000 | 0.263 | 0.141 | 0.305 | 0.217 | 0.305 | 0.242 | 0.566 | 0.457 | 0.629 | 0.529 | 0.624 | 0.549 |
+| 2.000 | 0.235 | 0.187 | 0.252 | 0.243 | 0.296 | 0.239 | 0.559 | 0.533 | 0.586 | 0.554 | 0.616 | 0.558 |
+| 3.000 | 0.273 | 0.170 | 0.317 | 0.227 | 0.313 | 0.257 | 0.642 | 0.516 | 0.649 | 0.592 | 0.688 | 0.623 |
+| 4.000 | 0.243 | 0.213 | 0.280 | 0.264 | 0.278 | 0.275 | 0.561 | 0.548 | 0.604 | 0.626 | 0.595 | 0.644 |
+| 5.000 | 0.258 | 0.180 | 0.273 | 0.219 | 0.288 | 0.222 | 0.593 | 0.520 | 0.631 | 0.538 | 0.628 | 0.557 |
+| 6.000 | 0.282 | 0.180 | 0.311 | 0.170 | 0.296 | 0.199 | 0.573 | 0.397 | 0.614 | 0.409 | 0.620 | 0.422 |
+
+Mean over windows: model_wc_W1 0.261, naive_wc_W1 0.177, model_wc_W2 0.295, naive_wc_W2 0.226, model_wc_W3 0.301, naive_wc_W3 0.240, model_uc_W1 0.582, naive_uc_W1 0.494, model_uc_W2 0.622, naive_uc_W2 0.542, model_uc_W3 0.634, naive_uc_W3 0.559
+
 ## By index group
 | segment | winners | winner_units | model_uc_W1 | naive_uc_W1 | model_uc_W3 | naive_uc_W3 | model_wc_W3 | lost_share_W3 |
 |---|---|---|---|---|---|---|---|---|

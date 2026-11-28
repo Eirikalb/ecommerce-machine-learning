@@ -14,14 +14,19 @@ with at least 30 launches in a window. Random picking catches 10% of winners and
 
 Each window is trained only on launches whose 7-week outcome had finished before the window opened. Figures are means
 over the 7 windows; ranges are the spread across windows. The per-window 95% bootstrap intervals are in
-`rolling_eval.tsv`, and are typically ±0.04–0.06. Model = `early_train.py` at c6493d5, seed 0.
+`rolling_eval.tsv`, and are typically ±0.04–0.06. Model = `early_train.py` at 0188024 (I1), seed 0; the earlier
+c6493d5 model is shown for comparison.
 
 | Signal available | Winners caught | Future units captured |
 |---|---|---|
 | Random | 0.10 | ≈0.32 |
 | Before launch (attributes, season, text) | 0.16 (0.13–0.19) | 0.44 (0.38–0.48) |
-| **Naive:** sort by units sold, day 1 / 2 / 3 | 0.17 / 0.22 / 0.24 | 0.49 / 0.54 / 0.56 |
-| **Model:** day 1 / 2 / 3 | **0.24 / 0.29 / 0.31** | **0.55 / 0.60 / 0.63** |
+| **Naive:** sort by units sold, day 1 / 2 / 3 | 0.18 / 0.23 / 0.24 | 0.49 / 0.54 / 0.56 |
+| Model c6493d5 (no images): day 1 / 2 / 3 | 0.24 / 0.29 / 0.31 | 0.55 / 0.60 / 0.63 |
+| **Model I1 (+ images, launch waves, weather):** day 1 / 2 / 3 | **0.26 / 0.30 / 0.30** | **0.58 / 0.62 / 0.63** |
+
+The 7-window score (units captured, mean of day 1–3) went 0.5949 → 0.6126 (seed 1: 0.6122). Almost all of the
+gain is in day 1 and 2: product images matter most when there are only one or two sales to go on.
 
 - **Model vs naive.** The model beats the naive sort in all 7 windows on winners caught, at every W, by about +0.07
   on average. On units captured it wins 6/7 at every W. The loss is the Feb–Apr 2020 window, whose launches ran
@@ -56,9 +61,20 @@ both windows.
 - **Seasonal department prior** (department × launch month), and **launch price relative to the department.**
 - **Product text** (TF-IDF of name + description): the only gain that held in both windows (+0.005 units captured in the main window, +0.008 one window earlier).
 - **Early units relative to same-group launches of the past week** (removing it costs 0.003 over 7 windows).
+- **Product images** (CLIP ViT-B-32 embedding → out-of-fold ridge to the department-relative outcome, + 8 PCA
+  dims): +0.018 on its own, the largest single gain (sibling branch, ported here).
+- **Launch waves:** the other colours of the same style launched in the same week, pooled (a style-level forecast
+  times an empirical-Bayes colour share), as features: +0.004; removing it from the final model costs 0.0035.
+- **Stockholm weather** over the early days (temperature, anomaly vs normal, rain, sun): helps pre-COVID windows,
+  hurts the lockdown windows; about neutral once images are in.
+- **Where it still fails** (`error_analysis.md`): dresses are 30% of the lost winner units, and there the model
+  is no better than the naive sort by day 3. Spring 2020 (lockdown) launches: no edge over naive. Missed winners
+  sold a median of 4 units in 3 days, caught ones 11.
 - **What did not help:** buyer profiles, buyer "taste" and trendsetter scores, analog (nearest-past-launch)
   features, text embeddings beyond the supervised text score, colour trends, geographic spread, launch-drop size,
-  un-censored labels, ranking objectives (LambdaRank) and most tuning. A department offset and a sold-out share of
+  un-censored labels, ranking objectives (LambdaRank), Poisson–Gamma shrinkage of early rates, exposure
+  normalisation (same-day cohort, weekday), tilting toward the raw early count, a second "growth" image score,
+  feature-diverse ensembles and most tuning. A department offset and a sold-out share of
   earlier colours looked useful in one window but not over 7, so they were removed. See `agenda.md`.
 
 ## Caveats
