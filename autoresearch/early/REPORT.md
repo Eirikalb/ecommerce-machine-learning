@@ -167,6 +167,28 @@ ratio. This is a much larger gain than E26's (+1.5%), because there 70% of the s
 before launch. Here none is, so the allocation carries the whole decision. The ranges and the point forecast
 allocate equally well; the value is in having the forecast.
 
+## Operating decisions (E37–E41; `ops_sim.md`, `colour_split.md`, `shap_appendix.md`)
+
+- **Losers (E37).** Flagging the bottom 20% of each department at day 2: precision 0.40 vs 0.31 naive (bottom 10%:
+  0.28 vs 0.17). But at the notebook's event-study elasticity (−1.06; a 33% cut lifts demand ×1.53), a markdown
+  keeps revenue about flat and uses stock that would fetch the 0.20 outlet price. So an early markdown costs margin
+  (55.6% → 53.3% of the maximum with model flags), and even a perfectly targeted week-4 markdown costs 0.3 points.
+  Assumptions: price 1, cost 0.40, demand even over weeks 2–8 and not capped by stock. The early-loser signal is
+  worth more for cancelling reorders than for cutting prices.
+- **Colours within a style (E38, 4,035 multi-colour waves).** Splitting a correctly sized style quantity after 2
+  days: model 77.2% of the maximum profit at CR 0.6, even split 73.2%, split by each colour's early sales 67.3%
+  (worse than even; 7/7 windows model > naive). With 70% already split evenly before launch, model ≈ naive.
+- **Operating P&L (E39).** Product by product over each window: model rules (newsvendor stock + early model
+  markdown) earn 57.6% of the maximum gross margin vs 46.3% for naive rules (naive stock + perfect week-4
+  markdown): **+11.3 points, 7/7 windows**. Model stock with no early markdown: 59.4%.
+- **Lockdown launches in training (E40).** Removing Mar–Jun 2020 launches: Jun–Jul 2020 window 0.614 → 0.609,
+  Aug holdout 0.649 → 0.667, both within noise. The pre-launch (W=0) model improves without them in both
+  (0.43 → 0.48, 0.44 → 0.48). Shock periods mislead the priors, not the early-sales signal.
+- **Explanations (E41).** SHAP values relative to the department (a model without the launch-wave summaries, which
+  bundle the other signals): photo 22% (with its PCA dims), share bought online 12%, sales vs similar launches 7%,
+  price vs department 7%, colour 6%. Of the 20 most confident day-1 winners 9 won (chance: 2); of the 20 most
+  confident losers 10 ended in the bottom fifth (chance: 4).
+
 ## For a buyer: what day-1 to day-3 sales buy you (final model E18a, seed 0, 7 windows)
 
 **Days of waiting saved** (`buyer_tables.md`, `buyer_tables.py`). After 1 day of sales the model captures 0.595 of
