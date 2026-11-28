@@ -329,10 +329,88 @@ def wave_features(f):
         out["wave_img_max"] = pd.Series(wave_pool(sc, "max"), index=ids).reindex(f.index).values
     return out
 
+
+# ---- C2: E7c from claude/early-v3-ca58e3 (32857a7), ported onto the image model. Launch wave = other colours of the
+# same product_code launched within 7 days before .. W-1 days after this one. Point-in-time: a sibling's rows count
+# only at its age < max(WINDOWS) and before day d + W. The style model sees all article features, images included.
+E7 = True
+if E7:
+    fd_u = pd.concat([fd_all, te["first_day"]]).astype("int64")
+    fd_u = fd_u[~fd_u.index.duplicated()]
+    U = fd_u.index
+    pc_u = pc_all.reindex(U).values
+    MW = max(WINDOWS)
+    C = np.zeros(len(U) * MW, dtype=np.int64)
+    pos = U.get_indexer(tx["article_id"].values)
+    ag = tx["day"].values - fd_u.values[pos]
+    mk = (pos >= 0) & (ag >= 0) & (ag < MW)
+    C += np.bincount(pos[mk].astype(np.int64) * MW + ag[mk], minlength=len(U) * MW)
+    ter = split.test_early(MW)
+    pos = U.get_indexer(ter["article_id"].values)
+    C += np.bincount(pos.astype(np.int64) * MW + ter["age"].values.astype(np.int64), minlength=len(U) * MW)
+    C = C.reshape(len(U), MW)
+    del pos, ag, mk, ter
+    A = pd.DataFrame({"a": np.arange(len(U)), "pc": pc_u, "d": fd_u.values})
+    pairs = A[A["a"].isin(U.get_indexer(ids))].merge(A, on="pc", suffixes=("", "_s"))
+    pairs = pairs[(pairs["a"] != pairs["a_s"]) & (pairs["d_s"] >= pairs["d"] - 7) & (pairs["d_s"] <= pairs["d"] + MW - 1)]
+    P_off = (pairs["d_s"] - pairs["d"]).values
+    P_a = U[pairs["a"].values]
+    P_cs = np.concatenate([np.zeros((len(pairs), 1), dtype=np.int64), C[pairs["a_s"].values].cumsum(axis=1)], axis=1)
+    P_s = U[pairs["a_s"].values]
+    del pairs, A, C
+    # two-level pairs: siblings in the same set (train with train, test with test), so the style target is known on train
+    P_same = (np.isin(P_a, tr.index) & np.isin(P_s, tr.index)) | (np.isin(P_a, te.index) & np.isin(P_s, te.index))
+    P_y = tr["y"].reindex(P_s).fillna(0).values
+
+
+def two_level(W, F):
+    """Style level: Tweedie on the visible wave's pooled future units. Colour level: empirical-Bayes early share,
+    (own + a * pi) / (pooled + a), pi = own share of the wave's visible selling days, a fitted on train."""
+    vis = np.clip(W - P_off, 0, MW)
+    m = P_same & (vis > 0)
+    d = pd.DataFrame({"a": P_a[m], "u": P_cs[np.where(m)[0], vis[m]], "days": vis[m], "y": P_y[m], "n": 1})
+    g = d.groupby("a")[["u", "days", "y", "n"]].sum().reindex(ids).fillna(0)
+    own = F["units"].values
+    pool = own + g["u"].values
+    pi = W / (W + g["days"].values)
+    multi = g["days"].values > 0
+    itr = np.arange(len(tr))
+    T_tr = tr["y"].values + g["y"].values[itr]
+    mt = multi[itr] & (T_tr > 0)
+    sh_true = tr["y"].values[mt] / T_tr[mt]
+    errs = {}
+    for a in (0.5, 1, 2, 4, 8, 16, 32):
+        sh = (own[itr][mt] + a * pi[itr][mt]) / (pool[itr][mt] + a)
+        errs[a] = float((T_tr[mt] * (sh - sh_true) ** 2).sum())
+    a = min(errs, key=errs.get)
+    share = np.where(multi, (own + a * pi) / (pool + a), 1.0)
+    S = F.copy()
+    S["st_n"] = 1 + g["n"].values
+    S["st_pool_u"] = pool
+    S["st_pool_rate"] = pool / (W + g["days"].values)
+    S["st_share"] = np.where(multi, share, np.nan)
+    print(f"E7 W={W}: alpha {a}, multi-colour share train {multi[itr].mean():.3f} test {multi[len(tr):].mean():.3f}")
+    prm = dict(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20, subsample=0.8,
+               subsample_freq=1, colsample_bytree=0.8, verbose=-1, objective="tweedie", tweedie_variance_power=1.3,
+               random_state=SEED, num_threads=NUM_THREADS, extra_trees=True)
+    Str, Ste = S.loc[tr.index], S.loc[te.index]
+    fo = pd.util.hash_array(pc_all.loc[tr.index].values.astype(np.int64)) % 5
+    oof = np.zeros(len(tr))
+    for k in range(5):
+        mdl = lgb.LGBMRegressor(**prm).fit(Str[fo != k], T_tr[fo != k], categorical_feature=ATTRS)
+        oof[fo == k] = np.log(mdl.predict(Str[fo == k]))
+    pte = np.log(lgb.LGBMRegressor(**prm).fit(Str, T_tr, categorical_feature=ATTRS).predict(Ste))
+    lsh = np.log(np.maximum(share, 1e-6))
+    return pd.DataFrame({"st_logT": np.concatenate([oof, pte]), "st_logshare": lsh,
+                         "st_two_level": np.concatenate([oof, pte]) + lsh}, index=ids)
+
+
 preds = {}
 for W in WINDOWS:
     F = build_features(W).join(SIB).join(SEAS).join(TXT).join(IMGF[IMG_E])
     F = F.join(wave_features(F))
+    if E7:
+        F = F.join(two_level(W, F))
     p = 0
     for b in range(3):   # small bag: average log-predictions of 3 subsampled models
         mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
