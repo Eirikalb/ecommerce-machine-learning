@@ -105,3 +105,12 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B10d ranker sample weight 0.75^(w-1) per label week (1 / 0.75 / 0.56 / 0.42): 0.038553, +0.00015 with 3/3 weeks
   up, same cached seq snapshots as B10a, so the gain is the ranker's alone. This is the B4 follow-up: old label weeks
   help as volume but should count less. Untried: decay 0.5, or 6 label weeks with the decay.
+
+## B11 label-week weighting follow-ups — not merged
+- Decay 0.5: 0.038276 (-0.00028). 5 label weeks at decay 0.75: 0.038462 (-0.00009, new seq chain origin 07-29,
+  so part of that is SASRec noise). 4 weeks at 0.75 stays.
+
+## B12 SASRec demand forecast — not merged (branch bet/b12-seqdem)
+- a_seqdem = sum over customers active in the last 28 days of softmax(seq scores) over the 3000-item pool, i.e. the
+  model's forecast of next-week picks per item. 0.038600 (+0.00005) with weeks -0.00036 / +0.00009 / +0.00041: noise.
+  Not in the top-12 gain; a_trend / a_n1w already carry item momentum. Worker peak 1.56 GB.
