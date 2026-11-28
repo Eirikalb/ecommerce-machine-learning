@@ -618,21 +618,8 @@ def two_level(W, F):
 
 
 preds = {}
-for W in WINDOWS:
-    F = build_features(W).join(SIB).join(SEAS).join(TXT).join(IMGF[IMG_E])
-    F = F.join(wave_features(F))
-    if E7:
-        F = F.join(two_level(W, F))
-    p = 0
-    for b in range(3):   # small bag: average log-predictions of 3 subsampled models
-        mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
-                                subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
-                                objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
-                                num_threads=NUM_THREADS, extra_trees=True)
-        mdl.fit(F.loc[tr.index], tr["y"], categorical_feature=ATTRS)
-        p = p + np.log(mdl.predict(F.loc[te.index])) / 3
-    preds[W] = p
 
+# The pre-launch (W=0) model runs first, so the W>=1 models can use its forecast (E10y).
 # E10s: the pre-launch model may also use what is known before launch but was left out: the earlier colours' first-28-day
 # sales (SIB, point-in-time) and the seasonal department prior (SEAS); tweedie + bag of 3 as the W>=1 models.
 # E10u price: the launch price vs the department median. A retailer sets it before launch; here it is only visible as
@@ -672,5 +659,38 @@ else:
                            random_state=SEED, num_threads=NUM_THREADS)
     m0.fit(F.loc[tr.index, pre_cols], ytr, categorical_feature=ATTRS)
     preds[0] = m0.predict(F.loc[te.index, pre_cols])
+
+# E10y: stacked pre-launch prior for the W>=1 models: the pre-launch model's forecast (log1p units; out-of-fold on the
+# 5 random folds for train articles, the full pre-launch model for test) and the early-sales surprise against it.
+STACK_W0 = True
+PRE = pd.DataFrame(index=ids)
+if STACK_W0:
+    oof0 = np.zeros(len(tr))
+    for fo in range(5):
+        fi, ap_ = tr.index[fold_t != fo], tr.index[fold_t == fo]
+        mo = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=W0_TREE[0], min_child_samples=W0_TREE[1],
+                               subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
+                               objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + 10 + fo,
+                               num_threads=NUM_THREADS, extra_trees=True)
+        mo.fit(F.loc[fi, pre_cols], tr["y"].loc[fi], categorical_feature=ATTRS)
+        oof0[fold_t == fo] = np.log1p(mo.predict(F.loc[ap_, pre_cols]))
+    PRE["pre_pred"] = np.concatenate([oof0, np.asarray(preds[0], dtype=float)])
+
+for W in WINDOWS:
+    F = build_features(W).join(SIB).join(SEAS).join(TXT).join(IMGF[IMG_E]).join(PRE)
+    if STACK_W0:
+        F["units_vs_pre"] = np.log1p(F["units"]) - F["pre_pred"]
+    F = F.join(wave_features(F))
+    if E7:
+        F = F.join(two_level(W, F))
+    p = 0
+    for b in range(3):   # small bag: average log-predictions of 3 subsampled models
+        mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
+                                subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
+                                objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
+                                num_threads=NUM_THREADS, extra_trees=True)
+        mdl.fit(F.loc[tr.index], tr["y"], categorical_feature=ATTRS)
+        p = p + np.log(mdl.predict(F.loc[te.index])) / 3
+    preds[W] = p
 
 report(preds)
