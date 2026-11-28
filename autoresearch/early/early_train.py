@@ -160,7 +160,7 @@ MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3
            patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
-NOV = dict(on=False, days=365, recent=28, w0=True, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
+NOV = dict(on=True, days=365, recent=28, w0=True, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
 for _k, _v in globals().get("_OVERRIDE", {}).items():   # diag scripts: runpy.run_path(init_globals={"_OVERRIDE": ..})
     if isinstance(globals().get(_k), dict):
         globals()[_k].update(_v)
