@@ -160,6 +160,25 @@ predictions. Its output is one more feature for the same LightGBM models.
 - **Tried and not kept:** folds grouped by product (−0.006), a bag of 5 networks instead of 3 (within the run-to-run
   spread), and the novelty features below.
 
+**How solid is it?** Same paired bootstrap as for the first image step (200 resamples of test articles within each
+department, E10n vs d53a95a; full output in `e10n_bootstrap.txt`):
+
+| | Gain in units captured [95% CI] | Gain in winners caught [95% CI] |
+|---|---|---|
+| **Before launch, all 7 windows** | **+0.042 [+0.019, +0.066]** | **+0.026 [+0.009, +0.046]** |
+| Before launch, pre-COVID (4) / COVID (3) | +0.046 [+0.018, +0.077] / +0.038 [+0.004, +0.068] | +0.023 / +0.031 |
+| Day 1 | +0.013 [−0.014, +0.030] | +0.010 [−0.003, +0.029] |
+| Score, days 1–3 | +0.006 [−0.014, +0.018] | +0.003 [−0.003, +0.019] |
+
+- **Before launch the gain is real:** no resample shows a gain ≤ 0, it holds in both pre-COVID and COVID windows, and
+  6 of 7 windows go up. After launch it is positive on average over runs but too small to prove on 7 windows.
+- **It helps where the first image model didn't.** On day 1 all of the gain is on brand-new styles (+0.029 units
+  captured; new colours of existing styles −0.025). Ladies' dresses, the weak spot so far, gain the most (day 1 winners
+  caught 0.275 → 0.374; the Dresses department before launch 0.44 → 0.55 units captured), along with Divided, Menswear
+  and Sport. Knitwear and swimwear lose a little (−0.05 units captured on day 1).
+- **The photo + text network alone, without attributes,** is as good before launch (0.495 units captured) as the whole
+  photo-only model with attributes and text (0.493).
+
 **Is a novel look good or bad?** For every launch we measured how similar its photo is to the same department's
 launches of the past year (other colours of the same product excluded). **Familiar sells, in every season.** Among
 51,000 launches from Nov 2018 to Apr 2020, the most familiar fifth of each department became winners 12.0% of the time

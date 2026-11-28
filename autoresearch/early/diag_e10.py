@@ -10,6 +10,16 @@ import numpy as np, pandas as pd
 
 D = sys.argv[1]
 ONLY_ERR = "--errors" in sys.argv
+if "--log-file" in sys.argv:            # also write everything printed to this file (A/B labels: see --note)
+    import builtins
+    _lf = open(sys.argv[sys.argv.index("--log-file") + 1], "w")
+    _print = builtins.print
+
+    def print(*a, **k):                  # noqa: A001
+        _print(*a, **k)
+        _print(*a, **{**k, "file": _lf, "flush": True})
+    if "--note" in sys.argv:
+        print(sys.argv[sys.argv.index("--note") + 1])
 WIN = ["2019-06", "2019-08", "2019-10", "2019-12", "2020-02", "2020-04", "2020-06"]
 NB = 200
 names = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"),
