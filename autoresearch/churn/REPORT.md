@@ -90,8 +90,8 @@ email, service contacts).
 ## Where the model is blind
 
 - **Loyal customers who simply stop** (12+ purchase days a year, top-20% spend: 8–9% of the base, churn 12–21%):
-  the model's AP within the segment is only 0.22–0.34. Shrinking baskets, lower prices, channel switches,
-  lengthening gaps and narrowing departments add nothing (best +0.0002). Their last months look like stayers'.
+  the model's AP within the segment is only 0.24–0.35. Shrinking baskets, lower prices, channel switches,
+  lengthening gaps and narrowing departments add nothing on top of it (≤ 0). Their last months look like stayers'.
 - Single-purchase newcomers are 23% of the base and churn 86%; the model can barely tell them apart (ROC 0.65). A
   second-purchase programme is a product question, not a modelling one.
 
