@@ -110,7 +110,7 @@ def main():
     aid = art.article_id.values.astype(np.int64)
     cats = art.department_no.astype("category")
     dept_of = cats.cat.codes.values.astype(np.int64)
-    dname = dict(zip(dept_of, art.department_name.values))
+    dname = dict(zip(dept_of, (art.department_name + " (" + art.index_group_name + ")").values))
     ev = build_events(tx, aid, dept_of)
     E = np.array([e[1:] for e in ev], dtype=np.float64)              # dept, week, depth, ub, ua, did, full
     d_, depth, ub, did, full = E[:, 0].astype(int), E[:, 2], E[:, 3], E[:, 5], E[:, 6]
