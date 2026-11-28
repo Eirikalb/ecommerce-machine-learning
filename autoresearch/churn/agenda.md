@@ -578,6 +578,30 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   0.756 → 0.799; calibration within 3.5 points in every slice. Monitoring alarm on the lead over RFM (+0.05 to
   +0.09 normally), not raw PR-AUC (±0.015 between dates).
 
+## C92–C95: evidence for the retention case page (`case_data.py`, `case_data.json`, `CASE_OUTLINE.md`)
+
+- **C92** (`analysis_case_c92.md`): 12-month spend to 2020-09-22, 993k customers: top 1 / 5 / 10 / 20 / 50% bring
+  11.3 / 31.2 / 45.8 / 64.0 / 89.3% of revenue, Gini 0.61 (replica top 10% 47%, Gini 0.62, mean €164, median €73,
+  top 10% €778). Purchase days: 34% one, median 2, mean 4.4; 12+ days = 8% of customers, 33% of revenue. Gaps:
+  median 27 days (p10–p90 3–160), by band 91 / 53 / 30 / 12 days. 56-day churn by tenure about 80% under 6
+  months, 62% at 6–12, 49% beyond; by frequency 86% (1) → 7% (24+). Return within 56 / 182 days, pre-COVID check:
+  36 / 56% (first in 180 days), 56 / 81% (2–3), 83 / 97% (4+); main window (lockdown in the follow-up) 26 / 43 /
+  75% at 56 days.
+- **C93** (`analysis_case_c93.md`, T = 2019-09-24): top 10% (44% of revenue) 14 purchase days, 6.1 items a day,
+  84% online, 28 departments, first order 10.9 items; lapsed (35% of active) 2 days, 70% online, 3 departments,
+  73% acquired in the data, first order 3.9 items, 30% all-markdown. Same age and department mix. Established
+  lapsers' last 90 days at 0.75× their earlier purchase rate (others 0.92–0.94×). Weekly curve, lapsed vs
+  retained matched on spend decile × days band: last 8 weeks vs weeks 26–9 0.59× vs 0.90× (top 20%: 0.58× vs
+  0.75×); no purchase in the last 8 weeks 69% vs 56%. A first version's "established" filter (first purchase a
+  year before T) kept only the data's first four days; replaced by "buying before 2018-12-20".
+- **C94** (`analysis_case_c94.md`): 56-day return rate, six dates: club ACTIVE 40.8% (standardised to the
+  frequency mix 40.2%), PRE-CREATE 11.4% (24.9%), LEFT CLUB 17.3%; the ACTIVE gap +22 to +32 points with no trend
+  toward the snapshot; LEFT CLUB buyers (466) last bought a median 344 days before the end (75% before March
+  2020). Newsletter Regularly 45.9% vs NONE 36.3% (standardised 42.1% vs 38.5%, +3 to +4 points in every band).
+  Pre-COVID weekly return rate vs discount share: correlation +0.35, top vs bottom quarter 1.10×. Model gain:
+  recency / frequency / spend 56%, BG/NBD 29%, features at least partly shaped by H&M about 10% (flags 2.5%).
+- **C95** `CASE_OUTLINE.md`: nine sections with claims, numbers and data keys.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
