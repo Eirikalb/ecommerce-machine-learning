@@ -357,6 +357,19 @@ and the network has no department code.
   than sorting by the brand's own day-1 sales (0.50–0.53 vs 0.48–0.50; Menswear 0.42 vs 0.44). The model trained with
   the brand's own history is clearly better (0.56–0.68), so the history a brand builds up in its first months is what
   makes the forecast valuable.
+- **How much history does a new brand need?** Letting the model also see the held-out group's most recent 3 or 6
+  months of finished launches (`transfer_eval.py --modes full_h3 full_h6`), before-launch units captured go:
+
+  | Own history in training | Ladieswear | Divided |
+  |---|---|---|
+  | none | 0.456 | 0.489 |
+  | last 3 months | 0.520 | 0.478 |
+  | last 6 months | 0.554 | 0.528 |
+  | all (about 1.5 years) | 0.574 | 0.559 |
+
+  After 6 months of its own launches, a brand's pre-launch forecast recovers about 90% of the full-history gain over
+  random (Ladieswear 92%, Divided 87%); 3 months gets Ladieswear to 77%. Day-1 numbers follow the same curve
+  (Ladieswear 0.528 → 0.557 → 0.586 → 0.604).
 - **Caveat:** H&M's index groups share one design team, one customer base and one photo style. A genuinely different
   brand, photographed differently and sold to different customers, will transfer less than this.
 

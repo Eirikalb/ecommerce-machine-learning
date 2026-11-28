@@ -288,6 +288,9 @@ Lessons:
   last 4 / 8 weeks vs a year earlier and vs the previous 8 weeks; own cluster and top-3 similarity-weighted; W=0 and
   W>=1): k=100 -0.0044 (5/7 falls), W0 uc 0.5582; k=300 -0.0023 (4/7), W0 0.5539. Discard.
 - E13c colour trend (28 dominant-colour bins from photo_pix, same momentum): -0.0024 (4/7), W0 0.5586. Discard.
+- E13e how much own history a new brand needs (`--modes full_h3 full_h6`: full model + the held-out group's last 3 / 6
+  months of finished launches). W=0 units: Ladieswear none 0.456, 3 mo 0.520, 6 mo 0.554, all 0.574; Divided 0.489,
+  0.478, 0.528, 0.559. Day 1 Ladieswear 0.528 / 0.557 / 0.586 / 0.604. ~90% of the full-history gain after 6 months.
 - After E13 the all-off code reproduces a30e8be exactly (checked). REPORT: "Cold start: a brand the model has never
   seen" + trend bullet.
 - State: the pre-launch model is at a plateau (0.566 units / 0.255 winners caught). Since E10u2, eleven W=0 variants
