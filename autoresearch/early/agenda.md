@@ -226,6 +226,15 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E54 cap 1.5x / 2x: no cost. E55 P10 gate -1..-7; model-sized reorder +2.0 / +1.1 at 90% pre-buy (2 / 4 w).
 - E56 BRIEF supplier-terms table.
 
+## E57-E61 (plan_sim3.py, buyer_sheet.py)
+- E57 decision day (70% pre-buy): model ahead on every day; best day 14 at 1-2 w lead (67.1 vs 64.4), day 7 at 4 w
+  (62.7 vs 59.9); edge +4.0 (day 1) -> +2.7 (day 14). Even-demand assumption flatters waiting.
+- E58 department totals wrong by +-10/25% (systematic or random): gain +3.0..+3.8 (E47), +6.3..+8.8 (E52 40%).
+  W0-forecast department totals vs last-year shares: 58.6 vs 55.9% (5/5).
+- E59 buyer_sheet.py + BUYER_SHEET.md; sheets for 2019-10-20 and 2020-06-20 in sheets/.
+- E60 isotonic P(winner) on earlier windows: Brier -5.6% (W1) / -7.7% (W2) vs constant 10%; reliable to ~0.3.
+- E61 BRIEF paragraphs.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

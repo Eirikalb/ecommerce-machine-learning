@@ -108,6 +108,18 @@ is +15 points at no delay and +7 at four weeks.
 alone, the model's top-10% picks become winners 22% of the time, against 9% by chance and 16% from attributes alone.
 They capture 52% of winners' sales before a single unit is sold (attributes alone: 44%).
 
+**When to decide, and when the plan is wrong (E57, E58).** The model is ahead whatever the reorder day (day 1 to
+day 14). Its edge narrows from about +4 points on day 1 to +3 by day 14, because by then sales so far tell most of
+the story. With a 1–2 week supplier, waiting up to two weeks still pays for both rules (an even-demand assumption
+flatters waiting; real fashion demand is front-loaded). With a 4-week supplier, decide by day 7. If each
+department's total buy is off by ±10–25%, the model's gain stays between +3.0 and +3.8 points (between +6.3 and
++8.8 with 40% of departments on drop-ship terms). Setting department totals from the pre-launch forecast beats
+last year's shares by 2.7 points.
+
+**A daily sheet for buyers (E59, `BUYER_SHEET.md`).** One command lists every product launched in the last three
+days with its chance of becoming a department top-10% seller, a weeks 2–8 range, a target stock and the top 3
+reasons. The chances are calibrated (E60): products the sheet gives 25% become winners 25% of the time.
+
 ## Does it work for a much smaller retailer?
 
 Yes, with one big condition. We shrank H&M to 2%, 5% and 20% of its customers, closer to a Norwegian e-tailer's

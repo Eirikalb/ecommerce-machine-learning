@@ -269,6 +269,8 @@ All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-lear
 | Colour split (E38) | `$PY $E/colour_split.py <dumps> $E/colour_split.md` |
 | P&L sensitivity, lead time (E44, E45) | `$PY $E/ops_sens.py <dumps> <qdumps> $E/ops_sens.md` |
 | SHAP appendix (E41) | `$PY $E/shap_explain.py $E/shap_appendix.md no_e7` |
+| Decision day, wrong totals, P(winner) calibration (E57, E58, E60) | `$PY $E/plan_sim3.py <dumps> <pdumps> $E/plan_sim3.md` |
+| Buyer's daily sheet (E59) | `$PY $E/buyer_sheet.py 2020-06-20 $E/sheets/buyer_sheet_2020-06-20.csv --calib <dumps>` |
 | Drop-ship mix, buy-depth cap, reorder gate (E52–E55) | `$PY $E/plan_sim2.py <pdumps> $E/plan_sim2.md` |
 | Pre-buy share, pre-buy rule, W=0 variants, open-to-buy (E47–E50) | `$PY $E/plan_dump.py 0,1,2,3,4,5,6 <pdumps>` (repeat to resume); `$PY $E/plan_sim.py <pdumps> $E/plan_sim.md` |
 
