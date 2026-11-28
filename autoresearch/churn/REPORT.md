@@ -14,9 +14,9 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 | gradient-boosted trees on basic RFM (start) | 0.810 | 0.755 | 1.51× | 17% |
 | **final model + value-aware targeting** | **0.830** | **0.775** | **1.54×** | **25%** |
 
-**Robustness.** Final model, two seeds: 0.82967, 0.82944 (each of the last four steps was confirmed on a second
-seed; an earlier version scored 0.82663 / 0.82654 / 0.82671 on three, sd 0.00008). Bootstrap 95% intervals per date are about
-±0.0011. The model's lead over RFM is +0.049 to +0.092 per date, each with a paired interval of about ±0.001. It
+**Robustness.** Final model, two seeds: 0.82967, 0.82944. Each of the last four steps was confirmed on a second
+seed; an earlier version scored 0.82663 / 0.82654 / 0.82671 on three (sd 0.00008). Bootstrap 95% intervals per
+date are about ±0.0011. The model's lead over RFM is +0.049 to +0.092 per date, each with a paired interval of about ±0.001. It
 holds up in COVID: pre-COVID (2 dates) 0.828 vs RFM 0.777; COVID (4 dates) 0.830 vs RFM 0.767. At the June 2020
 reopening RFM fell to 0.717 while the model stayed at 0.810.
 
@@ -31,21 +31,21 @@ reopening RFM fell to 0.717 while the model stayed at 0.810.
 4. **What people buy (+0.002).** Customers whose favourite department is fading from the assortment, and
    bargain hunters, churn more.
 5. **Same season last year (+0.001).** Whether the customer bought in this window a year ago.
-6. **What other buyers of the same products did (+0.0006).** For every product and article, how much more often
-   than average its past buyers churned, using only outcomes known at the date. Up on all 6 dates and on a second
-   seed. A product's buyers say more than its department does (department-level: no gain).
-7. **Dropout boosting (+0.0009).** DART, a boosting variant that randomly drops trees while training, so later trees
+6. **Dropout boosting (+0.0009).** DART, a boosting variant that randomly drops trees while training, so later trees
    do not just patch earlier ones. The only model-side change that helped; bigger models and stacking did not.
-8. **The market's state at the date (+0.0008).** The online share of recent sales and sales vs a year earlier, the
+7. **The market's state at the date (+0.0008).** The online share of recent sales and sales vs a year earlier, the
    same for every customer. The model can read customer signals differently in a lockdown; at the June 2020
    reopening it gained +0.003.
+8. **What other buyers of the same products did (+0.0006).** For every product and article, how much more often
+   than average its past buyers churned, using only outcomes known at the date. Up on all 6 dates and on a second
+   seed. A product's buyers say more than its department does (department-level: no gain).
 
 What did **not** help (each below the +0.0005 bar on the full data): image-based taste (CLIP embeddings of what
 they bought, drift of recent taste, fit with new arrivals: +0.0002), purchase-sequence features (gap trends,
 markdown-only last baskets: 0), stacking the trees with a survival model and BG/NBD (+0.0003), promotion-day
 acquisition, weighting recent training dates more (−0.0015), survival modelling alone, separate models for new vs
-loyal customers (−0.003), neighbourhood activity now, more data, bigger models.
-Above about 0.825, purchase data alone runs out of signal; new signal must come from new data (returns, browsing,
+loyal customers (−0.003), neighbourhood activity now, more data, older training dates, bigger models, tuning.
+At about 0.83, purchase data alone runs out of signal; new signal must come from new data (returns, browsing,
 email, service contacts).
 
 ## The biggest lever is not the model: it is whom you contact
@@ -85,7 +85,8 @@ email, service contacts).
 - Use two value models: an L2 model on log spend for **ranking** (Spearman 0.48) and a **Tweedie** model for
   **money** (total within −16% to +23% per window; the log model under-predicts by 45–65%).
 - Churn probabilities are well-ordered and calibrated within a window, but the market-wide level misses by up to
-  7 points (0.63 predicted vs 0.56 actual at the June 2020 reopening). Correct the level with the trading forecast.
+  7 points (0.62 predicted vs 0.56 actual at the June 2020 reopening; the market features fix the ranking, not the
+  level). Correct the level with the trading forecast.
 
 ## Where the model is blind
 
