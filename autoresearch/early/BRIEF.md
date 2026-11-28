@@ -28,6 +28,24 @@ products* differ. Gross margin as a share of the best possible, averaged over se
   department shares, adds **+2.8 points** of gross margin (5 of 5 periods; a perfect split would add 5.6).
 - The much larger numbers further down (+11 to +19 points) assume all stock is placed after two days with no lead
   time. That is the ceiling, not the expected case.
+- *Update with the improved pre-launch forecast (E49):* at 90% pre-buy and a 4-week lead time the gain is now
+  **+4.1 points** (61.3% vs 57.3%).
+
+**Supplier terms are worth more with the model.** Suppose some brands sell on drop-ship or consignment terms: no
+pre-buy, delivery a week after the order, and unsold units returned at 80% of cost. The rest stay on 90% pre-buy
+with a 4-week lead time.
+
+| Departments on drop-ship / consignment terms | 0% | 20% | 40% | 60% | 100% |
+|---|---|---|---|---|---|
+| Gross margin, rule of thumb | 57.3% | 56.9% | 55.4% | 55.7% | 54.7% |
+| Gross margin, model | 61.3% | 63.0% | 64.4% | 66.0% | 68.7% |
+| **Gain** | +4.1 | +6.1 | +9.0 | +10.3 | +14.0 |
+
+Flexible terms do nothing for the rule of thumb, which has no forecast to place a late order with. With the model,
+every 20% of the range moved onto flexible terms adds about 2 points of gross margin. Practical limits barely bite:
+capping any one product's pre-buy at 1.5× the department's usual depth costs nothing, because the forecast never
+asks for more. Being too cautious does cost, though. Reordering only where the low end of the forecast range beats
+the stock left loses 1–7 points against simply following the forecast.
 
 | | Rule of thumb: sort by sales so far | Model |
 |---|---|---|

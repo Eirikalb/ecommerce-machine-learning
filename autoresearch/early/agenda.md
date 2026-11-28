@@ -220,6 +220,12 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E50 open-to-buy across departments: W0 forecast shares 55.2% vs last year's 52.4% (+2.8, 5/5), perfect 58.0%.
 - E51 BRIEF headline leads with the realistic pre-buy + lead-time scenario.
 
+## E52-E56 (plan_sim2.py)
+- E52 drop-ship mix: gain over naive +4.1 / +6.1 / +9.0 / +10.3 / +14.0 at 0 / 20 / 40 / 60 / 100% drop-ship depts.
+- E53: E47 90% / 4 w with E49 W0 +4.1. W0 bag of 3 discarded (+0.0004, 4/7 falls). Images W0_RECIPE.md pending.
+- E54 cap 1.5x / 2x: no cost. E55 P10 gate -1..-7; model-sized reorder +2.0 / +1.1 at 90% pre-buy (2 / 4 w).
+- E56 BRIEF supplier-terms table.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

@@ -231,6 +231,21 @@ the W=0 and W=2 quantile ranges and the E49 W=0 variants).
 - **E51:** BRIEF.md now leads with this realistic scenario; the earlier +11 to +19 points (all stock placed after
   2 days, no lead time) are the ceiling.
 
+## Supplier terms and practical limits (E52–E56; `plan_sim2.md`)
+
+- **E52 drop-ship / consignment mix** (drop-ship departments: no pre-buy, delivery for week 2, returns at 0.8 of
+  cost; others 90% pre-buy, 4-week lead time; W=0 = E49): model − naive **+4.1 / +6.1 / +9.0 / +10.3 / +14.0 points**
+  at 0 / 20 / 40 / 60 / 100% of departments on drop-ship terms, 7/7 windows each. Naive margins fall slightly
+  (57.3% → 54.7%) because naive rules cannot use a late order; the model's rise (61.3% → 68.7%).
+- **E53:** with the E49 W=0 model, E47 at 90% pre-buy / 4 weeks is +4.1 (was +3.0 with E43). A W=0 bag of 3:
+  0.5226 vs 0.5222, falls 4/7, discarded. The images loop has not yet written `W0_RECIPE.md`, so that port is pending.
+- **E54 buy-depth cap** at 2× / 1.5× the department's average buy per product: no measurable cost (±0.1). The
+  forecast-proportional pre-buy rarely exceeds 1.5× the average.
+- **E55 reorder sizing:** gating the reorder by "calibrated P10 > pre-buy left at arrival" costs 1–7 points against
+  the E47 rule. Letting the model size the reorder (ungated newsvendor shortfall) gains at a high pre-buy:
+  90% / 2 weeks 63.5% vs 61.5%, 90% / 4 weeks 62.4% vs 61.3%. At low pre-buy it loses (50% / 2 weeks 60.6% vs 62.1%).
+- **E56:** BRIEF.md has the supplier-terms table and the practical-limit findings.
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,
@@ -254,6 +269,7 @@ All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-lear
 | Colour split (E38) | `$PY $E/colour_split.py <dumps> $E/colour_split.md` |
 | P&L sensitivity, lead time (E44, E45) | `$PY $E/ops_sens.py <dumps> <qdumps> $E/ops_sens.md` |
 | SHAP appendix (E41) | `$PY $E/shap_explain.py $E/shap_appendix.md no_e7` |
+| Drop-ship mix, buy-depth cap, reorder gate (E52–E55) | `$PY $E/plan_sim2.py <pdumps> $E/plan_sim2.md` |
 | Pre-buy share, pre-buy rule, W=0 variants, open-to-buy (E47–E50) | `$PY $E/plan_dump.py 0,1,2,3,4,5,6 <pdumps>` (repeat to resume); `$PY $E/plan_sim.py <pdumps> $E/plan_sim.md` |
 
 The buyer tables, P&L and ranges in this report were computed on E18a's seed-0 dumps (with the text score). The
