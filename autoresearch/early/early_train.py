@@ -95,11 +95,6 @@ def build_features(W):
     r = roll.reindex(pd.MultiIndex.from_arrays([dfx["te"], dfx["g"], dfx["d"]]))
     f["grp7_n"] = r["count"].values
     f["units_vs_grp7"] = lu.values - (r["sum"] / r["count"]).values
-    # E9c exposure: early units vs the train mean for launches on the same weekday
-    dow = launch.loc[f.index].dt.dayofweek.values
-    trm = f.index.isin(tr.index)
-    mdow = pd.Series(lu.values[trm]).groupby(dow[trm]).mean()
-    f["units_vs_dow"] = lu.values - pd.Series(dow).map(mdow).values
     f["launch_month"] = launch.dt.month
     f["launch_dow"] = launch.dt.dayofweek
     return f.join(art_attr)
