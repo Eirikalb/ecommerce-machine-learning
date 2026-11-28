@@ -78,7 +78,13 @@ def main():
     a.add_argument("--dates", nargs="*", default=cp.TEST_DATES)
     a.add_argument("--out", default="")
     a.add_argument("--max-customers", type=int, default=12_000)
+    a.add_argument("--data", default="hm", choices=["hm", "villoid"])
     x = a.parse_args()
+    tag = "best"
+    if x.data == "villoid":                # the replica and its own model dumps (replica.py run best)
+        cp.DATA = os.path.expanduser("~/.cache/hm_villoid")
+        cp.CACHE = os.path.join(HERE, ".cache", "villoid")
+        tag = "villoid"
     cp._watchdog(585)
     t0 = time.time()
     tx = cp._load("full")
@@ -114,7 +120,7 @@ def main():
     rng = np.random.default_rng(0)
     for d in x.dates:
         T = cp.day(d)
-        z = np.load(os.path.join(HERE, ".cache", "dumps", f"best_full_{d}_s0.npz"))
+        z = np.load(os.path.join(HERE, ".cache", "dumps", f"{tag}_full_{d}_s0.npz"))
         ids, p = z["ids"], z["p_final"]
         trail = cp.trailing_spend(tx, T, ids).astype(np.float64)
         y, _ = cp._outcome(tx, T, ids)
@@ -244,7 +250,8 @@ def main():
                 agg[r]["hit"].append(len(act_first & set(L[r])) > 0)
             ncust += 1
         print(f"  {d}: {len(back)} returners on the list, {time.time() - t0:.0f}s", flush=True)
-    say("# C62: what to show a lapsing customer who comes back\n")
+    say("# C62: what to show a lapsing customer who comes back" + (" (Villoid replica)" if tag == "villoid" else "")
+        + "\n")
     say(f"Customers on the value-ranked retention list (top 5% by expected lost value) who bought again within 56 days;"
         f" {ncust:,} customers over {', '.join(x.dates)} (up to {x.max_customers:,} per date).\n")
     say("## What they buy on return (first return basket, share of items)\n")
