@@ -15,6 +15,7 @@ split = load_split()
 
 USE_E7 = True    # ablation switch: launch-wave two-level features (E7c/E7d)
 USE_WX = True   # ablation switch: E11 weather features
+NBAG = 6        # E20: members of the final bag (was 3)
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -216,13 +217,13 @@ P_y = tr["y"].reindex(P_s).fillna(0).values
 
 def lgb_bag(X, y, Xp, cats):
     p = 0
-    for b in range(3):   # small bag: average log-predictions of 3 subsampled models
+    for b in range(NBAG):   # E20: seed bag, average log-predictions of NBAG subsampled models
         mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                                 subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                 objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                 num_threads=NUM_THREADS, extra_trees=True)
         mdl.fit(X, y, categorical_feature=cats)
-        p = p + np.log(mdl.predict(Xp)) / 3
+        p = p + np.log(mdl.predict(Xp)) / NBAG
     return p
 
 
