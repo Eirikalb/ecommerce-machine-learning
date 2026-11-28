@@ -211,6 +211,11 @@ Lessons:
   sim: proportional policy 71.5% served, the pre-launch split alone 70.3%. Lesson: any "pre-launch" fact read from
   launch-day transactions must be checked for traces of launch-day demand.
 - Current best: a30e8be = W>=1 E10n (5a1a460 config, score 0.619224) + pre-launch E10s2 + E10u2 (W0 uc 0.566, wc 0.255).
+- E10t CLIP text from the same ViT-L-14 model (`clip_embed.py text --model clip_l14`, 6.5 min, 0.7 GB;
+  `~/.cache/hm/clip_text_vitl14.parquet`, t0..t767) in the fusion probe, bag 5: corr 0.345 / uc 0.538 / wc 0.242 vs
+  0.348 / 0.542 / 0.240 with the B-32 text. No gain; not run in the full model. The file stays for the recommender.
+- REPORT headline table now shows the current model (before launch 0.26 / 0.57, as good as the naive sort on 2 days of
+  sales; day 1/2/3 0.27/0.31/0.32 wc, 0.59/0.62/0.64 uc).
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

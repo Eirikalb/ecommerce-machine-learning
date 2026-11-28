@@ -349,5 +349,5 @@ The product photo and description change the before-launch picture most. With th
 and the launch price, the model catches 26% of winners before a single sale, as many as two days of sales catch with
 the naive sort, and 27–32% after 1–3 days. In the buying simulation that is worth about 3–5 points of demand served
 over equal or early-sales allocation. Still not enough to bet buys on blindly: it favours safe, familiar looks and
-misses most bold winners. The bigger gains will come from adding the missing data above (views, stock, sizes) and
+is weakest on bold, novel ones. The bigger gains will come from adding the missing data above (views, stock, sizes) and
 more photos per style, not from more modelling of purchases.
