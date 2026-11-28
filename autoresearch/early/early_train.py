@@ -23,7 +23,8 @@ WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = of
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
 RANK_BLEND = False  # E71: percentile-target LightGBM blend (discarded: -0.022..-0.037 full H&M, -0.009 replica)
-MLP_BLEND = True    # E70: blend in an MLP (3 seeds)
+MLP_BLEND = False   # E70: MLP blend (discarded: +0.001 full H&M, -0.007 replica)
+USE_PTPOOL = True   # E74: product-type prior pooled across departments (OOF, shrunk)
 USE_REACH = False   # E62b: point-in-time audience reach (reach_build.py); discarded (-0.010 on windows 0-3)
 USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
 USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
@@ -303,6 +304,16 @@ for fo in list(range(5)) + [-1]:
     ct = key.loc[app].map(st["count"]).fillna(0).values
     te_dm.loc[app] = (sm + KS * base) / (ct + KS)
 SEAS = pd.DataFrame({"te_dep_month": te_dm})
+if USE_PTPOOL:   # E74: how this product type sells relative to its department, pooled over all departments (OOF, k=20)
+    _res = ytr - art_attr["department_no"].loc[tr.index].map(dm).fillna(gm).values
+    _pt = art_attr["product_type_no"]
+    _pp = pd.Series(np.nan, index=ids)
+    for fo in list(range(5)) + [-1]:
+        fit_idx = fold.index[fold != fo] if fo >= 0 else tr.index
+        app = fold.index[fold == fo] if fo >= 0 else te.index
+        _s = _res.loc[fit_idx].groupby(_pt.loc[fit_idx].values).agg(["sum", "count"])
+        _pp.loc[app] = (_pt.loc[app].map(_s["sum"]).fillna(0) / (_pt.loc[app].map(_s["count"]).fillna(0) + 20)).values
+    SEAS["pt_pool_prior"] = _pp
 # department offset: the model starts from log(smoothed department mean target) and learns deviations from it
 dep_tr = art_attr["department_no"].loc[tr.index]
 st = tr["y"].groupby(dep_tr.values).agg(["sum", "count"])
