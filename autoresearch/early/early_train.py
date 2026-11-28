@@ -22,7 +22,8 @@ USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
-W0_BAG = 1        # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
+USE_BUYERQ = True  # E63: quality of early buyers (point-in-time purchase history)
+W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
@@ -118,6 +119,26 @@ def weather_feats(W):
     return out
 
 
+# E63 quality of early buyers, point-in-time: each early buyer's purchases and spend in [d-240, d-61) before the
+# launch day d (the 61-day gap keeps the history inside the pre-test data for test launches too)
+if USE_BUYERQ:
+    _er = pd.concat([early_tr[["article_id", "cid", "age"]], split.test_early(max(WINDOWS))[["article_id", "cid", "age"]]],
+                    ignore_index=True)
+    _d = first_day.reindex(_er["article_id"].values).values.astype(np.int64)
+    _o = np.lexsort((tx["day"].values, tx["cid"].values))
+    _key = tx["cid"].values[_o].astype(np.int64) * 4096 + tx["day"].values[_o].astype(np.int64)
+    _cs = np.concatenate([[0.0], np.cumsum(tx["price"].values[_o].astype(np.float64))])
+    _c = _er["cid"].values.astype(np.int64) * 4096
+    _hi = np.searchsorted(_key, _c + _d - 61); _lo = np.searchsorted(_key, _c + _d - 240)
+    _er["bq_n"] = (_hi - _lo).astype("float32")
+    _er["bq_spend"] = (_cs[_hi] - _cs[_lo]).astype("float32")
+    del _o, _key, _cs, _c, _hi, _lo, _d
+    _thr = np.quantile(_er.loc[_er["article_id"].isin(tr.index), "bq_spend"], 0.8)
+    _er["bq_high"] = (_er["bq_spend"] > _thr).astype("float32")
+    _er["bq_new"] = (_er["bq_n"] == 0).astype("float32")
+    _er["bq_lspend"] = np.log1p(_er["bq_spend"])
+
+
 def build_features(W):
     e = pd.concat([early_tr[early_tr["age"] < W], split.test_early(W)], ignore_index=True)
     e["online"] = (e["sales_channel_id"] == 2).astype("float32")
@@ -139,6 +160,10 @@ def build_features(W):
     f["multi_unit_buyers"] = (bd["size"] > 1).groupby(level=0).sum()
     f[["rep_day_buyers", "multi_unit_buyers"]] = f[["rep_day_buyers", "multi_unit_buyers"]].fillna(0)
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
+    if USE_BUYERQ:
+        bq = _er[_er["age"] < W].groupby("article_id")[["bq_lspend", "bq_high", "bq_new"]].mean()
+        f["bq_mean_lspend"], f["bq_share_high"], f["bq_share_new"] = bq["bq_lspend"], bq["bq_high"], bq["bq_new"]
+        f["bq_n_high"] = f["bq_share_high"] * f["units"]
     f["last_vs_first"] = f["units_last_day"] / f["units_day0"].replace(0, np.nan)
     f["price_vs_dept"] = f["avg_price"] / art_dep.map(dept_price).values
     # standing in the winner group: log units minus the mean of same-group, same-split launches in [d-6, d]
