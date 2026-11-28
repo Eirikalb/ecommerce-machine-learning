@@ -286,6 +286,82 @@ only the weeks before it. WAPE (sum of absolute errors ÷ actual units):
 - At Villoid's 14 units per department and week, counting noise alone sets a floor of about 21% WAPE; the
   replica's 41% for the next month is about twice that floor.
 
+## Prices and markdowns (`elasticity.py`, `markdown_sim.py`, `pricetest.py`)
+
+**How much does a markdown move demand?** H&M online sales: 22,448 articles' first price cut of 10% or more
+(median 22%), units in the two weeks before against the two weeks after, relative to uncut articles of the same
+department. The week of the cut is left out: a cut can only be seen in a week with a sale, so counting that week
+puts at least one unit in every "after" and inflated a first estimate to −1.9.
+
+- **Pooled elasticity −1.36** (90% interval −1.39 to −1.32): a 30% cut sells about 60% more units. The plausible
+  range is −0.9 to −1.4: −1.27 with heavier smoothing, −0.86 on articles with 5+ units before the cut, −1.19 with
+  the notebook's log(1 + units), whose −1.06 sits in the range. At one or two units a week log(1 + units) shrinks
+  proportional changes (1 → 2 units counts as +0.41 instead of +0.69), which pulls estimates toward zero.
+- **Depth matters more than department.** Cuts of 10–20% show no lift at all (+0.10, interval −0.10 to +0.29);
+  20–35% −0.72; 35–50% −2.06; over 50% −1.29 (clearance of articles already past their peak). A shallow cut only
+  discounts units that would have sold anyway.
+- **Departments** (258 with 5+ events, shrunk toward the pooled value; spread between departments 0.65): 89 elastic
+  (beyond −1.5; 23 with the whole 90% interval there) and 76 inelastic (above −1; 16 sure). Elastic: knitwear for
+  men, women and children (−2.3 to −3.5), men's denim trousers −2.5, blouses −2.3, children's woven and jersey
+  −2.3. Inelastic, where a cut lowers revenue: swimwear −0.35 (711 events, the tightest estimate), lingerie and
+  underwear (−0.3 to +0.4), bags and hair accessories (about −0.3).
+- **Price:** dearer articles respond more, from −1.21 in the cheapest quarter to −1.50 in the dearest.
+- **The replica is too thin to estimate any of this.** It has 8,195 cuts, but the median article sold no units
+  online in the two weeks before its cut. The pooled value moves from −1.55 to −1.32 with the smoothing and to
+  +1.99 on the few articles with 5+ units, and the department values are mostly the prior. Villoid should borrow
+  these H&M values (about −1.4 pooled, the depth pattern, the department ranking) until it has test data.
+
+**Does a targeted markdown pay where a blanket one doesn't?** Season P&L for 18,857 H&M launches (Jan–Jul 2020)
+under the early-winner loop's assumptions: price 1, cost 0.40, leftovers to the outlet at 0.20 after week 8, equal
+stock per article within a department. Losers are the bottom 20% of their department, flagged from the first two
+days of sales (precision 0.33; naive first-two-days ranking 0.29). Without markdowns the season makes 54.4% of
+the best possible gross margin. Change in points, each department's own elasticity, the lift lasting while the
+cut does:
+
+| markdown the flagged losers | 20% off | 30% off | 40% off |
+|---|---|---|---|
+| in every department, from day 7 | −1.6 | −2.6 | −3.8 |
+| in every department, from day 28 | −0.6 | −1.0 | −1.5 |
+| elastic departments only (beyond −1.5), from day 7 | −0.1 | −0.2 | −0.5 |
+| elastic departments only, from day 28 | 0.0 | 0.0 | −0.1 |
+| elastic only, day 28, with the depth pattern | −0.3 | −0.2 | **+0.3** |
+| *perfect loser flags*, elastic only, day 7, with the depth pattern | −0.2 | −0.1 | +0.9 |
+
+- A blanket markdown loses 0.6–4 points. Two thirds of the flagged losers are not true bottom-20% articles, and
+  outside the elastic departments a cut mostly discounts units that would have sold at full price.
+- Restricting cuts to the elastic departments (36% of launches) removes the loss but gains nothing: break-even
+  with realistic flags.
+- The one gain is a deep (40%) cut from week 4 in elastic departments: +0.3 points once shallow cuts are allowed to
+  do nothing and deep ones more. Even perfect flags give at most +1.0. Early cuts lose more if the lift fades
+  after four weeks (−0.3 / −0.5 / −0.8 from day 7).
+- Markdowns are a small lever next to buying: the early-winner loop's reorder from the early signal was worth +3.0
+  to +3.7 points in a realistic season. **Policy:** no blanket markdowns and no 10–20% cuts; in elastic departments
+  one 40% cut on flagged losers from week 4; inelastic departments (swimwear, lingerie, accessories) go straight to
+  the outlet.
+
+**How big must a price test be at Villoid's size?** Randomise half of a department's live articles to a markdown
+and keep half at full price, then compare both arms with their own weeks before the test (difference in
+differences). Comparing the arms alone never works: articles differ too much (spread about 1× the mean). Goal:
+the department's elasticity within ±0.3 (90%), assuming −1.4.
+
+| department, by weekly units (online) | live articles a week | units per article and week | weeks at 30% off | weeks at 40% off |
+|---|---|---|---|---|
+| Villoid replica, median | 25 | 0.28 | over 2 years | over 2 years |
+| Villoid replica, 75th percentile | 59 | 0.42 | 71 | 34 |
+| Villoid replica, largest | 479 | 0.78 | 9 | 4 |
+| H&M online, median | 188 | 0.70 | 25 | 12 |
+| H&M online, largest | 934 | 19.2 | 3 | 2 |
+
+- Only Villoid's largest department can be tested on its own within a season; 5% of its departments get there
+  within 26 weeks, none within 8. A simulation at the H&M median department gives ±0.32 after 25 weeks, so add
+  about 15% to these figures.
+- Rule of thumb: weeks ≈ 800 × φ ÷ the group's weekly units at 40% off (1,700 × φ at 30% off), with φ, the
+  week-to-week overdispersion, 1.0–1.8 on the replica. A group selling about 150 units a week online, roughly ten
+  average Villoid departments, gets there in 8 weeks at 40% off. So test pooled groups (knitwear, denim, lingerie
+  and basics) at 40% rather than single departments at 30%, and start from the H&M values above.
+- ±0.3 is about what the decision needs, so a looser goal saves little. Telling a −1.4 department from an
+  inelastic one (−1) with 80% power at a one-sided 10% level needs a standard error of 0.19; ±0.3 at 90% is 0.18.
+
 ## At Villoid's scale (online only, 2% of the customers: `replica.py`, `analysis_villoid.md`)
 
 - 10–12k customers in the base per date. The model still beats RFM on every date: PR-AUC 0.852 vs 0.814, +0.037
@@ -312,6 +388,8 @@ only the weeks before it. WAPE (sum of absolute errors ÷ actual units):
   15–20% win-back is measurable (280 per arm at 20%).
 - Win-back content (1,344 returners): the customer's own past articles are again the best 12 to show (MAP@12
   0.0086, a hit in 9% of first return baskets), ahead of department best sellers (0.0049) and new arrivals.
+- Prices: too few units per article to estimate markdown response from Villoid's own history (median 0 units in
+  the two weeks before a cut). Borrow the H&M values and test pooled groups of about ten departments at 40% off.
 - For a retailer of this size: BG/NBD or RFM × trailing spend for the retention list, the order value for
   bidding, own favourites in the win-back email, and the gradient-boosted model only where its better calibration
   and ranking matter (budgets).
@@ -346,5 +424,6 @@ only the weeks before it. WAPE (sum of absolute errors ÷ actual units):
 `analysis_villoid.md`, `analysis_newcust_villoid.md`, `analysis_payback.md`, `analysis_payback_villoid.md`,
 `analysis_promo.md`, `analysis_promo_villoid.md`, `analysis_economics_villoid.md`, `analysis_launch.md`,
 `analysis_launch_villoid.md`, `analysis_segments_villoid.md`, `analysis_playbook.md`, `analysis_deptfc.md`,
-`analysis_deptfc_villoid.md`, `analysis_c17_stack.md`; all
+`analysis_deptfc_villoid.md`, `analysis_elasticity.md`, `analysis_elasticity_villoid.md`, `analysis_markdown.md`,
+`analysis_pricetest.md`, `analysis_c17_stack.md`; all
 runs: `results.tsv`, `results_6m.tsv`, `results_villoid.tsv`.*

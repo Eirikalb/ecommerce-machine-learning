@@ -486,6 +486,34 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   for a 10% win-back 281–840 (new, one-off, occasional: under one wave) and 2,627–2,847 (loyal: 3–7 waves).
 - **C79** REPORT: "Segment playbook" table and "Department demand forecast for open-to-buy".
 
+## C80–C83: prices and markdowns
+
+- **C80** (`elasticity.py`, `analysis_elasticity.md`, `analysis_elasticity_villoid.md`): first sustained cut of
+  ≥ 10% per article after ≥ 4 weeks on sale (online), weeks −2..−1 vs +1..+2 against uncut articles of the same
+  department, slope of the DiD on log(1 − depth), HC0, DerSimonian–Laird shrinkage. A first version counted the
+  cut week as "after" and got −1.91; a cut is only seen in a week with a sale, so that week always holds a unit.
+  H&M: 22,448 events, median depth 22%, median 3 units before; pooled −1.36 [−1.39, −1.32]; smoothing +1 −1.27,
+  5+ units before −0.86, log1p transform −1.19 (notebook −1.06). 258 departments, τ 0.65; elastic 89 (23 sure),
+  inelastic 76 (16 sure). Knitwear −2.3 to −3.5, men's denim trousers −2.47, blouses −2.33; swimwear −0.35,
+  lingerie and underwear −0.3 to +0.4, bags −0.24. Price quartiles −1.21 / −1.27 / −1.38 / −1.50. Depth 10–20%
+  +0.10, 20–35% −0.72, 35–50% −2.06, 50%+ −1.29. Replica: 8,195 events, median 0 units before; pooled −1.55, but
+  −1.32 / +1.99 / −1.13 under the same checks: too thin, its department values are the prior.
+- **C81** (`markdown_sim.py`, `analysis_markdown.md`): 18,857 H&M launches Jan–Jul 2020, demand weeks 2–8, equal
+  stock per article in a department, price 1, cost 0.40, outlet 0.20. Loser flags (bottom 20% per department):
+  own LightGBM on two-day sales + attributes trained on 2018-11-15..2019-10-31 launches (precision 0.33; the early
+  loop's dumps are gone), naive 0.29, perfect. Baseline 54.4% of the best gross margin. Department elasticity,
+  lasting lift: blanket −1.6 / −2.6 / −3.8 points at 20/30/40% from day 7, −0.6 / −1.0 / −1.5 from day 28;
+  targeted (e < −1.5, 36% of launches) −0.1 / −0.2 / −0.5 and +0.0 / +0.0 / −0.1. Depth-adjusted elasticity:
+  targeted day 28 −0.33 / −0.25 / +0.31; perfect flags at most +0.99 (blanket, day 7, 40%). Fading lift makes
+  early cuts worse.
+- **C82** (`pricetest.py`, `analysis_pricetest.md`): half of a department's live articles marked down, ±0.3 at
+  90%, true −1.4; φ from week-to-week changes per article (the life-cycle curve is not noise). Comparing arms
+  alone never gets there (article spread CV ~1). Pre/post DiD, weeks at 30% / 40% off: replica median department
+  (25 live articles, 0.28 units each a week) never, 75th percentile 71 / 34, largest (479 articles) 9 / 4; H&M
+  online median 25 / 12, largest 3 / 2. Monte-Carlo at the H&M median, 25 weeks: half-width 0.32. Rule of thumb
+  from the formula: weeks ≈ 1,700 φ ÷ weekly units at 30% off, 800 φ ÷ weekly units at 40% off.
+- **C83** REPORT: "Prices and markdowns".
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
