@@ -200,7 +200,7 @@ def _mlp_tab():
           for c in ("product_type_no", "colour_group_code", "graphical_appearance_no")]
     return np.hstack([np.nan_to_num(T.values.astype(np.float32))] + oh)
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
-NOV = dict(on=False, days=365, recent=28, w0=True, w1=False, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
+NOV = dict(on=True, days=365, recent=28, w0=True, w1=False, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
 for _k, _v in globals().get("_OVERRIDE", {}).items():   # diag scripts: runpy.run_path(init_globals={"_OVERRIDE": ..})
     if isinstance(globals().get(_k), dict):
         globals()[_k].update(_v)
