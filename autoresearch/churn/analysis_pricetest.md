@@ -24,5 +24,6 @@ Share of departments where a pre/post test at 30% off reaches ±0.3 within 8 wee
 
 Monte-Carlo check (median department, 30% off, pre/post, 25 weeks): 90% half-width 0.32 (target 0.30).
 
+
 Share of departments where a pre/post test at 30% off reaches ±0.3 within 8 weeks: 3%; within 26 weeks: 19%.
 

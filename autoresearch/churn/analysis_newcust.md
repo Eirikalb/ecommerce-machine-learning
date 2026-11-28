@@ -22,9 +22,9 @@ With diminishing returns (acquisitions of a customer type grow with spend^0.5), 
 
 Money level (Tweedie, 6 months): sum predicted / actual 2019-08-27 1.26, 2019-10-22 1.15, 2019-12-17 1.09, 2020-02-11 1.04.
 
-Without the C54 features (repeat-value encodings, article age, household activity): Spearman 0.698, repeat Spearman 0.205, per krone bids ∝ E[V] 1.55× (same cohorts).
+Without the C54 features (repeat-value encodings, article age, household activity): Spearman 0.699, repeat Spearman 0.206, per krone bids ∝ E[V] 1.55× (same cohorts).
 
-Sensitivity, with the snapshot flags: Spearman 0.704, repeat Spearman 0.235, per krone bids ∝ E[V] 1.57× (same cohorts).
+Sensitivity, with the snapshot flags: Spearman 0.703, repeat Spearman 0.235, per krone bids ∝ E[V] 1.57× (same cohorts).
 
 ## 12-month value
 
@@ -40,9 +40,9 @@ Pooled over the 2 cohorts (63,200 new customers): Spearman model 0.569 / first-o
 
 With diminishing returns (acquisitions of a customer type grow with spend^0.5), bids ∝ E[V] buy 1.13× (model) / 1.13× (first-order model) / 1.51× (perfect foresight) the value per krone of flat bids.
 
-Without the C54 features (repeat-value encodings, article age, household activity): Spearman 0.564, repeat Spearman 0.191, per krone bids ∝ E[V] 1.45× (same cohorts).
+Without the C54 features (repeat-value encodings, article age, household activity): Spearman 0.564, repeat Spearman 0.191, per krone bids ∝ E[V] 1.46× (same cohorts).
 
-Sensitivity, with the snapshot flags: Spearman 0.581, repeat Spearman 0.249, per krone bids ∝ E[V] 1.48× (same cohorts).
+Sensitivity, with the snapshot flags: Spearman 0.580, repeat Spearman 0.250, per krone bids ∝ E[V] 1.48× (same cohorts).
 
 ## Who becomes a valuable customer (descriptive, cohorts Jan 2019 – Mar 2020, 6 months)
 
