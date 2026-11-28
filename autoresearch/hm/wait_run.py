@@ -16,7 +16,7 @@ while True:
             lines = f.read().splitlines()
     except FileNotFoundError:
         lines = []
-    done = any(l.startswith(("map12:", "BUDGET_KILL", "Traceback")) for l in lines)
+    done = any(l.startswith(("map12:", "BUDGET_KILL", "Traceback", "warm done", "[exited")) for l in lines)
     if done or time.monotonic() - t0 > max_secs:
         hits = [l for l in lines if pat.match(l)]
         print("\n".join(hits[-40:]) if hits else "(no result lines yet)")
