@@ -118,6 +118,23 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E16a, image ridge target vs the dept x launch-month prior: -0.0007, falls 3/7.
 - Note: I1's seed-0 Dec-Jan window (0.660) is 0.020 above its seed-1 value, so most bets "fall" there.
 
+## E17. Ensemble purchases-only (32857a7) with I1, offline on seed-0 dumps (ens_grid.py): near-miss
+- Log blend 0.6 I1 + 0.4 purchases-only +0.0030 (falls 2/7, LOO +0.0030); rank blend w=0.7 +0.0033 (falls 3/7).
+  Part of this is just variance reduction from averaging two models; not merged.
+
+## Style level (eval_v2 style_uc; waves = colours of a style launched within 7 days, pooled within department)
+- Mean of 7 windows: naive 0.598; c725262 0.746; 32857a7 0.751; C1 0.753; I1 0.765 (seed 1 0.758);
+  E18a 0.763. Style winners caught: c725262 0.419, 32857a7 0.421, I1 0.430.
+- A style-native model (E7b, trained on wave totals) lost at both levels, so summed article predictions remain the
+  best style forecast; no separate style harness needed beyond style_uc.
+
+## E18. Customer-level early signals: merged
+- **E18a: repeat-day buyers (bought on 2+ distinct early days) + multi-unit buyers, on I1: 0.618165 (0b60695)**,
+  +0.0055, falls 3/7 at seed 0; seed 1 0.620794, +0.0086, falls 0/7.
+- Merge rule refinement: when a base has more seeds, compare the bet's seed-averaged windows with the base's
+  all-seed average per window (I1: 4 seeds). E18a 2-seed vs I1 4-seed: +0.0063, falls 1/7 (-0.0003). Merged.
+- Buyers' past winner-hit rate (E3) and channel split (E4b) had failed earlier; not repeated.
+
 ## Summary (v3)
 Best **I1 0188024: 0.612605** (seed 1 0.612206), vs 0.594853 at the start of v3. Kept: E7c+E7d launch waves,
 E11a weather, E10 images. Headline (seed 0, mean of 7 windows): winners caught 0.26/0.30/0.30 vs naive
