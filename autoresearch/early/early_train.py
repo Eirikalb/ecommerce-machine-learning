@@ -207,6 +207,17 @@ if USE_REACH:
     REACH["reach_margin_pct"] = REACH.groupby([ids.isin(te.index), art_dep.loc[ids].values])["reach_margin"].rank(pct=True)
 
 
+# E78 SIMULATION ONLY (off unless EARLY_VIEWS_CORR is set): a synthetic "first-day product views" signal = log1p(true
+# weeks 2-8 units) + noise, the noise sized so its correlation with log1p(units) is r. It uses the test outcome by
+# design, to price what a views feed of that quality would be worth; never use it as a real feature.
+VIEWS_R = float(os.environ.get("EARLY_VIEWS_CORR", "0"))
+if VIEWS_R > 0:
+    import early_prepare as _ep
+    _ly = pd.concat([np.log1p(tr["y"]), np.log1p(_ep._STATE["y_test"].reindex(te.index))]).reindex(ids)
+    _sd = float(np.log1p(tr["y"]).std()) * np.sqrt(1 / VIEWS_R ** 2 - 1)
+    VIEWS = pd.DataFrame({"views_sim": _ly.values + np.random.default_rng(SEED + 7).normal(0, _sd, len(ids))}, index=ids)
+
+
 def build_features(W):
     e = pd.concat([early_tr[early_tr["age"] < W], split.test_early(W)], ignore_index=True)
     e["online"] = (e["sales_channel_id"] == 2).astype("float32")
@@ -438,6 +449,8 @@ for W in WINDOWS:
         F = F.drop(columns=["rep_day_buyers", "multi_unit_buyers"])
     if USE_REACH:
         F = F.join(REACH)
+    if VIEWS_R > 0:   # E78 simulation
+        F = F.join(VIEWS)
     if USE_BREL:   # E33: brand-relative pre-launch features, within (train / test) x index group
         key2 = [F.index.isin(te.index), art_attr["index_group_no"].loc[F.index].values]
         for c in [c for c in ("img_score", "text_score") if c in F]:

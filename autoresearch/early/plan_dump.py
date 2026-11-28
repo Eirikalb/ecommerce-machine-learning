@@ -20,6 +20,8 @@ WIN, OUT = sys.argv[1], sys.argv[2]
 BUDGET = float(sys.argv[sys.argv.index("--budget") + 1]) if "--budget" in sys.argv else 540
 DATA = sys.argv[sys.argv.index("--data") + 1] if "--data" in sys.argv else ""          # E69: another data folder
 MING = int(sys.argv[sys.argv.index("--min-group") + 1]) if "--min-group" in sys.argv else 30   # scored dept size
+if "--views" in sys.argv:   # E78 simulation: synthetic first-day views signal with this correlation (children inherit)
+    os.environ["EARLY_VIEWS_CORR"] = sys.argv[sys.argv.index("--views") + 1]
 os.makedirs(OUT, exist_ok=True)
 if "," in WIN:
     t0 = time.time()
