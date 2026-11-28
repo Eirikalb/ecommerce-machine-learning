@@ -147,6 +147,7 @@ E10_W0 = dict(pca=8, score=True, knn=0, trend=False, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMG_FOLD = "random"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
 IMG_ALPHA = 10.0
+IMG_FILE2 = "resnet50_in1k.parquet"                     # E10h2: a second image file -> extra ridge score img2_score ("" = off)
 IMG_FILE = "clip_vitb32.parquet"   # E10h: "resnet50_in1k.parquet" = ImageNet-1k ResNet-50 (pre-2018 data)
 IMG_JOINT = False          # E10d: img_score from one ridge on [image, CLIP text] embeddings (1024 dims)
 TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finished in the last TREND_DAYS days
@@ -199,6 +200,10 @@ if any(use.values()):
         del Et
     elif use["score"]:
         _ridge_score(Ei, hi, "img_score")
+    if use["score"] and IMG_FILE2:
+        E2, h2 = _emb(os.path.join(_c, IMG_FILE2))
+        _ridge_score(E2, h2, "img2_score")
+        del E2
     if use["pca"]:
         from sklearn.decomposition import PCA
         k = max(E10["pca"], E10_W0["pca"])
@@ -267,7 +272,7 @@ def e10_cols(cfg):
     if cfg["pca"]:
         c += [f"img_pc{j}" for j in range(cfg["pca"])]
     if cfg["score"]:
-        c += ["img_score"]
+        c += ["img_score"] + (["img2_score"] if IMG_FILE2 else [])
     if cfg["knn"]:
         c += ["knn_rel_mean", "knn_rel_q90", "knn_rel_wmean", "knn_sim_mean", "knn_pool_n"]
     if cfg["trend"]:
