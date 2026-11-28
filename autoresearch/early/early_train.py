@@ -14,7 +14,10 @@ warnings.filterwarnings("ignore")
 split = load_split()
 
 USE_E7 = True    # ablation switch: launch-wave two-level features (E7c/E7d)
-USE_WX = True   # ablation switch: E11 weather features
+USE_WX = False   # ablation switch: E11 weather features
+USE_TXT = True   # E31 ablation switches: TF-IDF text score, CLIP image features, E18 customer signals
+USE_IMG = True
+USE_CUST = True
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -282,10 +285,15 @@ def two_level(W, F):
 
 preds = {}
 for W in WINDOWS:
-    F = build_features(W).join(SIB).join(SEAS).join(TXT)
+    F = build_features(W).join(SIB).join(SEAS)
+    if USE_TXT:
+        F = F.join(TXT)
     if USE_WX:
         F = F.join(weather_feats(W))
-    F = F.join(IMGF)
+    if USE_IMG:
+        F = F.join(IMGF)
+    if not USE_CUST:
+        F = F.drop(columns=["rep_day_buyers", "multi_unit_buyers"])
     if USE_E7:
         F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
