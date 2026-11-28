@@ -14,7 +14,10 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 | gradient-boosted trees on basic RFM (start) | 0.810 | 0.755 | 1.51× | 17% |
 | **final model + value-aware targeting** | **0.827** | **0.772** | **1.53×** | **25%** |
 
-Run-to-run noise is about ±0.0003 PR-AUC, and every change below was checked on all six dates.
+**Robustness.** Three seeds: 0.82663, 0.82654, 0.82671 (sd 0.00008). Bootstrap 95% intervals per date are about
+±0.0011. The model's lead over RFM is +0.046 to +0.087 per date, each with a paired interval of about ±0.001.
+It holds up in COVID: pre-COVID (2 dates) 0.826 vs RFM 0.777 (+0.049); COVID (4 dates) 0.827 vs RFM 0.767 (+0.060).
+At the June 2020 reopening RFM fell to 0.717 and recency to 0.667, while the model stayed at 0.804.
 
 ## What moved the needle (in order of size)
 
@@ -42,6 +45,11 @@ purchase data alone runs out of signal.
   risk (5×). Within the top-20% spenders, 25% vs 18%. This costs nothing: it re-ranks the same predictions.
 - Half of that group (55% churn) would have bought anyway. The next step is a **randomised holdout** to measure
   uplift (who changes behaviour when contacted), not more prediction accuracy.
+- **Demo: `target_customers.py <date> <budget>`** writes the ranked list with P(churn), predicted 56-day spend,
+  expected lost value and the three strongest reasons per customer. With a **5% budget** it covers **21% of the
+  spend at risk** (2019-12-17: 21.5%; 2020-07-28: 20.6%). A random list covers 5%, recency ("longest silence") 3–4%,
+  and P(churn) alone 3%. The most common reasons are few purchase days in the year, the BG/NBD churn probability,
+  fading departments and, before Christmas, little spend in the same season last year.
 
 ## For value-based ad bidding
 
@@ -54,15 +62,28 @@ purchase data alone runs out of signal.
 
 ## Where the model is blind
 
-- **Loyal customers who simply stop** (12+ purchase days a year, high spend) are the costliest misses; nothing in
-  purchase history flags them. Returns, browsing, email opens and service contacts are the data to add.
+- **Loyal customers who simply stop** (12+ purchase days a year, top-20% spend: 8–9% of the base, churn 12–21%)
+  are the costliest misses. The model's AP within this segment is only 0.22–0.34. Shrinking baskets, lower prices, a
+  channel switch, lengthening gaps and narrowing departments were all tested as early warnings. None adds anything
+  beyond the model (best: +0.0002 AP in the segment). Stoppers' last months look like stayers'. Returns, browsing,
+  email opens and service contacts are the data to add.
 - Single-purchase newcomers are 23% of the base and churn 86%; the model can barely tell them apart (ROC 0.65). A
   second-purchase programme is a product question, not a modelling one.
 
 ## Caveats
 
-- Customer attributes are a snapshot from the end of the data, not point-in-time. One placeholder postal code (3%
-  of customers, 81% churn) may reflect deleted accounts. It is excluded from the headline (including it: 0.8275).
+- Customer attributes are a snapshot from the end of the data, not point-in-time.
+- **The placeholder postal code is not a leak.** One code holds 120k customers (9% of the table; 3–7% of each
+  date's base; 81–93% churn). If addresses were wiped when accounts lapsed, three things would hold, and none do:
+  - Placeholder customers would never buy again. In fact 6% bought in the last 28 days of the data, and 11–17% of
+    those counted as churned at a date bought again later.
+  - The oldest, most-lapsed cohort would hold most of them. In fact the 2018 first-purchase cohort is only 4.4%
+    placeholder, against 31% for the autumn-2019 cohort and 12–17% for the 2020 cohorts.
+  - Their share would grow with distance from the snapshot. In fact it moves between 3% and 7% with no trend.
+
+  It looks like a registration route used heavily in autumn 2019 that captures no address: a real, known-at-date
+  attribute of low-engagement accounts. **Verdict: 0.8266 (placeholder hidden) is honest, and 0.8275 (placeholder
+  used) is also admissible for H&M.** We quote 0.8266 because a retailer without that quirk gets that figure.
 - Offline metrics only. No returns, margins or contact costs are in the data.
 
 *Details per experiment: `agenda.md`; analysis tables: `analysis_best_full.md`; all runs: `results.tsv`.*

@@ -169,6 +169,27 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - Open ideas, each probably small: point-in-time CRM data (would replace the snapshot caveat), a market-level
   forecast feature to fix the calibration level (does not move AP), uplift modelling once contact data exists.
 
+## Follow-ons (after hand-over)
+
+- **Placeholder postal code** (`postal_check.py`, `analysis_postal_placeholder.md`): not a lapse-deletion leak.
+  6.2% of placeholder customers buy in the last 28 days of the data (others 18%). 11–17% of placeholder churners
+  buy again later. The share by first-purchase cohort is 4.4% (2018), 31% (autumn 2019) and 12–17% (2020), and the
+  share per cutoff is flat at 3–7%. It is a registration-route attribute. C10b (0.8275) is admissible; C10c (0.8266)
+  stays the quoted, portable figure.
+- **Seeds** (best config): 0.826630 / 0.826540 / 0.826705, sd 0.00008 (status `noise` in results.tsv).
+  **Bootstrap** (`results_ci.tsv`, bet best_ci): model AP ±0.0011 per window; model − RFM +0.046 to +0.087, each
+  ±0.001. **COVID split:** pre-COVID 0.8260 vs RFM 0.7772 / recency 0.7295; COVID 0.8269 vs RFM 0.7666 / recency
+  0.7229.
+- **`target_customers.py`**: a 5% list by expected lost value covers 21.5% (2019-12-17) and 20.6% (2020-07-28) of
+  the spend at risk, against random 5.0–5.1%, recency 3.2–3.6%, P(churn) only 3.1–3.5% and top spend 13–15%. Listed
+  customers who bought anyway hold 10.5–10.8% of the next-56-day spend. Reasons come from SHAP on the classifier.
+- **Loyal stoppers** (`loyal_check.py`, `analysis_loyal_stoppers.md`): the segment (≥ 12 days, top-20% spend) is
+  7.5–9% of the base, churn 0.12–0.21, model AP 0.22–0.34, ROC 0.66–0.69. Basket items/spend shrink, visit rate,
+  department breadth, price, channel switch and gap trend, each stacked on logit(p) and fitted on the previous
+  window: AP gain ≤ +0.0002. Visit rate and department breadth correlate with churn (−0.07, −0.06), but the model
+  already uses them (residual correlation has the opposite sign: the model leans on them slightly too much).
+  No bet run: no candidate clears noise offline.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
