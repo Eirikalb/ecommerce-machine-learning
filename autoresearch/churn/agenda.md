@@ -402,6 +402,15 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - Profile (6 months, cohorts Jan 2019 – Mar 2020): repeat value index 5+ items 1.48, top-quarter spend 1.55, 1 item
   0.72, all on markdown 0.80, age 25–39 1.19, peak-day acquisition 0.79, online first order 1.04 (store 0.92).
 
+## C54. New-customer features for repeat value: adopted in C50
+
+- Product and postal encodings on the repeat (after the first order) value, article age at purchase (mean days
+  since the article's first sale, new-arrival share), and active customers at the same postal code in the 180
+  days before the acquisition block (household). Repeat Spearman 0.205 → 0.240 (6 months), 0.191 → 0.208
+  (12 months); total Spearman 0.698 → 0.706; per krone 1.55× → 1.58× (6 months), 1.45× (12 months, unchanged).
+  The household count is the top repeat-value feature: 3+ other active customers at the code 1.15× repeat value,
+  none 1.05× (the placeholder code's customers are lower).
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

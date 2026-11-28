@@ -86,26 +86,28 @@ email, service contacts).
 ## Value-based ad bidding: what is a new customer worth? (`newcust.py`)
 
 At a new customer's first purchase, predict 6- and 12-month spend from the first basket, age, postal-code
-neighbours, first-basket products and the acquisition day; trained only on earlier cohorts whose outcome had ended.
+neighbours and household, how earlier buyers of the same products came back, and the acquisition day; trained
+only on earlier cohorts whose outcome had ended.
 
 | | 6 months | 12 months |
 |---|---|---|
 | share of the value that is the first order | 53% | 37% |
-| rank correlation with actual value: model / first-order spend | 0.70 / 0.69 | 0.56 / 0.55 |
-| value bought per krone vs flat bidding, bids ∝ predicted value: model / first-order value / perfect foresight | 1.55× / 1.50× / 3.0× | 1.45× / 1.42× / 3.0× |
+| rank correlation with actual value: model / first-order spend | 0.71 / 0.69 | 0.57 / 0.55 |
+| value bought per krone vs flat bidding, bids ∝ predicted value: model / first-order value / perfect foresight | 1.58× / 1.50× / 3.0× | 1.45× / 1.42× / 3.0× |
 | value per acquisition when bidding only for the predicted top 20% | 2.1× | 1.9× |
 
 - **For a retailer that spends heavily on performance marketing:** the big step is bidding on value at all. Report
   the order value as the conversion value (value-based / ROAS bidding) and every krone buys about 1.5× the 6-month
-  value of flat cost-per-acquisition bidding. A predicted-lifetime-value model on top adds only about 3% more,
-  because at the first order purchase data predicts the *repeat* value poorly (rank correlation 0.20 vs 0.14 for
-  the order value).
+  value of flat cost-per-acquisition bidding. A predicted-lifetime-value model on top adds only 2–5% more,
+  because at the first order purchase data predicts the *repeat* value poorly (rank correlation 0.24 vs 0.14 for
+  the order value; its strongest signals are other active customers in the household and whether earlier buyers
+  of the same products came back).
 - What is known at the first order is better used as bid modifiers. Repeat value is 1.5× the average after a big
   first basket (5+ items or top-quarter spend), 1.2× at age 25–39, 0.8× when every item was on markdown, and 0.8× for
   customers acquired on peak sale days (5% of new customers). Lower bids on sale-day and clearance-led campaigns;
   raise them for full-price, multi-item first orders.
 - These figures assume the same cost per acquisition in every audience. With diminishing returns (acquisitions
-  of an audience grow with the square root of its spend) value-based bids buy 1.13–1.17× the value per krone of
+  of an audience grow with the square root of its spend) value-based bids buy 1.13–1.18× the value per krone of
   flat bids, and even perfect foresight only 1.5×. Expect a gain between those bounds, and validate it with a geo
   or holdout test before moving budget.
 

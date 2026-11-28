@@ -361,6 +361,11 @@ def profile(D):
               ("age < 25", col("age") < 25), ("age 25-39", (col("age") >= 25) & (col("age") < 40)),
               ("age 40+", col("age") >= 40),
               ("acquired on a peak day (2x the median day)", col("day_vol_ratio") >= 2)]
+    if "household_active" in names:
+        hh = col("household_active")
+        groups += [("no other active customer at the postal code", hh == 0),
+                   ("1-2 other active customers at the postal code", (hh >= 1) & (hh <= 2)),
+                   ("3+ other active customers at the postal code", hh >= 3)]
     L = ["## Who becomes a valuable customer (descriptive, cohorts Jan 2019 – Mar 2020, 6 months)\n",
          "| first order | share of new customers | buys again in 6 months | 6-month value (index) | repeat value (index) |",
          "|---|---|---|---|---|"]
@@ -382,15 +387,17 @@ def _load(store):
 
 
 def report(out, prof=None):
-    rows = _load(STORE)
+    rows = _load(STORE + "_extra") or _load(STORE)                  # main: with the C54 features when run
     snap = {r["window"]: r for r in _load(STORE + "_snap")}
-    extra = {r["window"]: r for r in _load(STORE + "_extra")}
+    extra = {r["window"]: r for r in _load(STORE)} if _load(STORE + "_extra") else {}   # then: without them
     L = ["# C50: the value of a new customer from the first order (value-based ad bidding)\n",
          "New customers: first purchase on or after 2018-12-20. Value = spend in the H days from the first purchase,"
          " first basket included; repeat value = the part after the first order. Models train on earlier cohorts' "
          "6-month value, using only outcomes that ended before the test cohort (28 days of acquisitions) was acquired."
-         " Features: the first basket, age, postal-code neighbours, first-basket products, acquisition day; the "
-         "Sep-2020 snapshot flags (club, newsletter, FN, Active) are left out (see the sensitivity line).\n",
+         " Features: the first basket, age, postal-code neighbours, first-basket products (their buyers' total and "
+         "repeat value), article age at purchase, active customers at the same postal code, acquisition day; the "
+         "Sep-2020 snapshot flags (club, newsletter, FN, Active) are left out (see the sensitivity line, run without "
+         "the C54 features).\n",
          "Value per krone of ad spend, relative to flat bidding (= 1.00): bids ∝ E[value] gives sum(E V) / "
          "(sum(E) mean(V)); 'top 20% / top half' = bid only for the customers predicted in the top 20% / half. The "
          "first-order model is E[value | first-basket spend] (what standard ROAS bidding on the order value knows).\n"]
@@ -427,7 +434,7 @@ def report(out, prof=None):
                      ", ".join(f"{r['window']} {r['h'][H]['money_ratio']:.2f}" for r in rs) + ".\n")
         ee = [extra[r["window"]]["h"][H] for r in rs if r["window"] in extra and H in extra[r["window"]]["h"]]
         if ee:
-            L.append(f"C54, with repeat-value encodings, article age at purchase and household activity: Spearman "
+            L.append(f"Without the C54 features (repeat-value encodings, article age, household activity): Spearman "
                      f"{np.mean([s['sp_model'] for s in ee]):.3f}, repeat Spearman "
                      f"{np.mean([s['rsp_model'] for s in ee]):.3f}, per krone bids ∝ E[V] "
                      f"{np.mean([s['lift_prop_model'] for s in ee]):.2f}× (same cohorts).\n")
