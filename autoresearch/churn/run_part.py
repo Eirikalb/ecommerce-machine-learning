@@ -1,7 +1,8 @@
 """Run a full evaluation in chunks of windows so each foreground call stays under ~590 s, then combine.
 Uses churn_prepare's own evaluate / _log unchanged (the harness file is not edited).
 
-  run_part.py part <tag> <window> [<window> ...]      evaluate those test windows, save to .cache/parts/<tag>_<w>.pkl
+  run_part.py part <tag> <window> [<window> ...] [--dump-tag best]
+                                                      evaluate those test windows, save to .cache/parts/<tag>_<w>.pkl
   run_part.py combine <tag> --bet B --desc D --status S [--ci-free]   log all 6 windows as one full row
 """
 import argparse
@@ -17,11 +18,13 @@ import churn_prepare as cp  # noqa: E402
 PARTS = os.path.join(HERE, ".cache", "parts")
 
 
-def part(tag, windows, seed=0, ci=False, mode="full"):
+def part(tag, windows, seed=0, ci=False, mode="full", dump_tag=""):
     os.makedirs(PARTS, exist_ok=True)
     cp.SEED = seed                                   # Ctx reads the module global; _log writes it too
     cp._watchdog(585)
     import churn_train
+    if dump_tag:                                     # e.g. "best": the dumps economics.py / playbook.py read
+        churn_train.DUMP_TAG = dump_tag
     (cp.SCREEN_DATES if mode == "screen" else cp.TEST_DATES)[:] = windows
     res = cp.evaluate(mode, churn_train.fit_predict, with_baselines=True, ci=ci)
     if ci:
@@ -63,9 +66,10 @@ def main():
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--ci", action="store_true")
     a.add_argument("--mode", default="full", choices=["full", "screen"])
+    a.add_argument("--dump-tag", default="", help="name for the prediction dumps (default: churn_train's 'exp')")
     x = a.parse_args()
     if x.cmd == "part":
-        part(x.tag, x.windows, x.seed, x.ci, x.mode)
+        part(x.tag, x.windows, x.seed, x.ci, x.mode, x.dump_tag)
     else:
         combine(x.tag, x.bet, x.desc, x.status, x.seed, x.mode)
 
