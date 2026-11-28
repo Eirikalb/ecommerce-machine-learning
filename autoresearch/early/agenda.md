@@ -226,6 +226,16 @@ Lessons:
 - E10y stacked pre-launch prior (OOF W=0 forecast + early surprise) in the W>=1 models: 0.6203 (+0.0011, falls 3/7).
   Discard. The W=0 model now runs before the W loop; with STACK_W0 off the code reproduces 5a1a460 exactly.
   (Logging slip fixed by hand: the --status run must happen before reverting a switch.)
+- Seeds 2 and 3 for the current model (a30e8be config): 0.6229 (+0.0070 vs d53a95a seed 2) and 0.6195 (+0.0108 vs
+  seed 3). Seeds 0-3: +0.0059 / +0.0108 / +0.0070 / +0.0108, mean +0.0086, all positive; W0 uc about +0.07 on every
+  seed. Seed 3 first hit the 3 GB watchdog while training the probe; the train-row standardisation now uses
+  `mean(where=)` instead of a copy.
+- E10z the probe also reads pre-launch tabular inputs (channel-normalised price, SIB, SEAS, text score, month sin/cos,
+  product type / colour / pattern one-hot; `_mlp_tab()`), replacing img_mlp: seed 0 0.6314 (+0.0121, falls 3/7),
+  seed 1 0.6263 (+0.0024, falls 3/7); it wins big in the two windows E10n loses (Oct-Nov 2019 +0.060, Feb-Mar 2020
+  +0.042) and loses Dec-Jan and Apr-May on both seeds. W0 neutral. Near-miss under the falls rule; not merged.
+  Inputs on the device in fp16 when the tabular block is on (the largest window hit 3.08 GB otherwise).
+  E10z2 both probes as features: +0.0032 (3/7 falls). E10z3 tab probe in W=0 only: uc +0.008 but 4/7 falls. Discard.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

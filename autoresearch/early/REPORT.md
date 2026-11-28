@@ -177,7 +177,10 @@ predictions. Its output is one more feature for the same LightGBM models.
   Photo and text together in the network did. A single linear score on photo + text had failed earlier (−0.003): the
   network with a department code is what lets the two add up.
 - **Tried and not kept:** folds grouped by product (−0.006), a bag of 5 networks instead of 3 (within the run-to-run
-  spread), and the novelty features below.
+  spread), CLIP text from the larger model, a stacked pre-launch forecast in the day-1–3 models (+0.001), and the
+  novelty features below. Feeding the network the price, earlier colours' sales and product type as well came closest:
+  +0.012 and +0.002 on two seeds, but it lost the same two windows (Dec–Jan, Apr–May) both times, so it fails the
+  "no more than 2 of 7 windows down" rule.
 
 **How solid is it?** Same paired bootstrap as for the first image step (200 resamples of test articles within each
 department, E10n vs d53a95a; full output in `e10n_bootstrap.txt`):
