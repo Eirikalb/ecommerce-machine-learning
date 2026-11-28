@@ -446,10 +446,10 @@ PC_EXCL_SELF = True          # C10b: test rows exclude their own past rows too (
 PC_HIDE_PLACEHOLDER = True   # C10c: hide the placeholder code (3% of customers, churn 0.81; possibly wiped data)
 
 
-PC_MODE = "time"             # "oof" (C10c: OOF by cid over the sampled training rows) or "time" (C20: as C19, the
+PC_MODE = "oof"              # "oof" (C10c: OOF by cid over the sampled training rows) or "time" (C20: as C19, the
                              # excess churn of the whole population at the cutoffs whose outcome ended before the
                              # row's cutoff, the customer's own past outcomes included)
-PC_SPLIT = True              # C21: neighbours-only rate + the customer's own past excess churn and count, apart
+PC_SPLIT = False             # C21: neighbours-only rate + the customer's own past excess churn and count, apart
 OWN_M = 1.0
 
 
