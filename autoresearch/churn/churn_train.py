@@ -342,7 +342,7 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c10"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c11"             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
@@ -427,6 +427,46 @@ def postal_te(pc_tr, y_tr, fold_tr, pc_te, cid_tr, cid_te):
     return te_tr, te_te
 
 
+# C11: local activity now. Among the other customers of the same postal code: active buyers in the last 28 days vs
+# the 84 before (per 28 days), and their online share in the last 28 days vs before. A real-time proxy for the
+# local store being open (lockdowns) and for the neighbourhood drifting away.
+USE_LOCAL = True
+
+
+def local_activity(tx, t, ids, customers):
+    postal(customers, ids[:1])
+    pcmap = _CUST["pc"]
+    npc = int(pcmap.max()) + 2
+    w = tx.between(t - 112, t)
+    cid = w.cid
+    ok = cid < len(pcmap)
+    cid, dy, ch = cid[ok], w.day[ok].astype(np.int32), w.ch[ok]
+    recent = dy >= t - 28
+    out = {}
+    pc_ids = pcmap[np.minimum(ids, len(pcmap) - 1)]
+    k_ids = np.where(pc_ids >= 0, pc_ids, npc - 1)
+    for name, m in (("now", recent), ("before", ~recent)):
+        u = np.unique(cid[m])                                       # active customers in the period
+        pcu = pcmap[u]
+        cnt = np.bincount(np.where(pcu >= 0, pcu, npc - 1), minlength=npc).astype(np.float64)
+        self_on = np.isin(ids, u).astype(np.float64)
+        out[name] = cnt[k_ids] - self_on                            # other active neighbours
+        pc_rows = pcmap[cid[m]]
+        kr = np.where(pc_rows >= 0, pc_rows, npc - 1)
+        on = np.bincount(kr, weights=(ch[m] == 2).astype(np.float64), minlength=npc)
+        tot = np.bincount(kr, minlength=npc).astype(np.float64)
+        out[name + "_on"] = (on[k_ids] + 1) / (tot[k_ids] + 2)
+    size = _CUST["pc_size"]
+    sz = np.where(pc_ids >= 0, size[np.maximum(pc_ids, 0)], np.nan) - 1
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cols = {"loc_active_now": out["now"] / np.maximum(sz, 1),
+                "loc_trend": (out["now"] + 0.5) / (out["before"] / 3 + 0.5),
+                "loc_online_now": out["now_on"],
+                "loc_online_shift": out["now_on"] - out["before_on"]}
+    names = list(cols)
+    return names, np.column_stack([np.asarray(cols[k], np.float64).astype(np.float32) for k in names])
+
+
 class Tx_sub:
     def __init__(self, w, m):
         self.day, self.cid = w.day[m], w.cid[m]
@@ -456,6 +496,9 @@ def build(tx, t, ids, rng, articles=None, customers=None):
     if USE_SEASON:
         n7, X7 = season(tx, t, ids)
         names, X = names + n7, np.hstack([X, X7])
+    if USE_LOCAL:
+        n8, X8 = local_activity(tx, t, ids, customers)
+        names, X = names + n8, np.hstack([X, X8])
     return names, X
 
 
