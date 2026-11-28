@@ -27,6 +27,8 @@ ap.add_argument("--data", default="")
 ap.add_argument("--rev", default="")
 ap.add_argument("--env", nargs="*", default=[])
 ap.add_argument("--min-group", type=int, default=30)
+ap.add_argument("--online-target", action="store_true")   # E87: outcome = online units in weeks 2-8 only
+ap.add_argument("--rollout", action="store_true")         # E89: fit a store-rollout classifier on train launches
 a = ap.parse_args()
 for kv in a.env:
     k, v = kv.split("=", 1)
@@ -55,6 +57,22 @@ ns["HORIZON"] = a.horizon
 ns["MIN_GROUP_TEST"] = a.min_group
 if a.data:
     ns["DATA_DIR"] = os.path.expanduser(a.data)
+CH = {}   # E87-E89: per-article channel counts of the outcome rows (captured from the harness's target call)
+_orig_target = ns["compute_target"]
+
+
+def _target(rows):
+    a = rows["article_id"].values
+    st_ = rows["sales_channel_id"].values == 1
+    CH.setdefault("online", []).append(pd.Series(~st_).groupby(a).sum())
+    CH.setdefault("store", []).append(pd.Series(st_).groupby(a).sum())
+    CH.setdefault("store_7_20", []).append(pd.Series(st_ & (rows["age"].values < 21)).groupby(a).sum())
+    return _orig_target(rows[~st_] if a_online else rows)
+
+
+import pandas as pd  # noqa: E402
+a_online = a.online_target
+ns["compute_target"] = _target
 exec(src, ns)
 ep.load_split = ns["load_split"]
 ep.report = lambda p: None
@@ -79,6 +97,23 @@ out["p0"] = np.asarray(ep._as_pred(g["preds"][0], ids), dtype=float)
 for W in (1, 2, 3):
     out[f"p{W}"] = np.asarray(ep._as_pred(g["preds"][W], ids), dtype=float)
     out[f"naive{W}"] = rows[rows["age"] < W].groupby("article_id").size().reindex(ids).fillna(0).values.astype(float)
+for k in ("online", "store", "store_7_20"):   # weeks 2-8 channel units of the test launches
+    out[f"y_{k}"] = pd.concat(CH[k]).groupby(level=0).sum().reindex(ids).fillna(0).values.astype(float)
+out["store_early"] = rows[(rows["sales_channel_id"] == 1)].groupby("article_id").size().reindex(ids).fillna(0).values
+if a.rollout:   # E89: P(first store sale in days 7-20 | no store sale in days 1-3), trained on train launches
+    import lightgbm as lgb
+    tr_ = g["tr"]
+    F3 = g["build_features"](3)
+    etr = g["early_tr"]
+    se_tr = etr[(etr["age"] < 3) & (etr["sales_channel_id"] == 1)].groupby("article_id").size().reindex(tr_.index).fillna(0)
+    s720 = pd.concat(CH["store_7_20"]).groupby(level=0).sum()
+    lab_tr = (s720.reindex(tr_.index).fillna(0) > 0).values
+    m_tr = (se_tr.values == 0)
+    clf = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1, num_threads=3,
+                             random_state=0)
+    cols = [c for c in F3.columns]
+    clf.fit(F3.loc[tr_.index[m_tr], cols], lab_tr[m_tr], categorical_feature=g["ATTRS"])
+    out["p_rollout"] = clf.predict_proba(F3.loc[ids, cols])[:, 1]
 np.savez(a.out, **out)
 os.write(_keep, f"SAVED {a.out} n_test={len(ids)} scored={int(np.asarray(sc).sum())} "
                 f"n_groups={len(set(grp[np.asarray(sc)]))} n_train={len(g['tr'])}\n".encode())

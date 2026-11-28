@@ -24,10 +24,13 @@ ap.add_argument("--budget", type=float, default=540)
 ap.add_argument("--data", default="")          # E72: data folder (e.g. the Villoid replica)
 ap.add_argument("--flags", default="")         # E72: EARLY_FLAGS switch overrides; then --groups is a name tag
 ap.add_argument("--min-group", default="30")
+ap.add_argument("--online-target", action="store_true")   # E87
+ap.add_argument("--rollout", action="store_true")         # E89
 a = ap.parse_args()
 t0 = time.time()
 jobs = [(g, k, w) for g in a.groups for k in a.weeks for w in a.windows]
-extra = (["--data", a.data] if a.data else []) + ["--min-group", a.min_group]
+extra = (["--data", a.data] if a.data else []) + ["--min-group", a.min_group] + \
+    (["--online-target"] if a.online_target else []) + (["--rollout"] if a.rollout else [])
 done = 0
 for g, k, w in jobs:
     out = os.path.join(a.out, f"{g.lower()}_k{k}_w{w}.npz")
