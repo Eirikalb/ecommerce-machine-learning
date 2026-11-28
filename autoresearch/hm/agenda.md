@@ -151,3 +151,9 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B16a week-ahead pretraining over 40 weeks: 0.039927 (+0.00008, week 3 -0.0003), tie. The out-of-sample
   first-epoch loss on the 08-05 week was flat (6.877 vs 6.872 at 16 weeks), and that loss did track the result
   here, unlike the in-sample fine-tune loss used for B13b/B13c.
+- B16b per-model seq_rel0 / seq_rel1 next to the summed seq_rel: 0.039713 (-0.00014). The sum is enough.
+
+## B17 popularity-aware week-ahead objective (in progress; bar 0.040151)
+- B17a week-ahead loss without the logQ correction (the next-item base keeps it): 0.040097 (+0.00025, 3/3 weeks
+  up), recall 0.211 -> 0.218. Subtracting log-popularity is right for learning item similarity, but next week's
+  basket really is popularity-heavy, so the week-ahead head should keep that prior.
