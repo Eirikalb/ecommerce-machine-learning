@@ -8,17 +8,19 @@ Value per krone of ad spend, relative to flat bidding (= 1.00): bids ∝ E[value
 
 | cohort | new customers (trained on) | repeat buyers | first order's share of value | Spearman: model / first-order spend | top-10% capture: model / first order / oracle | per krone, bids ∝ E[V]: model / first-order model / oracle | top 20%: model / first order | top half: model / first order |
 |---|---|---|---|---|---|---|---|---|
-| 2019-08-27 | 24084 (159038) | 45.5% | 54% | 0.694 / 0.692 | 27.5% / 27.5% / 38.2% | 1.59× / 1.54× / 3.06× | 2.15× / 2.13× | 1.45× / 1.44× |
-| 2019-10-22 | 26221 (251974) | 42.3% | 56% | 0.720 / 0.710 | 27.2% / 27.0% / 38.5% | 1.57× / 1.48× / 2.80× | 2.12× / 2.09× | 1.45× / 1.43× |
-| 2019-12-17 | 24357 (339525) | 42.6% | 50% | 0.698 / 0.681 | 27.4% / 26.9% / 41.1% | 1.57× / 1.47× / 3.04× | 2.12× / 2.09× | 1.46× / 1.43× |
-| 2020-02-11 | 25192 (421794) | 41.4% | 52% | 0.711 / 0.692 | 28.0% / 27.6% / 40.9% | 1.59× / 1.52× / 3.16× | 2.17× / 2.15× | 1.46× / 1.44× |
-| mean | | 42.9% | 53% | 0.706 / 0.694 | 27.6% / 27.2% / 39.7% | 1.58× / 1.50× / 3.01× | 2.14× / 2.12× | 1.45× / 1.44× |
+| 2019-08-27 | 24084 (159038) | 45.5% | 54% | 0.693 / 0.692 | 27.6% / 27.5% / 38.2% | 1.59× / 1.54× / 3.06× | 2.15× / 2.13× | 1.45× / 1.44× |
+| 2019-10-22 | 26221 (251974) | 42.3% | 56% | 0.719 / 0.710 | 27.2% / 27.0% / 38.5% | 1.57× / 1.48× / 2.80× | 2.13× / 2.09× | 1.45× / 1.43× |
+| 2019-12-17 | 24357 (339525) | 42.6% | 50% | 0.696 / 0.681 | 27.4% / 26.9% / 41.1% | 1.57× / 1.47× / 3.04× | 2.13× / 2.09× | 1.46× / 1.43× |
+| 2020-02-11 | 25192 (421794) | 41.4% | 52% | 0.711 / 0.692 | 28.1% / 27.6% / 40.9% | 1.59× / 1.52× / 3.16× | 2.17× / 2.15× | 1.46× / 1.44× |
+| mean | | 42.9% | 53% | 0.705 / 0.694 | 27.6% / 27.2% / 39.7% | 1.58× / 1.50× / 3.01× | 2.14× / 2.12× | 1.45× / 1.44× |
 
-Repeat value (after the first order), 6 months: Spearman model 0.240 vs first-order spend 0.140; top-10% capture 19.6% vs 19.6% (oracle 62.2%); predicted top half holds 1.39× vs 1.26× the average repeat value. Neighbours' value alone: Spearman 0.022.
+Repeat value (after the first order), 6 months: Spearman model 0.239 vs first-order spend 0.140; top-10% capture 19.4% vs 19.6% (oracle 62.2%); predicted top half holds 1.39× vs 1.26× the average repeat value. Neighbours' value alone: Spearman 0.022.
+
+Pooled over the 4 cohorts (99,854 new customers): Spearman model 0.704 / first-order spend 0.694; per krone, bids ∝ E[V] 1.59× / 1.51× (oracle 3.02×), with diminishing returns 1.18× / 1.16×; top 20% 2.14× / 2.12×; repeat Spearman 0.238 / 0.141; first order 53% of value.
 
 With diminishing returns (acquisitions of a customer type grow with spend^0.5), bids ∝ E[V] buy 1.18× (model) / 1.16× (first-order model) / 1.49× (perfect foresight) the value per krone of flat bids.
 
-Money level (Tweedie, 6 months): sum predicted / actual 2019-08-27 1.25, 2019-10-22 1.15, 2019-12-17 1.08, 2020-02-11 1.04.
+Money level (Tweedie, 6 months): sum predicted / actual 2019-08-27 1.26, 2019-10-22 1.15, 2019-12-17 1.09, 2020-02-11 1.04.
 
 Without the C54 features (repeat-value encodings, article age, household activity): Spearman 0.698, repeat Spearman 0.205, per krone bids ∝ E[V] 1.55× (same cohorts).
 
@@ -28,11 +30,13 @@ Sensitivity, with the snapshot flags: Spearman 0.704, repeat Spearman 0.235, per
 
 | cohort | new customers (trained on) | repeat buyers | first order's share of value | Spearman: model / first-order spend | top-10% capture: model / first order / oracle | per krone, bids ∝ E[V]: model / first-order model / oracle | top 20%: model / first order | top half: model / first order |
 |---|---|---|---|---|---|---|---|---|
-| 2019-07-02 | 39116 (31325) | 58.6% | 37% | 0.558 / 0.550 | 24.5% / 24.4% / 40.5% | 1.41× / 1.40× / 2.79× | 1.94× / 1.95× | 1.37× / 1.37× |
-| 2019-08-27 | 24084 (159038) | 57.2% | 38% | 0.585 / 0.559 | 24.3% / 24.1% / 40.8% | 1.48× / 1.43× / 3.20× | 1.95× / 1.91× | 1.38× / 1.36× |
-| mean | | 57.9% | 37% | 0.572 / 0.554 | 24.4% / 24.3% / 40.6% | 1.45× / 1.42× / 3.00× | 1.94× / 1.93× | 1.38× / 1.36× |
+| 2019-07-02 | 39116 (31325) | 58.6% | 37% | 0.560 / 0.550 | 24.6% / 24.4% / 40.5% | 1.41× / 1.40× / 2.79× | 1.93× / 1.95× | 1.37× / 1.37× |
+| 2019-08-27 | 24084 (159038) | 57.2% | 38% | 0.584 / 0.559 | 24.3% / 24.1% / 40.8% | 1.48× / 1.43× / 3.20× | 1.96× / 1.91× | 1.38× / 1.36× |
+| mean | | 57.9% | 37% | 0.572 / 0.554 | 24.5% / 24.3% / 40.6% | 1.45× / 1.42× / 3.00× | 1.94× / 1.93× | 1.38× / 1.36× |
 
-Repeat value (after the first order), 12 months: Spearman model 0.208 vs first-order spend 0.134; top-10% capture 16.7% vs 17.8% (oracle 53.8%); predicted top half holds 1.27× vs 1.22× the average repeat value. Neighbours' value alone: Spearman 0.016.
+Repeat value (after the first order), 12 months: Spearman model 0.209 vs first-order spend 0.134; top-10% capture 16.9% vs 17.8% (oracle 53.8%); predicted top half holds 1.26× vs 1.22× the average repeat value. Neighbours' value alone: Spearman 0.016.
+
+Pooled over the 2 cohorts (63,200 new customers): Spearman model 0.569 / first-order spend 0.554; per krone, bids ∝ E[V] 1.44× / 1.42× (oracle 2.97×), with diminishing returns 1.13× / 1.12×; top 20% 1.94× / 1.94×; repeat Spearman 0.198 / 0.135; first order 37% of value.
 
 With diminishing returns (acquisitions of a customer type grow with spend^0.5), bids ∝ E[V] buy 1.13× (model) / 1.13× (first-order model) / 1.51× (perfect foresight) the value per krone of flat bids.
 
@@ -90,4 +94,4 @@ Chance of a second purchase in the next 56 days for a new customer who has not b
 
 Total value: spend, items, household_active, max_price, online, prod_repeat_te, mean_price, age, art_age_mean, mkt_online_28, pc_size, prod_value_te.
 
-Repeat value: household_active, prod_repeat_te, spend, online, age, n_depts, art_age_mean, mkt_online_28, pc_size, markdown_share, day_vol_ratio, prod_value_te.
+Repeat value: household_active, prod_repeat_te, spend, online, age, art_age_mean, n_depts, mkt_online_28, pc_size, markdown_share, prod_value_te, day_vol_ratio.

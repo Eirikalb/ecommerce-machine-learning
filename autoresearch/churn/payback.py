@@ -116,8 +116,10 @@ def main():
         assert len(E) == len(ids), (len(E), len(ids))
         cur = curves(D, ids, 12) * nok
         w = np.maximum(E, 1e-9) / np.maximum(E, 1e-9).mean()
+        wf = np.maximum(z["s_fb"], 1e-9) / np.maximum(z["s_fb"], 1e-9).mean()     # E[V | order value] (ROAS)
         top = np.argsort(-E, kind="mergesort")[:int(np.ceil(0.2 * len(E)))]
         pol = {"flat bids": (cur.mean(0), 1.0),
+               "bids ∝ order value (ROAS), constant CAC": ((wf[:, None] * cur).sum(0) / wf.sum(), 1.0),
                "bids ∝ predicted value, constant CAC": ((w[:, None] * cur).sum(0) / w.sum(), 1.0),
                "bids ∝ predicted value, diminishing returns": (((w ** 0.5)[:, None] * cur).sum(0) / (w ** 0.5).sum(),
                                                                1.0 / (w ** 0.5).mean()),
