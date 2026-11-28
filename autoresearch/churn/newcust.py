@@ -227,6 +227,12 @@ def lift_prop(V, s):
     return float((s * V).sum() / (s.sum() * V.mean()))
 
 
+def lift_prop_dim(V, s, g=0.5):
+    """Bids ∝ s with diminishing returns: acquisitions of a customer type grow with spend^g (same total spend)."""
+    s = np.maximum(s, 1e-12)
+    return float(((s / s.mean()) ** g * V).sum() / V.sum())
+
+
 def lift_top(V, s, q=0.5):
     k = int(np.ceil(q * len(V)))
     return float(V[np.argsort(-s, kind="mergesort")[:k]].mean() / V.mean())
@@ -281,6 +287,7 @@ def run_window(D, A_date, horizons, seed=0):
         r["top10_oracle"] = top_share(V, V)
         for nm, s in (("model", s_mon), ("first_basket", s_fb), ("oracle", V)):
             r[f"lift_prop_{nm}"] = lift_prop(V, s)
+            r[f"lift_dim_{nm}"] = lift_prop_dim(V, s)
             r[f"lift_top50_{nm}"] = lift_top(V, s)
             r[f"lift_top20_{nm}"] = lift_top(V, s, 0.2)
         for nm, s in (("model", s_rep), ("first_basket", first_spend)):
@@ -376,6 +383,10 @@ def report(out, prof=None):
               f"{mean('rtop10_model'):.1%} vs {mean('rtop10_first_basket'):.1%} (oracle {mean('rtop10_oracle'):.1%}); "
               f"predicted top half holds {mean('rtop50_model'):.2f}× vs {mean('rtop50_first_basket'):.2f}× the average"
               f" repeat value. Neighbours' value alone: Spearman {mean('sp_neighbours'):.3f}.\n"]
+        if rs and "lift_dim_model" in rs[0]["h"][H]:
+            L.append(f"With diminishing returns (acquisitions of a customer type grow with spend^0.5), bids ∝ E[V] buy "
+                     f"{mean('lift_dim_model'):.2f}× (model) / {mean('lift_dim_first_basket'):.2f}× (first-order "
+                     f"model) / {mean('lift_dim_oracle'):.2f}× (perfect foresight) the value per krone of flat bids.\n")
         if H == "182":
             L.append("Money level (Tweedie, 6 months): sum predicted / actual " +
                      ", ".join(f"{r['window']} {r['h'][H]['money_ratio']:.2f}" for r in rs) + ".\n")
