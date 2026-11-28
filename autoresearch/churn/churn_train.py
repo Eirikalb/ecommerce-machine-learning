@@ -553,6 +553,7 @@ CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_
                              # C32 + feature_fraction 0.6: screen 0.821151 (-0.0002 vs C29 screen 0.821374)
                              # C39 min_data_in_leaf 500: screen +0.0006, full first 4 windows -0.00002: off
 MONO = {}                    # C33 monotone recency/BG/F180/n_days: screen 0.821414 (+0.00004): off
+REG_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_rate": 0.1}   # C42: value ranking
                              # C26a drop_rate 0.2: screen 0.821271 (-0.0003 vs 0.821532)
 N_BAG = 1                    # C27 2 bagged DART classifiers: screen 0.821851 (+0.0003, 2x classifier time): off
                              # C25 DART (above); C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
@@ -1185,8 +1186,8 @@ def fit_predict(ctx):
         reg = lgb.train({**base, "objective": "tweedie", "tweedie_variance_power": TWEEDIE_P},
                         lgb.Dataset(X, v * 100, feature_name=names), num_boost_round=300)
     else:
-        reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X, np.log1p(v * 100), feature_name=names),
-                        num_boost_round=300)
+        reg = lgb.train({**base, "objective": "regression", **REG_PARAMS},
+                        lgb.Dataset(X, np.log1p(v * 100), feature_name=names), num_boost_round=300)
     reg.free_dataset()
     money = None
     if MONEY and VALUE_MODE == "log":                                # E[spend] in money, for bidding
