@@ -22,7 +22,7 @@ USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
-USE_BUYERQ = True  # E63: quality of early buyers (point-in-time purchase history)
+USE_BUYERQ = False  # E63 (discarded: -0.004..-0.018 on windows 0-3): quality of early buyers (point-in-time purchase history)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
