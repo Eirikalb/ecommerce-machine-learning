@@ -249,6 +249,22 @@ Lessons:
   vs 0.348 / 0.542 / 0.240 without the crops. No gain; not run in the full model. Finer detail from the same single
   photo is not where the missing signal is.
 
+### E11 (2026-11-28 evening): W=0 focus (in-season reorders add only ~3.7 points; the pre-launch forecast is the value)
+- E11a image analogs (existing E10b code on L-14: k nearest same-dept launches whose 8-week outcome finished >= 56 days
+  before the cutoff, other colours excluded; dept-relative outcome mean / q90 / similarity-weighted, mean sim, pool n).
+  W=0: k=5 uc 0.5600, k=20 0.5635, k=50 0.5617 (wc 0.2605) vs 0.5659. W>=1 k=20: +0.0007, falls 3/7. Discard.
+- E11b `photo_stats.py`: zero-shot photo type from L-14 (93% flat lay, 3.2% model shot, 2.8% hanger, 1% close-up;
+  `~/.cache/hm/photo_type.parquet`) and pixel stats from a 64 px thumbnail with the background estimated from the
+  border (it is light grey, not white): brightness, contrast, saturation, background share, dominant garment colour by
+  k-means (`~/.cache/hm/photo_pix.parquet`). W=0: seed 0 uc 0.5738 (4/7 up) wc 0.2591; seed 1 uc 0.5607 vs 0.5628. Discard.
+- E11c ranking-loss probe (pairwise logistic within department, gap-weighted, dept-stratified batches; `_probe(tab,
+  loss)` refactor; `probe_embed.py --loss rank`). Probe alone: corr 0.475 (MSE probe 0.348), uc 0.543 (0.542), wc
+  0.249 (0.240); ridge 0.472 / 0.179. In the W=0 model, added (within-dept z-score): uc 0.5661 (flat), wc 0.2610 (5/7);
+  instead of the MSE probe: uc 0.5569. Discard. After the refactor, all-off code reproduces a30e8be exactly.
+- E11d `W0_RECIPE.md`: the best pre-launch config, files, features, model, gotchas and what not to port.
+- Pattern across E10o3, E11c: features that sharpen the within-department order catch more winners (wc +0.006..0.009)
+  without capturing more units; the units metric rewards the biggest sellers, which these signals don't find.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but
