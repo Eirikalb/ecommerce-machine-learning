@@ -131,6 +131,40 @@ model did not raise it (ViT-B-16 = ViT-B-32). More pictures per style (on-model 
 try; an image model tuned to fashion would need care, because public fashion models may have been trained on this very
 H&M data set.
 
+### Gallery: the picks, with photos
+
+[GALLERY.md](GALLERY.md) shows, for the four departments with the most units sold in Oct–Nov 2019, the model's top 8
+new articles before launch and after 2 days of sales, with photos and true outcomes. Over all departments in that window:
+
+| | Winners in predicted top 10% | Predicted top 10% that sold in the top half | Units vs perfect pick |
+|---|---|---|---|
+| Before launch (attributes, text, photo) | 17% (random 10%) | 66% | 46% |
+| After 2 days of sales | 28% | 82% | 60% |
+
+What the photos show: the model knows what is in season (glitter, prints, satin, lace, mock necks). The winners it
+catches are the *wearable* versions: plain long-sleeved high-neck tops and jumpers, a black lace two-pack. Its
+confident misses are *statement* versions of the same trends: a sleeveless glitter tank, a zebra slip dress, a satin wrap
+dress. Dresses are the weak spot (0 of the top 8). The first days of sales then separate the two kinds.
+
+### How to run it
+
+```bash
+.venv/bin/python autoresearch/early/predict_winners.py --start 2019-10-01 --w 0 2
+.venv/bin/python autoresearch/early/predict_winners.py --start 2020-04-01 --w 0 2
+.venv/bin/python autoresearch/early/gallery_build.py autoresearch/early/predictions/winners_2019-10-01_2019-12-01_W0.csv autoresearch/early/predictions/winners_2019-10-01_2019-12-01_W2.csv gallery_tables.md 4 8
+```
+
+- `predict_winners.py` splits the log at the window exactly as the evaluation does (it trains on launches whose
+  outcome was complete before the window opens and uses no transactions after its start, except each new article's
+  own first W days), trains the final image model (`early_train.py`, d53a95a), and writes
+  `predictions/winners_<window>_W<w>.csv`. That's one row per new article, ranked within its department: predicted and
+  actual weeks 2–8 units, predicted and true rank, `is_winner`, and the photo path. About a minute per window.
+- Needs `~/.cache/hm/` with the Kaggle parquet files and `clip_vitb32.parquet` (from `clip_embed.py`, about 7 minutes
+  on the Mac GPU).
+- It reproduces the logged 7-window results: Oct–Nov 2019, W=0 units captured 0.464, W=2 0.599. Apr–May 2020: 0.479 /
+  0.619.
+- `gallery_build.py` builds the GALLERY.md tables and copies the shown photos into `gallery/`.
+
 ## What three rounds taught us
 
 1. **Whole assortment** (47 runs): the scores looked impressive (0.75 units captured), but were mostly "department
