@@ -172,6 +172,22 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   +0.0029 (seed 1 +0.0011; 2-seed +0.0020, falls 3/7 and 4/7, COVID windows down). Lean model = E18a minus text;
   E18a kept as the reported model.
 
+## E32-E36
+- E32 onboarding (EARLY_ONBOARD_WEEKS; k = 4 / 12 / 26 weeks of brand history, windows 1/3/5/6; k < 8 gives no
+  labelled brand launches with an 8-week outcome, so 2/4/8/16 was replaced by 4/12/26): Ladieswear 0.569 -> 0.576
+  -> 0.608 -> 0.619 (full 0.658, naive 0.523); Divided 0.506 -> 0.508 -> 0.537 -> 0.532 (0.557, naive 0.464); Menswear
+  0.500 -> 0.522 -> 0.544 -> 0.591 (0.682, naive 0.552). Beats naive after 12 weeks (Menswear 26); 26 weeks close
+  50-56% of the gap. onboarding.md / .svg.
+- E33a brand-relative features (image / text score z within index group, price percentile within group): 7-window
+  -0.0019 (falls 5/7); held-out brand Ladieswear +0.008 (k0) / +0.003 (k12), Divided -0.005 / -0.010. Discarded
+  (USE_BREL off).
+- E34 newsvendor (newsvendor.py): with the whole weeks 2-8 stock set after 2 days, calibrated ranges earn 49.1% of
+  the max gross margin at CR 0.6 vs 30.3% for naive-proportional allocation of the same volume (CR 0.5: 41.1 vs
+  21.3; 0.7: 57.4 vs 39.6), 7/7 windows; forecast-proportional allocation is equal (49.6%).
+- E35 BRIEF.md (one page for buyers / management).
+- **E36 merged: lean model = E18a without the text score (efdb70f)**, 3-seed mean 0.620444 vs 0.617784 (+0.0027,
+  positive at every seed). REPORT headline tables were computed on E18a dumps (difference within noise).
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

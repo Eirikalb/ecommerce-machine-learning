@@ -129,6 +129,44 @@ The minimal model within 0.003 of the best is **E18a without the text score**: o
 description adds nothing on average (it still helps in the COVID windows, so E18a keeps it). Every other group
 costs at least 0.005. Without the launch waves the model runs twice as fast for 0.005 less.
 
+**Lean model merged (E36).** Dropping the text score held at three seeds (+0.0029, +0.0011, +0.0040; 3-seed
+mean 0.6204 vs 0.6178), so the default `early_train.py` is now E18a without it (efdb70f). The tables in this
+report were computed on E18a; the two differ by less than seed noise, except that the lean model is 0.02–0.04
+weaker in the Feb–Apr 2020 lockdown window.
+
+**A new brand's onboarding (E32).** E29 removed a brand's whole history. Here the brand joins k weeks before the
+test period: the model sees its last k weeks of launches and sales (`onboard_eval.py`, chart `onboarding.svg`;
+windows 1, 3, 5, 6). With an 8-week outcome, a launch only becomes a labelled example after 8 weeks, so 4 weeks
+means sales history only, and 12 / 26 weeks mean about 4 / 18 weeks of labelled launches.
+
+![New-brand onboarding](onboarding.svg)
+
+| Brand | Naive | Never sold | 4 weeks | 12 weeks | 26 weeks | Full history |
+|---|---|---|---|---|---|---|
+| Ladieswear | 0.523 | 0.569 | 0.576 | 0.608 | 0.619 | 0.658 |
+| Divided | 0.464 | 0.506 | 0.508 | 0.537 | 0.532 | 0.557 |
+| Menswear | 0.552 | 0.500 | 0.522 | 0.544 | 0.591 | 0.682 |
+
+The model passes the naive sort once it has about **12 weeks of the brand's history** (26 for Menswear). By 26
+weeks it has closed **half the gap** to a brand it knows fully. Brand-relative features (E33: image and text scores
+z-scored within the brand, price percentile within the brand) did not speed this up (±0.01, mixed), and cost
+0.002 on the 7-window score.
+
+**Newsvendor value (E34).** Set the whole weeks 2–8 stock after 2 days of sales, ordering each product's
+calibrated quantile at the critical ratio. Each unsold unit costs (1 − CR)/CR of a sold unit's margin. Compare
+with spreading the same total by sales so far (`newsvendor.py`):
+
+| Critical ratio (assumed margin vs leftover cost) | Model ranges (newsvendor) | Model point forecast, same volume | Naive, same volume |
+|---|---|---|---|
+| 0.5 (leftover costs a full margin) | 41.1% | 41.9% | 21.3% |
+| 0.6 | 49.1% | 49.6% | 30.3% |
+| 0.7 | 57.4% | 57.8% | 39.6% |
+
+Profit as % of the best possible gross margin, pooled over 7 windows; the model is ahead in 7/7 windows at every
+ratio. This is a much larger gain than E26's (+1.5%), because there 70% of the stock was already committed evenly
+before launch. Here none is, so the allocation carries the whole decision. The ranges and the point forecast
+allocate equally well; the value is in having the forecast.
+
 ## For a buyer: what day-1 to day-3 sales buy you (final model E18a, seed 0, 7 windows)
 
 **Days of waiting saved** (`buyer_tables.md`, `buyer_tables.py`). After 1 day of sales the model captures 0.595 of
