@@ -741,7 +741,7 @@ USE_PROD_TE = True           # C19 full 0.827104 (+0.00047, 5/6 windows up: just
 PROD_M = 30.0
 PROD_H = 56                  # the label horizon (horizon6m.py sets 182)
 ART_TE = True                # C19b: article-level excess churn, shrunk towards its product's (M = PROD_M)
-PROD_SPEND = True            # C34: also the excess log spend in the outcome window of a product's buyers
+PROD_SPEND = False           # C34 product excess log spend: screen 0.821035 (-0.0003), vsp -0.0005: off
 
 
 def prod_stats(ctx):
