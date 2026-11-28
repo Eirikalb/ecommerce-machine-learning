@@ -342,14 +342,14 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c7a"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c7b"             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
 # "p_trail" = P(churn) x trailing 180-day spend, "p_cond" = P(churn) x E[spend | buys] = expected lost value.
-VALUE_MODE = "tweedie"
+VALUE_MODE = "hurdle"
 TWEEDIE_P = 1.5
-TARGET_MODE = "p_trail"
+TARGET_MODE = "p_cond"
 
 
 def build(tx, t, ids, rng, articles=None, customers=None):
