@@ -81,14 +81,61 @@ email, service contacts).
   6-month labels force training on data at least 6 months old, and the neighbour and product statistics need
   outcomes that have ended. Use the 56-day model's ranking; keep the 6-month model for the money level.
 
-## For value-based ad bidding
+## Value-based ad bidding: what is a new customer worth? (`newcust.py`)
 
-- Use two value models: an L2 model on log spend for **ranking** (Spearman 0.48) and a **Tweedie** model for
-  **money** (total within −19% to +22% per window, its top 10% holds 36–41% of actual spend; the log model
-  under-predicts by 45–65%).
-- Churn probabilities are well-ordered and calibrated within a window, but the market-wide level misses by up to
-  7 points (0.62 predicted vs 0.56 actual at the June 2020 reopening; the market features fix the ranking, not the
-  level). Correct the level with the trading forecast.
+At a new customer's first purchase, predict 6- and 12-month spend from the first basket, age, postal-code
+neighbours, first-basket products and the acquisition day; trained only on earlier cohorts whose outcome had ended.
+
+| | 6 months | 12 months |
+|---|---|---|
+| share of the value that is the first order | 53% | 37% |
+| rank correlation with actual value: model / first-order spend | 0.70 / 0.69 | 0.56 / 0.55 |
+| value bought per krone vs flat bidding, bids ∝ predicted value: model / first-order value / perfect foresight | 1.55× / 1.50× / 3.0× | 1.45× / 1.42× / 3.0× |
+| value per acquisition when bidding only for the predicted top 20% | 2.1× | 1.9× |
+
+- **For a retailer that spends heavily on performance marketing:** the big step is bidding on value at all. Report
+  the order value as the conversion value (value-based / ROAS bidding) and every krone buys about 1.5× the 6-month
+  value of flat cost-per-acquisition bidding. A predicted-lifetime-value model on top adds only about 3% more,
+  because at the first order purchase data predicts the *repeat* value poorly (rank correlation 0.20 vs 0.14 for
+  the order value).
+- What is known at the first order is better used as bid modifiers. Repeat value is 1.5× the average after a big
+  first basket (5+ items or top-quarter spend), 1.2× at age 25–39, 0.8× when every item was on markdown, and 0.8× for
+  customers acquired on peak sale days (5% of new customers). Lower bids on sale-day and clearance-led campaigns;
+  raise them for full-price, multi-item first orders.
+- These figures assume the same cost per acquisition in every audience; high-value audiences cost more, so the
+  real gain is smaller. Validate with a geo or holdout test before moving budget.
+
+## Budgets: getting the churn level right (`level.py`)
+
+- The model's window-level churn rate misses by 3.3 points on average (up to 6.5 at the June 2020 reopening). With
+  the right level, the error in the expected lost value (the retention budget) drops from 7.6% to 1.7% (ECE 0.033 →
+  0.010): within a window the probabilities are already well calibrated.
+- Purchase history cannot forecast the level: persistence misses by 3.1 points and a ridge forecast on recent
+  weekly activity by 3.8; it fails at the COVID onset (−8 points), which no history shows. Take the level from the
+  commercial plan or trading forecast and shift the probabilities to it (one logit shift; the ranking is
+  unchanged). Each point of level error costs about 2.3% of the budget estimate.
+- For money, use the **Tweedie** value model (total within −19% to +22% per window; its top 10% holds 36–41% of
+  actual spend) and the L2 model on log spend for ranking (Spearman 0.48).
+
+## When to contact (`timing.py`)
+
+Same number of contacts per 56 days (a third of the active base), value at risk reached per 1,000 active
+customers (no purchase in the 56 days after the contact; €40 basket):
+
+| policy | at risk | value at risk reached |
+|---|---|---|
+| calendar wave, ranked by expected lost value (churn model) | 54% | €10.2k |
+| calendar wave, ranked by a simple hazard model | 53% | €10.0k |
+| personal trigger: when P(lapse) × spend first passes a threshold | 40% | €9.0k |
+| fixed trigger: 56 days of silence | 62% | €5.5k |
+| personal trigger: when P(lapse) first passes a threshold | 67% | €4.6k |
+
+- A fixed silence day is precise but reaches half the value. Value per contact peaks when contacting at 21–42
+  days of silence (€17) and falls to €11 at 168 days: big spenders do not stay silent that long.
+- Timing each customer individually does not beat a value-ranked wave; the ranking by value does the work. Run
+  regular waves (e.g. weekly) to the top customers by expected lost value, with a contact cap. Use silence
+  triggers for lifecycle messages. Whether an earlier contact *wins back* more is an uplift question: test contact
+  days in the holdout.
 
 ## Where the model is blind
 
