@@ -14,8 +14,8 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 | gradient-boosted trees on basic RFM (start) | 0.810 | 0.755 | 1.51× | 17% |
 | **final model + value-aware targeting** | **0.830** | **0.775** | **1.54×** | **25%** |
 
-**Robustness.** Final model 0.82967 (the version before its last step: 0.82883 and 0.82865 on two seeds; an
-earlier one 0.82663 / 0.82654 / 0.82671 on three, sd 0.00008). Bootstrap 95% intervals per date are about
+**Robustness.** Final model, two seeds: 0.82967, 0.82944 (each of the last four steps was confirmed on a second
+seed; an earlier version scored 0.82663 / 0.82654 / 0.82671 on three, sd 0.00008). Bootstrap 95% intervals per date are about
 ±0.0011. The model's lead over RFM is +0.049 to +0.092 per date, each with a paired interval of about ±0.001. It
 holds up in COVID: pre-COVID (2 dates) 0.828 vs RFM 0.777; COVID (4 dates) 0.830 vs RFM 0.767. At the June 2020
 reopening RFM fell to 0.717 while the model stayed at 0.810.
@@ -62,7 +62,7 @@ email, service contacts).
   | list | value at risk reached | message, no incentive | €5 voucher | break-even win-back with €5 voucher |
   |---|---|---|---|---|
   | expected lost value | €64k | +€1.6k / +€3.2k / +€6.4k | −€0.8k / +€0.7k / +€3.6k | 7.7% (6 months: 4.4%) |
-  | P(churn) only | €11k | +€0.3k / +€0.5k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 39% |
+  | P(churn) only | €11k | +€0.3k / +€0.5k / +€1.1k | −€0.2k / −€0.2k / −€0.1k | 37% |
   | random | €15k | +€0.4k / +€0.8k / +€1.5k | −€1.8k / −€1.5k / −€1.0k | 42% |
 
   The cost of an incentive is the 45% of the list who would have bought anyway and redeem it; a 10%-off voucher on

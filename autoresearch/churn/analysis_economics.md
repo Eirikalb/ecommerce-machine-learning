@@ -6,8 +6,8 @@ Assumptions: gross margin 50% on recovered spend; one basket = the base's mean s
 
 | list | churners per 1,000 | value at risk per 1,000 (EUR) | share of all value at risk | message, 5% | message, 10% | message, 20% | EUR 5 voucher, 5% | EUR 5 voucher, 10% | EUR 5 voucher, 20% | break-even win-back: EUR 5 / 10% voucher |
 |---|---|---|---|---|---|---|---|---|---|---|
-| expected lost value (model) | 548 | 64,213 | 20.8% | +1,605 | +3,211 | +6,421 | -793 | +676 | +3,613 | 7.7% / 23.9% |
-| P(churn) only | 949 | 10,813 | 3.5% | +270 | +541 | +1,081 | -222 | -189 | -123 | 38.6% / 8.6% |
+| expected lost value (model) | 547 | 64,274 | 20.9% | +1,607 | +3,214 | +6,427 | -797 | +673 | +3,614 | 7.7% / 24.0% |
+| P(churn) only | 949 | 10,857 | 3.5% | +271 | +543 | +1,086 | -220 | -186 | -118 | 37.2% / 8.7% |
 | recency | 807 | 10,772 | 3.5% | +269 | +539 | +1,077 | -896 | -829 | -694 | 71.4% / 32.9% |
 | top trailing spend | 228 | 43,612 | 14.1% | +1,090 | +2,181 | +4,361 | -2,826 | -1,793 | +274 | 18.7% / 34.6% |
 | random | 602 | 15,435 | 5.0% | +386 | +772 | +1,544 | -1,753 | -1,518 | -1,047 | 42.3% / 30.5% |
