@@ -30,6 +30,7 @@ USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
 USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
 #: co-purchase pull from raw baskets (point-in-time)
 USE_BUYERQ = False  # E63 (discarded: -0.004..-0.018 on windows 0-3): quality of early buyers (point-in-time purchase history)
+USE_HMDEC = True  # E90: keep the features that encode H&M's decisions (earlier colours, online share, launch count)
 STALE_MONTHS = 0  # E84: simulate a model retrained this many months ago (0 = retrained for every window)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
@@ -465,6 +466,8 @@ for W in WINDOWS:
         F = F.drop(columns=["rep_day_buyers", "multi_unit_buyers"])
     if USE_REACH:
         F = F.join(REACH)
+    if not USE_HMDEC:   # E90: drop the features that mainly encode H&M's own decisions
+        F = F.drop(columns=[c for c in F.columns if c.startswith("psib_") or c in ("online_share", "grp7_n")])
     if VIEWS_R > 0:   # E78 simulation; E80: views x placement exposure (log-normal), optionally on the buyers' picks
         if "views_sim_x" not in VIEWS:
             _sx = float(os.environ.get("EARLY_VIEWS_EXPO", "0"))
@@ -520,7 +523,7 @@ if USE_REACH:
     F = F.join(REACH)
     pre_cols = pre_cols + list(REACH.columns)
 if W0_FULL:
-    pre_cols = pre_cols + list(SIB.columns) + list(SEAS.columns) + list(TXT.columns) + (list(IMGF.columns) if USE_IMG else [])
+    pre_cols = pre_cols + (list(SIB.columns) if USE_HMDEC else []) + list(SEAS.columns) + list(TXT.columns) + (list(IMGF.columns) if USE_IMG else [])
 if W0_PRICE_SEASON:   # E49: launch price (set before launch; proxied by the first day's paid price) + season weights
     pre_cols = pre_cols + ["avg_price", "price_vs_dept"]
     _tm = set(launch.loc[te.index].dt.month.unique())
