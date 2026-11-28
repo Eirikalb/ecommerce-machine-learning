@@ -102,6 +102,11 @@ def build_features(W):
     f["units_last_day"] = e[e["age"] == W - 1].groupby("article_id").size()
     fill0 = ["units", "revenue", "buyers", "active_days", "units_day0", "units_last_day"]
     f[fill0] = f[fill0].fillna(0)
+    # E18: customer-level early signals: buyers who came back on another day, buyers who took 2+ units
+    bd = e.groupby(["article_id", "cid"])["age"].agg(["size", "nunique"])
+    f["rep_day_buyers"] = (bd["nunique"] > 1).groupby(level=0).sum()
+    f["multi_unit_buyers"] = (bd["size"] > 1).groupby(level=0).sum()
+    f[["rep_day_buyers", "multi_unit_buyers"]] = f[["rep_day_buyers", "multi_unit_buyers"]].fillna(0)
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
     f["last_vs_first"] = f["units_last_day"] / f["units_day0"].replace(0, np.nan)
     f["price_vs_dept"] = f["avg_price"] / art_dep.map(dept_price).values
