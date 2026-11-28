@@ -79,9 +79,9 @@ def main():
         trail = cp.trailing_spend(tx, T, ids).astype(np.float64)
         y, _ = cp._outcome(tx, T, ids)
         top = np.argsort(-p * trail, kind="mergesort")[:int(np.ceil(0.05 * len(ids)))]
-        L, yL = ids[top], y[top]
+        L, yL, pL = ids[top], y[top], p[top]
         order = np.argsort(L)
-        L, yL = L[order], yL[order]
+        L, yL, pL = L[order], yL[order], pL[order]
         n = int(max(tx.cid.max(), L.max())) + 1
         pos = np.full(n, -1, np.int64)
         pos[L] = np.arange(len(L))
@@ -113,6 +113,8 @@ def main():
             m = terc == g
             r[f"resp{g}"] = float(resp[m].mean())
             r[f"back{g}"] = float((yL[m] == 0).mean())
+            r[f"pred{g}"] = float(1 - pL[m].mean())                 # the model's predicted win-back (1 - P(churn))
+            r[f"items{g}"] = float(items[m].mean())
             r[f"fbdisc{g}"] = float(fb_disc[m & (yL == 0)].mean())
         rows.append(r)
         pend.append((d, terc, firstday, T))
@@ -141,6 +143,9 @@ def main():
     m = lambda k: np.mean([r[k] for r in rows])                              # noqa: E731
     say(f"| mean | | {m('mkt'):.1%} | {m('resp0'):.0%} / {m('resp1'):.0%} / {m('resp2'):.0%} | {m('back0'):.1%} / "
         f"{m('back1'):.1%} / {m('back2'):.1%} | {m('fbdisc0'):.0%} / {m('fbdisc1'):.0%} / {m('fbdisc2'):.0%} |")
+    say(f"\nThe model already expects most of the difference: predicted win-back (1 − P(churn)) low / mid / high "
+        f"{m('pred0'):.1%} / {m('pred1'):.1%} / {m('pred2'):.1%} vs actual {m('back0'):.1%} / {m('back1'):.1%} / "
+        f"{m('back2'):.1%}. Items in the year before T: {m('items0'):.1f} / {m('items1'):.1f} / {m('items2'):.1f}.")
     say(f"\n## Weekly return rate (first return in the week, of those still away), discount-heavy vs light weeks\n")
     say(f"Heavy week = market discount share above the median week ({cut:.1%}).\n")
     say("| responsiveness tercile | light weeks | heavy weeks | heavy ÷ light |\n|---|---|---|---|")
