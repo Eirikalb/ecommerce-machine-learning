@@ -1,0 +1,348 @@
+"""C50: the value of a new customer from the first order, for value-based ad bidding.
+
+New customer: first purchase in the data on day d >= 2018-12-20 (a 91-day burn-in after the data start, so most
+existing customers have shown up first). Features at d, from data up to and including day d (the first basket is
+the conversion the bid pays for):
+  first basket : items, spend, mean / max price, markdown share (price < 0.9 x the article's max price in the
+                 365 days before the 28-day block), departments, product groups, ladies / men / kids / divided /
+                 sport shares, online
+  customer     : age, FN / Active / club / newsletter (customers.parquet is a Sep-2020 snapshot: caveat)
+  neighbours   : postal-code size; excess log value of earlier new customers at the same code (training cohorts,
+                 out of fold for training rows; placeholder code hidden)
+  products     : excess log value of earlier new customers whose first basket held the same product (same way)
+  acquisition  : weekday, units sold on day d vs the median of the 28 days before (promotion days), the market's
+                 online share in those 28 days
+Targets: spend in [d, d + H) including the first basket, H = 182 (6 months) and 365 (12 months).
+Time-respecting rolling test: the test cohort is acquired in [A, A + 28); the model trains on cohorts acquired in
+[2018-12-20, A - 182), whose 6-month outcome ended before A. No 12-month outcome ends before a cohort whose own 12
+months are in the data, so the 12-month test uses the 6-month-trained model and scores the ranking only.
+Scores: Spearman, the share of actual value in the predicted top 10% (oracle), and the value bought per krone of
+ad spend vs flat bidding: with bids proportional to predicted value, sum(v_hat V) / (sum(v_hat) mean(V)); with bids
+only for the predicted top half, mean(V | top half) / mean(V). Baselines: first-basket spend, neighbours' value.
+
+usage: newcust.py [--windows A ...] [--out analysis_newcust.md]
+"""
+import argparse
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import lightgbm as lgb
+from scipy.stats import spearmanr
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import churn_prepare as cp  # noqa: E402
+
+BURN = cp.day("2018-12-20")
+TESTS = {"2019-07-02": [365], "2019-08-27": [182, 365], "2019-10-22": [182], "2019-12-17": [182],
+         "2020-02-11": [182]}
+H_TRAIN = 182
+TE_M = 20.0
+STORE = os.path.join(HERE, ".cache", "newcust")
+OUT = []
+
+
+def say(s=""):
+    print(s, flush=True)
+    OUT.append(s)
+
+
+class Data:
+    def __init__(self):
+        t0 = time.time()
+        self.tx = tx = cp._load("full")
+        n = int(tx.cid.max()) + 1
+        first = np.full(n, 1 << 20, np.int32)
+        for a in range(0, len(tx), 4_000_000):
+            np.minimum.at(first, tx.cid[a:a + 4_000_000], tx.day[a:a + 4_000_000].astype(np.int32))
+        self.first = first
+        rows = np.nonzero((first[tx.cid] == tx.day) & (first[tx.cid] >= BURN))[0]   # first-basket rows
+        self.b_cid, self.b_day = tx.cid[rows], tx.day[rows].astype(np.int32)
+        self.b_price, self.b_ch = tx.price[rows].astype(np.float64), tx.ch[rows]
+        art = cp._articles().sort_values("article_id")
+        aid = art.article_id.values.astype(np.int64)
+        ai = np.searchsorted(aid, tx.art[rows])
+        self.b_ai = ai
+        codes = {c: art[c].astype("category").cat.codes.values for c in
+                 ("department_no", "product_group_name", "index_group_name", "product_code")}
+        self.b_dept, self.b_pg = codes["department_no"][ai], codes["product_group_name"][ai]
+        self.b_prod = codes["product_code"][ai].astype(np.int64)
+        self.n_prod = int(codes["product_code"].max()) + 1
+        self.n_dept, self.n_pg = int(codes["department_no"].max()) + 1, int(codes["product_group_name"].max()) + 1
+        names = list(art.index_group_name.astype("category").cat.categories)
+        self.b_ig, self.ig_names = codes["index_group_name"][ai], names
+        # markdown: price vs the article's max price in the 365 days before the row's 28-day block
+        rel = np.ones(len(rows))
+        blk = (self.b_day - BURN) // 28
+        for b in np.unique(blk):
+            s = BURN + 28 * int(b)
+            w = tx.between(max(0, s - 365), s)
+            ref = np.zeros(len(aid), np.float32)
+            for a in range(0, len(w), 4_000_000):
+                np.maximum.at(ref, np.searchsorted(aid, w.art[a:a + 4_000_000]), w.price[a:a + 4_000_000])
+            m = blk == b
+            r = ref[ai[m]]
+            rel[m] = np.where(r > 0, self.b_price[m] / np.maximum(r, 1e-9), 1.0)
+        self.b_rel = rel
+        # market by day
+        self.vol = np.bincount(tx.day, minlength=int(tx.day.max()) + 1).astype(np.float64)
+        self.vol_on = np.bincount(tx.day, weights=(tx.ch == 2).astype(np.float64), minlength=len(self.vol))
+        cust = cp._customers("full")
+        self.age = np.full(n, np.nan)
+        self.age[cust.cid.values] = cust.age.values
+        self.attr = {}
+        for c in ("FN", "Active"):
+            a = np.full(n, np.nan)
+            a[cust.cid.values] = cust[c].values
+            self.attr[c] = a
+        for c in ("club_member_status", "fashion_news_frequency"):
+            a = np.full(n, -1.0)
+            a[cust.cid.values] = cust[c].cat.codes.values
+            self.attr[c] = a
+        pc = np.full(n, -1, np.int64)
+        pc[cust.cid.values] = cust.postal_code.cat.codes.values
+        self.pc = pc
+        self.pc_size = np.bincount(pc[pc >= 0]).astype(np.float64)
+        self.ph = int(np.argmax(self.pc_size))
+        print(f"data ready: {len(np.unique(self.b_cid))} new customers since {cp.date(BURN)}, "
+              f"{time.time() - t0:.0f}s", flush=True)
+
+    def cohort(self, lo, hi):
+        """Sorted cids of new customers acquired in [lo, hi)."""
+        f = self.first
+        return np.nonzero((f >= max(lo, BURN)) & (f < hi))[0].astype(np.int64)
+
+    def value(self, ids, H):
+        tx, f = self.tx, self.first
+        d = f[ids].astype(np.int64)
+        w = tx.between(int(d.min()), int(d.max()) + H)
+        pos = np.full(len(f), -1, np.int64)
+        pos[ids] = np.arange(len(ids))
+        p = pos[w.cid]
+        k = p >= 0
+        p, dy, pr = p[k], w.day[k].astype(np.int64), w.price[k].astype(np.float64)
+        k2 = dy < d[p] + H
+        tot = np.bincount(p[k2], weights=pr[k2], minlength=len(ids))
+        rep = np.bincount(p[k2 & (dy > d[p])], minlength=len(ids)) > 0
+        return tot, rep
+
+    def feats(self, ids):
+        f = self.first
+        pos = np.full(len(f), -1, np.int64)
+        pos[ids] = np.arange(len(ids))
+        p = pos[self.b_cid]
+        k = p >= 0
+        p = p[k]
+        m = len(ids)
+        price, rel, ch = self.b_price[k], self.b_rel[k], self.b_ch[k]
+        items = np.bincount(p, minlength=m).astype(np.float64)
+        spend = np.bincount(p, weights=price, minlength=m)
+        mx = np.zeros(m)
+        np.maximum.at(mx, p, price)
+        cols = {"items": items, "spend": spend * 100, "mean_price": spend / np.maximum(items, 1) * 100,
+                "max_price": mx * 100,
+                "markdown_share": np.bincount(p, weights=(rel < 0.9).astype(np.float64), minlength=m) / items,
+                "rel_price": np.bincount(p, weights=rel, minlength=m) / items,
+                "online": np.bincount(p, weights=(ch == 2).astype(np.float64), minlength=m) / items}
+        for key, arr, nc in (("n_depts", self.b_dept[k], self.n_dept), ("n_pgroups", self.b_pg[k], self.n_pg)):
+            cols[key] = np.bincount(np.unique(p * nc + arr) // nc, minlength=m).astype(np.float64)
+        ig = self.b_ig[k]
+        for j, nm in enumerate(self.ig_names):
+            cols["share_" + nm.lower().replace(" ", "_").replace("/", "_")] = \
+                np.bincount(p, weights=(ig == j).astype(np.float64), minlength=m) / items
+        d = f[ids].astype(np.int64)
+        med = np.array([np.median(self.vol[max(0, x - 28):x]) for x in range(len(self.vol))])
+        on28 = np.array([self.vol_on[max(0, x - 28):x].sum() / max(self.vol[max(0, x - 28):x].sum(), 1)
+                         for x in range(len(self.vol))])
+        cols["weekday"] = ((d + 3) % 7).astype(np.float64)
+        cols["day_vol_ratio"] = self.vol[d] / np.maximum(med[d], 1)
+        cols["mkt_online_28"] = on28[d]
+        cols["age"] = self.age[ids]
+        for c, a in self.attr.items():
+            cols[c] = a[ids]
+        pc = self.pc[ids]
+        cols["pc_size"] = np.where(pc >= 0, self.pc_size[np.maximum(pc, 0)], np.nan)
+        cols["pc_size"] = np.where(pc == self.ph, np.nanmedian(self.pc_size), cols["pc_size"])
+        names = list(cols)
+        return names, np.column_stack([np.asarray(cols[c], np.float64) for c in names]).astype(np.float32), p, k
+
+    def te(self, ids_tr, e_tr, ids_te):
+        """Out-of-fold (training) and full (test) excess log value by postal code and by first-basket product."""
+        fold = ids_tr % 5
+        out = {}
+        pc_tr, pc_te = self.pc[ids_tr], self.pc[ids_te]
+        npc = int(self.pc.max()) + 2
+        k_tr = np.where(pc_tr >= 0, pc_tr, npc - 1)
+        k_te = np.where(pc_te >= 0, pc_te, npc - 1)
+        S, C = np.bincount(k_tr, weights=e_tr, minlength=npc), np.bincount(k_tr, minlength=npc).astype(np.float64)
+        tr = np.empty(len(ids_tr))
+        for fo in range(5):
+            m = fold == fo
+            Sf = S - np.bincount(k_tr[m], weights=e_tr[m], minlength=npc)
+            Cf = C - np.bincount(k_tr[m], minlength=npc)
+            tr[m] = (Sf / (Cf + TE_M))[k_tr[m]]
+        te = (S / (C + TE_M))[k_te]
+        tr[pc_tr == self.ph] = 0.0
+        te[pc_te == self.ph] = 0.0
+        out["pc_value_te"] = (tr, te)
+        # products in the first basket
+        res = []
+        for ids, is_tr in ((ids_tr, True), (ids_te, False)):
+            pos = np.full(len(self.first), -1, np.int64)
+            pos[ids] = np.arange(len(ids))
+            p = pos[self.b_cid]
+            k = p >= 0
+            res.append((p[k], self.b_prod[k]))
+        (p_tr, pr_tr), (p_te, pr_te) = res
+        ew = e_tr[p_tr]
+        S = np.bincount(pr_tr, weights=ew, minlength=self.n_prod)
+        C = np.bincount(pr_tr, minlength=self.n_prod).astype(np.float64)
+        v_tr = np.empty(len(p_tr))
+        fr = fold[p_tr]
+        for fo in range(5):
+            m = fr == fo
+            Sf = S - np.bincount(pr_tr[m], weights=ew[m], minlength=self.n_prod)
+            Cf = C - np.bincount(pr_tr[m], minlength=self.n_prod)
+            v_tr[m] = (Sf / (Cf + TE_M))[pr_tr[m]]
+        v_te = (S / (C + TE_M))[pr_te]
+        cnt_tr = np.maximum(np.bincount(p_tr, minlength=len(ids_tr)), 1)
+        cnt_te = np.maximum(np.bincount(p_te, minlength=len(ids_te)), 1)
+        out["prod_value_te"] = (np.bincount(p_tr, weights=v_tr, minlength=len(ids_tr)) / cnt_tr,
+                                np.bincount(p_te, weights=v_te, minlength=len(ids_te)) / cnt_te)
+        return out
+
+
+def top_share(V, s, q=0.10):
+    k = int(np.ceil(q * len(V)))
+    return float(V[np.argsort(-s, kind="mergesort")[:k]].sum() / V.sum())
+
+
+def lift_prop(V, s):
+    s = np.maximum(s, 0)
+    return float((s * V).sum() / (s.sum() * V.mean()))
+
+
+def lift_top(V, s, q=0.5):
+    k = int(np.ceil(q * len(V)))
+    return float(V[np.argsort(-s, kind="mergesort")[:k]].mean() / V.mean())
+
+
+def run_window(D, A_date, horizons, seed=0):
+    A = cp.day(A_date)
+    t1 = time.time()
+    ids_te = D.cohort(A, A + 28)
+    ids_tr = D.cohort(BURN, A - H_TRAIN)
+    y_tr, _ = D.value(ids_tr, H_TRAIN)
+    ly = np.log1p(y_tr * 100)
+    e_tr = ly - ly.mean()
+    names, X_tr, _, _ = D.feats(ids_tr)
+    _, X_te, _, _ = D.feats(ids_te)
+    te = D.te(ids_tr, e_tr, ids_te)
+    for k, (a, b) in te.items():
+        X_tr = np.hstack([X_tr, a[:, None].astype(np.float32)])
+        X_te = np.hstack([X_te, b[:, None].astype(np.float32)])
+        names = names + [k]
+    base = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8, bagging_fraction=0.8,
+                bagging_freq=1, lambda_l2=1.0, num_threads=cp.NUM_THREADS, seed=seed, verbose=-1, deterministic=True,
+                force_row_wise=True)
+    reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X_tr, ly, feature_name=names), 400)
+    mon = lgb.train({**base, "objective": "tweedie", "tweedie_variance_power": 1.5},
+                    lgb.Dataset(X_tr, y_tr * 100, feature_name=names), 300)
+    s_log, s_mon = reg.predict(X_te), mon.predict(X_te) / 100
+    imp = sorted(zip(names, reg.feature_importance("gain")), key=lambda z: -z[1])
+    first_spend = X_te[:, names.index("spend")].astype(np.float64)
+    pc_te = X_te[:, names.index("pc_value_te")].astype(np.float64)
+    res = {"window": A_date, "n_test": int(len(ids_te)), "n_train": int(len(ids_tr)),
+           "train_from": cp.date(BURN), "train_to": cp.date(A - H_TRAIN - 1),
+           "importance": [(k, float(v)) for k, v in imp[:12]], "wall_s": 0.0, "h": {}}
+    for H in horizons:
+        V, rep = D.value(ids_te, H)
+        r = {"repeat": float(rep.mean()), "mean_value": float(V.mean()),
+             "first_share": float(first_spend.sum() / 100 / V.sum()),
+             "money_ratio": float(s_mon.sum() / V.sum()) if H == H_TRAIN else float("nan")}
+        for nm, s in (("model", s_log), ("model_money", s_mon), ("first_basket", first_spend), ("neighbours", pc_te)):
+            r[f"sp_{nm}"] = float(spearmanr(s, V).statistic)
+            r[f"top10_{nm}"] = top_share(V, s)
+        r["top10_oracle"] = top_share(V, V)
+        for nm, s in (("model_money", s_mon), ("first_basket", first_spend)):
+            r[f"lift_prop_{nm}"] = lift_prop(V, s)
+            r[f"lift_top50_{nm}"] = lift_top(V, s)
+        r["lift_prop_oracle"] = lift_prop(V, V)
+        res["h"][str(H)] = r
+        say(f"  {A_date} H={H}: test {len(ids_te)} (train {len(ids_tr)} acquired {res['train_from']}..{res['train_to']}),"
+            f" repeat {r['repeat']:.3f}, first basket = {r['first_share']:.0%} of value | Spearman model "
+            f"{r['sp_model']:.3f} first-basket {r['sp_first_basket']:.3f} neighbours {r['sp_neighbours']:.3f} | top10 "
+            f"model {r['top10_model']:.3f} first {r['top10_first_basket']:.3f} oracle {r['top10_oracle']:.3f} | value "
+            f"per krone, proportional bids: model {r['lift_prop_model_money']:.2f}x first {r['lift_prop_first_basket']:.2f}x"
+            f" oracle {r['lift_prop_oracle']:.2f}x; top-half bids: model {r['lift_top50_model_money']:.2f}x")
+    res["wall_s"] = time.time() - t1
+    return res
+
+
+def report(out):
+    rows = []
+    for A in TESTS:
+        f = os.path.join(STORE, f"{A}.json")
+        if os.path.exists(f):
+            rows.append(json.load(open(f)))
+    L = ["# C50: the value of a new customer from the first order (value-based ad bidding)\n",
+         "New customers (first purchase on or after 2018-12-20); value = spend in the H days from the first purchase,"
+         " first basket included. The model trains on earlier cohorts' 6-month value, using only outcomes that ended"
+         " before the test cohort was acquired (test cohort: 28 days of acquisitions from the date).\n"]
+    for H in ("182", "365"):
+        rs = [r for r in rows if H in r["h"]]
+        if not rs:
+            continue
+        L += [f"## {'6' if H == '182' else '12'}-month value\n",
+              "| cohort | new customers | trained on | repeat buyers | first basket share of value | Spearman model / first "
+              "basket / neighbours | top-10% capture model / first basket / oracle | value per krone, bids ∝ prediction:"
+              " model / first basket / oracle | top-half bids: model / first basket |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for r in rs:
+            h = r["h"][H]
+            L.append(f"| {r['window']} | {r['n_test']} | {r['n_train']} ({r['train_from']} – {r['train_to']}) | "
+                     f"{h['repeat']:.1%} | {h['first_share']:.0%} | {h['sp_model']:.3f} / {h['sp_first_basket']:.3f} / "
+                     f"{h['sp_neighbours']:.3f} | {h['top10_model']:.1%} / {h['top10_first_basket']:.1%} / "
+                     f"{h['top10_oracle']:.1%} | {h['lift_prop_model_money']:.2f}× / {h['lift_prop_first_basket']:.2f}× /"
+                     f" {h['lift_prop_oracle']:.2f}× | {h['lift_top50_model_money']:.2f}× / "
+                     f"{h['lift_top50_first_basket']:.2f}× |")
+        mean = lambda k: np.mean([r["h"][H][k] for r in rs])                       # noqa: E731
+        L.append(f"| mean | | | {mean('repeat'):.1%} | {mean('first_share'):.0%} | {mean('sp_model'):.3f} / "
+                 f"{mean('sp_first_basket'):.3f} / {mean('sp_neighbours'):.3f} | {mean('top10_model'):.1%} / "
+                 f"{mean('top10_first_basket'):.1%} / {mean('top10_oracle'):.1%} | {mean('lift_prop_model_money'):.2f}× /"
+                 f" {mean('lift_prop_first_basket'):.2f}× / {mean('lift_prop_oracle'):.2f}× | "
+                 f"{mean('lift_top50_model_money'):.2f}× / {mean('lift_top50_first_basket'):.2f}× |\n")
+        if H == "182":
+            L.append("Money level (Tweedie, 6 months): sum predicted / actual " +
+                     ", ".join(f"{r['window']} {r['h'][H]['money_ratio']:.2f}" for r in rs) + ".\n")
+    if rows:
+        L.append("## What drives a new customer's value (gain importance, last cohort)\n")
+        L.append(", ".join(f"{k}" for k, _ in rows[-1]["importance"]) + "\n")
+    text = "\n".join(L)
+    print(text)
+    if out:
+        open(out, "w").write(text)
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--windows", nargs="*", default=list(TESTS))
+    a.add_argument("--out", default="")
+    a.add_argument("--report-only", action="store_true")
+    x = a.parse_args()
+    if not x.report_only:
+        cp._watchdog(585)
+        os.makedirs(STORE, exist_ok=True)
+        D = Data()
+        for A in x.windows:
+            r = run_window(D, A, TESTS[A])
+            json.dump(r, open(os.path.join(STORE, f"{A}.json"), "w"))
+        print(f"peak {max(cp._PEAK[0], cp._rss_gb()):.2f} GB, {time.time() - cp._T0[0]:.0f}s", flush=True)
+    report(x.out)
+
+
+if __name__ == "__main__":
+    main()
