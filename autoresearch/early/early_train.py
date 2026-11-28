@@ -159,6 +159,7 @@ TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finish
 MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3, wd=1e-4, lr=1e-3, epochs=60,
            patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
+MLP_FOLD = "pc"     # E10p: OOF folds of the MLP probe: "random" (as img_score) or "pc" (grouped by product_code)
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
 NOV = dict(on=False, days=365, recent=28, w0=True, w1=False, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
 for _k, _v in globals().get("_OVERRIDE", {}).items():   # diag scripts: runpy.run_path(init_globals={"_OVERRIDE": ..})
@@ -255,7 +256,8 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
     import hashlib
     import json
     _mkey = hashlib.sha1(json.dumps([MLP, IMG_FILE, TXT_FILE, IMG_FOLD, SEED, float(split.test_start_day), len(tr),
-                                     len(te), int(ids.values.astype(np.int64).sum() % 1000003)],
+                                     len(te), int(ids.values.astype(np.int64).sum() % 1000003)]
+                                    + ([MLP_FOLD] if MLP_FOLD != "random" else []),
                                     sort_keys=True, default=str).encode()).hexdigest()[:12]
     _mpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mlp_cache", f"{_mkey}.npy")
     if MLP["on"] and os.path.exists(_mpath):
@@ -339,7 +341,9 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
 
         out = np.full(len(ids), np.nan)
         okt = okm[pos_tr]
-        jobs = [(pos_tr[(fold_i != fo) & okt], pos_tr[(fold_i == fo) & okt]) for fo in range(5)]
+        _mf = fold_i if MLP_FOLD == "random" else \
+            (pd.util.hash_array(pc_all.reindex(tr.index).values.astype(np.int64)) % 5).astype(int)
+        jobs = [(pos_tr[(_mf != fo) & okt], pos_tr[(_mf == fo) & okt]) for fo in range(5)]
         jobs.append((pos_tr[okt], pos_te[okm[pos_te]]))
         for j, (fit, app) in enumerate(jobs):
             acc = 0
