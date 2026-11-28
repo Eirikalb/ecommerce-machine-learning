@@ -188,6 +188,20 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - **E36 merged: lean model = E18a without the text score (efdb70f)**, 3-seed mean 0.620444 vs 0.617784 (+0.0027,
   positive at every seed). REPORT headline tables were computed on E18a dumps (difference within noise).
 
+## E37-E41 (decision value and explanations; no model change)
+- E37 losers (ops_sim.py): bottom 20% at day 2 precision 0.398 vs naive 0.306; bottom 10% 0.276 vs 0.169. A 33%
+  markdown at the notebook's elasticity -1.06 (x1.53 demand) loses margin vs outlet salvage 0.2: early markdown with
+  model flags 55.6 -> 53.3% of max margin; perfect week-4 markdown 55.3%.
+- E38 colour split (colour_split.py, 4035 waves): whole style quantity split after 2 days, profit at CR 0.6 model
+  77.2% vs equal 73.2% vs naive 67.3% (7/7); with 70% equal pre-launch: 75.5 vs 75.2%.
+- E39 operating P&L: model rules (newsvendor stock + early model markdown) 57.6% vs naive rules (naive stock +
+  perfect week-4 markdown) 46.3% of max gross margin, +11.3 points, 7/7; model stock without markdown 59.4%.
+- E40 Mar-Jun 2020 launches out of training: window 6 0.6144 -> 0.6089, Aug holdout 0.6487 -> 0.6665 (mixed); W=0
+  better without in both (0.427 -> 0.479, 0.444 -> 0.482).
+- E41 SHAP (shap_explain.py, window 6, department-relative contributions, model without E7 summaries): photo 14% +
+  photo style 8%, share online 12%, sales vs similar launches 7%, price vs dept 7%, colour 6%. Top-20 confident
+  winners 9/20 right, losers 10/20. Appendix in BRIEF.md, full list shap_appendix.md.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

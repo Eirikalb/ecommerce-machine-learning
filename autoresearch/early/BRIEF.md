@@ -35,6 +35,23 @@ bought it.
   Calibrated, 8 in 10 outcomes land inside the range, which is half as wide as what a department's history alone
   would give.
 
+**A season P&L, product by product (seven two-month periods).** Price 1, cost 0.40, leftovers to an outlet at 0.20
+after week 8. *Naive rules*: split stock by sales in the first 2 days, and mark down the worst 20% at week 4, even
+granting perfect knowledge of which they are. *Model rules*: stock from the model's ranges, plus an early markdown
+of the model's worst 20%. Gross margin as a share of the best possible:
+
+| Period launched | Jun–Jul 19 | Aug–Sep 19 | Oct–Nov 19 | Dec 19–Jan 20 | Feb–Mar 20 | Apr–May 20 | Jun–Jul 20 |
+|---|---|---|---|---|---|---|---|
+| Naive rules | 42% | 45% | 49% | 53% | 49% | 44% | 43% |
+| Model rules | 60% | 52% | 53% | 61% | 56% | 61% | 61% |
+
+**+11 points of gross margin on average, ahead in every period.** Almost all of it comes from stocking. Early
+markdowns do not pay. H&M's own markdowns show demand rising about as much as price falls (elasticity ≈ −1), so
+a 33% markdown keeps revenue roughly flat while using up stock that would otherwise fetch 0.20 at the outlet.
+Spotting losers early works: 40% of the model's bottom-20% flags are bottom-20%, against 31% for sales so far. But
+that is better used to stop reorders than to cut prices. Splitting a style's stock across its colours goes the
+same way: the model's split sells 86% of demand, an even split 84%, and a split by each colour's first sales only 80%.
+
 ## Does it work for a much smaller retailer?
 
 Yes, with one big condition. We shrank H&M to 2%, 5% and 20% of its customers, closer to a Norwegian e-tailer's
@@ -60,5 +77,28 @@ information, not modelling. In order of value:
 
 ## Caveats
 
+Training on the lockdown months does not hurt the early-sales calls, but it makes the before-launch forecast worse
+(it learns a "normal" that wasn't). Exclude such periods from pre-launch planning models.
 Tested on H&M, not on our data. Spring 2020 lockdown launches showed no edge. Demand is measured as sales, which
-H&M's own stock already capped. Sizes, lead times and markdowns are not modelled.
+H&M's own stock already capped. Sizes and lead times are not modelled; markdowns only in the simple P&L above.
+
+## Appendix: why it flags what it flags (Jun–Jul 2020 launches, after 1 day of sales)
+
+What sets a product apart from the rest of its department on day 1, by share of the model's explanation:
+**the photo (22% with the photo-style dimensions), share bought online (12%), sales against similar launches that
+week (7%), price against the department (7%), colour (6%)**. Of the 20 products the model was most confident
+would win, 9 did (by chance 2); of the 20 it was surest would flop, 10 ended in the bottom fifth (by chance 4).
+
+| Product (department) | Day-1 units | Top 3 reasons | Outcome |
+|---|---|---|---|
+| Pluto slacks (Trouser) | 5 | ↑ photo · ↑ sales vs similar launches · ↑ pattern | winner |
+| Tuna short (Dress) | 9 | ↑ photo · ↑ sales vs similar launches · ↑ price vs dept | winner |
+| Orlando push-up bra (Lingerie) | 21 | ↑ photo · ↑ sales vs similar launches · ↑ colour | winner |
+| Bird top (Fancy jersey) | 22 | ↑ photo · ↑ sales vs similar launches · ↑ colour | flop |
+| Didi dress (Dress) | 1 | ↓ price vs dept · ↓ photo · ↓ price | flop |
+| Ritva dress (Jersey fancy) | 1 | ↓ price vs dept · ↓ price · ↓ dept's month | flop |
+| Dandelion (Dresses) | 3 | ↓ photo · ↓ colour · ↓ share online | top 23% (missed) |
+
+The full list of 40 is in `shap_appendix.md`. The explanation comes from a slightly simpler version of the model
+(without the style-level summaries, 0.005 lower), because those summaries bundle the other signals and explain
+nothing to a buyer.
