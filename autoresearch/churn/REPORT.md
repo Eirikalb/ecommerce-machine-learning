@@ -154,8 +154,12 @@ customers (no purchase in the 56 days after the contact; €40 basket):
   and their share would grow with distance from the snapshot (flat at 3–7%). It looks like a registration route
   that captures no address. All quoted scores hide it; using it is admissible and was worth +0.0009 (0.8275 vs
   0.8266 on an earlier version).
-- Offline metrics only. No returns, margins or contact costs are in the data; the € figures rest on the stated
-  assumptions (`economics.py` takes margin, voucher and basket value as flags).
+- "New customer" = first purchase in the data after a 3-month burn-in (from 2018-12-20); some are returning
+  customers from before the data starts. The 12-month new-customer test trains on 6-month labels: two years of
+  data hold no 12-month outcome that ends before a cohort whose own 12 months are also in the data.
+- Offline metrics only. No returns, margins, ad costs or contact costs are in the data; the € figures rest on the
+  stated assumptions (`economics.py` takes margin, voucher and basket value as flags).
 
 *Details per experiment: `agenda.md`; analysis tables: `analysis_best_full.md`, `analysis_6m.md`,
-`analysis_economics.md`, `analysis_c17_stack.md`; all runs: `results.tsv`, `results_6m.tsv`.*
+`analysis_economics.md`, `analysis_newcust.md`, `analysis_level.md`, `analysis_timing.md`, `analysis_c17_stack.md`;
+all runs: `results.tsv`, `results_6m.tsv`.*

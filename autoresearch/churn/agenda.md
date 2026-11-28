@@ -378,6 +378,49 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - Third screen gain of ~+0.0005 in a row that did not carry to the full data (C39, C41, C43). At this level the
   screen (2 windows, a tenth of the customers) cannot separate a real +0.0005 from noise.
 
+## C50. New-customer value from the first order (`newcust.py`, `analysis_newcust.md`)
+
+- New customer: first purchase in the data on or after 2018-12-20 (812k). Features at the first purchase day: the
+  first basket (items, spend, prices, markdown share vs the article's max price in the 365 days before the 28-day
+  block, departments, product groups, index-group shares, online), age, postal-code size and neighbours' value
+  (OOF), first-basket products' value (OOF), weekday, the day's volume vs the median day, market online share.
+  Snapshot flags (club, newsletter, FN, Active) off by default: for new customers they encode later engagement.
+- Rolling: test cohort = 28 days of acquisitions from A; train on cohorts acquired in [2018-12-20, A − 182)
+  (6-month labels, outcome ended before A). 6-month test at 2019-08-27, 10-22, 12-17, 2020-02-11; 12-month test at
+  2019-07-02 and 2019-08-27 with the 6-month-trained model (no 12-month outcome ends early enough).
+- 6 months: Spearman 0.698 (first-order spend 0.694), top-10% capture 27.4% (27.2%; oracle 39.7%). Value per krone
+  vs flat bidding with bids ∝ E[V]: model 1.55×, first-order value model (Tweedie on the order value alone) 1.50×,
+  oracle 3.01×; bidding only for the top 20%: 2.13× vs 2.12×. Repeat value: Spearman 0.205 vs 0.140.
+  12 months: Spearman 0.564 vs 0.554; per krone 1.45× vs 1.42× (oracle 3.00×); repeat Spearman 0.191 vs 0.134.
+  The first order is 53% of 6-month value and 37% of 12-month value. Money level over-predicts 6-month value by
+  8–25%. With the snapshot flags: Spearman 0.704, repeat 0.235.
+- Naive proportional bids on raw first-order spend look better (2.06×) only because the raw spend is more spread
+  out: proportional-bid lift = 1 + cov(score, V) / (E score E V) grows with the score's spread. The fair baseline is
+  a calibrated E[V | order value].
+- Profile (6 months, cohorts Jan 2019 – Mar 2020): repeat value index 5+ items 1.48, top-quarter spend 1.55, 1 item
+  0.72, all on markdown 0.80, age 25–39 1.19, peak-day acquisition 0.79, online first order 1.04 (store 0.92).
+
+## C51. Level calibration (`level.py`, `analysis_level.md`)
+
+- Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
+  the last 28 days, and active-customer momentum, fitted on weekly cutoffs whose outcome ended by T; one logit
+  shift per window to the level.
+- Mean absolute level error: raw model 3.3 points, persistence 3.1, forecast 3.8 (fails at 2020-02-11, −8.3, and
+  2020-04-07, −6.0: the lockdowns), best level 0. ECE 0.033 / 0.032 / 0.039 / 0.010. Expected lost value error
+  7.6% / 7.7% / 8.4% / 1.7%. Residual persistence (the previous window's miss) was worse (4.3 points, windows 2–6).
+- Conclusion: the level must come from outside purchase history (trading forecast, store plans).
+
+## C52. When to contact (`timing.py`, `analysis_timing.md`)
+
+- 1-in-5 customer sample; contact windows [T, T + 56) for five test dates. Silence trigger at X days: at risk 44%
+  (X = 7) → 62% (56) → 80% (168); value at risk per contact €16.6 → €17.3 (21–42) → €11.1 (168).
+- Equal volume (X = 56, a third of the base per 56 days), value at risk reached per 1,000 active: calendar wave by
+  the churn model's expected lost value €10.2k (54% at risk), same wave by an 8-feature hazard model €10.0k (53%),
+  personalised value trigger (first time P(lapse | silence) × trailing spend passes θ) €9.0k (40%), silence
+  trigger €5.5k (62%), personalised P(lapse) trigger €4.6k (67%).
+- Value ranking does the work; timing each customer individually does not add. Caveat: the calendar wave may
+  contact the same customer in consecutive waves, a trigger once per silence episode.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
