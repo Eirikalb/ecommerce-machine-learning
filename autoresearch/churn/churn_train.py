@@ -474,8 +474,9 @@ BLEND_W = 0.5                # weight of the classifier in the blend
 STACK = False                # C17 full 0.826958 (+0.0003, 2 windows lost, below the bar): off
 DUMP_TAG = "exp"             # experiments dump as "exp"; the merged config's dumps are "best"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
-CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_rate": 0.1}
+CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_rate": 0.1, "min_data_in_leaf": 500}
                              # C32 + feature_fraction 0.6: screen 0.821151 (-0.0002 vs C29 screen 0.821374)
+                             # C39: min_data_in_leaf 500 (base 200)
 MONO = {}                    # C33 monotone recency/BG/F180/n_days: screen 0.821414 (+0.00004): off
                              # C26a drop_rate 0.2: screen 0.821271 (-0.0003 vs 0.821532)
 N_BAG = 1                    # C27 2 bagged DART classifiers: screen 0.821851 (+0.0003, 2x classifier time): off
