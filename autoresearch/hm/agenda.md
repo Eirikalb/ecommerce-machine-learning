@@ -114,3 +114,11 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - a_seqdem = sum over customers active in the last 28 days of softmax(seq scores) over the 3000-item pool, i.e. the
   model's forecast of next-week picks per item. 0.038600 (+0.00005) with weeks -0.00036 / +0.00009 / +0.00041: noise.
   Not in the top-12 gain; a_trend / a_n1w already carry item momentum. Worker peak 1.56 GB.
+
+## B13 SASRec training data (in progress, base B10d 0.038553; bar 0.038853)
+- B13a base fit on 365 days instead of 182 (984k sequences vs 739k): 0.038705 (+0.00015, 3/3 weeks up). First
+  fine-tune loss 5.72 -> 5.36. Kept in-bet.
+- B13b context 64 instead of 32: screened out by fine-tune loss (5.390 vs 5.356) and 2x base time, not run in full.
+- B13c 4 base epochs: fine-tune loss 5.289 (better) but full 0.038397 (-0.0003 vs B13a), all weeks down at higher
+  recall. **The fine-tune loss is not a usable screen for MAP**; B13b's skip may have been wrong too.
+- Disk: snapshots are 150 MB each; `seq_prune.py <prefixes to keep>` clears stale configs (freed 5.6 GB).
