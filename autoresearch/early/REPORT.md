@@ -349,7 +349,8 @@ and the network has no department code.
 - **The first buy of a brand with no history can already be ranked.** A model trained on other brands' launches, fed only the new
   brand's photos, names and descriptions, prices and basic product type and colour, captures 0.45 of the winners'
   units in Ladieswear and Divided before launch, against 0.32–0.34 at random and 0.56–0.57 once the brand's own
-  history is in the model. That is about half of the eventual value from day zero (50–55%). In Menswear, whose
+  history is in the model. In ranking terms that is about half of the eventual value from day zero (50–55%); in
+  stock terms about a third (see the buying table below). In Menswear, whose
   customers and departments differ most from the rest, it is only a fifth.
 - **The photos and text do most of that work** (0.44 of the 0.45), but they do not transfer better than a full model
   trained on other brands does. They are simply the part of the signal that exists before the brand has sold anything.
@@ -384,7 +385,7 @@ and the network has no department code.
 
   A model that has never seen the brand gets the order roughly right but the gaps between articles wrong, so plain
   proportional allocation over-commits. Allocating by the square root of its forecast earns about +1 point of demand
-  served on the initial buy, a third of what the brand's own history earns (+3 to +4 points). For a new brand, the
+  served on the initial buy, about a third of what the brand's own history earns (+2.8 to +3.9 points). For a new brand, the
   first buy should lean on the forecast only gently, and lean on it more as the brand's own launches accumulate.
 - **Caveat:** H&M's index groups share one design team, one customer base and one photo style. A genuinely different
   brand, photographed differently and sold to different customers, will transfer less than this.
