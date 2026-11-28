@@ -17,12 +17,15 @@ import churn_prepare as cp  # noqa: E402
 PARTS = os.path.join(HERE, ".cache", "parts")
 
 
-def part(tag, windows):
+def part(tag, windows, seed=0, ci=False):
     os.makedirs(PARTS, exist_ok=True)
+    cp.SEED = seed                                   # Ctx reads the module global; _log writes it too
     cp._watchdog(585)
     import churn_train
     cp.TEST_DATES[:] = windows
-    res = cp.evaluate("full", churn_train.fit_predict, with_baselines=True)
+    res = cp.evaluate("full", churn_train.fit_predict, with_baselines=True, ci=ci)
+    if ci:
+        cp._write_ci(res, "full", tag)
     peak = max(cp._PEAK[0], cp._rss_gb())
     for r in res:
         r["peak"] = peak
@@ -30,7 +33,8 @@ def part(tag, windows):
     print(f"part done: {windows} peak {peak:.2f} GB, {time.time() - cp._T0[0]:.0f}s")
 
 
-def combine(tag, bet, desc, status):
+def combine(tag, bet, desc, status, seed=0):
+    cp.SEED = seed
     dates = ["2019-10-22", "2019-12-17", "2020-02-11", "2020-04-07", "2020-06-02", "2020-07-28"]
     res = []
     for d in dates:
@@ -55,11 +59,13 @@ def main():
     a.add_argument("--bet", default="")
     a.add_argument("--desc", default="")
     a.add_argument("--status", default="discard")
+    a.add_argument("--seed", type=int, default=0)
+    a.add_argument("--ci", action="store_true")
     x = a.parse_args()
     if x.cmd == "part":
-        part(x.tag, x.windows)
+        part(x.tag, x.windows, x.seed, x.ci)
     else:
-        combine(x.tag, x.bet, x.desc, x.status)
+        combine(x.tag, x.bet, x.desc, x.status, x.seed)
 
 
 if __name__ == "__main__":
