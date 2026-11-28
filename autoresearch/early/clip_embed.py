@@ -127,6 +127,29 @@ def load_l14(dev):
     return vis, pre, None, dev
 
 
+def load_l14_text(dev):
+    """E10t: the text tower of the same ViT-L-14 laion2b model, fp16, from the memory-mapped .bin."""
+    import open_clip
+    from huggingface_hub import hf_hub_download
+    from open_clip.model import _build_text_tower
+    cfg = open_clip.get_model_config("ViT-L-14")
+    pc = open_clip.get_pretrained_cfg("ViT-L-14", "laion2b_s32b_b82k")
+    txt = _build_text_tower(cfg["embed_dim"], cfg["text_cfg"], quick_gelu=cfg.get("quick_gelu", False)).half()
+    path = hf_hub_download(pc["hf_hub"].strip("/"), "open_clip_pytorch_model.bin")
+    full = torch.load(path, map_location="cpu", mmap=True, weights_only=True)
+    full = full.get("state_dict", full)
+    want = set(txt.state_dict().keys())
+    sd = {k: v.half() for k, v in full.items() if k in want}
+    del full
+    missing, unexpected = txt.load_state_dict(sd, strict=False)
+    assert not unexpected and all("attn_mask" in m for m in missing), (missing, unexpected)
+    del sd
+    txt.eval().to(dev)
+    print(f"ViT-L-14 text tower loaded: {sum(p.numel() for p in txt.parameters()) / 1e6:.0f}M params, "
+          f"rss_peak {rss_gb():.2f} GB", flush=True)
+    return txt, open_clip.get_tokenizer("ViT-L-14")
+
+
 def mps_gb():
     try:
         return torch.mps.driver_allocated_memory() / 1e9
@@ -178,17 +201,24 @@ def run_text():
     a = pd.read_parquet(os.path.join(CACHE, "articles.parquet"), columns=["article_id", "prod_name", "detail_desc"])
     a = a.sort_values("article_id")
     docs = (a["prod_name"].fillna("") + ". " + a["detail_desc"].fillna("")).str.strip().tolist()
-    model, _, tok, dev = load_model()
+    if MODEL_KIND == "clip_l14":
+        torch.set_num_threads(3)
+        dev = "mps" if torch.backends.mps.is_available() else "cpu"
+        txt, tok = load_l14_text(dev)
+        encode, outf = (lambda t: txt(t)), "clip_text_vitl14.parquet"
+    else:
+        model, _, tok, dev = load_model()
+        encode, outf = model.encode_text, "clip_text_vitb32.parquet"
     t0, embs = time.time(), []
     with torch.no_grad():
         for i in range(0, len(docs), 256):
             t = tok(docs[i:i + 256]).to(dev)                 # truncates to the 77-token context
-            e = model.encode_text(t)
-            embs.append((e / e.norm(dim=-1, keepdim=True)).float().cpu().numpy().astype(np.float16))
+            e = encode(t).float()
+            embs.append((e / e.norm(dim=-1, keepdim=True)).cpu().numpy().astype(np.float16))
     E = np.concatenate(embs)
     df = pd.DataFrame(E, columns=[f"t{j}" for j in range(E.shape[1])])
     df.insert(0, "article_id", a["article_id"].values.astype(np.int32))
-    df.to_parquet(os.path.join(CACHE, "clip_text_vitb32.parquet"), index=False)
+    df.to_parquet(os.path.join(CACHE, outf), index=False)
     print(f"text: {len(df)} articles, {len(df) / (time.time() - t0):.0f} docs/s, rss_peak {rss_gb():.2f} GB,"
           f" mps {mps_gb():.2f} GB", flush=True)
 

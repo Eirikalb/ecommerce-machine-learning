@@ -14,16 +14,21 @@ with at least 30 launches in a window. Random picking catches 10% of winners and
 
 Each window is trained only on launches whose 7-week outcome had finished before the window opened. Figures are means
 over the 7 windows; ranges are the spread across windows. The per-window 95% bootstrap intervals are in
-`rolling_eval.tsv`, and are typically ±0.04–0.06. Model = `early_train.py` at c6493d5, seed 0.
+`rolling_eval.tsv`, and are typically ±0.04–0.06. Seed 0. The purchases-only model is `early_train.py` at c6493d5;
+the current model (a30e8be) adds the product photo and text (sections "Images" and "Second step" below).
 
 | Signal available | Winners caught | Future units captured |
 |---|---|---|
 | Random | 0.10 | ≈0.32 |
-| Before launch (attributes, season, text) | 0.16 (0.13–0.19) | 0.44 (0.38–0.48) |
+| Before launch, purchases-only model (attributes, season, no text) | 0.16 (0.13–0.19) | 0.44 (0.38–0.48) |
+| **Before launch, current model** (attributes, earlier colours, price, text, photo) | **0.26 (0.23–0.28)** | **0.57 (0.51–0.60)** |
 | **Naive:** sort by units sold, day 1 / 2 / 3 | 0.17 / 0.22 / 0.24 | 0.49 / 0.54 / 0.56 |
-| **Model:** day 1 / 2 / 3 | **0.24 / 0.29 / 0.31** | **0.55 / 0.60 / 0.63** |
+| Purchases-only model: day 1 / 2 / 3 | 0.24 / 0.29 / 0.31 | 0.55 / 0.60 / 0.63 |
+| **Current model: day 1 / 2 / 3** | **0.27 / 0.31 / 0.32** | **0.59 / 0.62 / 0.64** |
 
-- **Model vs naive.** The model beats the naive sort in all 7 windows on winners caught, at every W, by about +0.07
+- **The current model, before a single sale, does about as well as sorting by two days of sales** (0.26 winners
+  caught vs 0.22; 0.57 units captured vs 0.54). After the first day it stays ahead of the naive sort at every W.
+- **Model vs naive** (purchases-only model). It beats the naive sort in all 7 windows on winners caught, at every W, by about +0.07
   on average. On units captured it wins 6/7 at every W. The loss is the Feb–Apr 2020 window, whose launches ran
   straight into the lockdown.
 - **Stability.** Pre-COVID windows (Jun 2019–Jan 2020) average 0.25 / 0.30 / 0.33 winners caught; the COVID windows
@@ -338,6 +343,11 @@ and sell-through per size, to un-censor demand. Returns. Promotion and marketing
 With purchases alone, 1–3 days of sales are worth something, but not a lot. A simple sort by early units catches
 17–24% of a department's winners, against 10% at random. A model on the same data plus product attributes, sibling
 history and text catches 24–31%: about **+6–7 points over the naive rule, consistently across seasons**, and roughly
-equal to waiting a week. That is enough to prioritise reorders or reallocate stock within a department. It is not
-enough to bet buys on. The bigger gains will come from adding the missing data above, not from more modelling of
-purchases.
+equal to waiting a week. That is enough to prioritise reorders or reallocate stock within a department.
+
+The product photo and description change the before-launch picture most. With them, plus the earlier colours' sales
+and the launch price, the model catches 26% of winners before a single sale, as many as two days of sales catch with
+the naive sort, and 27–32% after 1–3 days. In the buying simulation that is worth about 3–5 points of demand served
+over equal or early-sales allocation. Still not enough to bet buys on blindly: it favours safe, familiar looks and
+misses most bold winners. The bigger gains will come from adding the missing data above (views, stock, sizes) and
+more photos per style, not from more modelling of purchases.
