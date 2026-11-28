@@ -11,8 +11,8 @@ from scipy.optimize import minimize
 from scipy.special import gammaln, hyp2f1
 
 PER_CUTOFF = 150_000          # training customers sampled per training cutoff (C1-C30: 150k)
-N_TRAIN_CUTOFFS = 6           # most recent training cutoffs used (C1-C30: 4). C31: same rows, more seasons
-ROW_BUDGET = 600_000          # C31b: PER_CUTOFF = ROW_BUDGET / cutoffs used (200k x 3, 150k x 4, 100k x 6); 0 = off
+N_TRAIN_CUTOFFS = 4           # most recent training cutoffs used. C31: 6 x 100k: screen +0.0005 (06-02 +0.001)
+ROW_BUDGET = 0                # C31b: 600k rows over up to 6 cutoffs: full 0.828978 (+0.00015): off
 LOOKBACK = 180
 LAST = {}                     # the last fitted models, for analysis only
 USE_BG = True                 # C1: BG/NBD + Gamma-Gamma outputs as features
@@ -421,7 +421,7 @@ BLEND_W = 0.5                # weight of the classifier in the blend
 STACK = False                # C17 full 0.826958 (+0.0003, 2 windows lost, below the bar): off
 DUMP_TAG = "exp"             # experiments dump as "exp"; the merged config's dumps are "best"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
-CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_rate": 0.1}
+CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_rate": 0.1, "feature_fraction": 0.6}
                              # C26a drop_rate 0.2: screen 0.821271 (-0.0003 vs 0.821532)
 N_BAG = 1                    # C27 2 bagged DART classifiers: screen 0.821851 (+0.0003, 2x classifier time): off
                              # C25 DART (above); C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
