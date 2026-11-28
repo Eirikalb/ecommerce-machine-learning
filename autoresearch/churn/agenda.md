@@ -76,3 +76,70 @@ and no loss in more than 2 of 6 windows (full-run seed sd 0.00019).
 - Lesson: on top of behaviour, attributes add about a fifth as much as the behavioural features did over recency
   RFM (0.0034 vs the GBDT's 0.04 over RFM). Engagement flags (newsletter) are the closest proxy here to the email
   engagement a retailer would have.
+
+## Operating note (session churn-v3, 2026-11-28)
+
+The loop now runs on `claude/churn-v3-fbd311` linearly: a bet is a commit with a flag; discarded bets are switched
+off by flag (HAZARD, SEGMENT, VALUE_MODE) rather than living on a separate branch. Full runs are split into two
+3-window parts with `run_part.py part <tag> <windows>` (each < 590 s) and logged with `run_part.py combine`; the
+harness file is unchanged and the combined row is identical to a one-shot full run (same commit, same per-window
+results). `churn_train.py` dumps every window's predictions to `.cache/dumps/<DUMP_TAG>_*.npz`, and `analyze.py`
+reads them for blends, calibration, segments, targeting, value and error analysis (post-hoc only).
+
+## C6. Survival framing (bet/C6 commit + 8c8a7dd): not kept, full 0.823925 (+0.00039, 6/6 windows ≥ 0)
+
+- Discrete-time hazard GBDT: one row per customer-week at risk over the 8 weeks after t (75k customers per
+  training cutoff, about 5 rows each), label = first purchase that week, week index as a feature;
+  P(churn) = Π(1 − h_k). Alone on screen 0.817175 (+0.0008 over the classifier), 50/50 blend 0.817326.
+- Full blend: +0.0007, +0.0005, +0.0005, +0.0000, +0.0004, +0.0002 per window: consistent but below the 0.0005 bar,
+  and it adds about 330 s per full run (1000 s, near the 1080 s watchdog). Off.
+- Offline blend weights on screen: 0.25 classifier / 0.75 hazard 0.81739, 0.5/0.5 0.81733: flat; rank averaging the
+  same. The two models carry nearly the same information; the hazard adds a little smoothing over the 8-week
+  horizon (it sees *when* in the window people return, not only whether).
+- Lesson: changing the target framing of the same features is a reparametrisation; it is useful as a product
+  (a per-week survival curve, i.e. expected time to next purchase, for timing a contact) more than as a score gain.
+
+## C7. Value-aware targeting: kept, full AP 0.823533 (= C5, bit-identical), worth_saving 0.182 → 0.250, 6/6 windows
+
+- The harness targets by P(churn) by default. Contacting the top 10% by P(churn) reaches customers who churn 91% of
+  the time but hold only 6.8% of the base's lost value (random: 10%): they are one-time, low-spend buyers.
+- target = P(churn) × trailing 180-day spend = expected lost value under the harness's own definition:
+  worth_saving 0.182 → 0.250 (+37%), every window +0.06 to +0.07; across the whole base the top 10% holds 32.7% of
+  the lost value (5× P(churn) alone). The churn rate in that group is 55%: half of them would buy anyway.
+- Alternatives (screen): P(churn) × E[spend | buys] (gamma GBDT on buyers) ws 0.225; geometric mean of the two
+  0.249; P(churn) × predicted value 0.150. Trailing spend wins, partly because the harness defines lost value with
+  it; E[spend | buys] is the more honest forward quantity and is close.
+- Value model: Tweedie (p = 1.5) on spend and the hurdle (1 − p) × E[spend | buys] both *lose* value Spearman
+  (0.456, 0.449 vs 0.485 screen), because L2 on log1p(spend) ranks better. But the log model is biased low in money
+  (sum predicted / actual 0.35–0.55, a geometric mean), while Tweedie is within 0.87–1.31 per window (its error is
+  the seasonal level shift). Kept: log model for `value` (ranking), and a Tweedie E[spend] alongside it
+  (`value_raw` in the dumps) for bidding in money.
+
+## C8. Segment-specific models (new vs established): not kept, screen 0.812976 (−0.0034)
+
+- Separate GBDTs for tenure < 180 d (26% of customers, churn 82%) and ≥ 180 d. Every global/segment blend weight is
+  worse than the global model alone (0.25 segment weight: −0.0002; 1.0: −0.0034).
+- Lesson: the global GBDT already splits on tenure and frequency; splitting the data halves the rows each model sees
+  and loses structure shared across segments (how recency relates to rate). Segments are for reporting, not models.
+
+## C9. Seasonality, same window last year: merged, full 0.824406 (+0.00087 over C7, 0 windows lost)
+
+- Purchase days and spend in [t − 365, t − 309) (the outcome window one year earlier) and in the 56 days before
+  that, and their ratio. NaN when the window is before the data starts: training cutoffs before 2019-09-20 have
+  none, so 2019-10-22 is unchanged (bit-identical) and the gain grows with how many training cutoffs have the
+  feature: 2019-12-17 +0.0017, 2020-02-11 +0.0024, 2020-04-07 +0.0010, 2020-06-02 +0.0002, 2020-07-28 +0.00004.
+- Screen +0.0005. The gain is largest where the outcome window has a strong calendar pattern (Christmas and the
+  January sale; the spring). A retailer with 3+ years of history would get this in every window.
+
+## Analysis of the C7 full run (`analysis_c7_full.md`)
+
+- Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
+  0.01–0.04), but the window-level mean misses by up to 7 points: 0.552 vs 0.584 (2019-10-22), 0.583 vs 0.634
+  (2020-02-11, lockdown), 0.627 vs 0.556 (2020-06-02, reopening). ECE 0.006–0.071. The level is a market-wide shift
+  the training cutoffs cannot know; AP is unaffected. For budgeting, recalibrate the level with a market forecast.
+- Segments: one-purchase-day customers (23%) churn 86% (AP 0.91, ROC 0.63); loyal 12+ days (12%) churn 19% (AP 0.32).
+  ROC-AUC within every frequency band is 0.61–0.67: most of the model's power is *between* bands; inside a band it
+  is hard to tell who leaves.
+- Errors: "confident churn but bought" are single-purchase newcomers (median 1 purchase day, tenure ~105 d, spend
+  6), indistinguishable from the 8× more numerous correct churners. "Confident stay but churned" are loyal heavy
+  buyers (median 10–12 days, spend 36–54) who just stop: nothing in purchase data alone flags them.
