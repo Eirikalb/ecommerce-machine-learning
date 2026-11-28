@@ -741,22 +741,28 @@ USE_PROD_TE = True           # C19 full 0.827104 (+0.00047, 5/6 windows up: just
 PROD_M = 30.0
 PROD_H = 56                  # the label horizon (horizon6m.py sets 182)
 ART_TE = True                # C19b: article-level excess churn, shrunk towards its product's (M = PROD_M)
+PROD_SPEND = True            # C34: also the excess log spend in the outcome window of a product's buyers
 
 
 def prod_stats(ctx):
-    """Per training cutoff: (t, sum of excess churn per article, item count per article), float32."""
+    """Per training cutoff: (t, sum of excess churn per article, item count per article[, excess log spend])."""
     A = _art_maps(ctx.articles)
     na = len(A["ids"])
     out = []
     for t in stat_cutoffs(ctx):
         ids = ctx.population(t)
-        y, _ = ctx.labels(t, ids)
+        y, sp = ctx.labels(t, ids)
         w = ctx.tx.between(t - LOOKBACK, t)
         yr = y.astype(np.float32) - np.float32(y.mean())
         ai = np.searchsorted(A["ids"], w.art).astype(np.int32)
-        s = np.bincount(ai, weights=yr[np.searchsorted(ids, w.cid)], minlength=na).astype(np.float32)
-        out.append((t, s, np.bincount(ai, minlength=na).astype(np.float32)))
-        del ai
+        row = np.searchsorted(ids, w.cid)
+        s = np.bincount(ai, weights=yr[row], minlength=na).astype(np.float32)
+        rec = (t, s, np.bincount(ai, minlength=na).astype(np.float32))
+        if PROD_SPEND:
+            ls = np.log1p(sp.astype(np.float32) * 100)
+            rec = rec + (np.bincount(ai, weights=(ls - ls.mean())[row], minlength=na).astype(np.float32),)
+        out.append(rec)
+        del ai, row
     return out
 
 
@@ -765,11 +771,16 @@ def prod_feats(tx, t, ids, stats, articles):
     na = len(A["ids"])
     Sa = np.zeros(na)
     Ca = np.zeros(na)
-    for tj, s, c in stats:
+    Va = np.zeros(na)
+    for st in stats:
+        tj, s, c = st[:3]
         if tj + PROD_H <= t:
             Sa += s
             Ca += c
-    names = ["prod_te_mean", "prod_te_last", "prod_te_max"] + (["art_te_mean", "art_te_last"] if ART_TE else [])
+            if PROD_SPEND:
+                Va += st[3]
+    names = (["prod_te_mean", "prod_te_last", "prod_te_max"] + (["art_te_mean", "art_te_last"] if ART_TE else [])
+             + (["prod_spend_te", "prod_spend_te_last"] if PROD_SPEND else []))
     if Ca.sum() == 0:
         return names, np.full((len(ids), len(names)), np.nan, np.float32)
     pc = A["product_code"]
@@ -792,8 +803,17 @@ def prod_feats(tx, t, ids, stats, articles):
     lb = dy == lastd[p]
     nlb = np.maximum(np.bincount(p[lb], minlength=m), 1)
     cols = []
-    for te, full in ((te_p, True), (te_a, ART_TE)):
+    tv = None
+    if PROD_SPEND:                                                   # product-level excess log spend
+        Vp = np.bincount(pc, weights=Va, minlength=A["n_prod"])
+        tv = (Vp / (Cp + PROD_M))[pc]
+    for te, full in ((te_p, True), (te_a, ART_TE), (tv, PROD_SPEND)):
         if not full:
+            continue
+        if te is tv:
+            v = te[ai]
+            cols.append(np.bincount(p, weights=v, minlength=m) / np.maximum(cnt, 1))
+            cols.append(np.bincount(p[lb], weights=v[lb], minlength=m) / nlb)
             continue
         v = te[ai]
         cols.append(np.bincount(p, weights=v, minlength=m) / np.maximum(cnt, 1))
