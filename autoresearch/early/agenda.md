@@ -272,6 +272,11 @@ Lessons:
   for total sales (71.5%; 0.5: 70.6, 1.5: 69.7, 2: 66.0); alpha 1.5 cuts unmet winners' demand 52% -> 46% for -1.8
   points of sales. Pre-buy share 50 / 70 / 90%: full model 72.0 / 71.5 / 70.7%, pre-launch forecast only 69.8 / 70.3 /
   70.4%, early-sales rule 67.7 / 68.6 / 67.8%, equal 66.7%. At 90% pre-bought the pre-launch forecast is nearly all of it.
+- E12d recency-weighted pre-launch model (weight exp(-age / tau)): tau 180 uc 0.5713 (+0.005, 4/7 up), tau 365 0.5685
+  (+0.003, 4/7). Not robust; off.
+- State: the pre-launch model is at a plateau (0.566 units / 0.255 winners caught). Since E10u2, eleven W=0 variants
+  (analogs x3, photo stats, ranking probe x2, launch plan, bag 10, recency x2, tabular probe in W=0) moved units by
+  -0.009..+0.008 with no robust gain. The code with all switches off reproduces a30e8be exactly.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
