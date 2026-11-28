@@ -22,6 +22,7 @@ USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
+USE_COPUR = True    # E64b: co-purchase pull from raw baskets (point-in-time)
 USE_BUYERQ = False  # E63 (discarded: -0.004..-0.018 on windows 0-3): quality of early buyers (point-in-time purchase history)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
@@ -139,6 +140,59 @@ if USE_BUYERQ:
     _er["bq_lspend"] = np.log1p(_er["bq_spend"])
 
 
+# E64b co-purchase pull, point-in-time from the raw log (a retailer sees every basket up to today): a basket = one
+# customer on one day. For each early purchase of a new launch (age < max W), the other items in that basket; and
+# each department's top-20 sellers over the 4 weeks before the launch week (weekly units from the raw log).
+if USE_COPUR:
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    _er = pd.concat([early_tr[["article_id", "cid", "day", "age"]],
+                     split.test_early(max(WINDOWS))[["article_id", "cid", "day", "age"]]], ignore_index=True)
+    _bk = np.unique(_er["cid"].values.astype(np.int64) * 4096 + _er["day"].values.astype(np.int64))
+    _pf = pq.ParquetFile(os.path.join(os.path.expanduser(os.environ.get("HM_CACHE", "~/.cache/hm")), "transactions.parquet"))
+    _st = int(pd.Timestamp(pc.min(_pf.read_row_group(0, columns=["t_dat"])["t_dat"]).as_py()).normalize().value // 1000)
+    _aid = np.sort(split.articles.index.values)
+    _NW = 120
+    _wk = np.zeros(len(_aid) * _NW, dtype=np.int32)
+    _co = []
+    for _i in range(_pf.num_row_groups):
+        _rg = _pf.read_row_group(_i, columns=["t_dat", "cid", "article_id"])
+        _dy = pc.divide(pc.subtract(pc.cast(_rg["t_dat"], pa.int64()), _st), 86_400_000_000).to_numpy().astype(np.int64)
+        _a = _rg["article_id"].to_numpy()
+        _c = _rg["cid"].to_numpy().astype(np.int64)
+        _pos = np.searchsorted(_aid, _a)
+        _wk += np.bincount(_pos * _NW + np.minimum(_dy // 7, _NW - 1), minlength=len(_aid) * _NW).astype(np.int32)
+        _m = np.isin(_c * 4096 + _dy, _bk)
+        _co.append(pd.DataFrame({"cid": _c[_m], "day": _dy[_m], "item": _a[_m]}))
+        del _rg, _dy, _a, _c, _pos, _m
+    _co = pd.concat(_co, ignore_index=True)
+    _wk = _wk.reshape(len(_aid), _NW)
+    _cw = np.concatenate([np.zeros((len(_aid), 1), dtype=np.int64), np.cumsum(_wk, axis=1)], axis=1)
+    _dep_a = split.articles["department_no"].reindex(_aid).values
+    # per early purchase row: the launch week's cutoff, its other basket items, their units in the 4 weeks before
+    _er["dept"] = art_dep.reindex(_er["article_id"].values).values
+    _er["cw"] = (first_day.reindex(_er["article_id"].values).values.astype(np.int64)) // 7
+    _x = _er.merge(_co, on=["cid", "day"])
+    _x = _x[_x["item"] != _x["article_id"]]
+    _ip = np.searchsorted(_aid, _x["item"].values)
+    _cwv = np.clip(_x["cw"].values, 4, _NW)
+    _x["u28"] = _cw[_ip, _cwv] - _cw[_ip, _cwv - 4]
+    _x["same_dep"] = _dep_a[_ip] == _x["dept"].values
+    # department top-20 threshold per (department, cutoff week): 20th-highest 4-week units in the department
+    _thr = {}
+    _dix = {k: np.asarray(v) for k, v in pd.Series(np.arange(len(_aid))).groupby(_dep_a).groups.items()}
+    for (_g, _w), _ in _x.groupby(["dept", "cw"]).groups.items():
+        _mm = _dix.get(_g, np.array([], dtype=int))
+        _u = _cw[_mm, min(max(_w, 4), _NW)] - _cw[_mm, min(max(_w, 4), _NW) - 4]
+        _thr[(_g, _w)] = np.sort(_u)[-20] if len(_u) >= 20 else 1
+    _x["top20"] = _x["same_dep"] & (_x["u28"] >= np.array([_thr[k] for k in zip(_x["dept"].values, _x["cw"].values)]))
+    _x["lu28"] = np.log1p(_x["u28"])
+    _bas = _x.groupby(["article_id", "cid", "day", "age"]).agg(top=("top20", "max"), lu=("lu28", "mean")).reset_index()
+    _nb = _er.groupby(["article_id", "age"]).size()   # all early purchases (baskets), incl. single-item ones
+    del _co, _wk, _cw, _x
+
+
 def build_features(W):
     e = pd.concat([early_tr[early_tr["age"] < W], split.test_early(W)], ignore_index=True)
     e["online"] = (e["sales_channel_id"] == 2).astype("float32")
@@ -160,6 +214,12 @@ def build_features(W):
     f["multi_unit_buyers"] = (bd["size"] > 1).groupby(level=0).sum()
     f[["rep_day_buyers", "multi_unit_buyers"]] = f[["rep_day_buyers", "multi_unit_buyers"]].fillna(0)
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
+    if USE_COPUR:
+        bw = _bas[_bas["age"] < W]
+        nb = _nb[_nb.index.get_level_values("age") < W].groupby(level=0).sum()
+        f["cp_share_top20"] = bw.groupby("article_id")["top"].sum().reindex(f.index).fillna(0) / nb.reindex(f.index)
+        f["cp_share_multi"] = bw.groupby("article_id").size().reindex(f.index).fillna(0) / nb.reindex(f.index)
+        f["cp_mean_lu28"] = bw.groupby("article_id")["lu"].mean()
     if USE_BUYERQ:
         bq = _er[_er["age"] < W].groupby("article_id")[["bq_lspend", "bq_high", "bq_new"]].mean()
         f["bq_mean_lspend"], f["bq_share_high"], f["bq_share_new"] = bq["bq_lspend"], bq["bq_high"], bq["bq_new"]
