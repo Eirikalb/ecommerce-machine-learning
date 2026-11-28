@@ -44,6 +44,13 @@ def main():
     keep = fd[(fd >= 56) & (fd + 56 <= last)].index          # launches after the censor period with a full outcome
     df = df[df["a"].isin(keep)]
     g0 = df[df["age"] == 0].groupby("a")
+    # channel-normalised day-0 price (as early_train's price0_cn): per channel mean / dept x channel median, averaged
+    art0 = pd.read_parquet(os.path.join(C, "articles.parquet"), columns=["article_id", "department_no"]).set_index(
+        "article_id")["department_no"]
+    pc = df[df["age"] == 0].groupby(["a", "on"])["p"].mean().rename("p").reset_index()
+    pc["dept"] = art0.reindex(pc["a"].values).values
+    pc["r"] = pc["p"] / pc.groupby(["dept", "on"])["p"].transform("median")
+    p0_cn = pc.groupby("a")["r"].mean()
     p0 = g0["p"].mean()
     p0_max = g0["p"].max()
     on0 = g0["on"].mean()
@@ -53,7 +60,7 @@ def main():
     del df
     art = pd.read_parquet(os.path.join(C, "articles.parquet"), columns=["article_id", "department_no"]).set_index(
         "article_id")["department_no"]
-    D = pd.DataFrame({"p0": p0, "p0_max": p0_max, "later": later, "on0": on0, "n0": n0}).reindex(keep)
+    D = pd.DataFrame({"p0": p0, "p0_max": p0_max, "later": later, "on0": on0, "n0": n0, "p0_cn": p0_cn}).reindex(keep)
     D["y"] = y.reindex(keep).fillna(0).values
     D["dept"] = art.reindex(keep).values
     ly = np.log1p(D["y"])
@@ -68,7 +75,7 @@ def main():
         f"< 5% for {(abs(r - 1) < 0.05).mean():.3f}")
     say("Spearman with the dept-relative weeks 2-8 outcome (launches that also sold on days 1-13):")
     x = D[has]
-    for c in ("p0_vs_dept", "p0_max_vs_dept", "later_vs_dept", "ratio", "on0", "n0"):
+    for c in ("p0_vs_dept", "p0_max_vs_dept", "p0_cn", "later_vs_dept", "ratio", "on0", "n0"):
         say(f"  {c:16s} {spear(x[c].values, x['rel'].values):+.3f}")
     # does the day-0 price add anything beyond the later (list) price? rank-residualise rel on later_vs_dept
     xr = x["later_vs_dept"].rank(pct=True).values
@@ -76,6 +83,9 @@ def main():
     res = x["rel"].values - np.polyval(b, xr)
     say(f"  ratio vs outcome beyond the later price: {spear(x['ratio'].values, res):+.3f}")
     say(f"  p0_vs_dept vs outcome beyond the later price: {spear(x['p0_vs_dept'].values, res):+.3f}")
+    say(f"  p0_cn vs outcome beyond the later price: {spear(x['p0_cn'].values, res):+.3f}")
+    say(f"  Spearman(p0_cn, on0) {spear(x['p0_cn'].values, x['on0'].values):+.3f}, "
+        f"Spearman(p0_vs_dept, on0) {spear(x['p0_vs_dept'].values, x['on0'].values):+.3f}")
     say(f"All launches: Spearman(p0_vs_dept, rel) {spear(D['p0_vs_dept'].values, D['rel'].values):+.3f}; "
         f"launches with no sale on days 1-13: {(~has).sum()} (their rel mean {D.loc[~has, 'rel'].mean():+.2f})")
     if out:
