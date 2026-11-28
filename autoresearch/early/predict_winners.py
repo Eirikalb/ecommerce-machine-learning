@@ -85,10 +85,12 @@ def main():
         p = np.asarray(ep._as_pred(preds[W], ids), dtype=float)
         d = base.copy()
         # W>=1 models predict log units (Tweedie); the W=0 model predicts log1p units
-        d["pred_units"] = (np.expm1(p) if W == 0 else np.exp(p))[scored].round(1)
+        praw = (np.expm1(p) if W == 0 else np.exp(p))[scored]
+        d["pred_units"] = praw.round(1)          # shown rounded; ranked on the raw value (rounding made ties)
+        d["_p"] = praw
         d["early_units"] = (rows[rows["age"] < W].groupby("article_id").size().reindex(ids).fillna(0)
                             .values[scored].astype(int))
-        d["rank_in_dept"] = d.groupby("department_no")["pred_units"].rank(ascending=False, method="first").astype(int)
+        d["rank_in_dept"] = d.groupby("department_no")["_p"].rank(ascending=False, method="first").astype(int)
         d["pred_top10"] = d["rank_in_dept"] <= k
         d["actual_rank_in_dept"] = d["actual_rank_in_dept"].astype(int)
         cols = ["article_id", "product_code", "prod_name", "department_no", "department_name", "colour", "launch_date",

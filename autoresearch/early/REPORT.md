@@ -55,8 +55,9 @@ information. Same 7 windows, seed 0, model `early_train.py` at d53a95a vs c6493d
   early sales take over. The day-1 gain (+0.031) is about 60% of what a second day of sales adds without images (+0.051).
 - **What works, and what doesn't:** a supervised score ("does this look like a winner in this department?") works.
   Visual analogs (outcomes of the most similar past launches), similarity to recent winners ("visual trend"), CLIP
-  text, image + text together, a larger CLIP (ViT-B-16), a second image model alongside, and separate scores per
-  index group all fail on the 7 windows.
+  text, image + text together in one linear score, a larger CLIP (ViT-B-16), a second image model alongside, and
+  separate scores per index group all fail on the 7 windows. (Image + text do add up in a small network: see "Second
+  step" below.)
 - **New styles vs new colours.** 72% of winners are new styles with no earlier colour. For them, images add about
   +0.01 winners caught on day 1. Before launch, most of the image gain is on new colours of existing styles (+0.11),
   where the photo identifies the product whose earlier colours already sold.
@@ -127,24 +128,68 @@ Pooled over the 7 windows: 2,139 department winners, 72% of them new styles with
 
 For the retailer, the photos they already have for every style are worth using: on day 1 they are worth more than half of a
 second day of sales. The gain for genuinely new styles is modest with one photo. A larger generic
-model did not raise it (ViT-B-16 = ViT-B-32). More pictures per style (on-model shots, details) are the next thing to
-try; an image model tuned to fashion would need care, because public fashion models may have been trained on this very
-H&M data set.
+model did not raise it on its own (ViT-B-16 and ViT-L-14 = ViT-B-32); a better way of reading the embeddings did (next
+section). More pictures per style (on-model shots, details) are still worth trying; an image model tuned to fashion would
+need care, because public fashion models may have been trained on this very H&M data set.
+
+### Second step: a small network on photo + text (E10n, the current model)
+
+The first image model turns the photo into one linear score plus 8 summary dimensions. The second step adds a small
+neural network (two hidden layers, PyTorch on the Mac GPU) that reads the photo embedding from a larger CLIP model
+(OpenCLIP ViT-L-14), the CLIP embedding of the product name and description, and a learned code for the department. It
+predicts the article's department-relative 7-week outcome; as with the other scores, train articles get out-of-fold
+predictions. Its output is one more feature for the same LightGBM models.
+
+| Signal available | Winners caught, photo-only model (d53a95a) | photo + text network (E10n) | Units captured, d53a95a | E10n |
+|---|---|---|---|---|
+| Before launch | 0.211 | **0.238** | 0.493 | **0.536** |
+| Day 1 | 0.263 | **0.274** | 0.582 | **0.595** |
+| Day 2 | 0.301 | **0.306** | 0.620 | **0.621** |
+| Day 3 | 0.317 | 0.316 | 0.638 | **0.642** |
+
+- **7-window score 0.6133 → 0.6192 (+0.006),** better in 5 of 7 windows. Training on the Mac GPU is not bit-for-bit
+  reproducible, so we ran the recipe five times (three on seed 0, two on seed 1): the gain was +0.0025 to +0.0108,
+  mean **+0.0065**, and every run fell in the same two windows (Oct–Nov 2019 and the Feb–Mar 2020 lockdown launches).
+  The feature is now cached per window, so the published numbers reproduce exactly.
+- **The gain is largest before launch:** +0.027 winners caught and +0.043 units captured. From day 2 on, sales take
+  over and the gain fades.
+- **What made the difference is the head, not the encoder.** On their own, a larger CLIP (ViT-L-14: 0.6127, −0.001)
+  and the network on the photo alone (+0.000, though +0.018 winners caught before launch) did not move the score.
+  Photo and text together in the network did. A single linear score on photo + text had failed earlier (−0.003): the
+  network with a department code is what lets the two add up.
+- **Tried and not kept:** folds grouped by product (−0.006), a bag of 5 networks instead of 3 (within the run-to-run
+  spread), and the novelty features below.
+
+**Is a novel look good or bad?** For every launch we measured how similar its photo is to the same department's
+launches of the past year (other colours of the same product excluded). **Familiar sells, in every season.** Among
+51,000 launches from Nov 2018 to Apr 2020, the most familiar fifth of each department became winners 12.0% of the time
+and the most novel fifth 6.6%. On the following window's launches it was 7.0% and 2.4%. The pattern holds in winter,
+spring, summer and autumn (rank correlation +0.12 to +0.16), and is strongest for November–December launches. It adds
+information beyond the image score, but as extra model features it did not clear the bar (+0.0015); the network
+already picks up most of it. For a buyer, a very new look is a reason for a smaller first buy and a fast read of early
+sales, not a reason to skip it. The winners in this data are mostly safe versions of known looks.
+
+**Cost:** embedding all 105k photos with ViT-L-14 takes about 55 minutes on the Mac GPU (1.4–2.5 GB of memory, run
+in resumable chunks). The network adds 20–40 seconds per window.
 
 ### Gallery: the picks, with photos
 
-[GALLERY.md](GALLERY.md) shows, for the four departments with the most units sold in Oct–Nov 2019, the model's top 8
-new articles before launch and after 2 days of sales, with photos and true outcomes. Over all departments in that window:
+[GALLERY.md](GALLERY.md) shows, for the four departments with the most units sold in Oct–Nov 2019, the current model's
+top 8 new articles before launch and after 2 days of sales, with photos and true outcomes. Over all departments in that
+window:
 
 | | Winners in predicted top 10% | Predicted top 10% that sold in the top half | Units vs perfect pick |
 |---|---|---|---|
-| Before launch (attributes, text, photo) | 17% (random 10%) | 66% | 46% |
-| After 2 days of sales | 28% | 82% | 60% |
+| Before launch (attributes, text, photo) | 21% (random 10%; photo-only model 17%) | 70% (66%) | 50% (46%) |
+| After 2 days of sales | 26% (28%) | 81% (82%) | 59% (60%) |
 
-What the photos show: the model knows what is in season (glitter, prints, satin, lace, mock necks). The winners it
-catches are the *wearable* versions: plain long-sleeved high-neck tops and jumpers, a black lace two-pack. Its
-confident misses are *statement* versions of the same trends: a sleeveless glitter tank, a zebra slip dress, a satin wrap
-dress. Dresses are the weak spot (0 of the top 8). The first days of sales then separate the two kinds.
+What the photos show: the model favours the familiar, wearable version of the season's look: neutral high-neck
+jumpers, a plain black mock-neck body, a black lace two-pack. In fancy jersey it ranks the department's true top three
+first before a single sale; the photo-only model had a sleeveless glitter tank (true #49) first. It can't tell the
+winners apart within a family of similar jumpers, and statement pieces (a zebra body, a frilled lace bralette) are
+still its confident misses. Dresses are the weak spot (0 of the top 8 before launch). The first days of sales then sort
+the similar items and rescue the bold piece that sells. Oct–Nov 2019 is one of the two windows where the new model is
+slightly worse after 2 days.
 
 ### What this would mean for a buyer
 
@@ -155,26 +200,28 @@ sales. We vary only *how* the stock is spread across the new articles.
 | Policy (before launch → after 2 days) | Unmet demand on winners | Overstock on losers | Reorder landing on winners | Demand served |
 |---|---|---|---|---|
 | Equal → equal (no information) | 683k units (67%) | 1,142k | 9% | 66.7% |
-| Equal → top 10% by day 1–2 sales (naive) | 582k (57%) | 872k | 26% | 62.2% |
-| Photo model → model's top 10% | **496k (49%)** | **699k** | **33%** | 62.6% |
+| Equal → top 10% by day 1–2 sales (naive) | 581k (57%) | 870k | 26% | 62.2% |
+| Image model → model's top 10% | **488k (48%)** | **652k** | **32%** | 62.3% |
 | Equal → in proportion to day 1–2 sales | 610k (60%) | 984k | 17% | 68.6% |
-| Photo model → in proportion to the model | 557k (55%) | 878k | 14% | **70.3%** |
+| Image model → in proportion to the model | 526k (52%) | 827k | 15% | **70.8%** |
 
 Winners = the department's true top 10% by week 2–8 units; losers = its bottom half. The percentage after unmet demand
-is the share of winners' demand left unserved. Overstock is stock left over on losers.
+is the share of winners' demand left unserved. Overstock is stock left over on losers. Model = the current image model
+(E10n); the photo-only model's figures are given where they differ.
 
 - **Reordering into the predicted top 10%** puts a third of the reorder on true winners (naive rule 26%, equal 9%).
-  Against the naive rule, that leaves 86k fewer units unmet on winners (−15%) and 173k fewer units overstocked on
-  losers (−20%), better in 7/7 windows. Against equal allocation, overstock on losers falls by 39%.
+  Against the naive rule, that leaves 93k fewer units unmet on winners (−16%) and 218k fewer units overstocked on
+  losers (−25%); unmet is lower in 6/7 windows, overstock in 7/7. Against equal allocation, overstock on losers falls by 43%.
 - **But a top-10% rule is too blunt on its own.** It piles 30% of the volume onto 10% of the articles, so total demand
-  served falls below equal allocation (62.6% vs 66.7%). A false positive gets a lot of stock.
-- **Reordering in proportion to the prediction** is the better policy, and the model wins there too. It serves 70.3% of
-  demand, against 68.6% for reordering on early sales and 66.7% for equal: 61k more units sold than the naive
-  proportional rule and 130k more than equal, better in 7/7 windows against both. It also leaves 9% less unmet
-  demand on winners and 11% less overstock on losers than the naive proportional rule (7/7).
-- **The photo alone, before any sale,** is already worth using for the initial buy. Splitting the first 70% by the
-  pre-launch prediction instead of equally serves 68.9% instead of 66.7% of demand and cuts overstock on losers by 14%
-  (7/7 windows). That is as much as reordering on early sales achieves.
+  served falls below equal allocation (62.3% vs 66.7%). A false positive gets a lot of stock.
+- **Reordering in proportion to the prediction** is the better policy, and the model wins there too. It serves 70.8% of
+  demand (photo-only model 70.3%), against 68.6% for reordering on early sales and 66.7% for equal: about 80k more
+  units sold than the naive proportional rule and 150k more than equal. It beats equal in 7/7 windows and the naive
+  rule in 6/7 on units sold. It also leaves 14% less unmet demand on winners and 16% less overstock on losers than
+  the naive proportional rule (7/7).
+- **The prediction alone, before any sale,** is already worth using for the initial buy. Splitting the first 70% by the
+  pre-launch prediction instead of equally serves 69.7% instead of 66.7% of demand (photo-only model 68.9%) and cuts
+  overstock on losers by 18% (7/7 windows). That is more than reordering on early sales achieves (68.6%).
 
 **Assumptions, stated plainly.** Demand = observed week 2–8 sales. Those sales were capped by H&M's real stock, so true
 winners' demand is understated, which favours no policy in particular. The department total is assumed known; only
@@ -192,13 +239,16 @@ in `buying_sim.tsv`.
 
 - `predict_winners.py` splits the log at the window exactly as the evaluation does (it trains on launches whose
   outcome was complete before the window opens and uses no transactions after its start, except each new article's
-  own first W days), trains the final image model (`early_train.py`, d53a95a), and writes
+  own first W days), trains the current image model (`early_train.py`, E10n: the 5a1a460 configuration), and writes
   `predictions/winners_<window>_W<w>.csv`. That's one row per new article, ranked within its department: predicted and
   actual weeks 2–8 units, predicted and true rank, `is_winner`, and the photo path. About a minute per window.
-- Needs `~/.cache/hm/` with the Kaggle parquet files and `clip_vitb32.parquet` (from `clip_embed.py`, about 7 minutes
-  on the Mac GPU).
-- It reproduces the logged 7-window results: Oct–Nov 2019, W=0 units captured 0.464, W=2 0.599. Apr–May 2020: 0.479 /
-  0.619.
+- Needs `~/.cache/hm/` with the Kaggle parquet files, `clip_vitl14.parquet` (`clip_embed.py image --model clip_l14`,
+  run until it reports all chunks done, then `clip_embed.py finish --model clip_l14`; about 55 minutes on the Mac GPU)
+  and `clip_text_vitb32.parquet` (`clip_embed.py text`, about 3 minutes).
+- The photo + text network's output is cached per window in `autoresearch/early/.mlp_cache/`. Delete that folder to
+  retrain it; GPU training gives slightly different numbers each time (see the E10n section).
+- With the cache it reproduces the logged 7-window results: Oct–Nov 2019, W=0 units captured 0.496, W=2 0.586.
+  Apr–May 2020: 0.566 / 0.627.
 - `gallery_build.py` builds the GALLERY.md tables and copies the shown photos into `gallery/`.
 - `buying_sim.py` reads every `predictions/winners_*_W0.csv` / `_W2.csv` pair (run `predict_winners.py --w 0 2` for all
   7 windows: starts 2019-06-01, -08-01, -10-01, -12-01, 2020-02-01, -04-01, -06-01) and prints the policy table.
@@ -238,8 +288,12 @@ both windows.
   demand. We tried proxies ("a strong week, then 7 days of zero sales"); they helped a little, and only as a feature
   of earlier colours. In practice this biases the scores against true winners that were under-bought.
 - **No sizes and no returns.** A winner by gross units may be a returns problem.
-- **H&M only; mostly seed 0.** The image gain is checked on 4 seeds; the other results are seed 0. Intervals are per window; the model–naive gap is consistent in direction, but the
+- **H&M only; mostly seed 0.** The first image gain is checked on 4 seeds and the photo + text network on 5 runs; the
+  other results are seed 0. Intervals are per window; the model–naive gap is consistent in direction, but the
   per-window intervals overlap.
+- **GPU training is not bit-reproducible.** The photo + text network gives slightly different outputs run to run, and
+  the trees amplify that (±0.003 on the 7-window score). Its gain is therefore reported as a mean over runs, and the
+  published predictions use one cached run.
 
 ## What a real retailer would need
 
