@@ -19,8 +19,8 @@ USE_TXT = False  # E31 ablation switches: TF-IDF text score, CLIP image features
 USE_IMG = True
 USE_CUST = True
 USE_BREL = False  # E33 (discarded)
-WEIGHT_HL = 26   # E42: training-weight half-life in weeks of launch age (0 = off)
-LOCK_W = 0.5      # E42: weight of Mar-Jun 2020 lockdown launches: brand-relative features (image / text score z-scored and price percentile within index group)
+WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
+LOCK_W = 0.25     # E42: weight of Mar-Jun 2020 lockdown launches
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
