@@ -139,6 +139,11 @@ USE_RICH = True
 # C16: sequence. Trend of the inter-purchase times (OLS slope of log gap on its order, and the last 3 gaps vs the
 # earlier ones) and the last basket: all items on markdown, markdown share, size and spend vs the usual, channel.
 USE_SEQ = False              # C16 screen 0.817999 (-0.00005 vs C10c screen 0.818046): off
+# C28: renewal estimate from the customer's own gaps in the year: among their gaps longer than the current silence
+# r, the share longer than r + 56 (P(no purchase in the next 56 days | silent for r)), smoothed with a prior of
+# RENEW_A pseudo-gaps at the population rate; and the share of their gaps longer than r.
+USE_RENEW = True
+RENEW_A = 2.0
 
 
 def rich_rfm(tx, t, ids):
@@ -212,6 +217,15 @@ def rich_rfm(tx, t, ids):
         elif USE_SEQ:
             out["log_gap_slope"] = np.full(n, np.nan)
             out["gap_last3_ratio"] = np.full(n, np.nan)
+        if USE_RENEW:
+            rg = rec[gc] if len(gc) else np.zeros(0)
+            longer = (gap > rg).astype(np.float64)
+            beyond = (gap > rg + 56).astype(np.float64)
+            nl = np.bincount(gc, weights=longer, minlength=n)
+            nb = np.bincount(gc, weights=beyond, minlength=n)
+            prior = nb.sum() / max(nl.sum(), 1.0)
+            out["renew_p56"] = np.where(ng > 0, (nb + RENEW_A * prior) / (nl + RENEW_A), np.nan)
+            out["renew_longer"] = np.where(ng > 0, nl / np.maximum(ng, 1), np.nan)
     names = list(out)
     X = np.column_stack([np.asarray(out[k])[ids].astype(np.float32) for k in names])
     X[~np.isfinite(X)] = np.nan
@@ -398,7 +412,7 @@ DUMP_TAG = "exp"             # experiments dump as "exp"; the merged config's du
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
 CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_rate": 0.1}
                              # C26a drop_rate 0.2: screen 0.821271 (-0.0003 vs 0.821532)
-N_BAG = 2                    # C27: average N_BAG classifiers with different seeds (LightGBM bagging, DART drops)
+N_BAG = 1                    # C27 2 bagged DART classifiers: screen 0.821851 (+0.0003, 2x classifier time): off
                              # C25 DART (above); C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
 CLF_ROUNDS = 400             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
