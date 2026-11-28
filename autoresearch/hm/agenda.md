@@ -96,8 +96,12 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   cold run by 0.0002 (0.037250 vs 0.037448): SASRec on MPS isn't bit-deterministic across processes, so single
   SASRec runs carry about +-0.0002 per week of noise. In-bet steps of +0.0001 were inside it.
 
-## B10 SASRec seed ensemble (bet/b10-seq-ensemble)
+## B10 SASRec seed ensemble + label-week weights — merged, full 0.038553 (+0.00040 over B6c), 1298 s (bet/b10-seq-ensemble)
 - B10a two seeds in one worker; customer states and item vectors concatenated, so seq_score and the seq source use
   the sum of both models' scores (no parent changes): 0.038400 (+0.00025 vs best B6c, +0.00026 vs B9b, 3/3 weeks
   up), 1372 s, worker 1.13 GB. Just under the +0.0003 bar on its own.
 - B10b three seeds: 0.038387, tie with two, +235 s. Two seeds it is.
+- B10c ranker 500 trees at lr 0.04: 0.038397, tie (week 1 -0.0002, 2-3 +0.0001). Capacity isn't the limit.
+- B10d ranker sample weight 0.75^(w-1) per label week (1 / 0.75 / 0.56 / 0.42): 0.038553, +0.00015 with 3/3 weeks
+  up, same cached seq snapshots as B10a, so the gain is the ranker's alone. This is the B4 follow-up: old label weeks
+  help as volume but should count less. Untried: decay 0.5, or 6 label weeks with the decay.
