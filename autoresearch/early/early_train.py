@@ -626,10 +626,14 @@ for W in WINDOWS:
 
 # E10s: the pre-launch model may also use what is known before launch but was left out: the earlier colours' first-28-day
 # sales (SIB, point-in-time) and the seasonal department prior (SEAS); tweedie + bag of 3 as the W>=1 models.
-W0_PLUS = dict(sib=True, seas=True, tweedie=True)
+# E10u price: the launch price vs the department median. A retailer sets it before launch; here it is only visible as
+# the mean price of the launch-day transactions (every article sells on its day 0), so it carries a faint trace of the
+# day-0 channel mix.
+W0_PLUS = dict(sib=True, seas=True, tweedie=True, price=True)
 F = build_features(1).join(TXT).join(IMGF[IMG_E0]).join(SIB).join(SEAS)
 pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["text"] else []) + IMG_E0
-            + (list(SIB.columns) if W0_PLUS["sib"] else []) + (["te_dep_month"] if W0_PLUS["seas"] else []))
+            + (list(SIB.columns) if W0_PLUS["sib"] else []) + (["te_dep_month"] if W0_PLUS["seas"] else [])
+            + (["price_vs_dept"] if W0_PLUS["price"] else []))
 if W0_PLUS["tweedie"]:
     p = 0
     for b in range(3):
