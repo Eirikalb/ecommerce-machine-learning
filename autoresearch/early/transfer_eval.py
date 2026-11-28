@@ -147,9 +147,10 @@ def inbrand(group):
     return res
 
 
-def _sim(frames, initial):
+def _sim(frames, initial, alpha=1.0):
     """buying_sim policies on per-window frames (columns D, p0, p2, early_units, dep); departments >= MIN_DEPT."""
     import buying_sim as bs
+    bs.ALPHA = alpha
     acc = {}
     for d in frames:
         for _, x in d.groupby("dep"):
@@ -196,8 +197,10 @@ def buy(groups, mode, initial, log_file):
                                     "p2": d["pred_units_2"].values, "early_units": d["early_units"].values,
                                     "dep": d["department_no"].values}))
         for name, fr in ((f"{g}, model trained on other groups ({mode})", tf), (f"{g}, normal model (own history)", ib)):
-            r = _sim(fr, initial)
-            say(f"| {name} | {r['equal']:.1f}% | {r['naive_prop']:.1f}% | {r['image_buy']:.1f}% | {r['model_prop']:.1f}% |")
+            for al in (1.0, 0.5, 0.25):
+                r = _sim(fr, initial, al)
+                say(f"| {name}, alpha {al:g} | {r['equal']:.1f}% | {r['naive_prop']:.1f}% | {r['image_buy']:.1f}% | "
+                    f"{r['model_prop']:.1f}% |")
     if out:
         out.close()
 

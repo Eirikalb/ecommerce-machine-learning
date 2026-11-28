@@ -1,0 +1,15 @@
+Buying simulation on held-out groups (70% bought before launch, reorder after 2 days): demand served
+| Held-out group | Equal | Reorder on early sales | Pre-launch forecast only | Forecast + model reorder |
+|---|---|---|---|---|
+| Ladieswear, model trained on other groups (imgattr), alpha 1 | 66.7% | 68.9% | 67.3% | 68.1% |
+| Ladieswear, model trained on other groups (imgattr), alpha 0.5 | 66.7% | 68.7% | 67.8% | 68.9% |
+| Ladieswear, model trained on other groups (imgattr), alpha 0.25 | 66.7% | 67.8% | 67.4% | 68.2% |
+| Ladieswear, normal model (own history), alpha 1 | 66.7% | 68.9% | 70.6% | 71.9% |
+| Ladieswear, normal model (own history), alpha 0.5 | 66.7% | 68.7% | 69.4% | 70.9% |
+| Ladieswear, normal model (own history), alpha 0.25 | 66.7% | 67.8% | 68.2% | 69.2% |
+| Divided, model trained on other groups (imgattr), alpha 1 | 66.7% | 67.4% | 66.8% | 66.2% |
+| Divided, model trained on other groups (imgattr), alpha 0.5 | 66.7% | 68.0% | 67.9% | 68.6% |
+| Divided, model trained on other groups (imgattr), alpha 0.25 | 66.7% | 67.5% | 67.6% | 68.2% |
+| Divided, normal model (own history), alpha 1 | 66.7% | 67.4% | 69.5% | 69.9% |
+| Divided, normal model (own history), alpha 0.5 | 66.7% | 68.0% | 68.8% | 69.8% |
+| Divided, normal model (own history), alpha 0.25 | 66.7% | 67.5% | 68.0% | 68.6% |

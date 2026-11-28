@@ -370,6 +370,22 @@ and the network has no department code.
   After 6 months of its own launches, a brand's pre-launch forecast recovers about 90% of the full-history gain over
   random (Ladieswear 92%, Divided 87%); 3 months gets Ladieswear to 77%. Day-1 numbers follow the same curve
   (Ladieswear 0.528 → 0.557 → 0.586 → 0.604).
+- **In the buying simulation the cross-brand forecast is worth less than its ranking suggests, and needs hedging.**
+  (`transfer_eval.py buy`, `transfer_buying.txt`; 70% bought before launch, reorder after 2 days; demand served.)
+
+  | Held-out group | Equal | Initial buy split by the forecast | Forecast + model reorder | Reorder on early sales |
+  |---|---|---|---|---|
+  | Ladieswear, cross-brand model, proportional | 66.7% | 67.3% | 68.1% | 68.9% |
+  | Ladieswear, cross-brand model, square root of the forecast | 66.7% | 67.8% | 68.9% | 68.7% |
+  | Ladieswear, own-history model, proportional | 66.7% | **70.6%** | **71.9%** | 68.9% |
+  | Divided, cross-brand model, proportional | 66.7% | 66.8% | 66.2% | 67.4% |
+  | Divided, cross-brand model, square root of the forecast | 66.7% | 67.9% | 68.6% | 68.0% |
+  | Divided, own-history model, proportional | 66.7% | **69.5%** | **69.9%** | 67.4% |
+
+  A model that has never seen the brand gets the order roughly right but the gaps between articles wrong, so plain
+  proportional allocation over-commits. Allocating by the square root of its forecast earns about +1 point of demand
+  served on the initial buy, a third of what the brand's own history earns (+3 to +4 points). For a new brand, the
+  first buy should lean on the forecast only gently, and lean on it more as the brand's own launches accumulate.
 - **Caveat:** H&M's index groups share one design team, one customer base and one photo style. A genuinely different
   brand, photographed differently and sold to different customers, will transfer less than this.
 
