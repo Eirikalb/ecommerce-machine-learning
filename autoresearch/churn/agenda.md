@@ -311,6 +311,18 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   ranks 6-month churn at 0.6959 (first 3 dates; 0.6908 with C10c); best blend 0.25 / 0.75 0.6961. 5% list covers
   22.7% of the 6-month value at risk.
 
+## C30–C33 (screen reference for C29: 0.821374): not kept
+
+- C30 weekly rhythm (weekend share, distinct weekdays, month-start share of purchase days): screen 0.821370.
+- C31 6 training cutoffs × 100k (same rows, more seasons): screen +0.0005 (2020-06-02 +0.0010; 2019-12-17 has only
+  4 cutoffs). C31b with 600k rows split over up to 6 cutoffs: full 0.828978 (+0.00015; −0.0003, 0, +0.0003,
+  −0.0002, +0.0005, +0.0006). Older seasons help a little in the late windows, not enough.
+- C32 DART + feature_fraction 0.6: screen 0.821134 (−0.0002).
+- C33 monotone constraints (recency +, BG/NBD churn +, P(alive) −, F180 −, purchase days −): screen 0.821414
+  (+0.00004).
+- The model looks saturated at ~0.829 on purchase data: feature, data and model-side changes now move it by less
+  than the seed noise of a full run.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
