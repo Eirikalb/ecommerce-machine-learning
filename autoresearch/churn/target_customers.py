@@ -41,6 +41,11 @@ READABLE = {
     "items_per_day": "small baskets", "spend_per_day": "low spend per visit", "cv_gap": "irregular visits",
     "std_gap": "irregular visits", "rate_365": "low purchase rate", "spend_365": "low yearly spend",
     "dspend_hl90": "spend falling (90-day decay)", "n_depts": "narrow range of departments",
+    "gg_mean": "low spend per visit (Gamma-Gamma)", "bg_e_purch": "few expected purchases (BG/NBD)",
+    "bg_value": "low expected value (BG/NBD)", "prod_te_mean": "buys products whose buyers often lapse",
+    "prod_te_last": "last basket: products whose buyers often lapse", "prod_te_max": "a product whose buyers lapse",
+    "art_te_mean": "buys items whose buyers often lapse", "art_te_last": "last basket: items whose buyers lapse",
+    "F180": "few purchase days in 180 days", "F56": "few purchase days in 56 days", "M180": "low 180-day spend",
 }
 
 
