@@ -27,3 +27,16 @@ and no loss in more than 2 of 6 windows (full-run seed sd 0.00019).
 - Lesson: a 4-parameter model of "rate + dropout" summarises the history better than the 10 raw RFM features do;
   the tree model gains from a well-shaped prior on the individual purchase rate (shrinkage for customers with few
   purchases), which raw counts cannot express.
+
+## C2. GBDT on rich RFM (branch bet/C2): merged, full 0.818252 (+0.00054 over C1, 5/6 windows)
+
+- Added on top of C1: purchase days and spend over 1/2/4/8/26 weeks, exponentially decayed counts and spend
+  (half-lives 7/28/90 days), inter-purchase-gap mean / sd / CV / last gap over 365 days, purchase rate, items and
+  spend per visit, and the overdue ratios (days since last purchase ÷ mean gap, ÷ last gap, × rate, z-score).
+- The gain is small and just over the bar: +0.0005, the most at 2020-06-02 (+0.0013) and 2020-07-28 (+0.0010),
+  slightly negative at 2019-10-22 (−0.0006). Screen: +0.0001 (noise).
+- Why so little: BG/NBD already encodes rate and dropout, and "overdue" is close to what BG/NBD's P(alive) computes
+  (time since last purchase relative to the individual rate). Without C1, these features would likely carry most of
+  C1's gain; on top of it they are largely redundant.
+- More training data (300k customers per cutoff and all training cutoffs instead of 4 × 150k): 0.818561, +0.0003 more,
+  below the bar, and 622 s instead of 411 s. Not kept. The model is not data-starved at 600k rows.
