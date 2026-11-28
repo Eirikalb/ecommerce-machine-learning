@@ -167,8 +167,10 @@ def main():
             hw = simulate(s, 0.30, k, "pre/post", rng=rng)
             say(f"\nMonte-Carlo check (median department, 30% off, pre/post, {k} weeks): 90% half-width {hw:.2f} "
                 "(target 0.30).\n")
+        else:
+            say("\nThe median department never gets there, so the Monte-Carlo check is run on H&M below.")
         # what a whole-assortment test needs: pool departments
-        say(f"Share of departments where a pre/post test at 30% off reaches ±0.3 within 8 weeks: "
+        say(f"\nShare of departments where a pre/post test at 30% off reaches ±0.3 within 8 weeks: "
             f"{np.mean([(required(s, 0.30, 'pre/post')[0] or 999) <= 8 for s in S.values()]):.0%}; within 26 weeks: "
             f"{np.mean([(required(s, 0.30, 'pre/post')[0] or 999) <= 26 for s in S.values()]):.0%}.\n")
     if x.out:
