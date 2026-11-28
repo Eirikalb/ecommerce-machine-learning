@@ -460,7 +460,7 @@ def postal_stats(ctx):
     pcmap = _CUST["pc"]
     npc = int(pcmap.max()) + 2
     out = []
-    for t in ctx.train_cutoffs:
+    for t in stat_cutoffs(ctx):
         ids = ctx.population(t)
         y, _ = ctx.labels(t, ids)
         pc = pcmap[np.minimum(ids, len(pcmap) - 1)]
@@ -718,7 +718,7 @@ def prod_stats(ctx):
     A = _art_maps(ctx.articles)
     na = len(A["ids"])
     out = []
-    for t in ctx.train_cutoffs:
+    for t in stat_cutoffs(ctx):
         ids = ctx.population(t)
         y, _ = ctx.labels(t, ids)
         w = ctx.tx.between(t - LOOKBACK, t)
@@ -784,7 +784,16 @@ def prod_feats(tx, t, ids, stats, articles):
 USE_PROMO = False            # C22 screen 0.819805 (-0.0003 vs C20 screen 0.820063): off
 _PRE = {}
 # C23: recency weighting of the training cutoffs: row weight 0.5 ** ((latest cutoff - t) / CUT_HL) (0 = off)
-CUT_HL = 112
+CUT_HL = 0                   # C23 half-life 112 days: screen 0.818542 (-0.0015): off
+# C24: the C19 / C20 statistics also from the cutoffs halfway between the training cutoffs (t - 28)
+STATS_DENSE = True
+
+
+def stat_cutoffs(ctx):
+    cuts = set(ctx.train_cutoffs)
+    if STATS_DENSE:
+        cuts |= {t - 28 for t in ctx.train_cutoffs if t - 28 - LOOKBACK >= 0}
+    return sorted(cuts)
 
 
 def promo_basis(tx, T, articles):
