@@ -18,6 +18,7 @@ USE_WX = True   # ablation switch: E11 weather features
 USE_TXT = True   # E31 ablation switches: TF-IDF text score, CLIP image features, E18 customer signals
 USE_IMG = True
 USE_CUST = True
+USE_BREL = True  # E33: brand-relative features (image / text score z-scored and price percentile within index group)
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -299,6 +300,12 @@ for W in WINDOWS:
         F = F.join(IMGF)
     if not USE_CUST:
         F = F.drop(columns=["rep_day_buyers", "multi_unit_buyers"])
+    if USE_BREL:   # E33: brand-relative pre-launch features, within (train / test) x index group
+        key2 = [F.index.isin(te.index), art_attr["index_group_no"].loc[F.index].values]
+        for c in [c for c in ("img_score", "text_score") if c in F]:
+            gg = F.groupby(key2)[c]
+            F[c + "_zg"] = (F[c] - gg.transform("mean")) / gg.transform("std")
+        F["price_pct_g"] = F.groupby(key2)["avg_price"].rank(pct=True)
     if USE_E7:
         F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
