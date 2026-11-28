@@ -486,7 +486,9 @@ class Tx_sub:
 # the sales mean of the last 28 days minus the 84 before).
 USE_TASTE = True
 TASTE_K = 8
-TASTE_DIM = 16
+TASTE_DIM = 64
+TASTE_SUP = True             # C15b: OOF ridge from the 64-dim mean taste to churn, one feature (taste_score)
+TASTE_ALPHA = 10.0
 TASTE_FILE = os.path.expanduser("~/.cache/hm/clip_vitb32.parquet")
 _EMB = {}
 
@@ -568,6 +570,9 @@ def taste(tx, t, ids, articles):
         cols["taste_drift"] = np.where((c_rec > 0) & (c_old > 0), 1 - cos(mrec, mold), np.nan)
         cols["taste_fit_now"] = cos(mean, now[None, :])
         cols["taste_trend"] = (mean @ trend) / np.sqrt((trend ** 2).sum())
+        if TASTE_SUP:
+            for j in range(TASTE_DIM):
+                cols[f"taste_hd{j}"] = mean[:, j]
     names = list(cols)
     X = np.column_stack([np.asarray(cols[k], np.float64).astype(np.float32) for k in names])
     X[~np.isfinite(X)] = np.nan
@@ -645,6 +650,23 @@ def fit_predict(ctx):
         X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
         pc_extra = np.column_stack([te_te, sz(pc_te)]).astype(np.float32)
         names = names + ["pc_churn_te", "pc_size"]
+    taste_sup = None
+    if USE_TASTE and TASTE_SUP:                                      # C15b: OOF ridge, then drop the raw dims
+        from sklearn.linear_model import Ridge
+        hd = [i for i, k in enumerate(names) if k.startswith("taste_hd")]
+        keep_cols = [i for i in range(len(names)) if i not in set(hd)]
+        H = np.nan_to_num(X[:, hd].astype(np.float64))
+        ids_all = np.concatenate(idl).astype(np.int64)
+        fold = ids_all % 5
+        score = np.empty(len(y))
+        for f in range(5):
+            m = fold == f
+            score[m] = Ridge(alpha=TASTE_ALPHA).fit(H[~m], y[~m]).predict(H[m])
+        ridge_all = Ridge(alpha=TASTE_ALPHA).fit(H, y)
+        X = np.hstack([X[:, keep_cols], score[:, None].astype(np.float32)])
+        names = [names[i] for i in keep_cols] + ["taste_score"]
+        taste_sup = (hd, keep_cols, ridge_all)
+        del H
     dept_te = None
     if USE_DEPT_TE:
         j = names.index("fav_dept_code")
@@ -698,6 +720,10 @@ def fit_predict(ctx):
         d_te = np.nan_to_num(Xt[:, j], nan=-1).astype(np.int64)
         Xt[:, j] = postal_te(d_tr, y.astype(np.float64), ids_all % 5, d_te, ids_all,
                              ctx.test_ids.astype(np.int64))[1]
+    if taste_sup is not None:
+        hd, keep_cols, ridge_all = taste_sup
+        st = ridge_all.predict(np.nan_to_num(Xt[:, hd].astype(np.float64)))
+        Xt = np.hstack([Xt[:, keep_cols], st[:, None].astype(np.float32)])
     p_clf = clf.predict(Xt)
     LAST.update(Xt=Xt, test_ids=ctx.test_ids, money=money)
     if seg_models is not None:
