@@ -46,6 +46,8 @@ READABLE = {
     "prod_te_last": "last basket: products whose buyers often lapse", "prod_te_max": "a product whose buyers lapse",
     "art_te_mean": "buys items whose buyers often lapse", "art_te_last": "last basket: items whose buyers lapse",
     "F180": "few purchase days in 180 days", "F56": "few purchase days in 56 days", "M180": "low 180-day spend",
+    "spend_4w": "little spend in the last 4 weeks", "days_4w": "few visits in the last 4 weeks",
+    "spend_8w": "little spend in the last 8 weeks", "days_8w": "few visits in the last 8 weeks",
 }
 
 
