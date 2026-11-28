@@ -1,4 +1,5 @@
 """Agent-edited file for the early-winner loop. Starts as a port of the notebook's section-4 model."""
+import os
 import warnings
 
 import lightgbm as lgb
@@ -66,6 +67,22 @@ art_dep = dep_all.loc[ids]
 wgrp = product_groups(split.articles).reindex(ids)
 launch = split.data_start + pd.to_timedelta(first_day.astype("int64"), unit="D")
 art_attr = split.articles.loc[ids, ATTRS]
+# E11 weather: daily Stockholm weather (Open-Meteo archive, fetch_weather.py); climatology = day-of-year mean, +-15 days
+WX = pd.read_parquet(os.path.expanduser("~/.cache/hm/weather_stockholm.parquet")).set_index("date")
+_doy = WX.index.dayofyear.values
+_clim = pd.Series(WX["temperature_2m_mean"].values).groupby(np.minimum(_doy, 365)).mean()
+_clim = pd.Series(np.convolve(np.concatenate([_clim.values[-15:], _clim.values, _clim.values[:15]]), np.ones(31) / 31,
+                              mode="valid"), index=_clim.index)
+WX["tanom"] = WX["temperature_2m_mean"].values - _clim.reindex(np.minimum(_doy, 365)).values
+launch_d = launch.dt.normalize()
+
+
+def weather_feats(W):
+    fw = WX[["temperature_2m_mean", "tanom", "precipitation_sum", "sunshine_duration"]].rolling(W).mean().shift(-(W - 1))
+    out = fw.reindex(launch_d.loc[ids].values)
+    out.index = ids
+    out.columns = ["wx_temp", "wx_tanom", "wx_rain", "wx_sun"]
+    return out
 
 
 def build_features(W):
@@ -226,7 +243,7 @@ def two_level(W, F):
 
 preds = {}
 for W in WINDOWS:
-    F = build_features(W).join(SIB).join(SEAS).join(TXT)
+    F = build_features(W).join(SIB).join(SEAS).join(TXT).join(weather_feats(W))
     F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
 
