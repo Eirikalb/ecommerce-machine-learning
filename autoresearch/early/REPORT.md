@@ -415,6 +415,9 @@ and the network has no department code.
   7 windows: starts 2019-06-01, -08-01, -10-01, -12-01, 2020-02-01, -04-01, -06-01) and prints the policy table.
   `--initial 0.5` changes the pre-launch share of the buy.
 - `where_it_works.py` reads the same CSV pairs and prints winners caught by index group and garment group.
+- `transfer_eval.py run --group Ladieswear [--modes full imgtext imgattr full_h3 full_h6] [--save-preds]` holds out an
+  index group (one subprocess per window and model, cached and resumable), `report` prints the cold-start table and
+  `buy` the held-out buying simulation.
 
 ## What three rounds taught us
 
