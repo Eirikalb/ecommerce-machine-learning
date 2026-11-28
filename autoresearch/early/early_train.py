@@ -30,11 +30,12 @@ USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
 USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
 #: co-purchase pull from raw baskets (point-in-time)
 USE_BUYERQ = False  # E63 (discarded: -0.004..-0.018 on windows 0-3): quality of early buyers (point-in-time purchase history)
+STALE_MONTHS = 0  # E84: simulate a model retrained this many months ago (0 = retrained for every window)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
 for _kv in [x for x in os.environ.get("EARLY_FLAGS", "").split(",") if x]:   # E72: switch overrides, e.g. USE_IMG=0
     _k, _v = _kv.split("=")
-    globals()[_k] = int(_v) if _k == "W0_BAG" else bool(int(_v))
+    globals()[_k] = int(_v) if _k in ("W0_BAG", "STALE_MONTHS") else bool(int(_v))
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -55,6 +56,8 @@ if DROP_GROUP:
     split.launches = split.launches[~(split.launches["article_id"].isin(_gart)
                                       & ~split.launches["article_id"].isin(te.index))]
     print(f"E29: dropped {DROP_GROUP}: train {len(tr)}, tx {len(tx)}")
+if STALE_MONTHS:   # E84: a model last retrained STALE_MONTHS ago (its training launches end that much earlier)
+    tr = tr[tr["first_day"].values < split.test_start_day - 56 - 30.4 * STALE_MONTHS]
 DROP_PERIOD = os.environ.get("EARLY_DROP_TRAIN_PERIOD", "")   # E40: "YYYY-MM-DD,YYYY-MM-DD", off by default
 if DROP_PERIOD:
     _lo, _hi = (pd.Timestamp(x) for x in DROP_PERIOD.split(","))
