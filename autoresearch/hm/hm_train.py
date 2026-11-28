@@ -35,7 +35,7 @@ N_TREND = 20            # trending candidates (last week vs the 4 before), 0 = o
 N_PT = 0                # popular items within each of the customer's top product types, 0 = off
 N_TOP_PT = 2            # how many of the customer's top product types
 USE_SEQ = True          # SASRec customer state: seq_score feature for every candidate
-SEQ_MODELS = 3         # SASRec seeds SEED, SEED+1, ...; seq_score = sum of their scores
+SEQ_MODELS = 2        # SASRec seeds SEED, SEED+1, ...; seq_score = sum of their scores
 N_SEQ = 40             # SASRec nearest items from the top SEQ_POOL by decayed popularity, 0 = feature only
 SEQ_POOL = 3000
 USE_CLIP = False        # CLIP customer taste vector: clip_cos feature
@@ -349,7 +349,7 @@ def fit_predict(split):
     del train_parts
     groups = train.groupby(["week", "cid"], sort=False).size().to_numpy()
 
-    ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
+    ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=500, learning_rate=0.04, num_leaves=63,
                             min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
                             eval_at=[12], num_threads=NUM_THREADS, seed=SEED, deterministic=True, verbose=-1)
     t_fit = time.monotonic()
