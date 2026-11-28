@@ -78,10 +78,10 @@ launch_d = launch.dt.normalize()
 
 
 def weather_feats(W):
-    fw = WX[["temperature_2m_mean", "tanom", "precipitation_sum", "sunshine_duration"]].rolling(W).mean().shift(-(W - 1))
+    fw = WX[["tanom"]].rolling(W).mean().shift(-(W - 1))
     out = fw.reindex(launch_d.loc[ids].values)
     out.index = ids
-    out.columns = ["wx_temp", "wx_tanom", "wx_rain", "wx_sun"]
+    out.columns = ["wx_tanom"]
     return out
 
 
