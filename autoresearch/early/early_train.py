@@ -26,8 +26,13 @@ tx = split.tx
 # brand the retailer has never sold. Its train launches, its pre-test transactions and its launch history are removed,
 # so its test launches have only their own early sales, attributes, text and photo.
 DROP_GROUP = os.environ.get("EARLY_DROP_GROUP", "")
+ONBOARD_WEEKS = int(os.environ.get("EARLY_ONBOARD_WEEKS", "0"))   # E32: the brand joined this many weeks before test start
 if DROP_GROUP:
     _gart = split.articles.index[split.articles["index_group_name"] == DROP_GROUP]
+    if ONBOARD_WEEKS:   # keep the brand's launches (and their sales) from its joining day on
+        _fd = split.launches.set_index("article_id")["first_day"]
+        _join = split.test_start_day - 7 * ONBOARD_WEEKS
+        _gart = _gart[_fd.reindex(_gart).fillna(-1).values < _join]
     tr = tr[~tr.index.isin(_gart)]
     tx = tx[~tx["article_id"].isin(_gart)]
     split.launches = split.launches[~(split.launches["article_id"].isin(_gart)
