@@ -92,3 +92,12 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   before its own day. This moves ~300 s (uncontended) to ~600 s (contended) of SASRec training outside the timed
   run, the same way the CLIP vectors are precomputed: wall_s from here on excludes it. A cold run takes about
   wall_s + 300 s.
+- B9b with a warm cache: 0.038144 at 1295 s (tie with B6c, kept as the faster base). Its week 2 differs from the
+  cold run by 0.0002 (0.037250 vs 0.037448): SASRec on MPS isn't bit-deterministic across processes, so single
+  SASRec runs carry about +-0.0002 per week of noise. In-bet steps of +0.0001 were inside it.
+
+## B10 SASRec seed ensemble (bet/b10-seq-ensemble)
+- B10a two seeds in one worker; customer states and item vectors concatenated, so seq_score and the seq source use
+  the sum of both models' scores (no parent changes): 0.038400 (+0.00025 vs best B6c, +0.00026 vs B9b, 3/3 weeks
+  up), 1372 s, worker 1.13 GB. Just under the +0.0003 bar on its own.
+- B10b three seeds: 0.038387, tie with two, +235 s. Two seeds it is.
