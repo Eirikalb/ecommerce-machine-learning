@@ -137,6 +137,11 @@ Lessons:
   per-group fits and every unsupervised form fail. More information per style (several photos, on-model shots, video),
   not a better encoder, is what could move it next.
 
+- Seeds 2 and 3 (`eval_v2.py full --seed N --no-log`, base = E10 dicts emptied, rows in results_img.tsv with status
+  `seed`): seed 2 0.5965 -> 0.6159 (+0.0194, 7/7), seed 3 0.5895 -> 0.6087 (+0.0191, 7/7). Over seeds 0-3 the gain is
+  +0.018 on average, up in 26/28 window x seed pairs; COVID windows +0.025, pre-COVID +0.012..0.015 on each seed.
+  With that, the E10 follow-on list (robustness, E10f, E10g, CLIP text tower) is complete.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitb32.parquet`: 105,100 rows, `article_id` int32 + `e0..e511` float16, L2-normalised OpenCLIP
 ViT-B-32 laion2b_s34b_b79k image embeddings (white-padded square). `~/.cache/hm/clip_text_vitb32.parquet`: 105,542 rows,

@@ -80,8 +80,10 @@ scores both models, so the interval is on the difference. Score = units captured
   6 of 7 per-window intervals include zero. Pooled over the 7 windows, none of the 200 resamples shows a gain ≤ 0.
 - **Pre-COVID alone,** the gain is +0.012 and positive in all 4 windows. The interval just touches zero (P(gain ≤ 0)
   = 0.05). The gain is about twice as large in the COVID windows, where early sales predicted least.
-- **Another seed** (seed 1, both models): +0.014, better in 5/7 windows; the two falls are −0.002 and −0.000. Averaged
-  over two seeds, the gain is about +0.016.
+- **Four seeds** (both models rerun per seed): seed 0 +0.018 (7/7 windows up), seed 1 +0.014 (5/7; the two falls are
+  −0.002 and −0.000), seed 2 +0.019 (7/7; 0.596 → 0.616), seed 3 +0.019 (7/7; 0.590 → 0.609). **Mean gain +0.018,
+  better in 26 of 28 window × seed pairs.** The seed-to-seed spread of the gain (about ±0.002) is far smaller than the
+  gain. The COVID windows gain about +0.025 on every seed, the pre-COVID windows +0.012 to +0.015.
 - **Could the image model already know the answer?** No text prompts are used anywhere: CLIP's image tower turns each
   photo into features without any wording about trends. But CLIP-laion2b was trained on web images crawled up to 2021,
   which may include H&M's own 2019–2020 photos, and bestsellers more often. As a check we used an ImageNet-1k
@@ -159,7 +161,7 @@ both windows.
   demand. We tried proxies ("a strong week, then 7 days of zero sales"); they helped a little, and only as a feature
   of earlier colours. In practice this biases the scores against true winners that were under-bought.
 - **No sizes and no returns.** A winner by gross units may be a returns problem.
-- **Single seed, H&M only.** Intervals are per window; the model–naive gap is consistent in direction, but the
+- **H&M only; mostly seed 0.** The image gain is checked on 4 seeds; the other results are seed 0. Intervals are per window; the model–naive gap is consistent in direction, but the
   per-window intervals overlap.
 
 ## What a real retailer would need
