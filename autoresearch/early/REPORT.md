@@ -419,6 +419,58 @@ stored embedding (cosine 1.000).
 - **For Villoid:** an image model trained on one retailer's photos must be checked like this before it ranks
   products across brands. Run the same check on every new brand's photo style.
 
+### What photos are worth in margin, at Villoid's size (E16a–c)
+
+The test runs the current model and the same model with every image feature removed. Removing images means no
+photo ridge score, no PCA dimensions and no photo + text network in either the pre-launch or the day 1–3 models;
+text, earlier colours, price and season stay. Both run through the E47 season simulation on two data sets: the
+Villoid replica (`~/.cache/hm_villoid`: online sales only, 2% of customers, 12,318 scored launches over the 7
+windows) and full H&M (23,335). The rules are as on `claude/early-v3-ca58e3` (E47 with E77 Poisson reorders):
+
+- price 1, cost 0.40, outlet 0.20 after week 8;
+- each department buys exactly its weeks 2–8 demand: a share f before launch, the rest after 2 days of sales,
+  arriving 2 or 4 weeks later;
+- **counting rule:** pre-buy split equally, reorder by units sold in 2 days;
+- **model rule:** pre-buy by the pre-launch forecast, reorder by a Poisson newsvendor around the day-2 forecast;
+- each rule at its own best f. Margins are % of the best possible gross margin, averaged over the 7 windows.
+
+Code `photo_value.py`, logs `photo_value_sim.txt` and `photo_value_groups.txt`.
+
+| Data | Lead time | Counting rule | Model, with photos | Model, no photos | **Photos are worth** | Windows |
+|---|---|---|---|---|---|---|
+| Villoid replica | 2 weeks | 48.6% (f 90%) | 52.3% (+3.7) | 51.3% (+2.7) | **+0.96 points** | 7/7 |
+| Villoid replica | 4 weeks | 48.6% (f 90%) | 52.3% (+3.7) | 51.3% (+2.7) | **+0.94 points** | 7/7 |
+| Full H&M | 2 weeks | 58.2% (f 70%) | 63.5% (+5.3) | 62.3% (+4.1) | **+1.23 points** | 7/7 |
+| Full H&M | 4 weeks | 57.3% (f 90%) | 63.0% (+5.7) | 61.5% (+4.2) | **+1.48 points** | 7/7 |
+
+- In the ranking, photos add +0.027 units captured before launch on the replica (0.491 vs 0.464) and +0.033 after
+  day 1 (0.493 vs 0.460). On full H&M they add +0.062 (0.566 vs 0.504) and +0.044.
+- **Where photos help (E16b).** Upper-body garments (tops, knitwear, blouses) carry about half of the photo value on
+  both data sets: 54% on the replica and 53% on H&M. They gain +1.3 / +1.6 points of their margin, and after day 1
+  their units captured rise +0.054 / +0.059, in 7/7 windows on both. Accessories gain most per unit (+1.4 / +2.3 points) but are
+  a small share of volume at Villoid's size. Dresses and other full-body garments gain +0.4 / +1.2 points, swimwear
+  +1.3 / +0.5, lower body +0.7 / +1.1. Shoes gain nothing (0.0 on both). Socks and tights lose, but that group has
+  only 2 / 18 winners.
+- **New brands at Villoid's size (E16c).** The E13a test was re-run on the replica: hold out an index group and train
+  on the others (`transfer_eval.py --data villoid`, `transfer_results_villoid.txt`). Before launch, the model with
+  photo + text + price + catalogue attributes and no brand history captures 0.392 of winner units for Ladieswear
+  (random 0.295, own history 0.498) and 0.352 for Divided (random 0.270, own history 0.457). That is about 45–50% of
+  what the brand's own history earns over random. The transferred full model reaches 0.409 / 0.378, about 55–60%.
+  At this scale even the cold-start forecast beats counting day-1 sales (0.344 / 0.311), unlike on full H&M. Menswear
+  is too small to measure on the replica: 0–3 departments with 30+ launches per window. At a 15-launch threshold even
+  its own history barely beats random (0.262 vs 0.211), and the transferred models do not.
+
+**What photos are worth, in business terms.** At Villoid's size, the photos a retailer already has for every product
+raise the season's gross margin by about **1 point of the achievable margin**. With a 60% intake margin that is about
+**0.6% of sales**, roughly €55–60k a year per €10M of sales, at no extra cost beyond running the model. That is about a
+quarter of everything the forecast earns over buying by counting (+3.7 points). The gain held in every one of the 7
+windows and does not shrink with a 4-week reorder lead time. At H&M's full size photos are worth more (+1.2 to +1.5
+points, 0.7–0.9% of sales), because larger samples let the model learn which looks sell. Upper-body garments come
+first: they hold half of the value. Accessories earn the most per item. Shoes show no gain from photos. These figures
+measure the value of the existing photos as forecast inputs. They do not say whether better photos would add more.
+Background consistency matters: see E15. They also assume a perfect department-level plan, as in E47, and come from
+seed 0 with one realisation of the photo network.
+
 ### How to run it
 
 ```bash
@@ -450,6 +502,10 @@ stored embedding (cosine 1.000).
 - `content_analysis.py build` (one pass over the transactions, about a minute), then `photo`, `desc`, `misses` and
   `sheet --col <label> --out <file.jpg>` for the E14 content analysis below. Needs `photo_stats.py prompts|pixels|finish`
   first (zero-shot photo labels and pixel stats in `~/.cache/hm/`).
+- `photo_value.py dump --data villoid` and `dump --data hm` (current model and the no-image variant on the 7
+  windows, one subprocess each, about 20 s to 1 min per run, resumable), then `sim` (E16a) and `groups` (E16b).
+  `transfer_eval.py run --data villoid --group Ladieswear` (and Divided, Menswear), then `report --data villoid` and
+  `small --data villoid --min-dept 15` (E16c; the in-brand reference comes from the photo_value dumps).
 - `style_robust.py embed --window 2019-10-01` (7 restyled versions of the window's photos, about 20 minutes on the
   GPU, resumable), `embed_aug --window 2019-10-01` (training photos on palette backgrounds, about 20 minutes), then
   `report --window 2019-10-01` for the E15 table. Needs `content_analysis.py build` first.
@@ -550,6 +606,10 @@ the naive sort, and 27–32% after 1–3 days. In the buying simulation that is 
 over equal or early-sales allocation. Still not enough to bet buys on blindly: it favours safe, familiar looks and
 is weakest on bold, novel ones. The bigger gains will come from adding the missing data above (views, stock, sizes) and
 more photos per style, not from more modelling of purchases.
+
+In money, the photos a retailer already has are worth about 1 point of the achievable gross margin at Villoid's
+size (0.6% of sales; 7/7 windows), a quarter of the forecast's whole gain. Half of that value is in upper-body
+garments.
 
 For a content team, H&M's data has little to say. Its photos all follow one convention, so photo style cannot be
 tested, and no description choice goes with clearly higher sales. Learning that needs deliberate variation (split

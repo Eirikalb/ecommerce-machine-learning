@@ -357,6 +357,23 @@ MLP probe (E10n settings, one bag) image-only and image + CLIP text, plus remedi
   -0.031..+0.018 = fresh MPS probe realisation), W0 uc 0.5595 / wc 0.2554 vs 0.5659 / 0.2554. Neutral; logged as
   discard, switch off. The all-off code reproduces a30e8be exactly (0.619224, checked).
 
+## E16 (main session's E15a-c, 2026-11-29): what photos are worth in margin
+`photo_value.py` dumps the current model and a no-image variant (_OVERRIDE E10 / E10_W0 pca 0 score off, MLP off) per
+window on ~/.cache/hm_villoid (replica: online only, 2% customers) and ~/.cache/hm, into .photo_value/<data>_<variant>/
+(full H&M W0 uc 0.5659 = a30e8be, so the dumps reproduce the model). Season sim ported from plan_sim.py (E47 + E77
+Poisson reorders); results also in results_photo_value.tsv (append_row.py).
+- E16a margin (% of max, each rule at its best f): replica counting 48.6 / with photos 52.3 / without 51.3 -> photos
+  +0.96 (2-week lead) and +0.94 (4-week), 7/7 windows both; full H&M 58.2 / 63.5 / 62.3 -> +1.23 (2-week), 57.3 / 63.0 /
+  61.5 -> +1.48 (4-week), 7/7. Units captured W0 / W1: replica 0.491 / 0.493 with vs 0.464 / 0.460 without; H&M
+  0.566 / 0.595 vs 0.504 / 0.551.
+- E16b by product group (margin points, share of photo value): upper body +1.3 / +1.6 (54% / 53%), lower +0.7 / +1.1,
+  full body +0.4 / +1.2, accessories +1.4 / +2.3 (2% / 6% of value), shoes 0.0 / 0.0, underwear +0.9 / +1.0, swimwear
+  +1.3 / +0.5, socks & tights negative (2 / 18 winners). Upper body W1 uc +0.054 / +0.059, 7/7 both.
+- E16c cold start on the replica (`transfer_eval.py --data villoid`, cache .transfer_cache_villoid/; in-brand from the
+  photo_value dumps): W0 uc Ladieswear random 0.295, own 0.498, full transferred 0.409, imgattr 0.392, imgtext 0.378,
+  naive day 1 0.344; Divided 0.270 / 0.457 / 0.378 / 0.352 / 0.335, naive 0.311. Menswear unmeasurable (0-3 depts
+  >= 30 per window); at >= 15 (`small`): own 0.262 vs random 0.211, transferred 0.172-0.238.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

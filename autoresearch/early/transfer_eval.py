@@ -27,6 +27,8 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 CACHE = os.path.join(HERE, ".transfer_cache")
+DATA = "hm"        # --data villoid (E15c): the Villoid replica ~/.cache/hm_villoid, cached in .transfer_cache_villoid/
+DATA_DIRS = {"hm": "~/.cache/hm", "villoid": "~/.cache/hm_villoid"}
 GROUPS = ["Ladieswear", "Divided", "Menswear"]
 MODES = ["full", "imgtext", "imgattr"]
 MIN_DEPT = 30
@@ -39,6 +41,7 @@ os.chdir(HERE)
 import numpy as np, pandas as pd
 import early_prepare as ep, rolling_eval as rv
 from transfer_eval import metrics
+ep.DATA_DIR = os.path.expanduser(DATA_DIR)     # before make_window_loader (it copies the module namespace)
 _ld = rv.make_window_loader(ep, LO, HI)
 IG = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"), columns=["article_id", "index_group_name"]
                      ).drop_duplicates("article_id").set_index("article_id")["index_group_name"]
@@ -106,7 +109,7 @@ def run(group, budget, modes=None):
                 print("BUDGET stop; run again to resume", flush=True)
                 return
             code = (f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nGROUP = {group!r}\nMODE = {mode!r}\nPREDS = {ppath!r}\n"
-                    + CHILD)
+                    f"DATA_DIR = {DATA_DIRS[DATA]!r}\n" + CHILD)
             r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=480)
             line = [ln for ln in r.stdout.splitlines() if ln.startswith("RESULT ")]
             if not line:
@@ -120,7 +123,30 @@ def run(group, budget, modes=None):
 
 
 def inbrand(group):
-    """the normal model (trained with G's history) on G's launches, from the predictions CSVs."""
+    """the normal model (trained with G's history) on G's launches, from the predictions CSVs (H&M) or the
+    photo_value.py dumps of the current model (replica: .photo_value/villoid_full/plan<w>.npz)."""
+    if DATA != "hm":
+        res = {}
+        for W in (0, 1):
+            ucs, wcs, rnd = [], [], []
+            for w in range(7):
+                z = np.load(os.path.join(HERE, ".photo_value", f"{DATA}_full", f"plan{w}.npz"), allow_pickle=True)
+                m = z["igroup"] == group
+                y, dep = z["y"][m], z["dept"][m]
+                p = z[f"p{W}"][m]
+                uc, wc, _ = metrics(y, p, dep)
+                ucs.append(uc); wcs.append(wc)
+                cn = cd = 0.0
+                for d in np.unique(dep):
+                    yy = np.sort(y[dep == d])[::-1]
+                    if len(yy) < MIN_DEPT:
+                        continue
+                    k = max(1, int(len(yy) * 0.10))
+                    cn += k * yy.mean(); cd += yy[:k].sum()
+                rnd.append(cn / cd if cd else np.nan)
+            res[W] = (np.nanmean(ucs), np.nanmean(wcs))
+            res["rand"] = np.nanmean(rnd)
+        return res
     art = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"), columns=["article_id", "index_group_name"])
     art["article_id"] = art["article_id"].astype(str).str.zfill(10)
     ig = art.drop_duplicates("article_id").set_index("article_id")["index_group_name"]
@@ -205,6 +231,55 @@ def buy(groups, mode, initial, log_file):
         out.close()
 
 
+def small(log_file, min_dept):
+    """E15c: pre-launch (W=0) and day-2 numbers recomputed from the saved per-article predictions with a lower
+    department threshold (for small groups such as Menswear on the replica)."""
+    out = open(log_file, "w") if log_file else None
+
+    def say(s=""):
+        print(s, flush=True)
+        if out:
+            out.write(s + "\n")
+    say(f"W=0 units captured / winners caught, departments with >= {min_dept} launches of the group; pooled over the "
+        f"7 windows (sum of captured units over sum of best units); {DATA}")
+    say("| Held-out group | random | in-brand | full, transferred | img + text + price | img + text + price + attributes | "
+        "naive day 2 (units sold in 2 days) | departments x windows |")
+    say("|---|---|---|---|---|---|---|---|")
+    for g in GROUPS:
+        acc = {}
+        nd_tot = 0
+        for i in range(7):
+            z = np.load(os.path.join(HERE, ".photo_value", f"{DATA}_full", f"plan{i}.npz"), allow_pickle=True)
+            m = z["igroup"] == g
+            ib = pd.Series(z["p0"][m], index=z["ids"][m])
+            for mode in MODES:
+                pz = np.load(os.path.join(CACHE, f"{g}_{mode}_{i}_preds.npz"), allow_pickle=True)
+                y, dep = pz["y"], pz["dep"]
+                cols = {mode: pz["p0"], "in-brand": ib.reindex(pz["ids"]).values, "naive2": pz["early2"]}
+                for name, p in cols.items():
+                    if name != mode and mode != "full":
+                        continue
+                    for d in np.unique(dep):
+                        ix = np.where(dep == d)[0]
+                        if len(ix) < min_dept:
+                            continue
+                        if name == mode and mode == "full":
+                            nd_tot += 1
+                        k = max(1, int(len(ix) * 0.10))
+                        tt = ix[np.argsort(-y[ix], kind="stable")[:k]]
+                        pt = ix[np.argsort(-np.nan_to_num(p[ix], nan=-1e9), kind="stable")[:k]]
+                        a = acc.setdefault(name, np.zeros(4))
+                        a += [y[pt].sum(), y[tt].sum(), len(np.intersect1d(tt, pt)), k]
+                        if name == mode and mode == "full":
+                            r = acc.setdefault("random", np.zeros(4))
+                            r += [k * y[ix].mean(), y[tt].sum(), 0.1 * k, k]
+        f = lambda n: f"{acc[n][0] / acc[n][1]:.3f} / {acc[n][2] / acc[n][3]:.3f}"   # noqa: E731
+        say(f"| {g} | {f('random')} | {f('in-brand')} | {f('full')} | {f('imgtext')} | {f('imgattr')} | {f('naive2')} | "
+            f"{nd_tot} |")
+    if out:
+        out.close()
+
+
 def report(log_file):
     out = open(log_file, "w") if log_file else None
 
@@ -212,7 +287,8 @@ def report(log_file):
         print(s, flush=True)
         if out:
             out.write(s + "\n")
-    say("E13a transfer to an unseen index group: mean over the 7 windows (G's departments with >= 30 launches)")
+    say(f"E13a transfer to an unseen index group ({'full H&M' if DATA == 'hm' else DATA + ' replica'}): mean over the "
+        f"7 windows (G's departments with >= 30 launches)")
     say("units captured / winners caught; W=0 random = 0.10 winners caught")
     names = {"full": "full model, transferred", "imgtext": "image + text + price, transferred",
              "imgattr": "image + text + price + catalogue attributes, transferred",
@@ -250,7 +326,8 @@ def report(log_file):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["run", "report", "buy"])
+    ap.add_argument("what", choices=["run", "report", "buy", "small"])
+    ap.add_argument("--min-dept", type=int, default=15, help="small: department threshold")
     ap.add_argument("--save-preds", action="store_true")
     ap.add_argument("--mode", default="imgattr", help="buy: which transferred model")
     ap.add_argument("--initial", type=float, default=0.7)
@@ -259,11 +336,17 @@ if __name__ == "__main__":
     ap.add_argument("--log-file", default="")
     ap.add_argument("--modes", nargs="+", default=None, help="e.g. full_h3 full_h6: full model + 3 / 6 months of the "
                                                              "held-out group's own most recent finished launches")
+    ap.add_argument("--data", default="hm", choices=list(DATA_DIRS))
     a = ap.parse_args()
     SAVE_PREDS = a.save_preds
+    DATA = a.data
+    if DATA != "hm":
+        CACHE = os.path.join(HERE, f".transfer_cache_{DATA}")
     if a.what == "run":
         run(a.group, a.budget, a.modes)
     elif a.what == "buy":
         buy(["Ladieswear", "Divided"], a.mode, a.initial, a.log_file)
+    elif a.what == "small":
+        small(a.log_file, a.min_dept)
     else:
         report(a.log_file)
