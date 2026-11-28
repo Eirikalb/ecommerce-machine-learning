@@ -213,7 +213,10 @@ for _k, _v in globals().get("_OVERRIDE", {}).items():   # diag scripts: runpy.ru
         globals()[_k].update(_v)
     else:
         globals()[_k] = _v
-if FEATURE_MODE == "imgtext":
+# "imgattr" = imgtext + generic catalogue attributes any new brand can supply (product type, pattern, colour, garment group)
+GENERIC_ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
+                 "garment_group_no"]
+if FEATURE_MODE in ("imgtext", "imgattr"):
     MLP["demb"] = 0          # held-out departments would get an untrained embedding
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
@@ -782,7 +785,7 @@ pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["
             + (list(SIB.columns) if W0_PLUS["sib"] else []) + (["te_dep_month"] if W0_PLUS["seas"] else [])
             + {False: [], True: ["price_vs_dept"], "cn": ["price0_cn"]}[W0_PLUS["price"]])
 PT_PRICE = pd.Series(np.nan, index=ids, name="price0_ptype")
-if FEATURE_MODE == "imgtext":
+if FEATURE_MODE in ("imgtext", "imgattr"):
     # launch-day price per channel / the product type x channel median over train launches, averaged over channels
     _e0 = pd.concat([early_tr[early_tr["age"] == 0], split.test_early(1)], ignore_index=True)
     _e0 = _e0[_e0["age"] == 0]
@@ -792,7 +795,8 @@ if FEATURE_MODE == "imgtext":
     _pc["r"] = _pc["p"].values / _ref.reindex(pd.MultiIndex.from_arrays([_pc["k"], _pc["sales_channel_id"]])).values
     PT_PRICE = _pc.groupby("article_id")["r"].mean().reindex(ids).rename("price0_ptype")
     F["price0_ptype"] = PT_PRICE.reindex(F.index).values
-    pre_cols = ["launch_month", "launch_dow", "text_score"] + IMG_E0 + ["price0_ptype"]
+    pre_cols = (["launch_month", "launch_dow", "text_score"] + IMG_E0 + ["price0_ptype"]
+                + (GENERIC_ATTRS if FEATURE_MODE == "imgattr" else []))
     del _e0, _pc, _ref
 _cat0 = [c for c in ATTRS if c in pre_cols]
 if W0_PLUS["tweedie"]:
@@ -840,9 +844,10 @@ for W in WINDOWS:
         F = F.join(two_level(W, F))
     _sets = ([[c for c in F.columns if c != "tab_mlp"], [c for c in F.columns if c != "img_mlp"]]
              if ENS_TAB and "tab_mlp" in F.columns else [list(F.columns)])
-    if FEATURE_MODE == "imgtext":
+    if FEATURE_MODE in ("imgtext", "imgattr"):
         F = F.join(PT_PRICE)
-        _sets = [EARLY_BASIC + ["launch_month", "launch_dow", "text_score"] + IMG_E + ["price0_ptype"]]
+        _sets = [EARLY_BASIC + ["launch_month", "launch_dow", "text_score"] + IMG_E + ["price0_ptype"]
+                 + (GENERIC_ATTRS if FEATURE_MODE == "imgattr" else [])]
     p = 0
     for cs in _sets:
         for b in range(3):   # small bag: average log-predictions of 3 subsampled models

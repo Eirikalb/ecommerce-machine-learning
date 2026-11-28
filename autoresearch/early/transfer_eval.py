@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 CACHE = os.path.join(HERE, ".transfer_cache")
 GROUPS = ["Ladieswear", "Divided", "Menswear"]
-MODES = ["full", "imgtext"]
+MODES = ["full", "imgtext", "imgattr"]
 MIN_DEPT = 30
 
 CHILD = r'''
@@ -136,24 +136,30 @@ def report(log_file):
             out.write(s + "\n")
     say("E13a transfer to an unseen index group: mean over the 7 windows (G's departments with >= 30 launches)")
     say("units captured / winners caught; W=0 random = 0.10 winners caught")
-    say("| Held-out group | in-brand W=0 | full, transferred W=0 | image+text W=0 | in-brand W=1 | full transferred W=1 | "
-        "image+text W=1 | naive W=1 |")
-    say("|---|---|---|---|---|---|---|---|")
+    names = {"full": "full model, transferred", "imgtext": "image + text + price, transferred",
+             "imgattr": "image + text + price + catalogue attributes, transferred"}
+    say("| Held-out group | Model | Before launch | Day 1 |")
+    say("|---|---|---|---|")
+    per = []
     for g in GROUPS:
         r = {m: [json.load(open(os.path.join(CACHE, f"{g}_{m}_{i}.json"))) for i in range(7)
                  if os.path.exists(os.path.join(CACHE, f"{g}_{m}_{i}.json"))] for m in MODES}
-        if any(len(v) < 7 for v in r.values()):
-            say(f"| {g} | incomplete ({ {m: len(v) for m, v in r.items()} }) |")
-            continue
         mean = lambda m, k: np.nanmean([x[k] for x in r[m]])   # noqa: E731
         ib = inbrand(g)
-        say(f"| {g} | {ib[0][0]:.3f} / {ib[0][1]:.3f} | {mean('full', 'w0_uc'):.3f} / {mean('full', 'w0_wc'):.3f} | "
-            f"{mean('imgtext', 'w0_uc'):.3f} / {mean('imgtext', 'w0_wc'):.3f} | {ib[1][0]:.3f} / {ib[1][1]:.3f} | "
-            f"{mean('full', 'w1_uc'):.3f} / {mean('full', 'w1_wc'):.3f} | {mean('imgtext', 'w1_uc'):.3f} / "
-            f"{mean('imgtext', 'w1_wc'):.3f} | {mean('full', 'naive1_uc'):.3f} / {mean('full', 'naive1_wc'):.3f} |")
+        say(f"| {g} | in-brand (trained with the group's own history) | {ib[0][0]:.3f} / {ib[0][1]:.3f} | "
+            f"{ib[1][0]:.3f} / {ib[1][1]:.3f} |")
         for m in MODES:
-            say(f"  {g} {m} per window W0 uc: " + " ".join(f"{x['w0_uc']:.3f}" for x in r[m])
-                + "   W1 uc: " + " ".join(f"{x['w1_uc']:.3f}" for x in r[m]))
+            if len(r[m]) < 7:
+                say(f"| {g} | {names[m]} | incomplete ({len(r[m])}/7) | |")
+                continue
+            say(f"| {g} | {names[m]} | {mean(m, 'w0_uc'):.3f} / {mean(m, 'w0_wc'):.3f} | "
+                f"{mean(m, 'w1_uc'):.3f} / {mean(m, 'w1_wc'):.3f} |")
+            per.append(f"  {g} {m} per window W0 uc: " + " ".join(f"{x['w0_uc']:.3f}" for x in r[m])
+                       + "   W1 uc: " + " ".join(f"{x['w1_uc']:.3f}" for x in r[m]))
+        if len(r["full"]) == 7:
+            say(f"| {g} | naive (day-1 units) | - | {mean('full', 'naive1_uc'):.3f} / {mean('full', 'naive1_wc'):.3f} |")
+    for line in per:
+        say(line)
     if out:
         out.close()
 
