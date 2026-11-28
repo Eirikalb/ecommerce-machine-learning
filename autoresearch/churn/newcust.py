@@ -42,6 +42,7 @@ TESTS = {"2019-07-02": [365], "2019-08-27": [182, 365], "2019-10-22": [182], "20
 H_TRAIN = 182
 TE_M = 20.0
 SNAPSHOT = False             # include FN / Active / club / newsletter (snapshot from Sep 2020; age always in)
+EXTRA = False                # C54: repeat-value TEs, article age at purchase, household activity at the postal code
 STORE = os.path.join(HERE, ".cache", "newcust")
 OUT = []
 
@@ -88,6 +89,12 @@ class Data:
             r = ref[ai[m]]
             rel[m] = np.where(r > 0, self.b_price[m] / np.maximum(r, 1e-9), 1.0)
         self.b_rel = rel
+        if EXTRA:                          # article age at purchase: days since the article's first sale
+            fa = np.full(len(aid), 1 << 20, np.int32)
+            for a in range(0, len(tx), 4_000_000):
+                np.minimum.at(fa, np.searchsorted(aid, tx.art[a:a + 4_000_000]),
+                              tx.day[a:a + 4_000_000].astype(np.int32))
+            self.b_age = (self.b_day - fa[ai]).astype(np.float64)
         # market by day
         self.vol = np.bincount(tx.day, minlength=int(tx.day.max()) + 1).astype(np.float64)
         self.vol_on = np.bincount(tx.day, weights=(tx.ch == 2).astype(np.float64), minlength=len(self.vol))
@@ -166,10 +173,33 @@ class Data:
             for c, a in self.attr.items():
                 cols[c] = a[ids]
         pc = self.pc[ids]
+        if EXTRA:
+            ag = self.b_age[k]
+            cols["art_age_mean"] = np.bincount(p, weights=ag, minlength=m) / items
+            cols["new_arrival_share"] = np.bincount(p, weights=(ag <= 14).astype(np.float64), minlength=m) / items
+            hh = np.full(m, np.nan)
+            blk = (d - BURN) // 28
+            for b in np.unique(blk):
+                cnt = self._household(int(b))
+                sel = blk == b
+                q = pc[sel]
+                hh[sel] = np.where((q >= 0) & (q != self.ph), cnt[np.maximum(q, 0)], np.nan)
+            cols["household_active"] = hh
         cols["pc_size"] = np.where(pc >= 0, self.pc_size[np.maximum(pc, 0)], np.nan)
         cols["pc_size"] = np.where(pc == self.ph, np.nanmedian(self.pc_size), cols["pc_size"])
         names = list(cols)
         return names, np.column_stack([np.asarray(cols[c], np.float64) for c in names]).astype(np.float32), p, k
+
+    def _household(self, b):
+        """Customers active in the 180 days before block b's start, per postal code (cached)."""
+        if not hasattr(self, "_hh"):
+            self._hh = {}
+        if b not in self._hh:
+            s = BURN + 28 * b
+            act = np.unique(self.tx.between(max(0, s - 180), s).cid)
+            q = self.pc[act]
+            self._hh[b] = np.bincount(q[q >= 0], minlength=int(self.pc.max()) + 1).astype(np.float64)
+        return self._hh[b]
 
     def te(self, ids_tr, e_tr, ids_te):
         """Out-of-fold (training) and full (test) excess log value by postal code and by first-basket product."""
@@ -249,6 +279,10 @@ def run_window(D, A_date, horizons, seed=0):
     names, X_tr, _, _ = D.feats(ids_tr)
     _, X_te, _, _ = D.feats(ids_te)
     te = D.te(ids_tr, e_tr, ids_te)
+    if EXTRA:                                                        # C54: the same encodings on repeat value
+        f_tr = X_tr[:, names.index("spend")].astype(np.float64) / 100
+        lr = np.log1p(np.maximum(y_tr - f_tr, 0) * 100)
+        te.update({k.replace("_value_", "_repeat_"): v for k, v in D.te(ids_tr, lr - lr.mean(), ids_te).items()})
     for k, (a, b) in te.items():
         X_tr = np.hstack([X_tr, a[:, None].astype(np.float32)])
         X_te = np.hstack([X_te, b[:, None].astype(np.float32)])
@@ -350,6 +384,7 @@ def _load(store):
 def report(out, prof=None):
     rows = _load(STORE)
     snap = {r["window"]: r for r in _load(STORE + "_snap")}
+    extra = {r["window"]: r for r in _load(STORE + "_extra")}
     L = ["# C50: the value of a new customer from the first order (value-based ad bidding)\n",
          "New customers: first purchase on or after 2018-12-20. Value = spend in the H days from the first purchase,"
          " first basket included; repeat value = the part after the first order. Models train on earlier cohorts' "
@@ -390,6 +425,12 @@ def report(out, prof=None):
         if H == "182":
             L.append("Money level (Tweedie, 6 months): sum predicted / actual " +
                      ", ".join(f"{r['window']} {r['h'][H]['money_ratio']:.2f}" for r in rs) + ".\n")
+        ee = [extra[r["window"]]["h"][H] for r in rs if r["window"] in extra and H in extra[r["window"]]["h"]]
+        if ee:
+            L.append(f"C54, with repeat-value encodings, article age at purchase and household activity: Spearman "
+                     f"{np.mean([s['sp_model'] for s in ee]):.3f}, repeat Spearman "
+                     f"{np.mean([s['rsp_model'] for s in ee]):.3f}, per krone bids ∝ E[V] "
+                     f"{np.mean([s['lift_prop_model'] for s in ee]):.2f}× (same cohorts).\n")
         ss = [snap[r["window"]]["h"][H] for r in rs if r["window"] in snap and H in snap[r["window"]]["h"]]
         if ss:
             L.append(f"Sensitivity, with the snapshot flags: Spearman {np.mean([s['sp_model'] for s in ss]):.3f}, "
@@ -417,16 +458,17 @@ def main():
     a.add_argument("--report-only", action="store_true")
     a.add_argument("--snapshot", action="store_true")
     a.add_argument("--profile", action="store_true")
+    a.add_argument("--extra", action="store_true")
     x = a.parse_args()
-    global SNAPSHOT
-    SNAPSHOT = x.snapshot
+    global SNAPSHOT, EXTRA
+    SNAPSHOT, EXTRA = x.snapshot, x.extra
     if x.profile:
         cp._watchdog(585)
         report(x.out, profile(Data()))
         return
     if not x.report_only:
         cp._watchdog(585)
-        store = STORE + ("_snap" if SNAPSHOT else "")
+        store = STORE + ("_snap" if SNAPSHOT else "") + ("_extra" if EXTRA else "")
         os.makedirs(store, exist_ok=True)
         D = Data()
         for A in x.windows:
