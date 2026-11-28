@@ -143,6 +143,37 @@ customers (no purchase in the 56 days after the contact; €40 basket):
   triggers for lifecycle messages. Whether an earlier contact *wins back* more is an uplift question: test contact
   days in the holdout.
 
+## What to put in the win-back message (`winback.py`)
+
+72,000 customers on the value-ranked 5% list who did come back within 56 days (six dates). What their first return
+basket held, and how well 12 articles chosen on the day of the list would have matched it:
+
+- They mostly buy *new things in their usual area*: 65% of the items are in their main index group (ladies, men,
+  kids…), but only 13% in their top-2 departments and 24% in their top-2 product types. 35% are new arrivals, and
+  half of those launched after the list was drawn, so no email could have shown them. Only 5% repeat an article
+  they bought before, and 5% are the same product in another colour.
+- Best of the simple rankers (MAP@12, first return basket): **their own past articles 0.0095** (a hit in 7.7% of
+  baskets), mixes of own articles and own-department best sellers 0.0087–0.0089, own-department best sellers 0.0048,
+  global best sellers 0.0037, new arrivals in their departments and colours 0.0030, new arrivals by image
+  similarity 0.0018.
+- So: lead with a few of their own favourites, add a "new in" block for their main index group, and treat the email
+  as a reminder, not a prediction (even the best list hits the basket only 1 time in 13).
+
+## At Villoid's scale (online only, 2% of the customers: `replica.py`, `analysis_villoid.md`)
+
+- 10–12k customers in the base per date. The model still beats RFM on every date: PR-AUC 0.852 vs 0.814, +0.037
+  (H&M scale +0.060), each date's interval above 0. BG/NBD alone gets 0.837: at small scale the classic model
+  carries most of the gain, and the neighbour and co-buyer statistics add nothing (−0.0002 without them).
+- Whom to contact transfers fully, and here the model barely matters: a 5% list by expected lost value reaches
+  20.5% of the value at risk with the model, 20.5% with BG/NBD and 19.9% with an RFM regression (random 4.7%,
+  P(churn) alone 2.6%).
+- New customers (~450 per month): the order value predicts 6-month value better than a learned model (Spearman
+  0.77 vs 0.75; there are too few customers to learn the repeat part). Value-based bidding still pays: 1.6× the
+  value per krone of flat bidding at constant cost, 1.2× with diminishing returns, all of it from reporting the
+  order value.
+- For a retailer of this size: BG/NBD or RFM × trailing spend for the retention list, the order value for
+  bidding, and the gradient-boosted model only where its better calibration and ranking matter (budgets).
+
 ## Where the model is blind
 
 - **Loyal customers who simply stop** (12+ purchase days a year, top-20% spend: 8–9% of the base, churn 12–21%):
@@ -169,5 +200,6 @@ customers (no purchase in the 56 days after the contact; €40 basket):
   stated assumptions (`economics.py` takes margin, voucher and basket value as flags).
 
 *Details per experiment: `agenda.md`; analysis tables: `analysis_best_full.md`, `analysis_6m.md`,
-`analysis_economics.md`, `analysis_newcust.md`, `analysis_level.md`, `analysis_timing.md`, `analysis_c17_stack.md`;
-all runs: `results.tsv`, `results_6m.tsv`.*
+`analysis_economics.md`, `analysis_newcust.md`, `analysis_level.md`, `analysis_timing.md`, `analysis_winback.md`,
+`analysis_villoid.md`, `analysis_newcust_villoid.md`, `analysis_c17_stack.md`; all runs: `results.tsv`,
+`results_6m.tsv`, `results_villoid.tsv`.*

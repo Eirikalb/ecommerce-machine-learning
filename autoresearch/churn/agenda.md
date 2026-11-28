@@ -419,6 +419,23 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - Conditional: no second purchase yet at day 14 → 21.6% within the next 56 days; day 56 → 16.0%; day 112 → 11.6%.
   A smooth decay, no cliff.
 
+## C60–C62: the parent's "C54–C57" (Villoid replica, win-back content), renumbered (C54/C55 were taken)
+
+- **C60** churn on the replica (`replica.py`, `analysis_villoid.md`): model 0.8518 (seed 1 0.8511), BG/NBD 0.8371,
+  RFM 0.8144, recency 0.7736; model − RFM +0.030 to +0.047 per date, all intervals above 0. Without postal and
+  product statistics 0.8516. 5% / 10% lists by expected lost value: model 20.5% / 33.0%, BG/NBD 20.5% / 33.1%,
+  RFM 19.9% / 32.6% of the value at risk.
+- **C61** new-customer value on the replica (`newcust.py --data villoid --extra`): pooled 6-month Spearman 0.751
+  vs first-order spend 0.774; per krone 1.63× vs 1.60× (oracle 2.98×), diminishing returns 1.20× / 1.20×. A
+  model trained on 363 customers (12-month cohort 2019-07-02) degenerates to a constant.
+- **C62** win-back content (`winback.py`, `analysis_winback.md`): 72k returners from the value-ranked list. First
+  return basket: 4.7% repeat articles, 4.8% same product in another colour, 13.2% own top-2 departments, 23.5% own
+  top-2 product types, 65.0% own index group, 17.6% new arrivals launched in the 28 days before T, 17.1% launched
+  after T, 11.3% best sellers. MAP@12: own past articles 0.0095 > mix 2 0.0089 > mix 0.0087 > own departments
+  0.0048 > own products in other colours 0.0039 ≈ global best sellers 0.0037 > new arrivals own taste 0.0030 >
+  new arrivals by CLIP similarity 0.0018.
+- **C63** REPORT: "What to put in the win-back message" and "At Villoid's scale".
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
