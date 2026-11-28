@@ -13,8 +13,8 @@ from early_prepare import NUM_THREADS, SEED, WINDOWS, load_split, product_groups
 warnings.filterwarnings("ignore")
 split = load_split()
 
-USE_E7 = False   # ablation switch: launch-wave two-level features (E7c/E7d)
-USE_WX = True    # ablation switch: E11 weather features
+USE_E7 = True    # ablation switch: launch-wave two-level features (E7c/E7d)
+USE_WX = False   # ablation switch: E11 weather features
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
