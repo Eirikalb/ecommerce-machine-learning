@@ -147,8 +147,9 @@ E10_W0 = dict(pca=8, score=True, knn=0, trend=False, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMG_FOLD = "random"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
 IMG_ALPHA = 10.0
+IMG_BY_GROUP = True              # E10j: one image ridge per index group (Ladies / Divided / Mens / Kids / Sport)
 IMG_FILE2 = ""                     # E10h2: a second image file -> extra ridge score img2_score ("" = off)
-IMG_FILE = "clip_vitb16.parquet"   # E10h: "resnet50_in1k.parquet" = ImageNet-1k ResNet-50 (pre-2018 data)
+IMG_FILE = "clip_vitb32.parquet"   # E10h: "resnet50_in1k.parquet" = ImageNet-1k ResNet-50 (pre-2018 data)
 IMG_JOINT = False          # E10d: img_score from one ridge on [image, CLIP text] embeddings (1024 dims)
 TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finished in the last TREND_DAYS days
 IMGF = pd.DataFrame(index=ids)
@@ -174,16 +175,22 @@ if any(use.values()):
     fold_i = (fold_t if IMG_FOLD == "random" else
               (pd.util.hash_array(pc_all.reindex(tr.index).values.astype(np.int64)) % 5).astype(int))
 
-    def _ridge_score(E, has, name, alpha=IMG_ALPHA):
+    def _ridge_score(E, has, name, alpha=IMG_ALPHA, by_group=False):
         out = np.full(len(ids), np.nan)
-        ok_tr = has[pos_tr]
-        for fo in range(5):
-            fit = pos_tr[(fold_i != fo) & ok_tr]
-            app = pos_tr[(fold_i == fo) & ok_tr]
-            r = Ridge(alpha=alpha).fit(E[fit], resid[fit])
-            out[app] = r.predict(E[app])
-        app = pos_te[has[pos_te]]
-        out[app] = Ridge(alpha=alpha).fit(E[pos_tr[ok_tr]], resid[ok_tr]).predict(E[app])
+        grp_all = art_attr["index_group_no"].values if by_group else np.zeros(len(ids), int)
+        for gv in np.unique(grp_all):
+            gm_ = grp_all == gv
+            ok_tr = has[pos_tr] & gm_[pos_tr]
+            if ok_tr.sum() < 200:
+                continue
+            for fo in range(5):
+                fit = pos_tr[(fold_i != fo) & ok_tr]
+                app = pos_tr[(fold_i == fo) & ok_tr]
+                r = Ridge(alpha=alpha).fit(E[fit], resid[fit])
+                out[app] = r.predict(E[app])
+            app = pos_te[has[pos_te] & gm_[pos_te]]
+            if len(app):
+                out[app] = Ridge(alpha=alpha).fit(E[pos_tr[ok_tr]], resid[ok_tr]).predict(E[app])
         IMGF[name] = out
     if use["ctxt"]:
         Et, ht = _emb(os.path.join(_c, "clip_text_vitb32.parquet"))
@@ -199,7 +206,7 @@ if any(use.values()):
         _ridge_score(np.hstack([Ei, Et]), hi, "img_score")
         del Et
     elif use["score"]:
-        _ridge_score(Ei, hi, "img_score")
+        _ridge_score(Ei, hi, "img_score", by_group=IMG_BY_GROUP)
     if use["score"] and IMG_FILE2:
         E2, h2 = _emb(os.path.join(_c, IMG_FILE2))
         _ridge_score(E2, h2, "img2_score")
