@@ -192,7 +192,92 @@ def rich_rfm(tx, t, ids):
     return names, X
 
 
-def build(tx, t, ids, rng):
+# ---------------------------------------------------------------------------------------------------------------
+# C4: mix and behaviour. Channel share and its shift, discount share (price vs the article's max price in the year
+# before t), category breadth, and whether the customer's favourite department is fading in the assortment.
+
+USE_MIX = True
+_ART = {}
+
+
+def _art_maps(articles):
+    if "ids" not in _ART:
+        a = articles.sort_values("article_id")
+        _ART["ids"] = a.article_id.values.astype(np.int64)
+        for col in ("department_no", "product_group_name", "index_group_no"):
+            _ART[col] = a[col].astype("category").cat.codes.values.astype(np.int32)
+    return _ART
+
+
+def mix(tx, t, ids, articles):
+    A = _art_maps(articles)
+    w = tx.between(max(0, t - 365), t)
+    ai = np.searchsorted(A["ids"], w.art).astype(np.int32)
+    dy = w.day.astype(np.int32)
+    na = len(A["ids"])
+    # assortment-level stats on all rows: article reference price = max price in the year before t, and the
+    # department trend = items in the last 28 days vs the 84 days before (per 28 days)
+    ref = np.zeros(na, np.float32)
+    np.maximum.at(ref, ai, w.price)
+    dept_all = A["department_no"][ai]
+    nd = int(A["department_no"].max()) + 1
+    last28 = np.bincount(dept_all[dy >= t - 28], minlength=nd).astype(np.float64)
+    prev = np.bincount(dept_all[(dy < t - 28) & (dy >= t - 112)], minlength=nd).astype(np.float64) / 3
+    trend = (last28 + 10) / (prev + 10)
+    del dept_all
+    # customer-level stats only on the rows of ids; customers are indexed by position in ids
+    n = int(max(ids.max(), w.cid.max())) + 1
+    pos = np.full(n, -1, np.int64)
+    pos[ids] = np.arange(len(ids))
+    p = pos[w.cid]
+    keep = p >= 0
+    p, ai, dy = p[keep], ai[keep], dy[keep]
+    price, ch = w.price[keep], w.ch[keep]
+    m = len(ids)
+    rel = price / np.maximum(ref[ai], 1e-6)
+    disc = (rel < 0.9).astype(np.float64)
+    r180 = dy >= t - 180
+    items180 = np.bincount(p[r180], minlength=m).astype(np.float64)
+    out = {
+        "disc_share_180": np.bincount(p[r180], weights=disc[r180], minlength=m) / np.maximum(items180, 1),
+        "price_rel_180": np.bincount(p[r180], weights=rel[r180].astype(np.float64), minlength=m)
+        / np.maximum(items180, 1),
+    }
+    on = (ch == 2).astype(np.float64)
+    r90 = dy >= t - 90
+    p90 = r180 & ~r90
+    i90 = np.bincount(p[r90], minlength=m).astype(np.float64)
+    ip90 = np.bincount(p[p90], minlength=m).astype(np.float64)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s90 = np.where(i90 > 0, np.bincount(p[r90], weights=on[r90], minlength=m) / i90, np.nan)
+        sp90 = np.where(ip90 > 0, np.bincount(p[p90], weights=on[p90], minlength=m) / ip90, np.nan)
+    out["online_share_90"] = s90
+    out["online_shift"] = s90 - sp90
+    # category breadth over the year (dense bincounts for the small hierarchies)
+    for col, key in (("product_group_name", "n_pgroups"), ("index_group_no", "n_igroups")):
+        nc = int(A[col].max()) + 1
+        out[key] = (np.bincount(p * nc + A[col][ai], minlength=m * nc).reshape(m, nc) > 0).sum(1)
+    dept = A["department_no"][ai]
+    k, c = np.unique(p * 4096 + dept, return_counts=True)
+    kc, kdp = k // 4096, k % 4096
+    out["n_depts"] = np.bincount(kc, minlength=m)
+    # the customer's favourite department (most items in the year) and the item-weighted mean trend of their mix
+    o = np.lexsort((-c, kc))
+    firstpos = np.r_[0, np.nonzero(np.diff(kc[o]))[0] + 1]
+    fav = np.full(m, -1, np.int64)
+    fav[kc[o][firstpos]] = kdp[o][firstpos]
+    tot = np.bincount(kc, weights=c, minlength=m)
+    favshare = np.zeros(m)
+    favshare[kc[o][firstpos]] = c[o][firstpos] / tot[kc[o][firstpos]]
+    out["fav_dept_trend"] = np.where(fav >= 0, trend[np.maximum(fav, 0)], np.nan)
+    out["fav_dept_share"] = favshare
+    out["mix_trend"] = np.bincount(kc, weights=c * trend[kdp], minlength=m) / np.maximum(tot, 1)
+    order = ["disc_share_180", "price_rel_180", "online_share_90", "online_shift", "n_depts", "n_pgroups",
+             "n_igroups", "fav_dept_trend", "fav_dept_share", "mix_trend"]
+    X = np.column_stack([np.asarray(out[k], np.float64).astype(np.float32) for k in order])
+    return order, X
+
+def build(tx, t, ids, rng, articles=None):
     names, X = feats(tx, t, ids)
     if USE_BG:
         n2, X2 = bg_features(tx, t, ids, rng)
@@ -200,6 +285,9 @@ def build(tx, t, ids, rng):
     if USE_RICH:
         n3, X3 = rich_rfm(tx, t, ids)
         names, X = names + n3, np.hstack([X, X3])
+    if USE_MIX:
+        n5, X5 = mix(tx, t, ids, articles)
+        names, X = names + n5, np.hstack([X, X5])
     return names, X
 
 
@@ -213,7 +301,7 @@ def fit_predict(ctx):
         ids = ctx.population(t)
         if len(ids) > PER_CUTOFF:
             ids = np.sort(rng.choice(ids, PER_CUTOFF, replace=False))
-        names, X = build(ctx.tx, t, ids, rng)
+        names, X = build(ctx.tx, t, ids, rng, ctx.articles)
         c, s = ctx.labels(t, ids)
         Xs.append(X); ys.append(c); vs.append(s)
     X = np.vstack(Xs); y = np.concatenate(ys); v = np.concatenate(vs)
@@ -225,5 +313,5 @@ def fit_predict(ctx):
     reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X, np.log1p(v * 100), feature_name=names),
                     num_boost_round=300)
     del X
-    _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng)
+    _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles)
     return {"p_churn": clf.predict(Xt), "value": reg.predict(Xt)}
