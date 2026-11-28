@@ -170,7 +170,7 @@ MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3
 TXT_FILE = "clip_text_vitb32.parquet"
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
 ENS_TAB = False      # E10z4: W>=1 = average of two bags, one with img_mlp, one with tab_mlp: +0.0039, 3/7 falls
-MLP_TAB = False      # E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
+MLP_TAB = "noprice"  # E10z5: tabular probe without the price input. E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
                      # E10z3 (tab probe in W=0 only: uc +0.008 but 4/7 falls). All not merged. the probe also reads the pre-launch tabular facts (price, earlier colours, season, text
                      # score, product type / colour / pattern one-hot), so it can learn look x price / history interactions
 
@@ -194,7 +194,8 @@ def _mlp_tab():
     pc["dept"] = art_dep.reindex(pc["article_id"].values).values
     ref = pc[pc["article_id"].isin(tr.index)].groupby(["dept", "sales_channel_id"])["p"].median()
     pc["r"] = pc["p"].values / ref.reindex(pd.MultiIndex.from_arrays([pc["dept"], pc["sales_channel_id"]])).values
-    T["price"] = np.log(np.nan_to_num(pc.groupby("article_id")["r"].mean().reindex(ids).values, nan=1.0))
+    if MLP_TAB != "noprice":
+        T["price"] = np.log(np.nan_to_num(pc.groupby("article_id")["r"].mean().reindex(ids).values, nan=1.0))
     oh = [pd.get_dummies(art_attr[c].loc[ids].astype(str)).values.astype(np.float32)
           for c in ("product_type_no", "colour_group_code", "graphical_appearance_no")]
     return np.hstack([np.nan_to_num(T.values.astype(np.float32))] + oh)
@@ -293,12 +294,13 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
     # one realisation of it and compare cleanly.
     import hashlib
     import json
-    _tab_main = MLP_TAB is True          # "both": the main probe is img+txt, the tabular one is loaded from its cache
+    _tab_main = MLP_TAB is True or MLP_TAB == "noprice"   # "both": main probe img+txt, the tabular one from cache
 
     def _mlp_key(tab):
         return hashlib.sha1(json.dumps([MLP, IMG_FILE, TXT_FILE, IMG_FOLD, SEED, float(split.test_start_day), len(tr),
                                         len(te), int(ids.values.astype(np.int64).sum() % 1000003)]
-                                       + ([MLP_FOLD] if MLP_FOLD != "random" else []) + (["tab"] if tab else []),
+                                       + ([MLP_FOLD] if MLP_FOLD != "random" else []) + (["tab"] if tab else [])
+                                       + (["noprice"] if tab and MLP_TAB == "noprice" else []),
                                        sort_keys=True, default=str).encode()).hexdigest()[:12]
     _mdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mlp_cache")
     _mkey = _mlp_key(_tab_main)
