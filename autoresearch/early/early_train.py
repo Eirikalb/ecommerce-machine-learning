@@ -626,7 +626,7 @@ for W in WINDOWS:
 
 # E10s: the pre-launch model may also use what is known before launch but was left out: the earlier colours' first-28-day
 # sales (SIB, point-in-time) and the seasonal department prior (SEAS); tweedie + bag of 3 as the W>=1 models.
-W0_PLUS = dict(sib=True, seas=True, tweedie=False)
+W0_PLUS = dict(sib=True, seas=True, tweedie=True)
 F = build_features(1).join(TXT).join(IMGF[IMG_E0]).join(SIB).join(SEAS)
 pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["text"] else []) + IMG_E0
             + (list(SIB.columns) if W0_PLUS["sib"] else []) + (["te_dep_month"] if W0_PLUS["seas"] else []))
