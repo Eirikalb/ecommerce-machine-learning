@@ -473,6 +473,19 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   24% / 16% / 23% / 73%; occasional active 19% / 17% / 23% / 66%; new 17% / 7% / 12% / 84%; one-off 17% / 6% / 12% /
   88%. Model's mean P(churn) per segment within 2 points of the actual rate.
 
+## C77–C79: department forecast, segment playbook
+
+- **C77** (`deptfc.py`, `analysis_deptfc*.md`): weekly units for 299 (replica 292) departments, nine origins every 4
+  weeks from 2019-11-14 to 2020-06-25, horizons 1–12. WAPE h 1–4 / 5–12, H&M: seasonal naive (× 8-week ratio) 44.4% /
+  57.5%, exponential smoothing (α 0.3) 30.6% / 42.6%, last 4 weeks 30.9% / 42.4%, global LightGBM (Tweedie, lags,
+  last year, week of year, horizon, active customers, recent launches) 30.7% / 33.8%. Replica: 53.1% / 58.8%,
+  43.1% / 54.2%, 44.2% / 54.5%, 41.3% / 46.3%. Budget-share error over the next 12 weeks: H&M last year's shares
+  11.3%, seasonal naive 19.8%, LightGBM 10.1%; replica 14.2% / 16.3% / 12.8%.
+- **C78** (`playbook.py`, `analysis_playbook.md`): per 1,000 customers of each replica segment, message at 5% / 10%
+  win-back +€301 to +€1,338; €5 voucher at 10% / 20% negative in every segment (break-even 23–41%); holdout per arm
+  for a 10% win-back 281–840 (new, one-off, occasional: under one wave) and 2,627–2,847 (loyal: 3–7 waves).
+- **C79** REPORT: "Segment playbook" table and "Department demand forecast for open-to-buy".
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

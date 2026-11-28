@@ -245,6 +245,47 @@ section):
   within 2 points, so the segments can be read off the model's scores.
 - Children's wear is 1–3% of items in every segment: the online sample holds no "family" segment.
 
+### Segment playbook (`playbook.py`, replica; per 1,000 customers of the segment, all contacted)
+
+Assumed win-back: 5% / 10% for a message, 10% / 20% for a €5 voucher (twice a message's), which everyone who buys
+redeems. Holdout = customers per arm to detect a 10% win-back on the churn rate; waves at the segment's size.
+
+| segment | action | message, 5% / 10% | €5 voucher, 10% / 20% (break-even) | how to test |
+|---|---|---|---|---|
+| new | second-purchase nudge in weeks 2–6; no voucher | +€331 / +€663 | −€543 / −€302 (33%) | 350 per arm: under 1 wave |
+| one-off | reactivation: new arrivals in their index group | +€301 / +€602 | −€454 / −€291 (38%) | 280 per arm: under 1 wave |
+| loyal, full price | newness digest, early access; never a voucher | +€669 / +€1,338 | −€2,004 / −€850 (27%) | 2,600 per arm: 3 waves |
+| loyal, deal-seeking | messages timed to sales; no voucher (44% bought on discount already) | +€483 / +€965 | −€2,462 / −€1,672 (41%) | 2,850 per arm: 6–7 waves |
+| occasional, lapsing | first in line for win-back messages; vouchers only for its value-ranked top | +€445 / +€891 | −€806 / −€283 (25%) | 610 per arm: under 1 wave |
+| occasional, active | regular newness messages | +€536 / +€1,071 | −€960 / −€219 (23%) | 840 per arm: under 1 wave |
+
+- A message pays in every segment; a voucher sent to a whole segment never does, because the customers who would
+  buy anyway redeem it. Vouchers pay only on the value-ranked list (break-even 6% at Villoid scale), so give them
+  to the top of the list, not to a segment. The loyal full-price segment is worth the most per message (€73 of
+  value at risk per churner) but needs three waves to test.
+
+## Department demand forecast for open-to-buy (`deptfc.py`)
+
+Weekly units per department, forecast 1–12 weeks ahead from nine rolling origins (Nov 2019 – Jun 2020), each using
+only the weeks before it. WAPE (sum of absolute errors ÷ actual units):
+
+| method | H&M: 1–4 weeks / 5–12 weeks ahead | Villoid replica: 1–4 / 5–12 weeks |
+|---|---|---|
+| seasonal naive (same weeks last year × recent trend) | 44% / 58% | 53% / 59% |
+| exponential smoothing | 31% / 43% | 43% / 54% |
+| mean of the last 4 weeks | 31% / 42% | 44% / 55% |
+| **global LightGBM across departments** (lags, last year, season, active customers, recent launches) | **31% / 34%** | **41% / 46%** |
+
+- One model across all departments matches smoothing for the next month and is clearly better beyond it (−9 / −8
+  points at 5–12 weeks), which is the horizon open-to-buy is set on. Seasonal naive is worst: one prior year, a
+  COVID year at that, and department trends are noisy.
+- For the budget split the error that matters is the departments' *shares* of the next 12 weeks. The model puts
+  10.1% of the budget in the wrong department at H&M (last year's shares 11.3%, seasonal naive 19.8%) and 12.8% on
+  the replica (last year's shares 14.2%). That feeds the early-winner loop's department split (+3.2 points of
+  gross margin at Villoid size).
+- At Villoid's 14 units per department and week, counting noise alone sets a floor of about 21% WAPE; the
+  replica's 41% for the next month is about twice that floor.
+
 ## At Villoid's scale (online only, 2% of the customers: `replica.py`, `analysis_villoid.md`)
 
 - 10–12k customers in the base per date. The model still beats RFM on every date: PR-AUC 0.852 vs 0.814, +0.037
@@ -304,5 +345,6 @@ section):
 `analysis_economics.md`, `analysis_newcust.md`, `analysis_level.md`, `analysis_timing.md`, `analysis_winback.md`,
 `analysis_villoid.md`, `analysis_newcust_villoid.md`, `analysis_payback.md`, `analysis_payback_villoid.md`,
 `analysis_promo.md`, `analysis_promo_villoid.md`, `analysis_economics_villoid.md`, `analysis_launch.md`,
-`analysis_launch_villoid.md`, `analysis_segments_villoid.md`, `analysis_c17_stack.md`; all
+`analysis_launch_villoid.md`, `analysis_segments_villoid.md`, `analysis_playbook.md`, `analysis_deptfc.md`,
+`analysis_deptfc_villoid.md`, `analysis_c17_stack.md`; all
 runs: `results.tsv`, `results_6m.tsv`, `results_villoid.tsv`.*
