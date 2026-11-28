@@ -36,4 +36,4 @@ if __name__ == "__main__":
         m.step_week(tx, d)
         d = d + pd.Timedelta(days=7)
         k += 1
-    print("warm done:", sorted(os.listdir(M.DISK_DIR)), flush=True)
+    print(f"warm done: {len(os.listdir(M.DISK_DIR))} snapshot files in {M.DISK_DIR}", flush=True)
