@@ -236,6 +236,11 @@ Lessons:
   +0.042) and loses Dec-Jan and Apr-May on both seeds. W0 neutral. Near-miss under the falls rule; not merged.
   Inputs on the device in fp16 when the tabular block is on (the largest window hit 3.08 GB otherwise).
   E10z2 both probes as features: +0.0032 (3/7 falls). E10z3 tab probe in W=0 only: uc +0.008 but 4/7 falls. Discard.
+  E10z4 average of a bag with each probe: +0.0039 (3/7 falls, the same Dec-Jan / Apr-May / Jun-Jul windows).
+  E10z5 tab probe without the price input (were sale-season price shifts the cause?): +0.0006, 3/7 falls. No.
+  Closing note: the tabular probe is a different but not better model; its window profile is the mirror of E10n's,
+  and no combination clears the falls rule. The current model stays a30e8be; the code with all switches off
+  reproduces it exactly (0.619224, W0 0.5659 / 0.2554, checked after E10z4).
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
