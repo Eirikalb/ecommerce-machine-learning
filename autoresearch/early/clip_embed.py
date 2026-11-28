@@ -12,6 +12,7 @@ cleanly after --budget seconds, so it can run under a 10-minute foreground timeo
 
 Usage: python -I clip_embed.py image|text|finish [--budget 540] [--model clip|resnet50]
 
+--model clip_b16: OpenCLIP ViT-B-16 laion2b_s34b_b88k (E10i, a stronger image model) -> clip_vitb16.parquet (e0..e511).
 --model resnet50 (E10h leakage check): torchvision ResNet-50, ImageNet-1k weights (data from ~2012, long before the
 H&M 2018-2020 catalogue, unlike LAION-2B, crawled up to 2021). 2048-d average-pooled features, reduced to 512 dims by
 PCA over all images at the finish step, then L2-normalised: ~/.cache/hm/resnet50_in1k.parquet (r0..r511 float16).
@@ -82,9 +83,10 @@ def load_model():
     import open_clip
     torch.set_num_threads(3)
     dev = "mps" if torch.backends.mps.is_available() else "cpu"
-    model, _, pre = open_clip.create_model_and_transforms(MODEL, pretrained=PRETRAINED)
+    mname, ptag = (MODEL, PRETRAINED) if MODEL_KIND == "clip" else ("ViT-B-16", "laion2b_s34b_b88k")
+    model, _, pre = open_clip.create_model_and_transforms(mname, pretrained=ptag)
     model.eval().to(dev)
-    return model, pre, open_clip.get_tokenizer(MODEL), dev
+    return model, pre, open_clip.get_tokenizer(mname), dev
 
 
 def mps_gb():
@@ -96,7 +98,7 @@ def mps_gb():
 
 def run_images(budget):
     os.makedirs(PARTS, exist_ok=True)
-    pre_tag = "img_" if MODEL_KIND == "clip" else "r50_"
+    pre_tag = {"clip": "img_", "resnet50": "r50_", "clip_b16": "b16_"}[MODEL_KIND]
     arts = pd.read_parquet(os.path.join(CACHE, "articles.parquet"), columns=["article_id"])["article_id"].values
     have = np.array([os.path.exists(img_path(a)) for a in arts])
     ids = np.sort(arts[have]).astype(np.int64)
@@ -118,7 +120,7 @@ def run_images(budget):
             for _ in range((len(cid) + BATCH - 1) // BATCH):
                 x, ok = next(it)
                 e = model.encode_image(x.to(dev))
-                if MODEL_KIND == "clip":
+                if MODEL_KIND != "resnet50":
                     e = e / e.norm(dim=-1, keepdim=True)
                 embs.append(e.float().cpu().numpy().astype(np.float16))
                 oks.append(ok.numpy())
@@ -180,13 +182,14 @@ def finish_r50():
 def finish():
     if MODEL_KIND == "resnet50":
         return finish_r50()
-    fs = sorted(f for f in os.listdir(PARTS) if f.startswith("img_"))
+    tag, outf = ("b16_", "clip_vitb16.parquet") if MODEL_KIND == "clip_b16" else ("img_", "clip_vitb32.parquet")
+    fs = sorted(f for f in os.listdir(PARTS) if f.startswith(tag))
     parts = [np.load(os.path.join(PARTS, f)) for f in fs]
     ids = np.concatenate([p["ids"] for p in parts]).astype(np.int32)
     E = np.concatenate([p["emb"] for p in parts])
     df = pd.DataFrame(E, columns=[f"e{j}" for j in range(E.shape[1])])
     df.insert(0, "article_id", ids)
-    df.to_parquet(os.path.join(CACHE, "clip_vitb32.parquet"), index=False)
+    df.to_parquet(os.path.join(CACHE, outf), index=False)
     n = np.linalg.norm(E.astype(np.float32), axis=1)
     print(f"image parquet: {len(df)} articles from {len(fs)} chunks; norm {n.min():.3f}..{n.max():.3f}")
 
@@ -195,7 +198,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["image", "text", "finish"])
     ap.add_argument("--budget", type=float, default=540)
-    ap.add_argument("--model", default="clip", choices=["clip", "resnet50"])
+    ap.add_argument("--model", default="clip", choices=["clip", "resnet50", "clip_b16"])
     a = ap.parse_args()
     MODEL_KIND = a.model
     if a.what == "image":
