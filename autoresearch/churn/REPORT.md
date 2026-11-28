@@ -1,4 +1,4 @@
-# Churn and short-term customer value: what an overnight research loop found
+# Churn, customer value and acquisition: what an overnight research loop found
 
 *H&M public purchase log (31M purchases, 1.4M customers, Sep 2018 – Sep 2020) as a stand-in for a multi-brand
 fashion retailer. Task: at a date T, for every customer who bought in the last 180 days, predict whether they buy
@@ -16,9 +16,9 @@ Jul 2020, including the COVID lockdowns; every model only sees data from before 
 
 **Robustness.** Final model, two seeds: 0.82967, 0.82944. Each of the last four steps was confirmed on a second
 seed; an earlier version scored 0.82663 / 0.82654 / 0.82671 on three (sd 0.00008). Bootstrap 95% intervals per
-date are about ±0.0011. The model's lead over RFM is +0.049 to +0.092 per date, each with a paired interval of about ±0.001. It
-holds up in COVID: pre-COVID (2 dates) 0.828 vs RFM 0.777; COVID (4 dates) 0.830 vs RFM 0.767. At the June 2020
-reopening RFM fell to 0.717 while the model stayed at 0.810.
+date are about ±0.0011. The model's lead over RFM is +0.049 to +0.092 per date, each with a paired interval of
+about ±0.001. It holds up in COVID: pre-COVID (2 dates) 0.828 vs RFM 0.777; COVID (4 dates) 0.830 vs RFM 0.767. At
+the June 2020 reopening RFM fell to 0.717 while the model stayed at 0.810.
 
 ## What moved the needle (in order of size)
 
