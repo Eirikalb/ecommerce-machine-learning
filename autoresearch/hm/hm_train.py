@@ -238,13 +238,19 @@ def week_candidates(t0, customers, seqm=None):
     cid_arr, aid_arr = c["cid"].to_numpy(), c["article_id"].to_numpy()
     if USE_SEQ and seqm is not None:
         c["seq_score"] = seqm.scores(cid_arr, aid_arr, s_row, s_H, s_E)
+        dk = s_H.shape[1] // SEQ_MODELS          # the concatenated states hold one block per model
+        for k in range(SEQ_MODELS):
+            c[f"seq_s{k}"] = seqm.scores(cid_arr, aid_arr, s_row, s_H[:, k * dk:(k + 1) * dk], s_E[:, k * dk:(k + 1) * dk])
         del s_row, s_H, s_E
     else:
         c["seq_score"] = np.float32(np.nan)
+        for k in range(SEQ_MODELS):
+            c[f"seq_s{k}"] = np.float32(np.nan)
     # relative to the customer's other candidates (the scale of a dot product varies per customer)
-    g = c.groupby("cid")["seq_score"]
-    c["seq_rel"] = (c["seq_score"] - g.transform("max")).astype("float32")
-    del g
+    for src, dst in [("seq_score", "seq_rel")] + [(f"seq_s{k}", f"seq_rel{k}") for k in range(SEQ_MODELS)]:
+        c[dst] = (c[src] - c.groupby("cid")[src].transform("max")).astype("float32")
+    for k in range(SEQ_MODELS):
+        del c[f"seq_s{k}"]
     if USE_CLIP:
         c["clip_cos"] = hm_clip.pair_cos(cid_arr, aid_arr, c_row, c_U)
         del c_row, c_U
@@ -302,7 +308,7 @@ def week_candidates(t0, customers, seqm=None):
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
            "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank", "seq": "seq_rank", "clip": "clip_rank"}
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos",
-         "seq_rank", "seq_score", "seq_rel","clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+         "seq_rank", "seq_score", "seq_rel", "seq_rel0", "seq_rel1", "clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "c_rebuy", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
