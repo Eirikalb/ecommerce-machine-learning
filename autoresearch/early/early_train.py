@@ -14,8 +14,7 @@ warnings.filterwarnings("ignore")
 split = load_split()
 
 USE_E7 = True    # ablation switch: launch-wave two-level features (E7c/E7d)
-USE_WX = True
-TILT = 0.25      # E12: weight of log1p(early units) added to the log prediction  # ablation switch: E11 weather features
+USE_WX = True   # ablation switch: E11 weather features
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -274,8 +273,6 @@ for W in WINDOWS:
     if USE_E7:
         F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
-    # E12a: tilt toward the raw early count (error analysis: the model loses to naive on dresses at W=3)
-    preds[W] = preds[W] + TILT * np.log1p(F.loc[te.index, "units"].values)
 
 F = build_features(1)
 pre_cols = ATTRS + ["launch_month", "launch_dow"]

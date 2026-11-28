@@ -88,6 +88,28 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   seed 1 0.603798 (+0.0057, falls 2/7); 2-seed 0.602895 vs 0.598590. Pre-COVID up 4/4 at seed 0; Dec-Jan
   +0.019/+0.021 at both seeds.
 
+## I. Images (E10 from claude/images-nov27-a4fde0, d53a95a) on top of C1: merged
+- **I1 = C1 + CLIP ViT-B-32 image ridge score (alpha 10, OOF) + 8 PCA dims: 0.612605 (0188024)**, +0.0106 vs C1,
+  falls 2/7; seed 1 0.612206 (+0.0084, falls 3/7). 2-seed 0.6124 vs C1 0.6029.
+- The images-only model (d53a95a, from c6493d5) scored 0.613276 at seed 0 in the sibling run, so with images the
+  E7/C1 gains mostly overlap. Ablations on I1: without E7 0.609111 (-0.0035, falls 5/7, style -0.013), without
+  weather 0.611696 (-0.0009, falls 3/7, style -0.0045). Both stay.
+
+## Error analysis of I1 (error_analysis.md; diag_dump.py + diag_errors.py)
+- Ladieswear holds 66% of the lost winner units at W=3, Divided 25%.
+- Dresses: product type Dress is 30% of lost units, and the model is worse than the naive sort there at W=3
+  (0.497 vs 0.530). Also below naive: Shorts, Leggings/Tights, Ladies Sport Bras, Baby Toys.
+- Season: spring 2020 (MAM, lockdown) model 0.567 vs naive 0.554 at W=3: no edge. Summer launches (JJA) have the
+  weakest naive (0.475) and the biggest model edge (+0.14).
+- New styles (no earlier colour) are 76% of lost units; missed winners sold a median 4 units in 3 days vs 11 for
+  caught ones. False positives (median 7 early units) end at a median 56 future units.
+
+## E12. Tilt toward the raw early count: not merged (closed)
+- E12a, log prediction + 0.25 log1p(early units): 0.616162 (+0.0035, falls 2/7, style -0.011).
+- Offline grid on the I1 dumps (tilt_grid.py): best in-sample b=0.15 (+0.005); dress-specific b 0.5 with 0.25
+  elsewhere +0.007. Leave-one-window-out: -0.0046 (global) and -0.0055 (dress-specific). Both summer windows
+  (Jun-Aug 2019 and 2020) lose 0.013-0.045. Not robust.
+
 ## Summary (v2)
 Best full score **0.594853** (c6493d5), vs 0.592320 at the start of the agenda, with less code. None of the 6 bets
 cleared +0.004. Updated rolling numbers (seed 0, 7 windows): winners caught W=1/2/3 0.24/0.29/0.31 vs naive
