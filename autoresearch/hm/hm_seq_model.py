@@ -41,12 +41,15 @@ FT_MODE = "wa"           # weekly fine-tune: "ar" next-item within the week, "wa
                          # predicts every item bought that week, which is how the model is used at inference)
 FT_EPOCHS = 2
 BASE_WA_WEEKS = 16       # after the next-item base fit, week-ahead passes over this many weeks before the origin
+WA_LOGQ = False          # logQ (popularity) correction in the week-ahead loss; off lets scores keep popularity
 
 
 def _disk_path(seed, origin, day):
     cfg = f"{SEQ_VERSION}_L{SEQ_L}_d{SEQ_D}_e{SEQ_EPOCHS}_b{SEQ_BASE_DAYS}_bs{SEQ_BATCH}_n{SEQ_NEG}_s{seed}"
     if BASE_WA_WEEKS:
         cfg += f"_bwa{BASE_WA_WEEKS}x{FT_EPOCHS}"
+        if not WA_LOGQ:
+            cfg += "nlq"
     if day != origin and FT_MODE != "ar":   # the base snapshot doesn't depend on the fine-tune mode
         cfg += f"_ft{FT_MODE}{FT_EPOCHS}"
     return os.path.join(DISK_DIR, f"{cfg}_o{origin.date()}_t{day.date()}.pt")
@@ -238,8 +241,9 @@ class SeqModel:
             h = self.model(torch.from_numpy(S[b].astype("int64")).to(DEV))[:, -1][loc]
             neg = torch.from_numpy(self.rng.choice(len(self.q), size=SEQ_NEG, p=self.q)).to(DEV)
             E = self.model.item_vecs()
-            lp = (h * E[tgt]).sum(-1, keepdim=True) - self.logq[tgt][:, None]
-            ln = h @ E[neg].T - self.logq[neg][None, :]
+            lq = self.logq if WA_LOGQ else torch.zeros_like(self.logq)
+            lp = (h * E[tgt]).sum(-1, keepdim=True) - lq[tgt][:, None]
+            ln = h @ E[neg].T - lq[neg][None, :]
             ln = ln.masked_fill(neg[None, :] == tgt[:, None], float("-inf"))
             loss = nn.functional.cross_entropy(torch.cat([lp, ln], dim=1),
                                                torch.zeros(len(tgt), dtype=torch.long, device=DEV))
