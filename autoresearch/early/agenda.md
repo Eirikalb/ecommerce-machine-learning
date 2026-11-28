@@ -352,6 +352,10 @@ MLP probe (E10n settings, one bag) image-only and image + CLIP text, plus remedi
 - clip_embed.load_l14 now copies the .bin tensors straight into the fp16 model (peak 3.16 GB -> ~2.2 GB); the
   re-embedded orig (new loader, Apr 2020) still matches the stored embeddings (cosine 1.000).
 - REPORT: "Will the photo model survive another brand's photography? (E15)"; PHOTO_GUIDE checklist item 6.
+- E15c in the full model: `PROBE_DROP_WHITE` (ridge img_score + MLP probe fitted without the white-background train
+  launches; they still get OOF scores; MLP cache key gets "dropwhite"): 0.618637 (-0.0006, falls 3/7, per-window
+  -0.031..+0.018 = fresh MPS probe realisation), W0 uc 0.5595 / wc 0.2554 vs 0.5659 / 0.2554. Neutral; logged as
+  discard, switch off. The all-off code reproduces a30e8be exactly (0.619224, checked).
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

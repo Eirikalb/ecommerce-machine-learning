@@ -408,6 +408,9 @@ stored embedding (cosine 1.000).
   pure-white photos (3–5% of training, median 0 units; see E14). They are the only non-grey backgrounds the model
   sees, so it learns "different background = dead stock". Dropped from training, the shifts become −0.8 to +1.3 SD
   (two windows, two seeds). Accuracy on the original photos stays within seed noise (0.259–0.273 vs 0.262–0.279).
+  In the full model the same change (`PROBE_DROP_WHITE` in `early_train.py`, off by default) is neutral on H&M:
+  0.6186 vs 0.6192 on the 7-window score, pre-launch winners caught 0.255 either way. It costs nothing to switch on
+  for multi-brand scoring.
 - **Fixes, in order.** (1) Remove photo conventions that are confounded with the outcome from training. (2) Train
   with random background colours (Oct–Nov 2019; test colours unseen in training): together with (1), every style
   stays within ±0.2 SD, its top-25% share is 48–54%, and accuracy is 0.23–0.26 in every style. The cost is about

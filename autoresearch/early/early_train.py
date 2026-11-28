@@ -171,6 +171,10 @@ TXT_FILE = "clip_text_vitb32.parquet"
 RANK_PROBE = dict(on=False, w0=True, w1=False, replace=False)  # E11c: + rank probe W0 uc +0.000 / wc +0.006;
                                                                # replace: uc -0.009. Not kept: + ranking-loss probe (img+txt) as img_rank, within-dept z-score
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
+PROBE_DROP_WHITE = False  # E15c: fit the image ridge + MLP probe without the old-stock pure-white-background photos
+                          # (they teach "other background = dead stock"; E15); those launches still get scores.
+                          # On H&M: 0.6186 (-0.0006, 3/7 falls), W0 uc 0.5595 / wc 0.2554: neutral. Use it for
+                          # multi-brand scoring (E15), not needed for H&M's single photo style.
 ENS_TAB = False      # E10z4: W>=1 = average of two bags, one with img_mlp, one with tab_mlp: +0.0039, 3/7 falls
 MLP_TAB = False      # E10z5 "noprice": tabular probe without price: +0.0006, falls 3/7. E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
                      # E10z3 (tab probe in W=0 only: uc +0.008 but 4/7 falls). All not merged. the probe also reads the pre-launch tabular facts (price, earlier colours, season, text
@@ -259,6 +263,15 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
     fold_i = (fold_t if IMG_FOLD == "random" else
               (pd.util.hash_array(pc_all.reindex(tr.index).values.astype(np.int64)) % 5).astype(int))
 
+    _white = np.zeros(len(ids), bool)
+    if PROBE_DROP_WHITE:
+        _px = pd.read_parquet(os.path.join(_c, "photo_pix.parquet"), columns=["article_id", "px_bg_r", "px_bg_g", "px_bg_b"])
+        _px = _px.set_index("article_id").reindex(ids)
+        _white = (_px.min(axis=1) >= 0.97).values
+        print(f"E15c: {int(_white[pos_tr].sum())} train / {int(_white[pos_te].sum())} test launches with a pure-white "
+              f"photo background; left out of fitting the image probes", flush=True)
+        del _px
+
     def _ridge_score(E, has, name, alpha=IMG_ALPHA, by_group=False, target=None):
         resid_ = resid if target is None else target
         out = np.full(len(ids), np.nan)
@@ -266,16 +279,17 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         for gv in np.unique(grp_all):
             gm_ = grp_all == gv
             ok_tr = has[pos_tr] & gm_[pos_tr]
+            okf = ok_tr & ~_white[pos_tr]                # E15c: rows used for fitting
             if ok_tr.sum() < 200:
                 continue
             for fo in range(5):
-                fit = pos_tr[(fold_i != fo) & ok_tr]
+                fit = pos_tr[(fold_i != fo) & okf]
                 app = pos_tr[(fold_i == fo) & ok_tr]
                 r = Ridge(alpha=alpha).fit(E[fit], resid_[fit])
                 out[app] = r.predict(E[app])
             app = pos_te[has[pos_te] & gm_[pos_te]]
             if len(app):
-                out[app] = Ridge(alpha=alpha).fit(E[pos_tr[ok_tr]], resid_[ok_tr]).predict(E[app])
+                out[app] = Ridge(alpha=alpha).fit(E[pos_tr[okf]], resid_[okf]).predict(E[app])
         IMGF[name] = out
     if use["ctxt"]:
         Et, ht = _emb(os.path.join(_c, "clip_text_vitb32.parquet"))
@@ -313,7 +327,8 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         return hashlib.sha1(json.dumps([MLP, IMG_FILE, TXT_FILE, IMG_FOLD, SEED, float(split.test_start_day), len(tr),
                                         len(te), int(ids.values.astype(np.int64).sum() % 1000003)]
                                        + ([MLP_FOLD] if MLP_FOLD != "random" else []) + (["tab"] if tab else [])
-                                       + (["noprice"] if tab and MLP_TAB == "noprice" else []),
+                                       + (["noprice"] if tab and MLP_TAB == "noprice" else [])
+                                       + (["dropwhite"] if PROBE_DROP_WHITE else []),
                                        sort_keys=True, default=str).encode()).hexdigest()[:12]
     _mdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mlp_cache")
     _mkey = _mlp_key(_tab_main)
@@ -444,8 +459,9 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         okt = okm[pos_tr]
         _mf = fold_i if MLP_FOLD == "random" else \
             (pd.util.hash_array(pc_all.reindex(tr.index).values.astype(np.int64)) % 5).astype(int)
-        jobs = [(pos_tr[(_mf != fo) & okt], pos_tr[(_mf == fo) & okt]) for fo in range(5)]
-        jobs.append((pos_tr[okt], pos_te[okm[pos_te]]))
+        okf = okt & ~_white[pos_tr]                      # E15c: rows used for fitting (all okt rows get predictions)
+        jobs = [(pos_tr[(_mf != fo) & okf], pos_tr[(_mf == fo) & okt]) for fo in range(5)]
+        jobs.append((pos_tr[okf], pos_te[okm[pos_te]]))
         for j, (fit, app) in enumerate(jobs):
             acc = 0
             for b in range(MLP["bags"]):
