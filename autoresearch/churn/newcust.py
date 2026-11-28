@@ -75,7 +75,8 @@ class Data:
     def __init__(self):
         t0 = time.time()
         self.tx = tx = cp._load("full")
-        n = int(tx.cid.max()) + 1
+        cust = cp._customers("full")
+        n = max(int(tx.cid.max()), int(cust.cid.max())) + 1      # the replica holds a subset of the customers
         first = np.full(n, 1 << 20, np.int32)
         for a in range(0, len(tx), 4_000_000):
             np.minimum.at(first, tx.cid[a:a + 4_000_000], tx.day[a:a + 4_000_000].astype(np.int32))
@@ -117,7 +118,6 @@ class Data:
         # market by day
         self.vol = np.bincount(tx.day, minlength=int(tx.day.max()) + 1).astype(np.float64)
         self.vol_on = np.bincount(tx.day, weights=(tx.ch == 2).astype(np.float64), minlength=len(self.vol))
-        cust = cp._customers("full")
         self.age = np.full(n, np.nan)
         self.age[cust.cid.values] = cust.age.values
         self.attr = {}
