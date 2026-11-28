@@ -27,3 +27,8 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - Rejected in full: decayed customer x item count, 4-week customer x item count and 2w/8w item popularity together
   (-0.0001). The ranker already has rep_n, rep_days, a_n1w, a_n4w and a_dec, so those were redundant.
 - Behavioural signals the ranker lacked (channel, price moves, repeat habit) paid; more windows of the same counts did not.
+
+## B4 training data — not merged (best stays 0.037362)
+- 6 label weeks at NEG_FRAC 0.15: 0.037094 (-0.00027) and 25% slower. 4 weeks at NEG_FRAC 0.3: 0.037316 (tie).
+- Same as v1: going from 4 to 6 weeks didn't help. Customers with no positives were already dropped. Older label weeks look less
+  like the target week than they add in volume; a recency weight per label week is the untried variant.
