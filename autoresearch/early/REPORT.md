@@ -259,6 +259,10 @@ is the share of winners' demand left unserved. Overstock is stock left over on l
 - **The prediction alone, before any sale,** is already worth using for the initial buy. Splitting the first 70% by the
   pre-launch prediction instead of equally serves 70.3% instead of 66.7% of demand (photo-only model 68.9%) and cuts
   overstock on losers by 18% (7/7 windows). That is more than reordering on early sales achieves (68.6%).
+- **The model lets the buyer act a day sooner.** With the reorder placed after 1 day of sales instead of 2
+  (`buying_sim.py --reorder-w 1`, `buying_sim_w1.tsv`), the model's proportional policy still serves 70.9% of demand
+  (71.5% after 2 days), while reordering on early sales drops to 67.4%, barely above equal buying (66.7%). The model
+  after one day beats early sales after two (70.9% vs 68.6%), in 7/7 windows against the same-day rule.
 
 **Assumptions, stated plainly.** Demand = observed week 2–8 sales. Those sales were capped by H&M's real stock, so true
 winners' demand is understated, which favours no policy in particular. The department total is assumed known; only

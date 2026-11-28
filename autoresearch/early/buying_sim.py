@@ -62,12 +62,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pred_dir", nargs="?", default=os.path.join(HERE, "predictions"))
     ap.add_argument("--initial", type=float, default=0.7, help="share of the volume bought before launch")
+    ap.add_argument("--reorder-w", type=int, default=2, help="days of sales before the reorder (needs _W<w>.csv)")
     a = ap.parse_args()
     rows = []
     for f0 in sorted(glob.glob(os.path.join(a.pred_dir, "winners_*_W0.csv"))):
         win = os.path.basename(f0)[8:-7]
         d0 = pd.read_csv(f0, dtype={"article_id": str})
-        d2 = pd.read_csv(f0.replace("_W0.csv", "_W2.csv"), dtype={"article_id": str})
+        d2 = pd.read_csv(f0.replace("_W0.csv", f"_W{a.reorder_w}.csv"), dtype={"article_id": str})
         d = d0[["article_id", "department_no", "actual_units", "is_winner", "actual_rank_in_dept", "n_in_dept",
                 "pred_units"]].rename(columns={"actual_units": "D", "pred_units": "p0", "is_winner": "win"})
         d = d.merge(d2[["article_id", "pred_top10", "early_units", "pred_units"]]
@@ -101,10 +102,11 @@ def main():
                           "sold_%": 100 * x["sold"].sum() / x["demand"].sum()})
     tot = r.groupby("policy").apply(summarise).reindex(POLICIES)
     pw = r.groupby(["window", "policy"]).apply(summarise)
-    out = os.path.join(HERE, "buying_sim.tsv")
+    out = os.path.join(HERE, "buying_sim.tsv" if a.reorder_w == 2 else f"buying_sim_w{a.reorder_w}.tsv")
     pw.reset_index().to_csv(out, sep="\t", index=False, float_format="%.2f")
     print(f"{r['window'].nunique()} windows, {r.groupby('window')['dept'].nunique().sum()} department-windows, "
-          f"{r.loc[r['policy'] == 'equal', 'demand'].sum():,.0f} units of demand; initial buy {a.initial:.0%}")
+          f"{r.loc[r['policy'] == 'equal', 'demand'].sum():,.0f} units of demand; initial buy {a.initial:.0%}, "
+          f"reorder after {a.reorder_w} day(s) of sales")
     print(tot.round(1).to_string())
     pairs = [("naive", "equal"), ("model_reorder", "naive"), ("image_buy", "equal"), ("model", "equal"),
              ("model", "naive"), ("naive_prop", "equal"), ("model_prop", "equal"), ("model_prop", "naive_prop")]
