@@ -202,7 +202,7 @@ def _mlp_tab():
           for c in ("product_type_no", "colour_group_code", "graphical_appearance_no")]
     return np.hstack([np.nan_to_num(T.values.astype(np.float32))] + oh)
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
-MOM = dict(on=True, k=300, colour=False, w0=True, w1=True)   # E13b / E13c trend momentum (see the MOM block)
+MOM = dict(on=True, k=0, colour=True, w0=True, w1=True)   # E13b k=100 -0.0044, k=300 -0.0023; E13c colour   # E13b / E13c trend momentum (see the MOM block)
 NOV = dict(on=False, days=365, recent=28, w0=True, w1=False, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
 # E13a: "imgtext" = image + text + price-vs-product-type only (no brand / department history, no department embedding
 # in the probe), for scoring a held-out index group with transfer_eval.py. "full" = the normal model.
