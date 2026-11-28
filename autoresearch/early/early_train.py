@@ -278,6 +278,13 @@ for W in WINDOWS:
     if USE_E7:
         F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
+    # E19a: department-specific bags for the 3 departments with the most train units, 0.5/0.5 log blend
+    dtr, dte = art_dep.loc[tr.index].values, art_dep.loc[te.index].values
+    for d in tr["y"].groupby(dtr).sum().nlargest(3).index:
+        mtr, mte = dtr == d, dte == d
+        if mte.sum() and mtr.sum() >= 200:
+            pdp = lgb_bag(F.loc[tr.index][mtr], tr["y"][mtr], F.loc[te.index][mte], ATTRS)
+            preds[W][mte] = 0.5 * preds[W][mte] + 0.5 * pdp
 
 F = build_features(1)
 pre_cols = ATTRS + ["launch_month", "launch_dow"]
