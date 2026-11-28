@@ -223,6 +223,19 @@ information, not modelling. In order of value:
 4. **Marketing exposure and placement.** Was it on the homepage or in the newsletter?
 5. **Several photos per product,** including on-model shots. One photo already gave the biggest single gain.
 
+## Is it predicting demand, or H&M's own decisions?
+
+H&M rolls its best sellers out to stores and pushes them on site, so "sales" partly reflect H&M's choices. We
+checked how much of the model's edge that explains:
+- Scored on online sales only (no store rollout), the edge is unchanged: +8.5 points vs +8.9.
+- Leaving out the products H&M rolled out to stores in weeks 2–3 *raises* the edge, to +10.8.
+- Without the inputs that mostly reflect H&M's decisions (which colours were launched together, the online share,
+  earlier colours' sales), 84% of the edge remains.
+
+So the signal is mostly the product and its buyers, not H&M's rollout. Two things can't be separated from
+purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already
+exclude store rollout. Logging placement and stock is what would close the remaining gap.
+
 ## Running it
 
 - `villoid_pipeline.md`: the daily run end to end (data in, forecasts, the buyer sheet, reorder quantities).

@@ -345,6 +345,37 @@ gives the current default's 0.649 vs 0.527. The E27 table in this report keeps t
   the cheapest fifth (0.473 vs 0.272) and for styles launched in 4+ colours (0.500 vs 0.346). Model card:
   `MODEL_CARD.md`; daily pipeline: `villoid_pipeline.md`.
 
+## Whose signal is it? H&M's own rollout vs the product (E87–E91; `channel_eval.md`)
+
+The outcome is sales under H&M's own merchandising. Best sellers are rolled out to stores and probably pushed on
+site, so part of what the model predicts could be H&M's decisions rather than demand. What can be separated with
+purchases alone (full H&M, current default, seed 0, 7 windows):
+
+| Test | Model | Naive | Edge |
+|---|---|---|---|
+| All scored launches (all channels) | 0.621 | 0.532 | +0.089 (6/7) |
+| **E87: outcome = online units only** (store rollout removed from the target; model retrained on it) | 0.597 | 0.511 | **+0.085 (7/7)** |
+| E88: launches already in stores in days 1–3 (28% of launches, 35% of units), ranked among themselves | 0.632 | 0.604 | +0.029 (6/7) |
+| E88: launches online-only in days 1–3, ranked among themselves | 0.616 | 0.518 | **+0.098 (7/7)** |
+| E89: excluding launches rolled out to stores later (online-only in days 1–3, first store sale days 7–20) | 0.633 | 0.525 | +0.108 (6/7) |
+| E89: rolled-out launches' store units removed from the outcome | 0.618 | 0.508 | +0.110 (6/7) |
+| **E90: without the features that encode H&M decisions** (launch waves, online share, earlier colours, launch count) | 0.607 | 0.532 | **+0.075 (7/7)** |
+
+- **Rollout is real and partly predictable.** 15% of launches are rolled out to stores in weeks 2–3, and 28% of
+  department winners are. A classifier on day 1–3 features predicts it with AUC 0.745. So the features do carry
+  some of H&M's own decision signal.
+- **But the edge is not the rollout.** Removing store sales from the target leaves the edge almost unchanged
+  (+0.085 vs +0.089). Excluding rolled-out launches, or stripping their store units, makes it larger (+0.108 /
+  +0.110), because rollout mostly lifts products the naive rule already ranks high. The edge is smallest where
+  distribution is already set (in stores from day 1: +0.029) and largest where it is not (online-only: +0.098).
+- **About 84% of the edge survives without H&M-decision features** (+0.075 of +0.089), using only the product
+  (photo, text, attributes, price), the season and consumers' early purchases.
+- **What cannot be separated without placement and stock data:** on-site promotion (homepage, newsletter, search
+  rank) in the online outcome; stock-outs and allocation within stores; and whether early sales themselves
+  reflect H&M's launch-day placement. The online-only outcome removes store rollout, not on-site merchandising.
+- **For Villoid:** the replica (and all its money figures) is online-only, so store rollout is already out. On-site
+  placement is still in it, which is why `BRIEF.md` asks for placement to be logged with views (E80).
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,
