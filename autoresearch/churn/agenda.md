@@ -397,6 +397,8 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - Naive proportional bids on raw first-order spend look better (2.06×) only because the raw spend is more spread
   out: proportional-bid lift = 1 + cov(score, V) / (E score E V) grows with the score's spread. The fair baseline is
   a calibrated E[V | order value].
+- Diminishing returns (acquisitions of a type ∝ spend^0.5): bids ∝ E[V] give 1.17× / 1.16× (model / first-order
+  model; oracle 1.49×) at 6 months, 1.13× / 1.13× (oracle 1.51×) at 12 months.
 - Profile (6 months, cohorts Jan 2019 – Mar 2020): repeat value index 5+ items 1.48, top-quarter spend 1.55, 1 item
   0.72, all on markdown 0.80, age 25–39 1.19, peak-day acquisition 0.79, online first order 1.04 (store 0.92).
 

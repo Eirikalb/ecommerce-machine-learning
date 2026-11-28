@@ -16,6 +16,8 @@ Value per krone of ad spend, relative to flat bidding (= 1.00): bids ∝ E[value
 
 Repeat value (after the first order), 6 months: Spearman model 0.205 vs first-order spend 0.140; top-10% capture 19.1% vs 19.6% (oracle 62.2%); predicted top half holds 1.34× vs 1.26× the average repeat value. Neighbours' value alone: Spearman 0.022.
 
+With diminishing returns (acquisitions of a customer type grow with spend^0.5), bids ∝ E[V] buy 1.17× (model) / 1.16× (first-order model) / 1.49× (perfect foresight) the value per krone of flat bids.
+
 Money level (Tweedie, 6 months): sum predicted / actual 2019-08-27 1.25, 2019-10-22 1.24, 2019-12-17 1.24, 2020-02-11 1.08.
 
 Sensitivity, with the snapshot flags: Spearman 0.704, repeat Spearman 0.235, per krone bids ∝ E[V] 1.57× (same cohorts).
@@ -29,6 +31,8 @@ Sensitivity, with the snapshot flags: Spearman 0.704, repeat Spearman 0.235, per
 | mean | | 57.9% | 37% | 0.564 / 0.554 | 24.3% / 24.3% / 40.6% | 1.45× / 1.42× / 3.00× | 1.93× / 1.93× | 1.37× / 1.36× |
 
 Repeat value (after the first order), 12 months: Spearman model 0.191 vs first-order spend 0.134; top-10% capture 16.6% vs 17.8% (oracle 53.8%); predicted top half holds 1.25× vs 1.22× the average repeat value. Neighbours' value alone: Spearman 0.016.
+
+With diminishing returns (acquisitions of a customer type grow with spend^0.5), bids ∝ E[V] buy 1.13× (model) / 1.13× (first-order model) / 1.51× (perfect foresight) the value per krone of flat bids.
 
 Sensitivity, with the snapshot flags: Spearman 0.581, repeat Spearman 0.249, per krone bids ∝ E[V] 1.48× (same cohorts).
 

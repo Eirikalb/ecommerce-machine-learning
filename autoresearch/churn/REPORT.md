@@ -102,8 +102,10 @@ neighbours, first-basket products and the acquisition day; trained only on earli
   first basket (5+ items or top-quarter spend), 1.2× at age 25–39, 0.8× when every item was on markdown, and 0.8× for
   customers acquired on peak sale days (5% of new customers). Lower bids on sale-day and clearance-led campaigns;
   raise them for full-price, multi-item first orders.
-- These figures assume the same cost per acquisition in every audience; high-value audiences cost more, so the
-  real gain is smaller. Validate with a geo or holdout test before moving budget.
+- These figures assume the same cost per acquisition in every audience. With diminishing returns (acquisitions
+  of an audience grow with the square root of its spend) value-based bids buy 1.13–1.17× the value per krone of
+  flat bids, and even perfect foresight only 1.5×. Expect a gain between those bounds, and validate it with a geo
+  or holdout test before moving budget.
 
 ## Budgets: getting the churn level right (`level.py`)
 
