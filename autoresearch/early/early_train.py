@@ -174,6 +174,17 @@ for fo in range(5):
 app = pos_te[hi[pos_te]]
 img[app] = Ridge(alpha=10.0).fit(Ei[pos_tr[ok_tr]], resid[ok_tr]).predict(Ei[app])
 IMGF = pd.DataFrame({"img_score": img}, index=ids)
+# E13b: a second image ridge on growth = log1p(future units) - log1p(day 1-3 units), minus the department mean:
+# what the look says about selling on after a given start (train early units are known before the test start)
+u3 = early_tr[early_tr["age"] < 3].groupby("article_id").size().reindex(tr.index).fillna(0).values
+gr = np.log1p(tr["y"].values) - np.log1p(u3)
+gr = gr - pd.Series(gr).groupby(art_attr["department_no"].loc[tr.index].values).transform("mean").values
+img2 = np.full(len(ids), np.nan)
+for fo in range(5):
+    fit, app = pos_tr[(fold_t != fo) & ok_tr], pos_tr[(fold_t == fo) & ok_tr]
+    img2[app] = Ridge(alpha=10.0).fit(Ei[fit], gr[fit]).predict(Ei[app])
+img2[pos_te[hi[pos_te]]] = Ridge(alpha=10.0).fit(Ei[pos_tr[ok_tr]], gr[ok_tr]).predict(Ei[pos_te[hi[pos_te]]])
+IMGF["img_growth"] = img2
 Z = PCA(8, random_state=SEED).fit(Ei[pos_tr[ok_tr]]).transform(Ei).astype("float32")
 Z[~hi] = np.nan
 for j in range(8):
