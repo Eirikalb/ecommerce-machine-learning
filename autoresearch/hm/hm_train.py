@@ -4,7 +4,6 @@ Starting point: the notebook baseline's candidates (repurchase, bought-together,
 """
 import gc
 
-import lightgbm as lgb
 import scipy.sparse as sp
 from scipy.sparse.linalg import svds
 import numpy as np
@@ -198,7 +197,7 @@ def week_candidates(t0, customers, seqm=None):
         del pool, P, out_c, out_a, out_r
 
     if USE_SEQ and seqm is not None:
-        s_row, s_H = seqm.customer_vectors(past, cset)
+        s_row, s_H = seqm.customer_vectors(cset.to_numpy(), t0)
         s_E = seqm.item_matrix()
         if N_SEQ:
             parts.append(seqm.nearest(s_row, s_H, s_E, adec.sort_values(ascending=False).index[:SEQ_POOL].to_numpy(),
@@ -293,13 +292,17 @@ FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_r
 
 def fit_predict(split):
     global tx
+    import lightgbm as lgb   # lazy: the spawned seq worker re-imports this module and must not load libomp twice
     setup(split)
     HS = split.holdout_start
     # ---- training data: label weeks before HS ----
     train_parts = []
     # oldest label week first, so the sequence model can be rolled forward one week at a time
-    seqm = (hm_seq.model_at(tx, split.articles["article_id"].to_numpy(), HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS), SEED)
-            if USE_SEQ else None)
+    seqm = None
+    if USE_SEQ:
+        seqm = hm_seq.client(split.articles["article_id"].to_numpy(), SEED)
+        seqm.set_holdout(HS)
+        seqm.model_at(HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS))
     for w in range(N_TRAIN_WEEKS, 0, -1):
         t0 = HS - pd.Timedelta(days=7 * w)
         lab = tx[(tx["t_dat"] >= t0) & (tx["t_dat"] < t0 + pd.Timedelta(days=7))][["cid", "article_id"]].drop_duplicates()
@@ -307,7 +310,7 @@ def fit_predict(split):
             lab = lab[split.sample[lab["cid"].to_numpy()]]
         c, _ = week_candidates(t0, lab["cid"].unique(), seqm)
         if seqm is not None:
-            seqm.step_week(tx, t0)
+            seqm.step_week(t0)
         lab["y"] = np.int8(1)
         c = c.merge(lab, on=["cid", "article_id"], how="left")
         c["y"] = c["y"].fillna(0).astype("int8")
@@ -342,7 +345,8 @@ def fit_predict(split):
 
     # ---- inference ----
     cands, popular = week_candidates(HS, split.target_customers, seqm)
-    del seqm
+    if seqm is not None:
+        print(f"  seq worker peak rss {seqm.child_rss_gb():.2f} GB", flush=True)
     cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS).astype("float32")
     cands = cands.sort_values(["cid", "score"], ascending=[True, False])
     top = cands.groupby("cid").head(K)
