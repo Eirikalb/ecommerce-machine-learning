@@ -547,7 +547,21 @@ def e10_cols(cfg, w0=False):
     return c
 
 
+# E11b: photo-type (zero-shot ViT-L-14 prompts) and pixel features (brightness, contrast, saturation, background share,
+# dominant garment colour) from photo_stats.py; pre-launch information, W=0 model (w1: also the W>=1 models)
+PHOTO = dict(on=True, w1=False, cols=[])
+if PHOTO["on"]:
+    import os as _os
+    _ph = pd.read_parquet(_os.path.expanduser("~/.cache/hm/photo_type.parquet")).set_index("article_id").join(
+        pd.read_parquet(_os.path.expanduser("~/.cache/hm/photo_pix.parquet")).set_index("article_id"), how="outer")
+    _ph = _ph.reindex(ids)
+    for _col in _ph.columns:
+        IMGF[_col] = _ph[_col].values.astype("float32")
+    PHOTO["cols"] = list(_ph.columns)
+    del _ph
 IMG_E, IMG_E0 = e10_cols(E10), e10_cols(E10_W0, w0=True)
+IMG_E0 = IMG_E0 + PHOTO["cols"]
+IMG_E = IMG_E + (PHOTO["cols"] if PHOTO["w1"] else [])
 
 # ---- E10f: style (launch-wave) pooling. A wave = the colours of one product_code launched within 7 days of the
 # wave's first colour (as eval_v2's style metric). For article i, pool over the wave's colours j launched on or before
