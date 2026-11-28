@@ -26,6 +26,8 @@ def uc_wc(p, y, G):
 
 rows = []
 for w in range(7):
+    if not os.path.exists(os.path.join(D, PAT.format(w))):
+        continue
     z = np.load(os.path.join(D, PAT.format(w)), allow_pickle=True)
     s = z["scored"]
     y, grp = z["y"][s], z["grp"][s]

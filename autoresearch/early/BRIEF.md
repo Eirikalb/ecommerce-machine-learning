@@ -223,6 +223,14 @@ information, not modelling. In order of value:
 4. **Marketing exposure and placement.** Was it on the homepage or in the newsletter?
 5. **Several photos per product,** including on-model shots. One photo already gave the biggest single gain.
 
+## Running it
+
+- `villoid_pipeline.md`: the daily run end to end (data in, forecasts, the buyer sheet, reorder quantities).
+- `MODEL_CARD.md`: inputs, outputs, accuracy with intervals, where it fails (notably the most expensive fifth of a
+  department, where it is worse than the rule of thumb), biases, and what to monitor.
+- **Retrain monthly.** A model up to 2 months old loses nothing measurable; at 6 months it gives up about a sixth
+  of its edge.
+
 ## Caveats
 
 Training on the lockdown months does not hurt the early-sales calls, but it makes the before-launch forecast worse

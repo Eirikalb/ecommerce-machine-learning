@@ -329,6 +329,22 @@ commands in the table below, every headline reproduces exactly (deterministic, s
 The only discrepancy was documentation: the holdout headline still quoted E18a (0.633, +0.106). `BRIEF.md` now
 gives the current default's 0.649 vs 0.527. The E27 table in this report keeps the E18a and I1 rows as they were run.
 
+## Retrain cadence and failure slices (E84, E85)
+
+- **E84** (`STALE_MONTHS` switch: the model's training launches end k months earlier, features current):
+
+| | 2 months old (windows 1–6) | 6 months old (windows 3–6) | 12 months old (windows 4–6) |
+|---|---|---|---|
+| Full H&M (retrained → stale) | 0.619 → 0.616 (−0.003) | 0.611 → 0.598 (−0.013) | 0.598 → 0.534 (−0.063)* |
+| Villoid replica | 0.467 → 0.467 (+0.001) | 0.480 → 0.466 (−0.013) | – |
+
+  \*Confounded: the data starts in late 2018, so a 12-month-old model has only 2.9k–17.7k training launches.
+  **Recommendation: retrain monthly, at least every 2 months.**
+- **E85** failure slices (`fail_slices.md`): the model is worse than naive for the most expensive fifth of a
+  department (day 3: 0.134 vs 0.289) and level for single-colour launches (0.311 vs 0.324). It is far ahead for
+  the cheapest fifth (0.473 vs 0.272) and for styles launched in 4+ colours (0.500 vs 0.346). Model card:
+  `MODEL_CARD.md`; daily pipeline: `villoid_pipeline.md`.
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,
