@@ -3,6 +3,8 @@
 fit_predict(ctx) builds point-in-time features at each training cutoff (ctx.train_cutoffs) and at ctx.T, trains a
 LightGBM churn classifier and a LightGBM value regressor, and returns predictions for ctx.test_ids.
 """
+import os
+
 import numpy as np
 import lightgbm as lgb
 from scipy.optimize import minimize
@@ -301,6 +303,46 @@ def attrs(customers, ids):
     return cols, np.column_stack([_CUST[c][ids] for c in cols])
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# C6: survival framing. Discrete-time hazard over the 8 weeks after the cutoff: one row per customer-week at risk,
+# label = first purchase in that week. P(churn) = prod_k (1 - h_k). Also gives the time to next purchase.
+
+HAZARD = True
+HAZ_PER_CUTOFF = 75_000
+WEEKS = 8
+
+
+def first_week(tx, t, ids):
+    """Week index (0..7) of the first purchase in [t, t+56), or WEEKS if none. Needs t + 56 <= T."""
+    w = tx.between(t, t + 7 * WEEKS)
+    n = int(max(ids.max(), w.cid.max())) + 1
+    first = np.full(n, 10_000, np.int32)
+    np.minimum.at(first, w.cid, w.day.astype(np.int32))
+    f = first[ids]
+    return np.where(f < 10_000, (f - t) // 7, WEEKS).astype(np.int32)
+
+
+def expand(X, fw):
+    """Customer-week rows: weeks 0..min(fw, 7); label 1 in the week of the first purchase."""
+    k = np.minimum(fw, WEEKS - 1) + 1
+    rows = np.repeat(np.arange(len(fw)), k)
+    wk = np.arange(k.sum()) - np.repeat(np.cumsum(k) - k, k)
+    lab = (wk == fw[rows]).astype(np.int8)
+    return np.hstack([X[rows], wk[:, None].astype(np.float32)]), lab
+
+
+def hazard_predict(model, Xt):
+    s = np.zeros(len(Xt))
+    surv_week = []
+    for k in range(WEEKS):
+        h = model.predict(np.hstack([Xt, np.full((len(Xt), 1), k, np.float32)]))
+        s += np.log1p(-np.clip(h, 0, 1 - 1e-9))
+        surv_week.append(np.exp(s))
+    return np.exp(s), np.column_stack(surv_week)
+
+P_MODE = "hazard"            # "clf", "hazard", "blend"
+
+
 def build(tx, t, ids, rng, articles=None, customers=None):
     names, X = feats(tx, t, ids)
     if USE_BG:
@@ -323,7 +365,7 @@ def fit_predict(ctx):
     if BG_ONLY:
         names, X = bg_features(ctx.tx, ctx.T, ctx.test_ids, rng)
         return {"p_churn": X[:, names.index("bg_p_churn")], "value": X[:, names.index("bg_value")]}
-    Xs, ys, vs = [], [], []
+    Xs, ys, vs, fws = [], [], [], []
     for t in ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]:
         ids = ctx.population(t)
         if len(ids) > PER_CUTOFF:
@@ -331,6 +373,8 @@ def fit_predict(ctx):
         names, X = build(ctx.tx, t, ids, rng, ctx.articles, ctx.customers)
         c, s = ctx.labels(t, ids)
         Xs.append(X); ys.append(c); vs.append(s)
+        if HAZARD:
+            fws.append(first_week(ctx.tx, t, ids))
     X = np.vstack(Xs); y = np.concatenate(ys); v = np.concatenate(vs)
     del Xs
     base = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8,
@@ -339,7 +383,26 @@ def fit_predict(ctx):
     clf = lgb.train({**base, "objective": "binary"}, lgb.Dataset(X, y, feature_name=names), num_boost_round=400)
     reg = lgb.train({**base, "objective": "regression"}, lgb.Dataset(X, np.log1p(v * 100), feature_name=names),
                     num_boost_round=300)
-    LAST.update(clf=clf, reg=reg, names=names)
+    haz = None
+    if HAZARD:
+        fw = np.concatenate(fws)
+        off = np.cumsum([0] + [len(a) for a in fws])
+        sel = np.concatenate([np.sort(rng.choice(np.arange(a, b), min(HAZ_PER_CUTOFF, b - a), replace=False))
+                              for a, b in zip(off[:-1], off[1:])])
+        Xh, yh = expand(X[sel], fw[sel])
+        haz = lgb.train({**base, "objective": "binary"}, lgb.Dataset(Xh, yh, feature_name=names + ["week"]),
+                        num_boost_round=400)
+        del Xh, yh
+    LAST.update(clf=clf, reg=reg, haz=haz, names=names)
     del X
     _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers)
-    return {"p_churn": clf.predict(Xt), "value": reg.predict(Xt)}
+    p_clf = clf.predict(Xt)
+    out = {"p_churn": p_clf, "value": reg.predict(Xt)}
+    if HAZARD:
+        p_haz, _ = hazard_predict(haz, Xt)
+        out["p_churn"] = {"clf": p_clf, "hazard": p_haz, "blend": 0.5 * (p_clf + p_haz)}[P_MODE]
+        if os.environ.get("CHURN_DUMP"):
+            os.makedirs(os.environ["CHURN_DUMP"], exist_ok=True)
+            np.savez(os.path.join(os.environ["CHURN_DUMP"], f"{ctx.mode}_{ctx.T}_c6.npz"), ids=ctx.test_ids,
+                     p_clf=p_clf, p_haz=p_haz, p_bg=Xt[:, names.index("bg_p_churn")])
+    return out
