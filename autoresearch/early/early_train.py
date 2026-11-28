@@ -22,6 +22,7 @@ USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
+USE_REACH = True    # E62b: point-in-time audience reach (reach_build.py)
 USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
 USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
 #: co-purchase pull from raw baskets (point-in-time)
@@ -193,6 +194,14 @@ if USE_COPUR:
     _bas = _x.groupby(["article_id", "cid", "day", "age"]).agg(top=("top20", "max"), lu=("lu28", "mean")).reset_index()
     _nb = _er.groupby(["article_id", "age"]).size()   # all early purchases (baskets), incl. single-item ones
     del _co, _wk, _cw, _x
+
+
+# E62b audience reach (reach_build.py: point-in-time monthly customer x item snapshots, launch = mean of its 20
+# CLIP-nearest existing same-department items): log reach, mean score margin, margin percentile within (split, dept)
+if USE_REACH:
+    _R = pd.read_parquet(os.path.expanduser("~/.cache/hm/seq_pit/reach.parquet")).set_index("article_id").reindex(ids)
+    REACH = pd.DataFrame({"reach_log": np.log1p(_R["reach"].values), "reach_margin": _R["reach_margin"].values}, index=ids)
+    REACH["reach_margin_pct"] = REACH.groupby([ids.isin(te.index), art_dep.loc[ids].values])["reach_margin"].rank(pct=True)
 
 
 def build_features(W):
@@ -424,6 +433,8 @@ for W in WINDOWS:
         F = F.join(IMGF)
     if not USE_CUST:
         F = F.drop(columns=["rep_day_buyers", "multi_unit_buyers"])
+    if USE_REACH:
+        F = F.join(REACH)
     if USE_BREL:   # E33: brand-relative pre-launch features, within (train / test) x index group
         key2 = [F.index.isin(te.index), art_attr["index_group_no"].loc[F.index].values]
         for c in [c for c in ("img_score", "text_score") if c in F]:
@@ -438,6 +449,9 @@ for W in WINDOWS:
 # style, the department x month prior), lockdown launches down-weighted (TRW0)
 F = build_features(1).join(SIB).join(SEAS).join(TXT).join(IMGF)
 pre_cols = ATTRS + ["launch_month", "launch_dow"]
+if USE_REACH:
+    F = F.join(REACH)
+    pre_cols = pre_cols + list(REACH.columns)
 if W0_FULL:
     pre_cols = pre_cols + list(SIB.columns) + list(SEAS.columns) + list(TXT.columns) + list(IMGF.columns)
 if W0_PRICE_SEASON:   # E49: launch price (set before launch; proxied by the first day's paid price) + season weights
