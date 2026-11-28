@@ -44,7 +44,8 @@ What did **not** help (each below the +0.0005 bar on the full data): image-based
 they bought, drift of recent taste, fit with new arrivals: +0.0002), purchase-sequence features (gap trends,
 markdown-only last baskets: 0), stacking the trees with a survival model and BG/NBD (+0.0003), promotion-day
 acquisition, weighting recent training dates more (−0.0015), survival modelling alone, separate models for new vs
-loyal customers (−0.003), neighbourhood activity now, more data, older training dates, bigger models, tuning.
+loyal customers (−0.003), neighbourhood activity now, recency per channel, a neural network as a second model,
+more data, older training dates, bigger models, tuning.
 At about 0.83, purchase data alone runs out of signal; new signal must come from new data (returns, browsing,
 email, service contacts).
 
