@@ -344,8 +344,8 @@ P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
 DUMP_TAG = "c12"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
-CLF_PARAMS = {}
-CLF_ROUNDS = 400             # predictions per window into .cache/dumps for offline analysis ("" = off)
+CLF_PARAMS = {"learning_rate": 0.03, "feature_fraction": 0.6}   # C12a lr .03/800/127 leaves: screen -0.0025
+CLF_ROUNDS = 700             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
