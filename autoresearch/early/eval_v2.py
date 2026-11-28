@@ -114,6 +114,7 @@ def main():
     ap.add_argument("--status", default="")
     ap.add_argument("--no-log", action="store_true")
     ap.add_argument("--vs", default="")
+    ap.add_argument("--only", default="", help="comma-separated window indices: fill the cache only, no log")
     a = ap.parse_args()
     src = (open(os.path.join(HERE, "early_train.py"), "rb").read() + open(os.path.join(HERE, "early_prepare.py"), "rb").read()
            + CHILD.encode() + str(MIN_WAVES).encode())
@@ -121,7 +122,11 @@ def main():
     commit = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True,
                             cwd=HERE).stdout.strip()
     res = {}
-    for lo, hi in MODES[a.mode]:
+    wins = MODES[a.mode]
+    if a.only:
+        wins = [wins[int(i)] for i in a.only.split(",")]
+        a.no_log, a.vs = True, ""
+    for lo, hi in wins:
         try:
             res[(lo, hi)] = run_window(lo, hi, key)
         except Exception as e:                      # noqa: BLE001
