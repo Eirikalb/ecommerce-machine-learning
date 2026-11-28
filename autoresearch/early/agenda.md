@@ -272,6 +272,14 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   +0.108 / +0.117 / +0.104.
 - E76 BRIEF "what changes at Villoid's scale" paragraph + table.
 
+## E70, E71, E74, E77-E82
+- E71 rank target blend: full H&M windows 0-3 -0.035/-0.022/-0.037/+0.024; replica -0.009. Discarded.
+- E70 MLP blend (sklearn, 3 seeds): full H&M +0.001 (falls 2/7), replica -0.007. Discarded.
+- E74 product-type prior pooled across departments: replica +0.001, W0 -0.010. Discarded (a pure department offset
+  cannot change within-department ranks).
+- E77 Poisson reorder rule default; E78 views simulation +3.3 -> +13.0; E80 placement confounding: random exposure
+  sd 0.5 / 1.0 keeps 95% / 84%, predictable (favourite) exposure ~100%. E81 villoid_pipeline.md; E82 BRIEF.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.
