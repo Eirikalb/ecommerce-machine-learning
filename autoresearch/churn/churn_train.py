@@ -778,6 +778,54 @@ def prod_feats(tx, t, ids, stats, articles):
     return names, X
 
 
+# C22: promotion and newness. Units sold on the customer's last and first purchase days relative to the median day
+# of the year before t (peak days = promotions: Black Friday, sale starts), and the share of their items in the
+# 180 days bought within 14 days of the article's first sale (fashion-forward vs late buyers).
+USE_PROMO = True
+_PRE = {}
+
+
+def promo_basis(tx, T, articles):
+    if _PRE.get("T") == T:
+        return
+    A = _art_maps(articles)
+    first_c = np.full(int(tx.cid.max()) + 1, 1 << 20, np.int32)
+    first_a = np.full(len(A["ids"]), 1 << 20, np.int32)
+    step = 4_000_000                                       # chunked: no 28M-row int64 temporaries
+    for a in range(0, len(tx), step):
+        d = tx.day[a:a + step].astype(np.int32)
+        np.minimum.at(first_c, tx.cid[a:a + step], d)
+        np.minimum.at(first_a, np.searchsorted(A["ids"], tx.art[a:a + step]), d)
+    _PRE.update(T=T, first_c=first_c, first_a=first_a, vol=np.bincount(tx.day, minlength=T).astype(np.float64))
+
+
+def promo(tx, t, ids, articles):
+    A = _art_maps(articles)
+    vol = _PRE["vol"][:t]
+    med = max(float(np.median(vol[max(0, t - 365):t])), 1.0)
+    w = tx.between(t - LOOKBACK, t)
+    n = int(max(ids.max(), w.cid.max())) + 1
+    pos = np.full(n, -1, np.int32)
+    pos[ids] = np.arange(len(ids), dtype=np.int32)
+    p = pos[w.cid]
+    k = p >= 0
+    p, dy = p[k], w.day[k]
+    m = len(ids)
+    lastd = np.full(m, -1, np.int16)
+    np.maximum.at(lastd, p, dy)
+    fc = _PRE["first_c"]
+    first = fc[np.minimum(ids, len(fc) - 1)].astype(np.int64)
+    ai = np.searchsorted(A["ids"], w.art[k])
+    age = dy.astype(np.int32) - _PRE["first_a"][ai]
+    new = (age <= 14).astype(np.float64)
+    cnt = np.bincount(p, minlength=m).astype(np.float64)
+    cols = {"last_day_vol": vol[np.clip(lastd, 0, t - 1)] / med,
+            "first_day_vol": np.where(first < t, vol[np.clip(first, 0, t - 1)] / med, np.nan),
+            "new_share_180": np.bincount(p, weights=new, minlength=m) / np.maximum(cnt, 1)}
+    names = list(cols)
+    return names, np.column_stack([np.asarray(cols[c], np.float64).astype(np.float32) for c in names])
+
+
 def _segment(X, names):
     if SEGMENT == "tenure":
         return (X[:, names.index("tenure")] >= 180).astype(np.int8)
@@ -811,6 +859,9 @@ def build(tx, t, ids, rng, articles=None, customers=None, pstats=None):
     if pstats is not None:
         n10, X10 = prod_feats(tx, t, ids, pstats, articles)
         names, X = names + n10, np.hstack([X, X10])
+    if USE_PROMO:
+        n11, X11 = promo(tx, t, ids, articles)
+        names, X = names + n11, np.hstack([X, X11])
     return names, X
 
 
@@ -823,6 +874,8 @@ def fit_predict(ctx):
     if USE_TASTE:
         taste_basis(ctx.tx, ctx.T, ctx.articles)
     pstats = prod_stats(ctx) if USE_PROD_TE else None
+    if USE_PROMO:
+        promo_basis(ctx.tx, ctx.T, ctx.articles)
     for t in ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]:
         ids = ctx.population(t)
         if len(ids) > PER_CUTOFF:
