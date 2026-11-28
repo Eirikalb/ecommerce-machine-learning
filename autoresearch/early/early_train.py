@@ -147,6 +147,7 @@ E10_W0 = dict(pca=8, score=True, knn=0, trend=False, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMG_FOLD = "random"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
 IMG_ALPHA = 10.0
+IMG_RESID = True                   # E10k: second image ridge on the outcome beyond day-1 sales (W>=1 models only)
 IMG_BY_GROUP = False              # E10j: one image ridge per index group (Ladies / Divided / Mens / Kids / Sport)
 IMG_FILE2 = ""                     # E10h2: a second image file -> extra ridge score img2_score ("" = off)
 IMG_FILE = "clip_vitb32.parquet"   # E10h: "resnet50_in1k.parquet" = ImageNet-1k ResNet-50 (pre-2018 data)
@@ -175,7 +176,8 @@ if any(use.values()):
     fold_i = (fold_t if IMG_FOLD == "random" else
               (pd.util.hash_array(pc_all.reindex(tr.index).values.astype(np.int64)) % 5).astype(int))
 
-    def _ridge_score(E, has, name, alpha=IMG_ALPHA, by_group=False):
+    def _ridge_score(E, has, name, alpha=IMG_ALPHA, by_group=False, target=None):
+        resid_ = resid if target is None else target
         out = np.full(len(ids), np.nan)
         grp_all = art_attr["index_group_no"].values if by_group else np.zeros(len(ids), int)
         for gv in np.unique(grp_all):
@@ -186,11 +188,11 @@ if any(use.values()):
             for fo in range(5):
                 fit = pos_tr[(fold_i != fo) & ok_tr]
                 app = pos_tr[(fold_i == fo) & ok_tr]
-                r = Ridge(alpha=alpha).fit(E[fit], resid[fit])
+                r = Ridge(alpha=alpha).fit(E[fit], resid_[fit])
                 out[app] = r.predict(E[app])
             app = pos_te[has[pos_te] & gm_[pos_te]]
             if len(app):
-                out[app] = Ridge(alpha=alpha).fit(E[pos_tr[ok_tr]], resid[ok_tr]).predict(E[app])
+                out[app] = Ridge(alpha=alpha).fit(E[pos_tr[ok_tr]], resid_[ok_tr]).predict(E[app])
         IMGF[name] = out
     if use["ctxt"]:
         Et, ht = _emb(os.path.join(_c, "clip_text_vitb32.parquet"))
@@ -207,6 +209,12 @@ if any(use.values()):
         del Et
     elif use["score"]:
         _ridge_score(Ei, hi, "img_score", by_group=IMG_BY_GROUP)
+    if use["score"] and IMG_RESID:
+        # E10k: what the image says beyond day-1 sales: log outcome minus log1p(day-1 units), minus its dept mean
+        _u1 = early_tr[early_tr["age"] < 1].groupby("article_id").size().reindex(tr.index).fillna(0).values
+        _r1 = ly_tr - np.log1p(_u1)
+        _r1 = _r1 - pd.Series(_r1).groupby(art_attr["department_no"].loc[tr.index].values).transform("mean").values
+        _ridge_score(Ei, hi, "img_rscore", target=_r1)
     if use["score"] and IMG_FILE2:
         E2, h2 = _emb(os.path.join(_c, IMG_FILE2))
         _ridge_score(E2, h2, "img2_score")
@@ -274,12 +282,12 @@ if any(use.values()):
     del Ei
 
 
-def e10_cols(cfg):
+def e10_cols(cfg, w0=False):
     c = []
     if cfg["pca"]:
         c += [f"img_pc{j}" for j in range(cfg["pca"])]
     if cfg["score"]:
-        c += ["img_score"] + (["img2_score"] if IMG_FILE2 else [])
+        c += ["img_score"] + (["img2_score"] if IMG_FILE2 else []) + (["img_rscore"] if IMG_RESID and not w0 else [])
     if cfg["knn"]:
         c += ["knn_rel_mean", "knn_rel_q90", "knn_rel_wmean", "knn_sim_mean", "knn_pool_n"]
     if cfg["trend"]:
@@ -289,7 +297,7 @@ def e10_cols(cfg):
     return c
 
 
-IMG_E, IMG_E0 = e10_cols(E10), e10_cols(E10_W0)
+IMG_E, IMG_E0 = e10_cols(E10), e10_cols(E10_W0, w0=True)
 
 # ---- E10f: style (launch-wave) pooling. A wave = the colours of one product_code launched within 7 days of the
 # wave's first colour (as eval_v2's style metric). For article i, pool over the wave's colours j launched on or before
