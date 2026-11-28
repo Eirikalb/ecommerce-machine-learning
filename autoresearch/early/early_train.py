@@ -24,7 +24,7 @@ LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
 RANK_BLEND = False  # E71: percentile-target LightGBM blend (discarded: -0.022..-0.037 full H&M, -0.009 replica)
 MLP_BLEND = False   # E70: MLP blend (discarded: +0.001 full H&M, -0.007 replica)
-USE_PTPOOL = True   # E74: product-type prior pooled across departments (OOF, shrunk)
+USE_PTPOOL = False  # E74: product-type prior pooled across depts (discarded: replica +0.001, W0 -0.010)
 USE_REACH = False   # E62b: point-in-time audience reach (reach_build.py); discarded (-0.010 on windows 0-3)
 USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
 USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
@@ -462,7 +462,17 @@ for W in WINDOWS:
         F = F.drop(columns=["rep_day_buyers", "multi_unit_buyers"])
     if USE_REACH:
         F = F.join(REACH)
-    if VIEWS_R > 0:   # E78 simulation
+    if VIEWS_R > 0:   # E78 simulation; E80: views x placement exposure (log-normal), optionally on the buyers' picks
+        if "views_sim_x" not in VIEWS:
+            _sx = float(os.environ.get("EARLY_VIEWS_EXPO", "0"))
+            _rng = np.random.default_rng(SEED + 11)
+            if os.environ.get("EARLY_VIEWS_FEEDBACK", "0") == "1":   # exposure goes to the pre-launch favourites
+                _pr = (TXT["text_score"] + IMGF["img_score"].fillna(0)).reindex(ids)
+                _lx = _sx * ((_pr - _pr.mean()) / _pr.std()).values
+            else:
+                _lx = _rng.normal(0, _sx, len(ids)) if _sx > 0 else np.zeros(len(ids))
+            VIEWS["views_sim_x"] = VIEWS["views_sim"].values + _lx
+            VIEWS.drop(columns=["views_sim"], inplace=True)
         F = F.join(VIEWS)
     if USE_BREL:   # E33: brand-relative pre-launch features, within (train / test) x index group
         key2 = [F.index.isin(te.index), art_attr["index_group_no"].loc[F.index].values]

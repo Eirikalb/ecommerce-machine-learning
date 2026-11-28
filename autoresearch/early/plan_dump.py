@@ -22,6 +22,10 @@ DATA = sys.argv[sys.argv.index("--data") + 1] if "--data" in sys.argv else ""   
 MING = int(sys.argv[sys.argv.index("--min-group") + 1]) if "--min-group" in sys.argv else 30   # scored dept size
 if "--views" in sys.argv:   # E78 simulation: synthetic first-day views signal with this correlation (children inherit)
     os.environ["EARLY_VIEWS_CORR"] = sys.argv[sys.argv.index("--views") + 1]
+if "--expo" in sys.argv:    # E80: placement exposure sigma (log scale); --feedback puts it on the pre-launch favourites
+    os.environ["EARLY_VIEWS_EXPO"] = sys.argv[sys.argv.index("--expo") + 1]
+if "--feedback" in sys.argv:
+    os.environ["EARLY_VIEWS_FEEDBACK"] = "1"
 os.makedirs(OUT, exist_ok=True)
 if "," in WIN:
     t0 = time.time()
