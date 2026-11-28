@@ -122,3 +122,17 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B13c 4 base epochs: fine-tune loss 5.289 (better) but full 0.038397 (-0.0003 vs B13a), all weeks down at higher
   recall. **The fine-tune loss is not a usable screen for MAP**; B13b's skip may have been wrong too.
 - Disk: snapshots are 150 MB each; `seq_prune.py <prefixes to keep>` clears stale configs (freed 5.6 GB).
+- B13d seq_lastcos (SASRec item cosine with the latest purchase) + c_n1w: 0.038547 (-0.00016).
+- B13e base on 540 days: 0.038677 (tie with 365). B13f N_SEQ 60 / N_POP 20: 0.038565 (-0.00014) at +0.0065 recall.
+  Third time (B13c, B13f, B8b) that more recall from SASRec/pruned sources lowers MAP: the ranker does better with
+  the popular-item context than with more personalised candidates.
+
+## B14 week-ahead SASRec fine-tune — merged with B13a, full 0.039400 (+0.00085 over B10d), 1203 s (bet/b14-week-ahead)
+- The weekly fine-tune now trains exactly what inference uses: the hidden state after each customer's purchases
+  before the week start scores every item they bought that week (one sampled-softmax term per (customer, item)
+  pair; ~70k customers / ~220k pairs per week, ~7 s). The old fine-tune was next-item within the week, so items
+  bought earlier in the same week were context for later ones, which inference never sees.
+- All three weeks up a lot: +0.0006 / +0.0008 / +0.0011 over B13a; recall 0.199 -> 0.208 at fewer candidates
+  (215 vs 218). The base fit is unchanged (cached).
+- Next: more week-ahead epochs; week-ahead targets in the base fit too (every week of the 365 days, not only the
+  fine-tunes); a third seed now that the models differ more.
