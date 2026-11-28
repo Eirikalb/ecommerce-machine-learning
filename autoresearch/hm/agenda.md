@@ -32,3 +32,8 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - 6 label weeks at NEG_FRAC 0.15: 0.037094 (-0.00027) and 25% slower. 4 weeks at NEG_FRAC 0.3: 0.037316 (tie).
 - Same as v1: going from 4 to 6 weeks didn't help. Customers with no positives were already dropped. Older label weeks look less
   like the target week than they add in volume; a recency weight per label week is the untried variant.
+
+## B5 ensembles (loop restarted 2026-11-28 in worktree hm-v3-558fb6, num_threads 5)
+- B5a LambdaRank + binary classifier, rank average: 0.037068 (-0.0003), 1703 s. The binary model drags the ranker down.
+- Full runs now go in the background (the Bash tool caps foreground calls at 10 min); screens are skipped because
+  `HM_SAMPLE=...` needs an env prefix and the 20% screen mis-ranked B2 anyway.

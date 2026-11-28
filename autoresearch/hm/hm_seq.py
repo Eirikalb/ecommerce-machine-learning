@@ -1,0 +1,234 @@
+"""Small SASRec-style next-purchase model on MPS. Item vector = learned embedding + linear map of the CLIP vector,
+so items never seen in training still get a sensible vector. Trained once per holdout on data before the oldest label
+week, then fine-tuned one week at a time, so every week's features only use data strictly before that week."""
+import time
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+
+import hm_clip
+
+SEQ_L = 32
+SEQ_D = 64
+SEQ_EPOCHS = 2
+SEQ_BASE_DAYS = 182      # history used for the base fit
+SEQ_BATCH = 1024
+SEQ_NEG = 2048
+DEV = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+
+
+_snapshots = {}   # day -> (model state, optimizer state), each fitted only on data before that day
+
+
+def _copy_state(sd):
+    if isinstance(sd, torch.Tensor):
+        return sd.detach().to("cpu", copy=True)
+    if isinstance(sd, dict):
+        return {k: _copy_state(v) for k, v in sd.items()}
+    if isinstance(sd, list):
+        return [_copy_state(v) for v in sd]
+    return sd
+
+
+def model_at(tx, article_ids, day, seed):
+    """A SeqModel fitted only on tx rows before `day`. Reuses the latest cached snapshot from an earlier day (a
+    multiple of 7 days back) and fine-tunes it forward one week at a time; else fits a base model."""
+    m = SeqModel(article_ids, seed)
+    prior = [d for d in _snapshots if d <= day and (day - d).days % 7 == 0]
+    if prior:
+        d = max(prior)
+        msd, osd = _snapshots[d]
+        m.model.load_state_dict(msd)
+        m.opt.load_state_dict(osd)
+        while d < day:
+            m.step_week(tx, d)
+            d = d + pd.Timedelta(days=7)
+    else:
+        m.fit(tx[(tx["t_dat"] >= day - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < day)], SEQ_EPOCHS)
+    m.snapshot(day)
+    return m
+
+
+class SASRec(nn.Module):
+    def __init__(self, clip_mat, d=SEQ_D, L=SEQ_L):
+        super().__init__()
+        n = clip_mat.shape[0]
+        self.item = nn.Embedding(n, d, padding_idx=0)
+        nn.init.normal_(self.item.weight, std=0.01)
+        self.register_buffer("clip", torch.from_numpy(clip_mat))
+        self.proj = nn.Linear(clip_mat.shape[1], d, bias=False)
+        self.pos = nn.Embedding(L, d)
+        layer = nn.TransformerEncoderLayer(d, nhead=2, dim_feedforward=2 * d, dropout=0.2, batch_first=True,
+                                           norm_first=True)
+        self.enc = nn.TransformerEncoder(layer, num_layers=2, enable_nested_tensor=False)
+        self.norm = nn.LayerNorm(d)
+        self.register_buffer("causal", torch.triu(torch.full((L, L), float("-inf")), diagonal=1))
+
+    def item_vecs(self, idx=None):
+        if idx is None:
+            return self.item.weight + self.proj(self.clip)
+        return self.item(idx) + self.proj(self.clip[idx])
+
+    def forward(self, seq):
+        # no key padding mask: left pads carry only the position vector and act as start tokens (a padding mask
+        # makes all-pad query rows NaN, which then leaks through the next layer)
+        x = self.item_vecs(seq) + self.pos.weight[None, :seq.shape[1]]
+        h = self.enc(x, mask=self.causal[:seq.shape[1], :seq.shape[1]])
+        return self.norm(h)
+
+
+class SeqModel:
+    def __init__(self, article_ids, seed):
+        items, Z = hm_clip.clip_vectors()
+        self.ids = pd.Index(np.asarray(article_ids, dtype="int32"))
+        clip_mat = np.zeros((len(self.ids) + 1, Z.shape[1]), dtype="float32")
+        ii = items.get_indexer(self.ids)
+        clip_mat[1:][ii >= 0] = Z[ii[ii >= 0]]
+        torch.manual_seed(seed)
+        self.rng = np.random.default_rng(seed)
+        self.model = SASRec(clip_mat).to(DEV)
+        self.opt = torch.optim.AdamW(self.model.parameters(), lr=2e-3, weight_decay=1e-4)
+        self.q = None
+
+    def _sequences(self, tx_part, customers=None):
+        """Left-padded (n, L) int64 index matrix of each customer's last L purchases (by day), plus the cid array."""
+        t = tx_part if customers is None else tx_part[tx_part["cid"].isin(customers)]
+        t = t[["cid", "t_dat", "article_id"]].sort_values(["cid", "t_dat"], kind="stable")
+        idx = self.ids.get_indexer(t["article_id"].to_numpy()) + 1
+        cid = t["cid"].to_numpy()
+        keep = idx > 0
+        idx, cid = idx[keep], cid[keep]
+        ucode, start, counts = np.unique(cid, return_index=True, return_counts=True)
+        pos_from_end = (start + counts)[np.searchsorted(ucode, cid)] - np.arange(len(cid)) - 1
+        m = pos_from_end < SEQ_L
+        S = np.zeros((len(ucode), SEQ_L), dtype="int64")
+        S[np.searchsorted(ucode, cid[m]), SEQ_L - 1 - pos_from_end[m]] = idx[m]
+        return ucode, S
+
+    def _set_q(self, tx_part):
+        cnt = np.bincount(self.ids.get_indexer(tx_part["article_id"].to_numpy()) + 1, minlength=len(self.ids) + 1)
+        cnt = cnt.astype("float64")
+        cnt[0] = 0
+        p = (cnt + 1.0) ** 0.75
+        p[0] = 0
+        self.q = p / p.sum()
+        self.logq = torch.from_numpy(np.log(self.q + 1e-12).astype("float32")).to(DEV)
+
+    def fit(self, tx_part, epochs, min_target_day=None):
+        """Next-item training on sequences built from tx_part. With min_target_day only targets on or after that day
+        are scored (used by the weekly fine-tune, so older positions are not refit)."""
+        t_start = time.monotonic()
+        self._set_q(tx_part)
+        t = tx_part[["cid", "t_dat", "article_id"]]
+        if min_target_day is not None:
+            t = t[t["cid"].isin(t.loc[t["t_dat"] >= min_target_day, "cid"].unique())]
+        ucode, S = self._sequences_with_days(t, min_target_day)
+        n = len(S)
+        self.model.train()
+        tot = 0.0
+        steps = 0
+        for _ in range(epochs):
+            perm = self.rng.permutation(n)
+            for st in range(0, n, SEQ_BATCH):
+                b = perm[st:st + SEQ_BATCH]
+                seq = torch.from_numpy(S[b]).to(DEV)
+                inp, tgt = seq[:, :-1], seq[:, 1:]
+                if min_target_day is not None:
+                    w = torch.from_numpy(self._new[b][:, 1:]).to(DEV)
+                    valid = (tgt > 0) & (inp > 0) & w
+                else:
+                    valid = (tgt > 0) & (inp > 0)
+                if not bool(valid.any()):
+                    continue
+                h = self.model(inp)[valid]
+                tg = tgt[valid]
+                neg = torch.from_numpy(self.rng.choice(len(self.q), size=SEQ_NEG, p=self.q)).to(DEV)
+                E = self.model.item_vecs()
+                lp = (h * E[tg]).sum(-1, keepdim=True) - self.logq[tg][:, None]
+                ln = h @ E[neg].T - self.logq[neg][None, :]
+                ln = ln.masked_fill(neg[None, :] == tg[:, None], float("-inf"))
+                logits = torch.cat([lp, ln], dim=1)
+                loss = nn.functional.cross_entropy(logits, torch.zeros(len(tg), dtype=torch.long, device=DEV))
+                self.opt.zero_grad()
+                loss.backward()
+                self.opt.step()
+                tot += float(loss.detach())
+                steps += 1
+        print(f"  seq fit: {n:,} seqs, {steps} steps, loss {tot / max(steps, 1):.3f}, "
+              f"{time.monotonic() - t_start:.0f}s", flush=True)
+
+    def step_week(self, tx, t):
+        """Fine-tune on the week starting t (targets in [t, t+7), context from before): afterwards the model has
+        seen data before t + 7 days."""
+        part = tx[(tx["t_dat"] >= t - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < t + pd.Timedelta(days=7))]
+        self.fit(part, 1, min_target_day=t)
+
+    def snapshot(self, day):
+        _snapshots[day] = (_copy_state(self.model.state_dict()), _copy_state(self.opt.state_dict()))
+        for d in sorted(_snapshots)[:-2]:
+            del _snapshots[d]
+
+    def _sequences_with_days(self, t, min_target_day):
+        t = t.sort_values(["cid", "t_dat"], kind="stable")
+        idx = self.ids.get_indexer(t["article_id"].to_numpy()) + 1
+        cid = t["cid"].to_numpy()
+        new = (t["t_dat"] >= min_target_day).to_numpy() if min_target_day is not None else np.ones(len(t), bool)
+        keep = idx > 0
+        idx, cid, new = idx[keep], cid[keep], new[keep]
+        ucode, start, counts = np.unique(cid, return_index=True, return_counts=True)
+        row = np.searchsorted(ucode, cid)
+        pos_from_end = (start + counts)[row] - np.arange(len(cid)) - 1
+        m = pos_from_end < SEQ_L + 1
+        S = np.zeros((len(ucode), SEQ_L + 1), dtype="int64")
+        N = np.zeros((len(ucode), SEQ_L + 1), dtype=bool)
+        S[row[m], SEQ_L - pos_from_end[m]] = idx[m]
+        N[row[m], SEQ_L - pos_from_end[m]] = new[m]
+        self._new = N
+        return ucode, S
+
+    @torch.no_grad()
+    def customer_vectors(self, past, customers):
+        """(pd.Series cid -> row, float32 matrix of last hidden states) for customers with any purchase in past."""
+        self.model.eval()
+        ucode, S = self._sequences(past, customers)
+        out = []
+        for st in range(0, len(S), 4096):
+            h = self.model(torch.from_numpy(S[st:st + 4096]).to(DEV))[:, -1]
+            out.append(h.float().cpu().numpy())
+        H = np.concatenate(out) if out else np.zeros((0, SEQ_D), dtype="float32")
+        return pd.Series(np.arange(len(ucode)), index=ucode), H
+
+    @torch.no_grad()
+    def item_matrix(self):
+        self.model.eval()
+        return self.model.item_vecs().float().cpu().numpy()
+
+    def scores(self, cids, aids, cust_row, H, E, chunk=2_000_000):
+        out = np.full(len(cids), np.nan, dtype="float32")
+        for st in range(0, len(cids), chunk):
+            ri = cust_row.reindex(cids[st:st + chunk]).to_numpy()
+            ii = self.ids.get_indexer(aids[st:st + chunk]) + 1
+            ok = ~np.isnan(ri) & (ii > 0)
+            out[st:st + chunk][ok] = np.einsum("ij,ij->i", H[ri[ok].astype(int)], E[ii[ok]])
+        return out
+
+    def nearest(self, cust_row, H, E, pool_ids, n, chunk=20000):
+        pool_ids = np.asarray(pool_ids)
+        pi = self.ids.get_indexer(pool_ids) + 1
+        pool_ids = pool_ids[pi > 0]
+        P = E[pi[pi > 0]]
+        ucode = cust_row.index.to_numpy()
+        oc, oa, orr = [], [], []
+        for st in range(0, len(ucode), chunk):
+            sc = H[st:st + chunk] @ P.T
+            top = np.argpartition(-sc, n, axis=1)[:, :n]
+            ts = np.take_along_axis(sc, top, axis=1)
+            top = np.take_along_axis(top, np.argsort(-ts, axis=1), axis=1)
+            oc.append(np.repeat(ucode[st:st + chunk], n))
+            oa.append(pool_ids[top].ravel())
+            orr.append(np.tile(np.arange(n, dtype="float32"), len(top)))
+        return pd.DataFrame({"cid": np.concatenate(oc).astype("int32"),
+                             "article_id": np.concatenate(oa).astype("int32"),
+                             "seq_rank": np.concatenate(orr)})

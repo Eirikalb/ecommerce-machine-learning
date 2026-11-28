@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 
 from hm_prepare import K, SEED, run
+import hm_clip
+import hm_seq
 
 NUM_THREADS = 5         # shared Mac: 4 loops overnight
 
@@ -32,6 +34,12 @@ PC_DAYS = 56            # history articles whose variants are added
 N_TREND = 20            # trending candidates (last week vs the 4 before), 0 = off
 N_PT = 0                # popular items within each of the customer's top product types, 0 = off
 N_TOP_PT = 2            # how many of the customer's top product types
+USE_SEQ = True          # SASRec customer state: seq_score feature for every candidate
+N_SEQ = 20              # SASRec nearest items from the top SEQ_POOL by decayed popularity, 0 = feature only
+SEQ_POOL = 3000
+USE_CLIP = False        # CLIP customer taste vector: clip_cos feature
+N_CLIP = 0              # CLIP nearest new items (first sold within CLIP_NEW_DAYS), 0 = feature only
+CLIP_NEW_DAYS = 14
 tx = art = cust_age = cust_bucket = art_pc = None
 
 
@@ -63,8 +71,9 @@ def item_embeddings(past, t0):
     return pd.Index(au), V
 
 
-def week_candidates(t0, customers):
-    """Candidates + features for customers, for the week starting t0, from transactions strictly before t0."""
+def week_candidates(t0, customers, seqm=None):
+    """Candidates + features for customers, for the week starting t0, from transactions strictly before t0.
+    seqm must be fitted only on data before t0."""
     past = tx[tx["t_dat"] < t0]
     cset = pd.Index(customers)
 
@@ -188,6 +197,20 @@ def week_candidates(t0, customers):
                                    "emb_rank": np.concatenate(out_r)}))
         del pool, P, out_c, out_a, out_r
 
+    if USE_SEQ and seqm is not None:
+        s_row, s_H = seqm.customer_vectors(past, cset)
+        s_E = seqm.item_matrix()
+        if N_SEQ:
+            parts.append(seqm.nearest(s_row, s_H, s_E, adec.sort_values(ascending=False).index[:SEQ_POOL].to_numpy(),
+                                      N_SEQ))
+    first = past.groupby("article_id")["t_dat"].min()
+    if USE_CLIP:
+        c_row, c_U = hm_clip.customer_vectors(rep)
+        if N_CLIP:
+            new = first[first >= t0 - pd.Timedelta(days=CLIP_NEW_DAYS)].index
+            newpool = adec[adec.index.isin(new)].sort_values(ascending=False).index[:1000].to_numpy()
+            parts.append(hm_clip.nearest(c_row, c_U, newpool, N_CLIP))
+
     c = rep
     for q in parts:
         c = c.merge(q, on=["cid", "article_id"], how="outer")
@@ -202,6 +225,18 @@ def week_candidates(t0, customers):
     cos[ok] = np.einsum("ij,ij->i", U[ri[ok].astype(int)], V[ii[ok]])
     c["emb_cos"] = cos
     del ri, ii, ok, cos, U, V, items, cust_row, ucode
+    cid_arr, aid_arr = c["cid"].to_numpy(), c["article_id"].to_numpy()
+    if USE_SEQ and seqm is not None:
+        c["seq_score"] = seqm.scores(cid_arr, aid_arr, s_row, s_H, s_E)
+        del s_row, s_H, s_E
+    else:
+        c["seq_score"] = np.float32(np.nan)
+    if USE_CLIP:
+        c["clip_cos"] = hm_clip.pair_cos(cid_arr, aid_arr, c_row, c_U)
+        del c_row, c_U
+    else:
+        c["clip_cos"] = np.float32(np.nan)
+    del cid_arr, aid_arr
 
     # article features
     a1 = pop_counts.rename("a_n1w").astype("float32")
@@ -209,7 +244,6 @@ def week_candidates(t0, customers):
     c = c.join(a1, on="article_id").join(a4, on="article_id")
     c[["a_n1w", "a_n4w"]] = c[["a_n1w", "a_n4w"]].fillna(0)
     c = c.join(art, on="article_id")
-    first = past.groupby("article_id")["t_dat"].min()
     c["a_age"] = (t0 - c["article_id"].map(first)).dt.days.astype("float32")
     c["a_dec"] = c["article_id"].map(adec).fillna(0).astype("float32")
     del adec
@@ -251,8 +285,9 @@ def week_candidates(t0, customers):
 
 
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
-           "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank"}
-FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+           "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank", "seq": "seq_rank", "clip": "clip_rank"}
+FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos",
+         "seq_rank", "seq_score", "clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "c_rebuy", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
@@ -262,12 +297,17 @@ def fit_predict(split):
     HS = split.holdout_start
     # ---- training data: label weeks before HS ----
     train_parts = []
-    for w in range(1, N_TRAIN_WEEKS + 1):
+    # oldest label week first, so the sequence model can be rolled forward one week at a time
+    seqm = (hm_seq.model_at(tx, split.articles["article_id"].to_numpy(), HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS), SEED)
+            if USE_SEQ else None)
+    for w in range(N_TRAIN_WEEKS, 0, -1):
         t0 = HS - pd.Timedelta(days=7 * w)
         lab = tx[(tx["t_dat"] >= t0) & (tx["t_dat"] < t0 + pd.Timedelta(days=7))][["cid", "article_id"]].drop_duplicates()
         if split.sample is not None:
             lab = lab[split.sample[lab["cid"].to_numpy()]]
-        c, _ = week_candidates(t0, lab["cid"].unique())
+        c, _ = week_candidates(t0, lab["cid"].unique(), seqm)
+        if seqm is not None:
+            seqm.step_week(tx, t0)
         lab["y"] = np.int8(1)
         c = c.merge(lab, on=["cid", "article_id"], how="left")
         c["y"] = c["y"].fillna(0).astype("int8")
@@ -295,17 +335,15 @@ def fit_predict(split):
                             min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
                             eval_at=[12], num_threads=NUM_THREADS, seed=SEED, deterministic=True, verbose=-1)
     ranker.fit(train[FEATS], train["y"], group=groups)
-    ranker2 = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
-                             min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.6,
-                             eval_at=[12], num_threads=NUM_THREADS, seed=SEED + 1000, deterministic=True, verbose=-1)
-    ranker2.fit(train[FEATS], train["y"], group=groups)
+    imp = pd.Series(ranker.booster_.feature_importance("gain"), index=FEATS).sort_values(ascending=False)
+    print("  top gain:", "  ".join(f"{k} {v / imp.sum():.3f}" for k, v in imp.head(12).items()), flush=True)
     del train
     gc.collect()
 
     # ---- inference ----
-    cands, popular = week_candidates(HS, split.target_customers)
-    cands["score"] = (ranker.predict(cands[FEATS], num_threads=NUM_THREADS)
-                      + ranker2.predict(cands[FEATS], num_threads=NUM_THREADS)).astype("float32")
+    cands, popular = week_candidates(HS, split.target_customers, seqm)
+    del seqm
+    cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS).astype("float32")
     cands = cands.sort_values(["cid", "score"], ascending=[True, False])
     top = cands.groupby("cid").head(K)
     lists = top.groupby("cid")["article_id"].apply(list).to_dict()
