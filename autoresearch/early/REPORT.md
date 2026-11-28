@@ -184,7 +184,7 @@ predictions. Its output is one more feature for the same LightGBM models.
 - **Trend momentum doesn't help either.** Each launch got the recent sales momentum of its look (k-means clusters of the
   photos, 100 or 300 of them) or of its dominant colour (from the pixels): its share of sales over the last 4–8
   weeks against a year earlier and against the 8 weeks before. All are time-respecting, and all lowered the score
-  (−0.002 to −0.004) and the pre-launch units captured (−0.007 to −0.013). Neither did nearest-neighbour analogs
+  (−0.002 to −0.004) and the pre-launch units captured (−0.007 to −0.012). Neither did nearest-neighbour analogs
   (the outcomes of the most similar past launches) at any k. What a look sold recently says less about a new launch
   than a supervised reading of the photo does.
 

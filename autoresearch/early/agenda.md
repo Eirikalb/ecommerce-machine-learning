@@ -274,6 +274,22 @@ Lessons:
   70.4%, early-sales rule 67.7 / 68.6 / 67.8%, equal 66.7%. At 90% pre-bought the pre-launch forecast is nearly all of it.
 - E12d recency-weighted pre-launch model (weight exp(-age / tau)): tau 180 uc 0.5713 (+0.005, 4/7 up), tau 365 0.5685
   (+0.003, 4/7). Not robust; off.
+### E13 (multi-brand questions)
+- E13a transfer to an unseen index group (`transfer_eval.py`, transfer_results.txt; early_train FEATURE_MODE
+  "imgtext" / "imgattr": image + text + launch price vs product type (+ product type, pattern, colour, garment group),
+  no department or brand history, probe without the department embedding). Units captured before launch / day 1:
+  Ladieswear random 0.335, own history 0.574 / 0.604, full transferred 0.456 / 0.528, img+attr 0.455 / 0.532,
+  img+text+price 0.437 / 0.497, naive day 1 0.502. Divided: 0.317; 0.559 / 0.563; 0.489 / 0.486; 0.451 / 0.504;
+  0.439 / 0.485; naive 0.481. Menswear (1-10 scored depts, noisy): 0.320; 0.665 / 0.681; 0.411 / 0.457; 0.388 / 0.424;
+  0.376 / 0.426; naive 0.444. Before launch the cross-brand photo + text + price + attributes model recovers ~50-55% of
+  the own-history gain over random (Menswear 20%); images don't transfer better than the full model; from day 1 the
+  transferred models are level with the naive day-1 sort.
+- E13b visual trend momentum (MiniBatchKMeans on L-14, fitted on launches before the cutoff; cluster share of sales
+  last 4 / 8 weeks vs a year earlier and vs the previous 8 weeks; own cluster and top-3 similarity-weighted; W=0 and
+  W>=1): k=100 -0.0044 (5/7 falls), W0 uc 0.5582; k=300 -0.0023 (4/7), W0 0.5539. Discard.
+- E13c colour trend (28 dominant-colour bins from photo_pix, same momentum): -0.0024 (4/7), W0 0.5586. Discard.
+- After E13 the all-off code reproduces a30e8be exactly (checked). REPORT: "Cold start: a brand the model has never
+  seen" + trend bullet.
 - State: the pre-launch model is at a plateau (0.566 units / 0.255 winners caught). Since E10u2, eleven W=0 variants
   (analogs x3, photo stats, ranking probe x2, launch plan, bag 10, recency x2, tabular probe in W=0) moved units by
   -0.009..+0.008 with no robust gain. The code with all switches off reproduces a30e8be exactly.
