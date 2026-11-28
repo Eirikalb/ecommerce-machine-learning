@@ -138,7 +138,7 @@ HIST = 365
 USE_RICH = True
 # C16: sequence. Trend of the inter-purchase times (OLS slope of log gap on its order, and the last 3 gaps vs the
 # earlier ones) and the last basket: all items on markdown, markdown share, size and spend vs the usual, channel.
-USE_SEQ = True
+USE_SEQ = False              # C16 screen 0.817999 (-0.00005 vs C10c screen 0.818046): off
 
 
 def rich_rfm(tx, t, ids):
@@ -374,6 +374,10 @@ def expand(X, fw):
     return np.hstack([X[rows], wk[:, None].astype(np.float32)]), lab
 
 
+def _stack_inputs(*ps):
+    return np.column_stack([np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6))) for p in ps])
+
+
 def hazard_predict(model, Xt):
     s = np.zeros(len(Xt))
     surv_week = []
@@ -385,6 +389,10 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
+# C17: stacking. Base models GBDT, discrete-time hazard and BG/NBD; a logistic meta-learner on their logits, fitted
+# out of time: the base models are refitted on the older training cutoffs and predict the most recent one (whose
+# labels they never saw), the meta-learner is fitted there, then applied to the base models trained on all cutoffs.
+STACK = True
 DUMP_TAG = "exp"             # experiments dump as "exp"; the merged config's dumps are "best"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
 CLF_PARAMS = {}              # C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
@@ -691,7 +699,7 @@ def fit_predict(ctx):
         names, X = build(ctx.tx, t, ids, rng, ctx.articles, ctx.customers)
         c, s = ctx.labels(t, ids)
         Xs.append(X); ys.append(c); vs.append(s); idl.append(ids)
-        if HAZARD:
+        if HAZARD or STACK:
             fws.append(first_week(ctx.tx, t, ids))
     X = np.vstack(Xs); y = np.concatenate(ys); v = np.concatenate(vs)
     del Xs
@@ -765,7 +773,7 @@ def fit_predict(ctx):
         cond = lgb.train({**base, "objective": "gamma"}, lgb.Dataset(X[b], v[b] * 100, feature_name=names),
                          num_boost_round=300)
     haz = None
-    if HAZARD:
+    if HAZARD or STACK:
         fw = np.concatenate(fws)
         off = np.cumsum([0] + [len(a) for a in fws])
         sel = np.concatenate([np.sort(rng.choice(np.arange(a, b), min(HAZ_PER_CUTOFF, b - a), replace=False))
@@ -774,6 +782,24 @@ def fit_predict(ctx):
         haz = lgb.train({**base, "objective": "binary"}, lgb.Dataset(Xh, yh, feature_name=names + ["week"]),
                         num_boost_round=400)
         del Xh, yh
+    meta = None
+    if STACK:                                                        # C17: out-of-time meta-learner
+        from sklearn.linear_model import LogisticRegression
+        blk = np.repeat(np.arange(len(idl)), [len(a) for a in idl])
+        old, new = blk < len(idl) - 1, blk == len(idl) - 1
+        clf_o = lgb.train({**base, "objective": "binary", **CLF_PARAMS},
+                          lgb.Dataset(X[old], y[old], feature_name=names), num_boost_round=CLF_ROUNDS)
+        so = sel[old[sel]]
+        Xh, yh = expand(X[so], fw[so])
+        haz_o = lgb.train({**base, "objective": "binary"}, lgb.Dataset(Xh, yh, feature_name=names + ["week"]),
+                          num_boost_round=400)
+        del Xh, yh
+        Xn = X[new]
+        Z = _stack_inputs(clf_o.predict(Xn), hazard_predict(haz_o, Xn)[0], Xn[:, names.index("bg_p_churn")])
+        meta = LogisticRegression(C=1.0, max_iter=500).fit(Z, y[new])
+        del Xn, clf_o, haz_o
+        LAST["meta"] = (meta.coef_.ravel().round(3).tolist(), round(float(meta.intercept_[0]), 3))
+        print(f"    stack meta [gbdt, hazard, bgnbd] coef {LAST['meta'][0]} intercept {LAST['meta'][1]}", flush=True)
     LAST.update(clf=clf, reg=reg, haz=haz, names=names)
     del X
     _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers)
@@ -799,9 +825,13 @@ def fit_predict(ctx):
         p_clf = SEG_W * p_seg + (1 - SEG_W) * p_clf
     out = {"p_churn": p_clf, "value": reg.predict(Xt)}
     dump = {"ids": ctx.test_ids, "p_clf": p_clf, "value": out["value"], "p_bg": Xt[:, names.index("bg_p_churn")]}
-    if HAZARD:
+    if HAZARD or STACK:
         p_haz, surv = hazard_predict(haz, Xt)
-        out["p_churn"] = {"clf": p_clf, "hazard": p_haz, "blend": BLEND_W * p_clf + (1 - BLEND_W) * p_haz}[P_MODE]
+        if STACK:
+            out["p_churn"] = meta.predict_proba(_stack_inputs(p_clf, p_haz, Xt[:, names.index("bg_p_churn")]))[:, 1]
+        else:
+            out["p_churn"] = {"clf": p_clf, "hazard": p_haz,
+                              "blend": BLEND_W * p_clf + (1 - BLEND_W) * p_haz}[P_MODE]
         dump.update(p_haz=p_haz, surv=surv.astype(np.float32))
     p = out["p_churn"]
     if cond is not None:
