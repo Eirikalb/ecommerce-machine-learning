@@ -1,6 +1,7 @@
 """Small SASRec-style next-purchase model on MPS. Item vector = learned embedding + linear map of the CLIP vector,
 so items never seen in training still get a sensible vector. Trained once per holdout on data before the oldest label
 week, then fine-tuned one week at a time, so every week's features only use data strictly before that week."""
+import os
 import time
 
 import numpy as np
@@ -32,21 +33,33 @@ def _copy_state(sd):
     return sd
 
 
+SEQ_VERSION = "v1"       # bump whenever the model or training code changes: it keys the disk cache
+DISK_DIR = os.path.expanduser("~/.cache/hm/seq_snapshots")
+
+
+def _disk_path(seed, origin, day):
+    cfg = f"{SEQ_VERSION}_L{SEQ_L}_d{SEQ_D}_e{SEQ_EPOCHS}_b{SEQ_BASE_DAYS}_bs{SEQ_BATCH}_n{SEQ_NEG}_s{seed}"
+    return os.path.join(DISK_DIR, f"{cfg}_o{origin.date()}_t{day.date()}.pt")
+
+
 def model_at(tx, article_ids, day, seed):
     """A SeqModel fitted only on tx rows before `day`. Reuses the latest cached snapshot from an earlier day (a
-    multiple of 7 days back) and fine-tunes it forward one week at a time; else fits a base model."""
+    multiple of 7 days back) and fine-tunes it forward one week at a time; else fits a base model. Every snapshot
+    is also kept on disk, keyed by config, chain origin (base day) and day, so a later run skips the training."""
     m = SeqModel(article_ids, seed)
     prior = [d for d in _snapshots if d <= day and (day - d).days % 7 == 0]
     if prior:
         d = max(prior)
-        msd, osd = _snapshots[d]
-        m.model.load_state_dict(msd)
-        m.opt.load_state_dict(osd)
+        m.origin = _snapshots[d][3]
+        m.load(_snapshots[d])
         while d < day:
             m.step_week(tx, d)
             d = d + pd.Timedelta(days=7)
     else:
-        m.fit(tx[(tx["t_dat"] >= day - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < day)], SEQ_EPOCHS)
+        m.origin = day
+        if not m.load_disk(day):
+            m.fit(tx[(tx["t_dat"] >= day - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < day)], SEQ_EPOCHS)
+            m.save_disk(day)
     m.snapshot(day)
     return m
 
@@ -87,6 +100,8 @@ class SeqModel:
         ii = items.get_indexer(self.ids)
         clip_mat[1:][ii >= 0] = Z[ii[ii >= 0]]
         torch.manual_seed(seed)
+        self.seed = seed
+        self.origin = None
         self.rng = np.random.default_rng(seed)
         self.model = SASRec(clip_mat).to(DEV)
         self.opt = torch.optim.AdamW(self.model.parameters(), lr=2e-3, weight_decay=1e-4)
@@ -166,11 +181,38 @@ class SeqModel:
     def step_week(self, tx, t):
         """Fine-tune on the week starting t (targets in [t, t+7), context from before): afterwards the model has
         seen data before t + 7 days."""
-        part = tx[(tx["t_dat"] >= t - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < t + pd.Timedelta(days=7))]
+        nxt = t + pd.Timedelta(days=7)
+        if self.load_disk(nxt):
+            return
+        part = tx[(tx["t_dat"] >= t - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < nxt)]
         self.fit(part, 1, min_target_day=t)
+        self.save_disk(nxt)
+
+    def _state(self):
+        return (_copy_state(self.model.state_dict()), _copy_state(self.opt.state_dict()),
+                self.rng.bit_generator.state, self.origin)
+
+    def load(self, st):
+        self.model.load_state_dict(st[0])
+        self.opt.load_state_dict(st[1])
+        self.rng.bit_generator.state = st[2]
+
+    def save_disk(self, day):
+        os.makedirs(DISK_DIR, exist_ok=True)
+        p = _disk_path(self.seed, self.origin, day)
+        torch.save(self._state()[:3], p + ".tmp")
+        os.replace(p + ".tmp", p)
+
+    def load_disk(self, day):
+        p = _disk_path(self.seed, self.origin, day)
+        if not os.path.exists(p):
+            return False
+        self.load(torch.load(p, weights_only=False))
+        print(f"  seq snapshot {day.date()} loaded from disk", flush=True)
+        return True
 
     def snapshot(self, day):
-        _snapshots[day] = (_copy_state(self.model.state_dict()), _copy_state(self.opt.state_dict()))
+        _snapshots[day] = self._state()
         for d in sorted(_snapshots)[:-2]:
             del _snapshots[d]
 
