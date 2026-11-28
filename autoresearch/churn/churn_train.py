@@ -143,6 +143,9 @@ USE_SEQ = False              # C16 screen 0.817999 (-0.00005 vs C10c screen 0.81
 # r, the share longer than r + 56 (P(no purchase in the next 56 days | silent for r)), smoothed with a prior of
 # RENEW_A pseudo-gaps at the population rate; and the share of their gaps longer than r.
 USE_RENEW = False            # C28 screen 0.821538 (+0.000006 vs C25 0.821532): off
+# C30: weekly rhythm. Share of the customer's purchase days in the year on Saturday / Sunday, number of distinct
+# weekdays used, and the share of purchase days in the first week of a month (payday shoppers).
+USE_WEEK = True
 RENEW_A = 2.0
 
 
@@ -217,6 +220,13 @@ def rich_rfm(tx, t, ids):
         elif USE_SEQ:
             out["log_gap_slope"] = np.full(n, np.nan)
             out["gap_last3_ratio"] = np.full(n, np.nan)
+        if USE_WEEK:                                                 # C30 (kc, kd: purchase days in the year)
+            wd = (kd + 3) % 7                                        # day 0 = 2018-09-20, a Thursday: 0 = Monday
+            dom = (np.datetime64("2018-09-20") + kd.astype("timedelta64[D]")).astype("datetime64[D]")
+            first_wk = (dom - dom.astype("datetime64[M]")).astype(np.int64) < 7
+            out["weekend_share"] = np.bincount(kc, weights=(wd >= 5).astype(np.float64), minlength=n) / np.maximum(nd, 1)
+            out["n_weekdays"] = (np.bincount(kc * 7 + wd, minlength=n * 7).reshape(n, 7) > 0).sum(1)
+            out["month_start_share"] = np.bincount(kc, weights=first_wk.astype(np.float64), minlength=n) / np.maximum(nd, 1)
         if USE_RENEW:
             rg = rec[gc] if len(gc) else np.zeros(0)
             longer = (gap > rg).astype(np.float64)
