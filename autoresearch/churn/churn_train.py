@@ -182,6 +182,26 @@ def seg_now(tx, t, ids):
     return ["seg_excess_last"], ex[_seg_key(tx, t, ids)][:, None].astype(np.float32)
 
 
+USE_CHANNEL_REC = True       # C43: recency and purchase days per channel (store / online) over the year
+
+
+def channel_rec(tx, t, ids):
+    w = tx.between(t - 365, t)
+    n = int(max(ids.max(), w.cid.max())) + 1
+    cols = {}
+    for name, c in (("store", 1), ("online", 2)):
+        m = w.ch == c
+        last = np.full(n, -10_000, np.int32)
+        np.maximum.at(last, w.cid[m], w.day[m].astype(np.int32))
+        key = np.unique(w.cid[m].astype(np.int64) * 1024 + (w.day[m].astype(np.int64) - (t - 400)))
+        cnt = np.bincount(key // 1024, minlength=n)
+        r = (t - last[ids]).astype(np.float64)
+        cols[f"rec_{name}"] = np.where(r > 1000, np.nan, r)
+        cols[f"days_{name}_365"] = cnt[ids].astype(np.float64)
+    names = list(cols)
+    return names, np.column_stack([cols[k] for k in names]).astype(np.float32)
+
+
 def market(tx, t, ids):
     w = tx.between(t - 28, t)
     on = float((w.ch == 2).mean()) if len(w) else np.nan
@@ -1067,6 +1087,9 @@ def build(tx, t, ids, rng, articles=None, customers=None, pstats=None):
     if SEG_NOW:
         n13, X13 = seg_now(tx, t, ids)
         names, X = names + n13, np.hstack([X, X13])
+    if USE_CHANNEL_REC:
+        n14, X14 = channel_rec(tx, t, ids)
+        names, X = names + n14, np.hstack([X, X14])
     return names, X
 
 
