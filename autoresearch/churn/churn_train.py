@@ -340,7 +340,9 @@ def hazard_predict(model, Xt):
         surv_week.append(np.exp(s))
     return np.exp(s), np.column_stack(surv_week)
 
-P_MODE = "hazard"            # "clf", "hazard", "blend"
+P_MODE = "blend"             # "clf", "hazard", "blend"
+BLEND_W = 0.5                # weight of the classifier in the blend
+DUMP_TAG = "c6"              # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 
 def build(tx, t, ids, rng, articles=None, customers=None):
@@ -398,11 +400,13 @@ def fit_predict(ctx):
     _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers)
     p_clf = clf.predict(Xt)
     out = {"p_churn": p_clf, "value": reg.predict(Xt)}
+    dump = {"ids": ctx.test_ids, "p_clf": p_clf, "value": out["value"], "p_bg": Xt[:, names.index("bg_p_churn")]}
     if HAZARD:
-        p_haz, _ = hazard_predict(haz, Xt)
-        out["p_churn"] = {"clf": p_clf, "hazard": p_haz, "blend": 0.5 * (p_clf + p_haz)}[P_MODE]
-        if os.environ.get("CHURN_DUMP"):
-            os.makedirs(os.environ["CHURN_DUMP"], exist_ok=True)
-            np.savez(os.path.join(os.environ["CHURN_DUMP"], f"{ctx.mode}_{ctx.T}_c6.npz"), ids=ctx.test_ids,
-                     p_clf=p_clf, p_haz=p_haz, p_bg=Xt[:, names.index("bg_p_churn")])
+        p_haz, surv = hazard_predict(haz, Xt)
+        out["p_churn"] = {"clf": p_clf, "hazard": p_haz, "blend": BLEND_W * p_clf + (1 - BLEND_W) * p_haz}[P_MODE]
+        dump.update(p_haz=p_haz, surv=surv.astype(np.float32))
+    if DUMP_TAG:
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "dumps")
+        os.makedirs(d, exist_ok=True)
+        np.savez(os.path.join(d, f"{DUMP_TAG}_{ctx.mode}_{ctx.T_date}_s{ctx.seed}.npz"), **dump)
     return out
