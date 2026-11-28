@@ -83,7 +83,8 @@ email, service contacts).
 ## For value-based ad bidding
 
 - Use two value models: an L2 model on log spend for **ranking** (Spearman 0.48) and a **Tweedie** model for
-  **money** (total within −16% to +23% per window; the log model under-predicts by 45–65%).
+  **money** (total within −19% to +22% per window, its top 10% holds 36–41% of actual spend; the log model
+  under-predicts by 45–65%).
 - Churn probabilities are well-ordered and calibrated within a window, but the market-wide level misses by up to
   7 points (0.62 predicted vs 0.56 actual at the June 2020 reopening; the market features fix the ranking, not the
   level). Correct the level with the trading forecast.
