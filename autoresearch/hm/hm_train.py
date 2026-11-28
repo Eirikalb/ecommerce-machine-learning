@@ -40,6 +40,8 @@ USE_CLIP = False        # CLIP customer taste vector: clip_cos feature
 N_CLIP = 0              # CLIP nearest new items (first sold within CLIP_NEW_DAYS), 0 = feature only
 CLIP_NEW_DAYS = 14
 tx = art = cust_age = cust_bucket = art_pc = None
+KEEP_CANDS = False
+LAST_CANDS = None
 
 
 def setup(split):
@@ -359,6 +361,9 @@ def fit_predict(split):
             lst = lst + [a for a in pop12 if a not in lst]
         preds[int(cid)] = lst[:K]
 
+    if KEEP_CANDS:   # analyze.py only
+        global LAST_CANDS
+        LAST_CANDS = cands
     return preds, cands[["cid", "article_id"]]
 
 
