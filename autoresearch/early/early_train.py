@@ -22,7 +22,9 @@ USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
-USE_COPUR = True    # E64b: co-purchase pull from raw baskets (point-in-time)
+USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
+USE_LADDER = True   # E67: price ladder position within product type over the last 8 weeks
+#: co-purchase pull from raw baskets (point-in-time)
 USE_BUYERQ = False  # E63 (discarded: -0.004..-0.018 on windows 0-3): quality of early buyers (point-in-time purchase history)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
@@ -214,6 +216,24 @@ def build_features(W):
     f["multi_unit_buyers"] = (bd["size"] > 1).groupby(level=0).sum()
     f[["rep_day_buyers", "multi_unit_buyers"]] = f[["rep_day_buyers", "multi_unit_buyers"]].fillna(0)
     f["units_per_buyer"] = f["units"] / f["buyers"].replace(0, np.nan)
+    if USE_LADDER:   # E67: price vs same-split, same product type launches of the last 8 weeks (d-56 .. d)
+        pt = art_attr["product_type_no"].loc[f.index].values
+        dd = first_day.loc[f.index].values.astype(np.int64)
+        pr = f["avg_price"].values
+        tef = f.index.isin(te.index)
+        pct, rel = np.full(len(f), np.nan), np.full(len(f), np.nan)
+        for _, ix in pd.Series(np.arange(len(f))).groupby([tef, pt]).groups.items():
+            ix = np.asarray(ix)
+            ix = ix[np.argsort(dd[ix], kind="stable")]
+            d_, p_ = dd[ix], pr[ix]
+            lo_ = np.searchsorted(d_, d_ - 56)
+            for j in range(len(ix)):
+                win = p_[lo_[j]:j + 1]
+                win = win[np.isfinite(win)]
+                if len(win) >= 5 and np.isfinite(p_[j]):
+                    pct[ix[j]] = (win < p_[j]).mean()
+                    rel[ix[j]] = np.log(p_[j] / np.median(win))
+        f["ladder_pct"], f["ladder_rel"] = pct, rel
     if USE_COPUR:
         bw = _bas[_bas["age"] < W]
         nb = _nb[_nb.index.get_level_values("age") < W].groupby(level=0).sum()
