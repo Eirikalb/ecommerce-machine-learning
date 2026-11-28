@@ -67,13 +67,14 @@ def fit_ridge(Xtr, ytr, Xte, alpha):
     return Ridge(alpha=alpha).fit(Xtr, ytr).predict(Xte)
 
 
-def fit_mlp(Xtr, ytr, dtr, Xte, dte, nd, a, seed=0):
+def fit_mlp(Xtr, ytr, dtr, Xte, dte, nd, a, seed=0, wtr=None):
     import torch
     torch.set_num_threads(3)
     dev = "mps" if a.dev == "mps" and torch.backends.mps.is_available() else "cpu"
     torch.manual_seed(seed)
     rs = np.random.RandomState(seed)
     Xt = torch.tensor(Xtr, device=dev); Yt = torch.tensor(ytr.astype(np.float32), device=dev)
+    Wt = None if wtr is None else torch.tensor(wtr.astype(np.float32), device=dev)
     Dt = torch.tensor(dtr, dtype=torch.long, device=dev)
     perm0 = rs.permutation(len(Xtr)); nv = len(Xtr) // 10
     va, ft = torch.tensor(perm0[:nv], device=dev), perm0[nv:]
@@ -132,7 +133,10 @@ def fit_mlp(Xtr, ytr, dtr, Xte, dte, nd, a, seed=0):
             perm = torch.tensor(rs.permutation(ft), device=dev)
             for i in range(0, len(perm), 512):
                 b = perm[i:i + 512]
-                loss = torch.nn.functional.mse_loss(net(Xt[b], Dt[b]), Yt[b])
+                if Wt is None:
+                    loss = torch.nn.functional.mse_loss(net(Xt[b], Dt[b]), Yt[b])
+                else:   # E12c: weighted MSE, big sellers count more
+                    loss = (Wt[b] * (net(Xt[b], Dt[b]) - Yt[b]) ** 2).sum() / Wt[b].sum()
                 opt.zero_grad(); loss.backward(); opt.step()
         net.eval()
         with torch.no_grad():
@@ -194,9 +198,16 @@ def run(a):
         else:
             alld = np.concatenate([z["tr_dep"], z["te_dep"]])
             codes, uniq = pd.factorize(alld)
+            wts = None
+            if a.weight > 0:   # E12c: weight = (units / dept mean units) ** weight, clipped to [0.1, 10]
+                yy = z["tr_y"].astype(float)
+                rel_u = yy / pd.Series(yy).groupby(z["tr_dep"]).transform("mean").clip(lower=1e-6).values
+                wts = np.clip(rel_u, 0.1, 10) ** a.weight
+                wts = wts[htr]
             p = 0
             for b in range(a.bags):
-                pb, ne, bl = fit_mlp(X[:ntr][htr], tgt[htr], codes[:ntr][htr], X[ntr:], codes[ntr:], len(uniq), a, seed=b)
+                pb, ne, bl = fit_mlp(X[:ntr][htr], tgt[htr], codes[:ntr][htr], X[ntr:], codes[ntr:], len(uniq), a, seed=b,
+                                     wtr=wts)
                 p = p + pb / a.bags
             info = f" epochs {ne} val {bl:.4f}"
         p = np.where(hte, p, np.nan)
@@ -230,6 +241,7 @@ if __name__ == "__main__":
     ap.add_argument("--dev", default="mps")
     ap.add_argument("--onehot", action="store_true", help="department one-hot @ weight instead of nn.Embedding")
     ap.add_argument("--loss", default="mse", choices=["mse", "rank"], help="rank: pairwise logistic within department")
+    ap.add_argument("--weight", type=float, default=0.0, help="MSE weight power on units / dept mean (0 = off)")
     ap.add_argument("--windows", type=int, nargs="+", default=list(range(7)))
     a = ap.parse_args()
     prep() if a.what == "prep" else run(a)

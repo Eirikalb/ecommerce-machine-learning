@@ -264,6 +264,14 @@ Lessons:
 - E11d `W0_RECIPE.md`: the best pre-launch config, files, features, model, gotchas and what not to port.
 - Pattern across E10o3, E11c: features that sharpen the within-department order catch more winners (wc +0.006..0.009)
   without capturing more units; the units metric rewards the biggest sellers, which these signals don't find.
+- E12a launch-plan features in W=0 (same-product colours and same-dept launches within +-3 days, same-day colours):
+  uc 0.5609, wc 0.2581. Discard. E12b pre-launch bag of 10: uc 0.5655 / wc 0.2584 (no gain; bag noise is small).
+  E12c outcome-weighted MSE for the probe (weight = (units / dept mean) ** p): probe p=0.5 uc 0.539 / wc 0.251,
+  p=1 0.541 / 0.245, vs 0.542 / 0.240 unweighted. Same pattern, no units gain. Discard at the probe.
+- Buying analyses (`buying_sim.py --alpha`, `--initial`): allocating in proportion to forecast^alpha, alpha = 1 is best
+  for total sales (71.5%; 0.5: 70.6, 1.5: 69.7, 2: 66.0); alpha 1.5 cuts unmet winners' demand 52% -> 46% for -1.8
+  points of sales. Pre-buy share 50 / 70 / 90%: full model 72.0 / 71.5 / 70.7%, pre-launch forecast only 69.8 / 70.3 /
+  70.4%, early-sales rule 67.7 / 68.6 / 67.8%, equal 66.7%. At 90% pre-bought the pre-launch forecast is nearly all of it.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
