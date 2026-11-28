@@ -365,6 +365,12 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   screen windows (trees 0.8359 / 0.8085), logit correlation 0.98, blend flat for weights 0.25–0.5. Full, first 4
   windows vs C35: +0.0002, +0.0005, −0.0004, −0.0003: stopped. Second time a screen gain did not carry (C39).
 
+## C42. DART for the log-spend value model (value side): not adopted
+
+- AP unchanged by construction (0.8359 / 0.8085 on the screen, as C35). Value Spearman 0.4889 / 0.4923 →
+  0.4897 / 0.4953 (+0.0019). It adds ~80 s per full window; worth switching on for a production bidding model,
+  not inside the loop.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
