@@ -289,6 +289,22 @@ launches). `plan_dump.py --data ~/.cache/hm_villoid --min-group 15`, then `villo
   no launch waves 0.471 (+0.002), no customer signals 0.468 (−0.001). At Villoid scale the edge is pre-launch
   information (photo, attributes, price, style history, department × season); the early-sales refinements add nothing.
 
+## Why the gain shrinks at small scale, and how it grows (E73, E75; `plan_sim4.py`)
+
+E47 set-up at 90% pre-buy (gain over naive, points of max gross margin, 2-week / 4-week lead time):
+
+| Data | Base (log-normal newsvendor) | Poisson newsvendor | Integer stock, min 1 | Share of the oracle gain reached |
+|---|---|---|---|---|
+| Online 2% (replica) | +2.5 / +2.4 | +3.0 / +3.0 | +2.5 / +2.3 | 5% |
+| Online 5% | +3.2 / +2.9 | +3.5 / +3.5 | +3.3 / +3.0 | 6–7% |
+| Online 10% | +3.3 / +3.1 | +3.9 / +3.9 | +3.3 / +3.2 | 7% |
+| Full H&M (E43 W=0 dumps) | +3.2 / +3.0 | +3.5 / +3.5 | +3.2 / +3.0 | 7% |
+
+Ranking edge at 2 / 5 / 10%: +0.108 / +0.117 / +0.104 (full: +0.086); W=0 0.449 / 0.501 / 0.525. Integer
+stock costs nothing; a Poisson newsvendor around the point forecast beats the log-normal range by 0.3–0.6 at every
+scale. The oracle row (allocation by true demand) reaches 100% by construction. The model captures only 5–7% of
+that gap, so the limit at every scale is forecast information, slightly more so at 2%.
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,

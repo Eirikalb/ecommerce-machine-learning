@@ -31,6 +31,23 @@ the season P&L: about 60% of the H&M gain. With one or two sales per product the
 to aim at, so pre-buy about 90% and let the model do most of its work **before launch** (the pre-launch forecast
 alone captures 45%). The more brands sell on flexible terms, the more the model is worth.
 
+**What changes at Villoid's scale.** The model ranks new products just as well at a fiftieth of H&M's online
+volume, about 11 points ahead of the rule of thumb. But with one or two sales per product, much less of that
+ranking turns into margin. The gap is information, not mechanics: whole-unit stock and a one-unit minimum cost
+nothing, and the model captures 5–7% of the margin a perfect forecast would. The margin gain grows with volume and
+then levels off:
+
+| Online volume (share of H&M's customers) | 2% | 5% | 10% | H&M, all channels |
+|---|---|---|---|---|
+| Typical weeks 2–8 units per product | 2 | 3 | 5 | 47 |
+| Ranking edge (share of winners' sales captured) | +11 | +12 | +10 | +9 |
+| Season margin gain, 90% pre-buy, 2-week reorders | +2.5 | +3.2 | +3.3 | +3.2 |
+| … with reorders sized by a Poisson rule | **+3.0** | **+3.5** | **+3.9** | +3.5 |
+
+So at Villoid's size, plan with about +3 points of gross margin from the model, rising towards +3.5–4 as volume
+doubles or triples. Size reorders with a count-based (Poisson) rule rather than a smooth range: with so few units,
+that alone adds half a point.
+
 **What Villoid's data must have.** Removing one ingredient at a time at this size: product photos are worth the
 most (without them the ranking drops 1.1 points, the pre-launch forecast 1.5). Then come the department's history
 and season, price, and earlier colours of the style. The early-sales refinements that help at H&M (pooling a

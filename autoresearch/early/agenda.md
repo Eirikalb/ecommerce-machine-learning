@@ -265,6 +265,13 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   E47 +2.5 / +2.4 (90% pre-buy best), E52 +2.3 .. +5.3, E50 +3.2. BRIEF headline now leads with these.
 - E72 ablations on the replica: images -0.011 (W0 -0.015), launch waves +0.002, customer signals -0.001.
 
+## E73, E75, E76 (E70 MLP, E71 rank target, E74 hierarchical pooling still open)
+- E73 decomposition (plan_sim4.py): integer stock costs nothing; Poisson newsvendor +0.3..+0.6; model reaches 5-7% of
+  the oracle allocation gain. The shrinkage is forecast information.
+- E75 online scale sweep: P&L gain +2.5 / +3.2 / +3.3 at 2 / 5 / 10% (Poisson +3.0 / +3.5 / +3.9); ranking edge
+  +0.108 / +0.117 / +0.104.
+- E76 BRIEF "what changes at Villoid's scale" paragraph + table.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.
