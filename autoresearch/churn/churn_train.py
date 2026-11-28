@@ -867,10 +867,10 @@ def fit_predict(ctx):
         X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
         pc_extra = np.column_stack([te_te, sz(pc_te)]).astype(np.float32)
         names = names + ["pc_churn_te", "pc_size"]
-        if own_tr is not None:
-            X = np.hstack([X, own_tr.astype(np.float32)])
-            pc_extra = np.hstack([pc_extra, own_te.astype(np.float32)])
-            names = names + ["own_excess_churn", "own_n_cutoffs"]
+        if own_tr is not None:                                       # C21b: without the count (train/test shift)
+            X = np.hstack([X, own_tr[:, :1].astype(np.float32)])
+            pc_extra = np.hstack([pc_extra, own_te[:, :1].astype(np.float32)])
+            names = names + ["own_excess_churn"]
     taste_sup = None
     if USE_TASTE and TASTE_SUP:                                      # C15b: OOF ridge, then drop the raw dims
         from sklearn.linear_model import Ridge
