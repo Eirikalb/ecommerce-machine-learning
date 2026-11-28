@@ -20,7 +20,8 @@ USE_IMG = True
 USE_CUST = True
 USE_BREL = False  # E33 (discarded)
 WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = off)
-LOCK_W = 0.25     # E42: weight of Mar-Jun 2020 lockdown launches
+LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
+W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -302,8 +303,8 @@ def two_level(W, F):
 _age_w = (split.test_start_day - tr["first_day"].values.astype(float)) / 7
 TRW = 0.5 ** (_age_w / WEIGHT_HL) if WEIGHT_HL else np.ones(len(tr))
 _lt = launch.loc[tr.index]
-TRW = TRW * np.where(((_lt >= "2020-03-01") & (_lt <= "2020-06-30")).values, LOCK_W, 1.0)
-TRW = TRW / TRW.mean()
+TRW0 = TRW * np.where(((_lt >= "2020-03-01") & (_lt <= "2020-06-30")).values, LOCK_W, 1.0)   # W=0 model only (E43)
+TRW, TRW0 = TRW / TRW.mean(), TRW0 / TRW0.mean()
 
 preds = {}
 for W in WINDOWS:
@@ -326,11 +327,15 @@ for W in WINDOWS:
         F = F.join(two_level(W, F))
     preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS, TRW)
 
-F = build_features(1)
+# W=0 (before any sale), E43: all pre-launch information (attributes, season, text, photo, earlier colours of the
+# style, the department x month prior), lockdown launches down-weighted (TRW0)
+F = build_features(1).join(SIB).join(SEAS).join(TXT).join(IMGF)
 pre_cols = ATTRS + ["launch_month", "launch_dow"]
+if W0_FULL:
+    pre_cols = pre_cols + list(SIB.columns) + list(SEAS.columns) + list(TXT.columns) + list(IMGF.columns)
 m0 = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1,
                        random_state=SEED, num_threads=NUM_THREADS)
-m0.fit(F.loc[tr.index, pre_cols], ytr, sample_weight=TRW, categorical_feature=ATTRS)
+m0.fit(F.loc[tr.index, pre_cols], ytr, sample_weight=TRW0, categorical_feature=ATTRS)
 preds[0] = m0.predict(F.loc[te.index, pre_cols])
 
 report(preds)
