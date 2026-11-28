@@ -117,8 +117,40 @@ def main():
                 + " | ".join(f"{saved(w):+,.0f}" for w in RATES) + " | "
                 + " | ".join(f"{saved(w) - fixed(w):+,.0f}" for w in RATES) + f" | {be_f:.1%} / {be_p:.1%} |")
         say()
+    power(tx, x)
     if x.out:
         open(x.out, "w").write("\n".join(OUT) + "\n")
+
+
+def power(tx, x):
+    """Holdout size: customers per arm to detect a win-back rate w on the value-ranked 5% list (two-sided 5%,
+    80% power). On the churn rate: churn p -> p (1 - w). On spend: the next-56-day spend rises by
+    w x (mean value at risk of a listed churner) x churn rate, against the spread of the list's actual spend."""
+    z = 1.959964 + 0.841621
+    ps, mus, sds = [], [], []
+    for d in cp.TEST_DATES:
+        T = cp.day(d)
+        zz = np.load(os.path.join(HERE, ".cache", "dumps", f"best_full_{d}_s0.npz"))
+        ids, p = zz["ids"], zz["p_final"]
+        trail = cp.trailing_spend(tx, T, ids).astype(np.float64)
+        top = np.argsort(-p * trail, kind="mergesort")[:int(np.ceil(x.budget * len(ids)))]
+        y, spend = cp._outcome(tx, T, ids[top])
+        ps.append(y.mean())
+        mus.append((trail[top] * y)[y == 1].mean() * cp.HORIZON / cp.LOOKBACK)
+        sds.append(spend.astype(np.float64).std())
+    p0, lost, sd = float(np.mean(ps)), float(np.mean(mus)), float(np.mean(sds))
+    say("## Holdout size for measuring the win-back (value-ranked 5% list)\n")
+    say(f"List churn rate {p0:.1%}; two-sided 5% test, 80% power; customers per arm (treated and holdout).\n")
+    say("| win-back rate | churn rate treated | per arm, on the churn rate | per arm, on 56-day spend |")
+    say("|---|---|---|---|")
+    for w in RATES:
+        p1 = p0 * (1 - w)
+        n_rate = z ** 2 * (p0 * (1 - p0) + p1 * (1 - p1)) / (p0 - p1) ** 2
+        delta = w * p0 * lost
+        n_val = 2 * z ** 2 * sd ** 2 / delta ** 2
+        say(f"| {w:.0%} | {p1:.1%} | {n_rate:,.0f} | {n_val:,.0f} |")
+    say("\nThe spend test needs far more customers than the churn-rate test: spend is very spread out. Measure the "
+        "win-back on the churn rate, then convert to money with the list's value at risk.")
 
 
 if __name__ == "__main__":

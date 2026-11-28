@@ -22,3 +22,14 @@ Assumptions: gross margin 50% on recovered spend; one basket = the base's mean s
 | top trailing spend | 65 | 41,796 | 8.8% | +1,045 | +2,090 | +4,180 | -3,647 | -2,618 | -561 | 22.7% / 42.7% |
 | random | 354 | 23,506 | 5.0% | +588 | +1,175 | +2,351 | -2,729 | -2,229 | -1,231 | 32.3% / 25.2% |
 
+## Holdout size for measuring the win-back (value-ranked 5% list)
+
+List churn rate 54.7%; two-sided 5% test, 80% power; customers per arm (treated and holdout).
+
+| win-back rate | churn rate treated | per arm, on the churn rate | per arm, on 56-day spend |
+|---|---|---|---|
+| 5% | 51.9% | 5,229 | 25,647 |
+| 10% | 49.2% | 1,308 | 6,412 |
+| 20% | 43.7% | 324 | 1,603 |
+
+The spend test needs far more customers than the churn-rate test: spend is very spread out. Measure the win-back on the churn rate, then convert to money with the list's value at risk.

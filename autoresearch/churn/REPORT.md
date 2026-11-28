@@ -68,7 +68,9 @@ email, service contacts).
 
   The cost of an incentive is the 45% of the list who would have bought anyway and redeem it; a 10%-off voucher on
   these heavy spenders needs a 24% win-back to pay. So: send messages to the value-ranked list, and run a
-  **randomised holdout** before spending on incentives, to measure the real win-back (uplift).
+  **randomised holdout** before spending on incentives, to measure the real win-back (uplift). About 5,200
+  customers per arm detect a 5% win-back on the churn rate (1,300 for 10%; two-sided 5%, 80% power). Measuring it
+  on spend needs 5× more, because spend is so spread out.
 
 ## Six months ahead (customer lifetime value)
 
