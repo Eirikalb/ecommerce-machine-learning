@@ -134,6 +134,10 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - Merge rule refinement: when a base has more seeds, compare the bet's seed-averaged windows with the base's
   all-seed average per window (I1: 4 seeds). E18a 2-seed vs I1 4-seed: +0.0063, falls 1/7 (-0.0003). Merged.
 - Buyers' past winner-hit rate (E3) and channel split (E4b) had failed earlier; not repeated.
+- E18a seeds 2/3: 0.614392 / 0.620445; 4-seed mean 0.6184 vs I1 0.6132 (+0.0053), seed-averaged up in 7/7 windows.
+- E18b, style-loyal early buyers (bought another colour of the style before this launch): windows 0-3 -0.011,
+  falls 4/4. E18c, repeat-day / multi-unit buyers as shares of buyers: windows 0-3 -0.013, falls 3/4. The counts
+  carry the signal; shares and style history only add noise.
 
 ## E19. Department-specific models: not merged
 - E19a, separate bags for the 3 departments with the most train units, 0.5/0.5 log blend with the global model:
