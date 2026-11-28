@@ -371,6 +371,13 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   0.4897 / 0.4953 (+0.0019). It adds ~80 s per full window; worth switching on for a production bidding model,
   not inside the loop.
 
+## C43. Recency and purchase days per channel: not kept
+
+- Days since the last store / online purchase and purchase days per channel over the year. Screen 0.822705
+  (+0.0005, both windows); full, first 4 windows vs C35: +0.0002, +0.0003, −0.0001, 0.0000: stopped.
+- Third screen gain of ~+0.0005 in a row that did not carry to the full data (C39, C41, C43). At this level the
+  screen (2 windows, a tenth of the customers) cannot separate a real +0.0005 from noise.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by

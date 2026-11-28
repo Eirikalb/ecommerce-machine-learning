@@ -182,7 +182,7 @@ def seg_now(tx, t, ids):
     return ["seg_excess_last"], ex[_seg_key(tx, t, ids)][:, None].astype(np.float32)
 
 
-USE_CHANNEL_REC = True       # C43: recency and purchase days per channel (store / online) over the year
+USE_CHANNEL_REC = False      # C43 channel recency: screen +0.0005; full first 4 windows +0.0001 mean: off
 
 
 def channel_rec(tx, t, ids):
