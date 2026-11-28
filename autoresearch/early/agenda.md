@@ -241,6 +241,8 @@ Lessons:
   Closing note: the tabular probe is a different but not better model; its window profile is the mirror of E10n's,
   and no combination clears the falls rule. The current model stays a30e8be; the code with all switches off
   reproduces it exactly (0.619224, W0 0.5659 / 0.2554, checked after E10z4).
+- E10o3 novelty retested in the current pre-launch model (W=0 only): winners caught +0.009 on both seeds (6/7, 5/7)
+  but units captured +0.002 / -0.003. It catches more top-10% articles but not the biggest ones. Discard (units rule).
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
