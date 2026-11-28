@@ -41,3 +41,20 @@ no online purchase in the next 56 days. 10–12k customers in the base per date,
 - Practical reading for a retailer of this size: BG/NBD (or RFM) × trailing spend, refitted weekly, gets the
   targeting value; the gradient-boosted model adds +0.015–0.037 PR-AUC, which matters for budgets and calibration
   more than for whom to contact.
+- Postal-code size and household features use only the replica's own customers in `newcust.py`; the churn harness
+  takes postal size from the whole customer table, but the ablation shows the postal features carry ~0 here.
+
+# C61: new-customer value on the replica (`newcust.py --data villoid --extra`, `analysis_newcust_villoid.md`)
+
+- 14,965 new online customers since 2018-12-20; a 28-day test cohort holds ~450, the training cohorts 2.4–7.2k
+  (H&M scale: ~25k and 160–420k).
+- 6 months, pooled over 4 cohorts (1,765 new customers): Spearman model 0.751 vs first-order spend 0.774; repeat
+  value 0.187 vs 0.259. The model is *worse* than the order value at this scale: too few customers to learn from.
+- Value per krone vs flat bidding, bids ∝ E[value]: model 1.63×, first-order value model 1.60×, perfect foresight
+  2.98×; with diminishing returns (acquisitions ∝ spend^0.5) 1.20× / 1.20× / 1.51×; bidding only for the top 20%
+  2.22× / 2.29×. The first order is 56% of 6-month value (H&M 53%).
+- 12 months: the 2019-07-02 cohort trains on 363 customers and the model degenerates (constant predictions), so
+  only 2019-08-27 is usable: Spearman 0.647 vs 0.680, per krone 1.46× vs 1.49×.
+- Reading: at Villoid's scale value-based bidding still pays (about 1.6× per krone at constant cost, 1.2× with
+  diminishing returns), and all of it comes from reporting the order value. A predicted-lifetime-value model needs
+  more new customers than this to beat the order value.
