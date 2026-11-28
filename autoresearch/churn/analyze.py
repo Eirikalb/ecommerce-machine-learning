@@ -79,6 +79,25 @@ def blend(res):
     say("| mean | " + " | ".join(f"{v / len(res):.5f}" for v in tot) + " |")
 
 
+def stack(res):
+    """C17: the stack (p_final) against its parts and fixed blends."""
+    lg = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))     # noqa: E731
+    cols = {"gbdt": lambda r: r["p_clf"], "hazard": lambda r: r["p_haz"], "bgnbd": lambda r: r["p_bg"],
+            "0.5 gbdt+hazard": lambda r: 0.5 * (r["p_clf"] + r["p_haz"]),
+            "logit .8 gbdt+.2 bg": lambda r: 0.8 * lg(r["p_clf"]) + 0.2 * lg(r["p_bg"]),
+            "logit .45/.35/.2": lambda r: 0.45 * lg(r["p_clf"]) + 0.35 * lg(r["p_haz"]) + 0.2 * lg(r["p_bg"]),
+            "stack": lambda r: r["p_final"]}
+    say("## C17 stack vs parts (AP per window)\n")
+    say("| window | " + " | ".join(cols) + " |")
+    say("|---" * (len(cols) + 1) + "|")
+    tot = np.zeros(len(cols))
+    for r in res:
+        row = np.array([ap(r["y"], f(r)) for f in cols.values()])
+        tot += row
+        say(f"| {r['window']} | " + " | ".join(f"{v:.5f}" for v in row) + " |")
+    say("| mean | " + " | ".join(f"{v / len(res):.5f}" for v in tot) + " |")
+
+
 def calib(res):
     say("## Calibration (10 bins of predicted P(churn))")
     for r in res:
@@ -261,7 +280,7 @@ def main():
     whats = ["blend", "calib", "segments", "target", "errors"] if args.what == "all" else args.what.split(",")
     for w in whats:
         {"blend": blend, "calib": calib, "segments": segments, "target": target, "errors": errors,
-         "value": value}[w](res)
+         "value": value, "stack": stack}[w](res)
         say()
     if args.out:
         open(args.out, "w").write("\n".join(OUT) + "\n")
