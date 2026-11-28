@@ -202,6 +202,7 @@ def _mlp_tab():
           for c in ("product_type_no", "colour_group_code", "graphical_appearance_no")]
     return np.hstack([np.nan_to_num(T.values.astype(np.float32))] + oh)
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
+MOM = dict(on=True, k=100, colour=False, w0=True, w1=True)   # E13b / E13c trend momentum (see the MOM block)
 NOV = dict(on=False, days=365, recent=28, w0=True, w1=False, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
 # E13a: "imgtext" = image + text + price-vs-product-type only (no brand / department history, no department embedding
 # in the probe), for scoring a held-out index group with transfer_eval.py. "full" = the normal model.
@@ -520,8 +521,69 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
             IMGF[n] = nc[n]
         del _P16, Epd
         _E16.clear()
-    if use["pca"]:
-        from sklearn.decomposition import PCA
+    if MOM["on"]:
+        # E13b visual trend momentum / E13c colour trend: per-day sales of each cluster (or colour bin) from the
+        # pre-test transactions; momentum = log share of total sales over [r - w, r) vs [r - w - lag, r - lag), with
+        # r = own launch day (train) or the test start (test). All time-respecting (sales before r only).
+        _ndays = int(tx["day"].max()) + 1
+        _refd = np.where(is_tr, fdv, cut_day).astype(np.int64)
+
+        def _momentum(lab_all, aid_all, K, prefix, top=None):
+            pos = pd.Index(aid_all).get_indexer(tx["article_id"].values)
+            lab = np.where(pos >= 0, lab_all[np.maximum(pos, 0)], -1)
+            ok = lab >= 0
+            C = np.bincount(lab[ok].astype(np.int64) * _ndays + tx["day"].values[ok].astype(np.int64),
+                            minlength=K * _ndays).reshape(K, _ndays).astype(float)
+            Cc = np.concatenate([np.zeros((K, 1)), C.cumsum(1)], 1)
+            Tc = Cc.sum(0)
+            del pos, lab, ok, C
+
+            def mom(l_, w, lag):
+                b1, a1 = np.clip(_refd, 0, _ndays), np.clip(_refd - w, 0, _ndays)
+                a0 = _refd - lag - w
+                b0c, a0c = np.clip(_refd - lag, 0, _ndays), np.clip(a0, 0, _ndays)
+                lc = np.maximum(l_, 0)
+                c1, t1 = Cc[lc, b1] - Cc[lc, a1], Tc[b1] - Tc[a1]
+                c0, t0 = Cc[lc, b0c] - Cc[lc, a0c], Tc[b0c] - Tc[a0c]
+                r = np.log((c1 + 5) / (t1 + 5 * K)) - np.log((c0 + 5) / (t0 + 5 * K))
+                return np.where((a0 >= 0) & (l_ >= 0), r, np.nan)
+            spec = {"yoy4": (28, 364), "yoy8": (56, 364), "prev8": (56, 56)}
+            gi = pd.Index(aid_all).get_indexer(ids)
+            lid = np.where(gi >= 0, lab_all[np.maximum(gi, 0)], -1)
+            for nm, (w, lag) in spec.items():
+                IMGF[f"{prefix}_{nm}"] = mom(lid, w, lag)
+                if top is not None:     # similarity-weighted over the article's 3 nearest clusters
+                    idx3, w3 = top
+                    acc = sum(w3[:, j] * np.nan_to_num(mom(idx3[:, j], w, lag)) for j in range(idx3.shape[1]))
+                    valid = ~np.isnan(mom(idx3[:, 0], w, lag))
+                    IMGF[f"{prefix}3_{nm}"] = np.where(valid, acc, np.nan)
+        _aidm, _E16m = _E16[_img_path] if _img_path in _E16 else _load16(_img_path)
+        if MOM["k"]:
+            from sklearn.cluster import MiniBatchKMeans
+            _fit = np.isin(_aidm, fd_all.index[fd_all.values < cut_day].values)
+            km = MiniBatchKMeans(n_clusters=MOM["k"], random_state=SEED, batch_size=4096, n_init=3)
+            km.fit(_E16m[_fit].astype(np.float32))
+            _lab = np.concatenate([km.predict(_E16m[s:s + 20000].astype(np.float32))
+                                   for s in range(0, len(_E16m), 20000)])
+            _cen = km.cluster_centers_ / np.linalg.norm(km.cluster_centers_, axis=1, keepdims=True)
+            _S = Ei @ _cen.T.astype(np.float32)                 # ids x K cosine similarity
+            _i3 = np.argsort(-_S, axis=1)[:, :3]
+            _s3 = np.take_along_axis(_S, _i3, 1)
+            _w3 = np.exp((_s3 - _s3[:, :1]) / 0.05)
+            _w3 /= _w3.sum(1, keepdims=True)
+            _i3 = np.where(hi[:, None], _i3, -1)
+            _momentum(_lab, _aidm, MOM["k"], f"mom{MOM['k']}", top=(_i3, _w3))
+            del _S, _lab
+        if MOM["colour"]:
+            # dominant garment colour bin from photo_pix.parquet: 4 achromatic bins by value (sat < 0.15), else 12 hue
+            # bins x dark / light
+            _pp = pd.read_parquet(os.path.join(_c, "photo_pix.parquet")).set_index("article_id")
+            _h, _s, _v = _pp["px_dom_h"].values, _pp["px_dom_s"].values, _pp["px_dom_v"].values
+            _ach = np.digitize(_v, [0.25, 0.6, 0.85])
+            _chr = 4 + (np.floor(_h * 12).clip(0, 11) * 2 + (_v >= 0.5)).astype(int)
+            _bin = np.where(_s < 0.15, _ach, _chr).astype(np.int64)
+            _momentum(_bin, _pp.index.values.astype(np.int64), 28, "colmom")
+        del _E16m
         k = max(E10["pca"], E10_W0["pca"])
         pca = PCA(k, random_state=SEED).fit(Ei[pos_tr[hi[pos_tr]]])
         Z = pca.transform(Ei).astype("float32"); Z[~hi] = np.nan
@@ -601,6 +663,12 @@ def e10_cols(cfg, w0=False):
         c += ["img_rank"]
         if RANK_PROBE.get("replace"):
             c.remove("img_mlp")
+    if MOM["on"] and (MOM["w0"] if w0 else MOM["w1"]):
+        sp = ["yoy4", "yoy8", "prev8"]
+        if MOM["k"]:
+            c += [f"mom{MOM['k']}_{s}" for s in sp] + [f"mom{MOM['k']}3_{s}" for s in sp]
+        if MOM["colour"]:
+            c += [f"colmom_{s}" for s in sp]
     if NOV["on"] and (NOV["w0"] if w0 else NOV["w1"]):
         c += list(NOV["cols"])
     return c
