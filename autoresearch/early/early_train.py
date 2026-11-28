@@ -18,7 +18,7 @@ USE_WX = True   # ablation switch: E11 weather features
 USE_TXT = True   # E31 ablation switches: TF-IDF text score, CLIP image features, E18 customer signals
 USE_IMG = True
 USE_CUST = True
-USE_BREL = True  # E33: brand-relative features (image / text score z-scored and price percentile within index group)
+USE_BREL = False  # E33 (discarded): brand-relative features (image / text score z-scored and price percentile within index group)
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
