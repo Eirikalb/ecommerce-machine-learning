@@ -129,8 +129,17 @@ Lessons:
 - Bug found and fixed (7deb9c6): a comment swallowed the `if img_on` guard on the image load. It only loaded the file
   needlessly; no logged result changed.
 
+- E10h2 CLIP score + a second ridge score on ResNet-50 features: 0.6087 (-0.0046 vs d53a95a, 5/7 falls). Redundant.
+- E10i stronger CLIP, ViT-B-16 laion2b (`--model clip_b16`, ~125 img/s, 14 min; ~/.cache/hm/clip_vitb16.parquet):
+  0.6129 (-0.0004, 3/7 falls); W=0 0.2125 / units 0.510 (vs 0.2113 / 0.494). A bigger generic model does not help.
+- E10j one image ridge per index group: 0.6107 (-0.0026, 5/7 falls).
+- Lesson: the image signal is saturated at "one ridge score + 8 PCA dims from one photo". Model size, a second model,
+  per-group fits and every unsupervised form fail. More information per style (several photos, on-model shots, video),
+  not a better encoder, is what could move it next.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitb32.parquet`: 105,100 rows, `article_id` int32 + `e0..e511` float16, L2-normalised OpenCLIP
 ViT-B-32 laion2b_s34b_b79k image embeddings (white-padded square). `~/.cache/hm/clip_text_vitb32.parquet`: 105,542 rows,
 `article_id` int32 + `t0..t511` float16, L2-normalised CLIP text of prod_name + ". " + detail_desc.
 `~/.cache/hm/resnet50_in1k.parquet`: 105,100 rows, `article_id` + `r0..r511` float16 (ImageNet ResNet-50, PCA 512, L2).
+`~/.cache/hm/clip_vitb16.parquet`: 105,100 rows, `article_id` + `e0..e511` float16 (OpenCLIP ViT-B-16 laion2b_s34b_b88k, L2).

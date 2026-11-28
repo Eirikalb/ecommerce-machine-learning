@@ -147,7 +147,7 @@ E10_W0 = dict(pca=8, score=True, knn=0, trend=False, ctxt=False, text=True)
 KNN_SAME_PC = False          # E10b: let analogs include other colours of the same product_code
 IMG_FOLD = "random"           # OOF folds of the image ridge: "random" (as text_score) or grouped by product_code
 IMG_ALPHA = 10.0
-IMG_BY_GROUP = True              # E10j: one image ridge per index group (Ladies / Divided / Mens / Kids / Sport)
+IMG_BY_GROUP = False              # E10j: one image ridge per index group (Ladies / Divided / Mens / Kids / Sport)
 IMG_FILE2 = ""                     # E10h2: a second image file -> extra ridge score img2_score ("" = off)
 IMG_FILE = "clip_vitb32.parquet"   # E10h: "resnet50_in1k.parquet" = ImageNet-1k ResNet-50 (pre-2018 data)
 IMG_JOINT = False          # E10d: img_score from one ridge on [image, CLIP text] embeddings (1024 dims)

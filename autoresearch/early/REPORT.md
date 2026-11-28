@@ -55,7 +55,8 @@ information. Same 7 windows, seed 0, model `early_train.py` at d53a95a vs c6493d
   early sales take over. The day-1 gain (+0.031) is about 60% of what a second day of sales adds without images (+0.051).
 - **What works, and what doesn't:** a supervised score ("does this look like a winner in this department?") works.
   Visual analogs (outcomes of the most similar past launches), similarity to recent winners ("visual trend"), CLIP
-  text, and image + text together all fail on the 7 windows.
+  text, image + text together, a larger CLIP (ViT-B-16), a second image model alongside, and separate scores per
+  index group all fail on the 7 windows.
 - **New styles vs new colours.** 72% of winners are new styles with no earlier colour. For them, images add about
   +0.01 winners caught on day 1. Before launch, most of the image gain is on new colours of existing styles (+0.11),
   where the photo identifies the product whose earlier colours already sold.
@@ -119,8 +120,10 @@ Pooled over the 7 windows: 2,139 department winners, 72% of them new styles with
   over a wave adds nothing. Images alone lift the style-level units captured from 0.746 to 0.756 (6/7).
 
 For the retailer, the photos they already have for every style are worth using: on day 1 they are worth more than half of a
-second day of sales. The gain for genuinely new styles is modest with one photo and a
-generic model. Several photos per style, or an image model tuned to fashion, are the next things to try.
+second day of sales. The gain for genuinely new styles is modest with one photo. A larger generic
+model did not raise it (ViT-B-16 = ViT-B-32). More pictures per style (on-model shots, details) are the next thing to
+try; an image model tuned to fashion would need care, because public fashion models may have been trained on this very
+H&M data set.
 
 ## What three rounds taught us
 
