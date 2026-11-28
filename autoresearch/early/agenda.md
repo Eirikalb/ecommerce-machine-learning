@@ -143,6 +143,21 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E19a, separate bags for the 3 departments with the most train units, 0.5/0.5 log blend with the global model:
   windows 0-5 -0.0037 vs E18a, falls 3/6 (window 6 hit the time limit). Too few rows per department.
 
+## E20-E26 (on E18a; compared with E18a's 4-seed per-window means)
+- E20a, final bag of 6 instead of 3: 0.614559 (-0.0038 vs the 4-seed mean, falls 4/7). The seed noise is not in
+  the final bag but upstream (OOF folds, the E7 style model, PCA), so E17's +0.003 was model diversity.
+- E21a, early markdowns (min/max early price, share of early units >= 10% below the early max): windows 0-3 -0.010,
+  falls 4/4. E22a, competition at launch (same dept / product type launches in d-6..d+W-1: count, text+image prior
+  minus peers'): -0.008, falls 4/4. E25a, ViT-L/14 image embedding: -0.010, 3/4 falls (as ViT-B/16 in the images
+  loop: a bigger generic encoder does not help).
+- E23 lead time (buyer_tables.py): the day-1 model equals the naive sort at about day 5; median 4.5 days saved at
+  W=1 (0.1 .. 8.4 across windows), 5.2 at W=2, 4.6 at W=3.
+- E24 day-1 flag: top 10% per department precision = recall 0.27 (naive 0.18); top 5% precision 0.29; top decile
+  winner rate 0.25, bottom 0.02.
+- E26 buying simulation (buying_sim_dumps.py): reorder proportional to the W=2 forecast sells 69.6% of demand vs
+  68.6% naive-proportional (+36k units, +1.5%, 5/7 windows) and 66.7% equal; all-on-top-10% cuts unmet winner
+  demand most (51.6% vs 57.6% naive) but sells less overall.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

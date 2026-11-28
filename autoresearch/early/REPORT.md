@@ -57,6 +57,45 @@ trained on style totals directly (E7b) did worse at both levels than summing art
   The limit is information. The day-3 model is worth about a week of waiting for the naive sort (naive after 7 days:
   0.54). Training the same features inside the test window, with no time shift, reaches only about 0.61–0.64.
 
+## For a buyer: what day-1 to day-3 sales buy you (final model E18a, seed 0, 7 windows)
+
+**Days of waiting saved** (`buyer_tables.md`, `buyer_tables.py`). After 1 day of sales the model captures 0.595 of
+winner units. A plain "sort by units sold so far" only gets there after about 5 days (0.590 at day 5, 0.597 at day
+6). Median over windows: **4.5 days saved at day 1**, 5.2 at day 2, 4.6 at day 3. It varies from 8.4 days (Jun–Aug
+2020) to 0.1 (Feb–Apr 2020, the lockdown launches, where the model has no edge).
+
+**A day-1 "likely winner" flag** (top of each department by the day-1 forecast; a winner is the department's top 10%
+by weeks 2–8 units, so 10% is the base rate):
+
+| Flag | Precision (flagged that win) | Recall (winners flagged) | Naive sort, same flag size |
+|---|---|---|---|
+| Top 5% of the department | 0.29 | 0.13 | 0.21 / 0.09 |
+| Top 10% of the department | 0.27 | 0.27 | 0.18 / 0.18 |
+
+Calibration at day 1, by decile of the forecast within the department: the top decile wins 25% of the time and sells
+1.7× the department average (median 1.4×); deciles 8 / 7 win 15% / 11%; the bottom decile wins 2% and sells 0.5×.
+Read it as a **ranking you can lean on, not a verdict**: about one in four top-10% flags becomes a winner, 2.5× the
+base rate, and most winners are not flagged on day 1.
+
+**Buying simulation** (`buying_sim.md`, `buying_sim_dumps.py`; the logic of `buying_sim.py` on the images branch).
+For each department, stock equal to its total demand is bought: 70% before launch, split equally, and a 30% reorder
+after 2 days of sales. Units sold = min(demand, stock), pooled over 3.6M units of demand.
+
+| Reorder policy | Sold, % of demand | Unmet demand on winners | Overstock on losers |
+|---|---|---|---|
+| Equal split | 66.7% | 67.2% | 31.4% |
+| In proportion to units sold in 2 days (naive) | 68.6% | 60.0% | 27.0% |
+| **In proportion to the model's day-2 forecast** | **69.6%** | 61.8% | 28.0% |
+| All on the naive top 10% | 62.1% | 57.6% | 24.0% |
+| All on the model's top 10% | 63.9% | 51.6% | 21.7% |
+
+- The forecast-proportional reorder sells **+36,000 units (+1.5%) more than the naive proportional reorder** (more in
+  5/7 windows) and +104,000 more than an equal split (+2.9 points of demand).
+- Putting the whole reorder on the predicted top 10% cuts lost sales on winners the most (51.6% unmet vs 57.6% for
+  the naive top 10%; more sold in 6/7 windows), but starves the other 90%. It sells less overall than spreading the
+  reorder.
+- Limits: demand is observed sales, which H&M's own stock already capped; no sizes, lead times or markdowns.
+
 ## What three rounds taught us
 
 1. **Whole assortment** (47 runs): the scores looked impressive (0.75 units captured), but were mostly "department
@@ -116,6 +155,10 @@ both windows.
 | E17 ensemble purchases-only + images (rank or log blend) | log 0.6 / 0.4 | +0.003 (leave-one-window-out) | no |
 | E18 customer-level early signals | repeat-day + multi-unit buyers | +0.005 seed 0, +0.0053 over 4 seeds, 7/7 | **merged** |
 | E19 department-specific models (3 largest departments) | 0.5 / 0.5 blend with global | −0.004 | no |
+| E20 seed bag of 6 in the final model | – | −0.004 vs 4-seed mean | no |
+| E21 early markdowns (price drop, discounted share in days 1–W) | – | −0.010 (4 windows) | no |
+| E22 competition at launch (peer count, strength vs peers) | – | −0.008 (4 windows) | no |
+| E25 ViT-L/14 image encoder instead of ViT-B/32 | – | −0.010 (4 windows) | no |
 
 **What worked:** information the purchase log does not already contain (product images, product text, weather),
 and pooling the sparse early sales across the colours of one style. **What didn't:** re-describing the same early
