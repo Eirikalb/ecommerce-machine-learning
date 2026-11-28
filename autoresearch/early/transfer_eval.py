@@ -123,7 +123,17 @@ def inbrand(group):
             uc, wc, _ = metrics(d["actual_units"].values.astype(float), d["pred_units"].values.astype(float),
                                 d["department_no"].values)
             ucs.append(uc); wcs.append(wc)
+            if W == 0:   # expected units captured by a random top 10%: k * mean(y) per department / top-k sum
+                cn = cd = 0.0
+                for _, x in d.groupby("department_no"):
+                    if len(x) < MIN_DEPT:
+                        continue
+                    yy = np.sort(x["actual_units"].values.astype(float))[::-1]
+                    k = max(1, int(len(yy) * 0.10))
+                    cn += k * yy.mean(); cd += yy[:k].sum()
+                res.setdefault("rand", []).append(cn / cd if cd else np.nan)
         res[W] = (np.nanmean(ucs), np.nanmean(wcs))
+    res["rand"] = np.nanmean(res["rand"])
     return res
 
 
@@ -146,6 +156,7 @@ def report(log_file):
                  if os.path.exists(os.path.join(CACHE, f"{g}_{m}_{i}.json"))] for m in MODES}
         mean = lambda m, k: np.nanmean([x[k] for x in r[m]])   # noqa: E731
         ib = inbrand(g)
+        say(f"| {g} | random | {ib['rand']:.3f} / 0.100 | {ib['rand']:.3f} / 0.100 |")
         say(f"| {g} | in-brand (trained with the group's own history) | {ib[0][0]:.3f} / {ib[0][1]:.3f} | "
             f"{ib[1][0]:.3f} / {ib[1][1]:.3f} |")
         for m in MODES:
