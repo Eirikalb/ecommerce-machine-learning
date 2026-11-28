@@ -343,8 +343,8 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 
 - C36 + the market churn rate of the last completed 56-day window and the online-share trend: screen 0.822034
   (−0.0001).
-- C37 excess churn of the customer's channel × frequency segment in the last completed window: screen 0.821710
-  approx. (2019-12-17 +0.0002, 2020-06-02 −0.0012). At the reopening the most recent window misleads: it was the
+- C37 excess churn of the customer's channel × frequency segment in the last completed window: screen 0.821698
+  (2019-12-17 +0.0003, 2020-06-02 −0.0012). At the reopening the most recent window misleads: it was the
   lockdown.
 
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)

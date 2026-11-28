@@ -11,8 +11,8 @@ from scipy.optimize import minimize
 from scipy.special import gammaln, hyp2f1
 
 PER_CUTOFF = 150_000          # training customers sampled per training cutoff (C1-C30: 150k)
-N_TRAIN_CUTOFFS = 4           # most recent training cutoffs used. C31: 6 x 100k: screen +0.0005 (06-02 +0.001)
-ROW_BUDGET = 0                # C31b: 600k rows over up to 6 cutoffs: full 0.828978 (+0.00015): off
+N_TRAIN_CUTOFFS = 6           # most recent training cutoffs used. C31: 6 x 100k: screen +0.0005 (06-02 +0.001)
+ROW_BUDGET = 600_000          # C31b: 600k rows over up to 6 cutoffs: full 0.828978 (+0.00015). C38: again on C35
 LOOKBACK = 180
 LAST = {}                     # the last fitted models, for analysis only
 USE_BG = True                 # C1: BG/NBD + Gamma-Gamma outputs as features
