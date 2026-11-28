@@ -387,6 +387,7 @@ def season(tx, t, ids):
 # training rows, 5 folds by cid), and the postal code's size. A local proxy for store closures and region.
 USE_POSTAL = True
 PC_PRIOR_M = 50.0
+PC_EXCL_SELF = True          # C10b: test rows exclude their own past rows too (pure neighbour signal)
 
 
 def postal(customers, ids):
@@ -399,7 +400,7 @@ def postal(customers, ids):
     return _CUST["pc"][ids]
 
 
-def postal_te(pc_tr, y_tr, fold_tr, pc_te):
+def postal_te(pc_tr, y_tr, fold_tr, pc_te, cid_tr, cid_te):
     npc = int(max(pc_tr.max(), pc_te.max())) + 2
     prior = y_tr.mean()
     k = np.where(pc_tr >= 0, pc_tr, npc - 1)
@@ -412,7 +413,17 @@ def postal_te(pc_tr, y_tr, fold_tr, pc_te):
         c = c_all - np.bincount(k[m], minlength=npc)
         te_tr[m] = ((s + PC_PRIOR_M * prior) / (c + PC_PRIOR_M))[k[m]]
     kt = np.where(pc_te >= 0, pc_te, npc - 1)
-    te_te = ((s_all + PC_PRIOR_M * prior) / (c_all + PC_PRIOR_M))[kt]
+    s_t, c_t = s_all[kt], c_all[kt]
+    if PC_EXCL_SELF:                       # neighbours only: drop the test customer's own past training rows
+        u, inv = np.unique(cid_tr, return_inverse=True)
+        s_own_u = np.bincount(inv, weights=y_tr, minlength=len(u))
+        c_own_u = np.bincount(inv, minlength=len(u)).astype(np.float64)
+        j = np.searchsorted(u, cid_te)
+        hit = (j < len(u)) & (u[np.minimum(j, len(u) - 1)] == cid_te)
+        jj = np.minimum(j, len(u) - 1)
+        s_t = s_t - np.where(hit, s_own_u[jj], 0.0)
+        c_t = c_t - np.where(hit, c_own_u[jj], 0.0)
+    te_te = (s_t + PC_PRIOR_M * prior) / (c_t + PC_PRIOR_M)
     return te_tr, te_te
 
 
@@ -469,7 +480,8 @@ def fit_predict(ctx):
     if USE_POSTAL:
         ids_all = np.concatenate(idl).astype(np.int64)
         pc_tr, pc_te = postal(ctx.customers, ids_all), postal(ctx.customers, ctx.test_ids)
-        te_tr, te_te = postal_te(pc_tr, y.astype(np.float64), ids_all % 5, pc_te)
+        te_tr, te_te = postal_te(pc_tr, y.astype(np.float64), ids_all % 5, pc_te, ids_all,
+                                 ctx.test_ids.astype(np.int64))
         size = _CUST["pc_size"]
         sz = lambda pc: np.where(pc >= 0, size[np.maximum(pc, 0)], np.nan)          # noqa: E731
         X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
