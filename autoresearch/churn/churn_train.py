@@ -342,7 +342,7 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c8a"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c9"             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
@@ -355,8 +355,37 @@ TARGET_MODE = "p_trail"      # C7a: worth_saving 0.195 -> 0.256 screen
 
 # C8: segment-specific models. "tenure": new (< 180 days since first purchase) vs established;
 # "freq": 1 / 2-4 / 5-11 / 12+ purchase days in the year. SEG_W = weight of the segment model vs the global one.
-SEGMENT = "tenure"
+SEGMENT = ""                 # C8a "tenure": screen 0.812976 (-0.0034); any blend with the global model is worse
 SEG_W = 1.0
+
+# C9: seasonality. What the customer did in the same 56-day window one year earlier ([t-365, t-309)) and the
+# 56 days before it; NaN when t - 365 is before the data starts.
+USE_SEASON = True
+
+
+def season(tx, t, ids):
+    n = int(ids.max()) + 1
+    lo = t - 365
+    cols = {}
+    for name, a, b in (("ly_out", lo, lo + 56), ("ly_pre", lo - 56, lo)):
+        if a < 0:
+            cols[name + "_days"] = np.full(len(ids), np.nan)
+            cols[name + "_spend"] = np.full(len(ids), np.nan)
+            continue
+        w = tx.between(a, b)
+        m = w.cid < n
+        kc, _ = purchase_days(Tx_sub(w, m)) if m.sum() else (np.zeros(0, np.int64), None)
+        cols[name + "_days"] = np.bincount(kc, minlength=n)[ids].astype(np.float64)
+        cols[name + "_spend"] = np.bincount(w.cid[m], weights=w.price[m].astype(np.float64) * 100, minlength=n)[ids]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cols["ly_ratio"] = (cols["ly_out_days"] + 0.5) / (cols["ly_pre_days"] + 0.5)
+    names = list(cols)
+    return names, np.column_stack([np.asarray(cols[k], np.float64).astype(np.float32) for k in names])
+
+
+class Tx_sub:
+    def __init__(self, w, m):
+        self.day, self.cid = w.day[m], w.cid[m]
 
 
 def _segment(X, names):
@@ -380,6 +409,9 @@ def build(tx, t, ids, rng, articles=None, customers=None):
     if USE_ATTR != "none":
         n6, X6 = attrs(customers, ids)
         names, X = names + n6, np.hstack([X, X6])
+    if USE_SEASON:
+        n7, X7 = season(tx, t, ids)
+        names, X = names + n7, np.hstack([X, X7])
     return names, X
 
 

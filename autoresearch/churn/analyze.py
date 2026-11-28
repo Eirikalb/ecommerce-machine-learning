@@ -68,10 +68,11 @@ def blend(res):
     say("|---" * (len(ws) + 2) + "|")
     tot = np.zeros(len(ws) + 1)
     for r in res:
-        if "p_haz" not in r:
+        a_, b_ = ("p_global", "p_seg") if "p_seg" in r else ("p_clf", "p_haz")
+        if b_ not in r:
             continue
-        row = [ap(r["y"], w * r["p_clf"] + (1 - w) * r["p_haz"]) for w in ws]
-        rk = (np.argsort(np.argsort(r["p_clf"])) + np.argsort(np.argsort(r["p_haz"]))).astype(np.float64)
+        row = [ap(r["y"], w * r[a_] + (1 - w) * r[b_]) for w in ws]
+        rk = (np.argsort(np.argsort(r[a_])) + np.argsort(np.argsort(r[b_]))).astype(np.float64)
         row.append(ap(r["y"], rk))
         tot += row
         say(f"| {r['window']} | " + " | ".join(f"{v:.5f}" for v in row) + " |")
