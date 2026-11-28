@@ -342,7 +342,7 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c7"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c8a"             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
@@ -351,6 +351,19 @@ VALUE_MODE = "log"           # C7a/b: Tweedie and hurdle lose value Spearman (0.
 TWEEDIE_P = 1.5
 MONEY = True                 # with "log": also fit a Tweedie E[spend] (dumped as value_raw; right money level)
 TARGET_MODE = "p_trail"      # C7a: worth_saving 0.195 -> 0.256 screen
+
+
+# C8: segment-specific models. "tenure": new (< 180 days since first purchase) vs established;
+# "freq": 1 / 2-4 / 5-11 / 12+ purchase days in the year. SEG_W = weight of the segment model vs the global one.
+SEGMENT = "tenure"
+SEG_W = 1.0
+
+
+def _segment(X, names):
+    if SEGMENT == "tenure":
+        return (X[:, names.index("tenure")] >= 180).astype(np.int8)
+    nd = X[:, names.index("n_days_365")]
+    return np.digitize(nd, [2, 5, 12]).astype(np.int8)
 
 
 def build(tx, t, ids, rng, articles=None, customers=None):
@@ -391,6 +404,12 @@ def fit_predict(ctx):
                 bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, num_threads=ctx.num_threads,
                 seed=ctx.seed, verbose=-1, deterministic=True, force_row_wise=True)
     clf = lgb.train({**base, "objective": "binary"}, lgb.Dataset(X, y, feature_name=names), num_boost_round=400)
+    seg_models = None
+    if SEGMENT:                                                      # C8: one classifier per segment
+        sg = _segment(X, names)
+        seg_models = {k: lgb.train({**base, "objective": "binary"},
+                                   lgb.Dataset(X[sg == k], y[sg == k], feature_name=names), num_boost_round=400)
+                      for k in np.unique(sg)}
     if VALUE_MODE == "tweedie":
         reg = lgb.train({**base, "objective": "tweedie", "tweedie_variance_power": TWEEDIE_P},
                         lgb.Dataset(X, v * 100, feature_name=names), num_boost_round=300)
@@ -420,6 +439,13 @@ def fit_predict(ctx):
     del X
     _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers)
     p_clf = clf.predict(Xt)
+    if seg_models is not None:
+        sgt = _segment(Xt, names)
+        p_seg = p_clf.copy()
+        for k, mdl in seg_models.items():
+            p_seg[sgt == k] = mdl.predict(Xt[sgt == k])
+        LAST["p_global"], LAST["p_seg"] = p_clf, p_seg
+        p_clf = SEG_W * p_seg + (1 - SEG_W) * p_clf
     out = {"p_churn": p_clf, "value": reg.predict(Xt)}
     dump = {"ids": ctx.test_ids, "p_clf": p_clf, "value": out["value"], "p_bg": Xt[:, names.index("bg_p_churn")]}
     if HAZARD:
@@ -436,6 +462,8 @@ def fit_predict(ctx):
     out["target"] = {"p": p, "p_trail": p * trail, "p_cond": p * (e_cond if cond is not None else trail)}[TARGET_MODE]
     dump["value_raw"] = out["value"] if VALUE_MODE != "log" else (money.predict(Xt) if money is not None
                                                                    else np.expm1(out["value"]))
+    if seg_models is not None:
+        dump.update(p_global=LAST["p_global"], p_seg=LAST["p_seg"])
     dump["p_final"] = p
     dump["target"] = out["target"]
     if DUMP_TAG:
