@@ -167,7 +167,7 @@ del Xt
 # same department-relative log target as the text score, + 8 PCA dims (fit on train images) + has_img. Pre-launch.
 import pyarrow.parquet as pq   # noqa: E402
 from sklearn.decomposition import PCA   # noqa: E402
-_t = pq.read_table(os.path.expanduser("~/.cache/hm/clip_vitb32.parquet")).to_pandas().set_index("article_id")
+_t = pq.read_table(os.path.expanduser("~/.cache/hm/clip_vitl14.parquet")).to_pandas().set_index("article_id")  # E25a
 hi = ids.isin(_t.index)
 Ei = np.nan_to_num(_t.reindex(ids).to_numpy(np.float32))
 del _t
