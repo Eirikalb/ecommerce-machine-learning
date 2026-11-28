@@ -11,7 +11,7 @@ import traceback
 import numpy as np
 import pandas as pd
 
-SEQ_HIST_DAYS = 400
+SEQ_HIST_DAYS = 600     # must cover SEQ_BASE_DAYS + the label weeks
 
 
 def _worker(conn, seeds, article_ids):
