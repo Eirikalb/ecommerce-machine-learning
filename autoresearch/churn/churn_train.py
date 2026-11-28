@@ -481,41 +481,50 @@ def _mlp_prep(X, stats=None):
 
 
 def mlp_fit(X, y, seed, threads):
-    import torch
-    torch.manual_seed(seed)
-    torch.set_num_threads(threads)
+    """A numpy MLP (torch and LightGBM load two OpenMP runtimes, which hangs on macOS)."""
+    rng = np.random.default_rng(seed + 77)
     A, st = _mlp_prep(X)
     d = A.shape[1]
-    net = torch.nn.Sequential(torch.nn.Linear(d, 256), torch.nn.ReLU(), torch.nn.Dropout(0.1),
-                              torch.nn.Linear(256, 128), torch.nn.ReLU(), torch.nn.Dropout(0.1),
-                              torch.nn.Linear(128, 1))
-    opt = torch.optim.Adam(net.parameters(), lr=1e-3)
-    At, yt = torch.from_numpy(A), torch.from_numpy(y.astype(np.float32))
-    del A
-    g = torch.Generator().manual_seed(seed)
-    lossf = torch.nn.BCEWithLogitsLoss()
-    net.train()
+    sizes = [d, 256, 128, 1]
+    P = []
+    for a, b in zip(sizes[:-1], sizes[1:]):
+        P += [(rng.standard_normal((a, b)) * np.sqrt(2.0 / a)).astype(np.float32), np.zeros(b, np.float32)]
+    M = [np.zeros_like(p) for p in P]
+    V = [np.zeros_like(p) for p in P]
+    yt = y.astype(np.float32)
+    lr, b1, b2, eps, step, keep = 1e-3, 0.9, 0.999, 1e-8, 0, 0.9
     for _ in range(MLP_EPOCHS):
-        perm = torch.randperm(len(yt), generator=g)
+        perm = rng.permutation(len(yt))
         for i in range(0, len(yt), 2048):
-            b = perm[i:i + 2048]
-            opt.zero_grad()
-            loss = lossf(net(At[b]).squeeze(1), yt[b])
-            loss.backward()
-            opt.step()
-    net.eval()
-    return net, st
+            idx = perm[i:i + 2048]
+            x, t_ = A[idx], yt[idx]
+            z1 = x @ P[0] + P[1]
+            m1 = (rng.random(z1.shape) < keep).astype(np.float32) / keep
+            h1 = np.maximum(z1, 0) * m1
+            z2 = h1 @ P[2] + P[3]
+            m2 = (rng.random(z2.shape) < keep).astype(np.float32) / keep
+            h2 = np.maximum(z2, 0) * m2
+            z3 = (h2 @ P[4] + P[5]).ravel()
+            g3 = ((1 / (1 + np.exp(-z3)) - t_) / len(idx))[:, None].astype(np.float32)
+            g_h2 = (g3 @ P[4].T) * m2 * (z2 > 0)
+            g_h1 = (g_h2 @ P[2].T) * m1 * (z1 > 0)
+            G = [x.T @ g_h1, g_h1.sum(0), h1.T @ g_h2, g_h2.sum(0), h2.T @ g3, g3.sum(0)]
+            step += 1
+            for j in range(6):
+                M[j] = b1 * M[j] + (1 - b1) * G[j]
+                V[j] = b2 * V[j] + (1 - b2) * G[j] ** 2
+                P[j] -= lr * (M[j] / (1 - b1 ** step)) / (np.sqrt(V[j] / (1 - b2 ** step)) + eps)
+    return P, st
 
 
 def mlp_predict(model, Xt):
-    import torch
-    net, st = model
+    P, st = model
     B, _ = _mlp_prep(Xt, st)
     out = []
-    with torch.no_grad():
-        Bt = torch.from_numpy(B)
-        for i in range(0, len(Bt), 65536):
-            out.append(torch.sigmoid(net(Bt[i:i + 65536]).squeeze(1)).numpy())
+    for i in range(0, len(B), 65536):
+        h = np.maximum(B[i:i + 65536] @ P[0] + P[1], 0)
+        h = np.maximum(h @ P[2] + P[3], 0)
+        out.append(1 / (1 + np.exp(-(h @ P[4] + P[5]).ravel())))
     return np.concatenate(out).astype(np.float64)
 
 
