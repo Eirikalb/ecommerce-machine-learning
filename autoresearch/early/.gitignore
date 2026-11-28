@@ -7,4 +7,5 @@ __pycache__/
 .mlp_cache/
 .transfer_cache/
 .style_cache/
+.photo_value/
 results_v2*.tsv

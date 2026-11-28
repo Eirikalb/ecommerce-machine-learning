@@ -1,0 +1,53 @@
+E15b: where photos help - units captured (department top 10%) by product group, with and without photos.
+
+villoid: launches by product group: {'Garment Upper body': 5364, 'Garment Full body': 2630, 'Garment Lower body': 1522, 'Underwear': 898, 'Swimwear': 675, 'Accessories': 601, 'Shoes': 351, 'Nightwear': 255, 'Socks & Tights': 22}
+| product group | true top-10% units | W=0 with | W=0 without | W=0 photo gain | windows up | W=1 with | W=1 without | W=1 photo gain | windows up |
+|---|---|---|---|---|---|---|---|---|---|
+| Garment Upper body | 6,952 | 0.504 | 0.458 | +0.046 | 6/7 | 0.502 | 0.449 | +0.054 | 7/7 |
+| Garment Lower body | 2,310 | 0.450 | 0.459 | -0.009 | 2/7 | 0.476 | 0.423 | +0.054 | 5/7 |
+| Garment Full body | 3,391 | 0.407 | 0.387 | +0.020 | 5/7 | 0.405 | 0.393 | +0.012 | 4/7 |
+| Accessories | 266 | 0.293 | 0.218 | +0.075 | 5/7 | 0.282 | 0.195 | +0.086 | 5/7 |
+| Shoes | 387 | 0.494 | 0.501 | -0.008 | 3/7 | 0.540 | 0.563 | -0.023 | 3/7 |
+| Underwear | 1,283 | 0.467 | 0.424 | +0.043 | 4/7 | 0.441 | 0.469 | -0.028 | 2/7 |
+| Swimwear | 2,203 | 0.658 | 0.621 | +0.037 | 3/5 | 0.647 | 0.623 | +0.024 | 3/5 |
+| Socks & Tights | 10 | 0.200 | 0.600 | -0.400 | 0/1 | 0.600 | 0.700 | -0.100 | 0/1 |
+| Nightwear | 300 | 0.487 | 0.477 | +0.010 | 3/6 | 0.470 | 0.417 | +0.053 | 3/6 |
+
+villoid: season gross margin by product group (2-week lead time; pre-buy share at each rule's overall best: counting 90%, with photos 70%, without 90%; % of the group's best possible; share = the group's part of the total photo value in margin)
+| product group | true winners | counting | model with photos | model without | photo value (points) | share of photo value |
+|---|---|---|---|---|---|---|
+| Garment Upper body | 499 | 48.1% | 52.1% | 50.8% | +1.3 | 54% |
+| Garment Lower body | 136 | 49.6% | 54.0% | 53.3% | +0.7 | 11% |
+| Garment Full body | 243 | 46.6% | 49.6% | 49.3% | +0.4 | 8% |
+| Accessories | 53 | 31.0% | 32.8% | 31.4% | +1.4 | 2% |
+| Shoes | 33 | 39.8% | 43.5% | 43.5% | +0.0 | 0% |
+| Underwear | 81 | 54.3% | 54.7% | 53.8% | +0.9 | 8% |
+| Swimwear | 64 | 52.2% | 58.1% | 56.8% | +1.3 | 17% |
+| Socks & Tights | 2 | 38.5% | 37.0% | 40.1% | -3.1 | -0% |
+| Nightwear | 21 | 46.2% | 48.8% | 48.2% | +0.6 | 1% |
+
+hm: launches by product group: {'Garment Upper body': 9833, 'Garment Full body': 4508, 'Garment Lower body': 3392, 'Accessories': 2358, 'Underwear': 1122, 'Swimwear': 780, 'Shoes': 715, 'Nightwear': 404, 'Socks & Tights': 223}
+| product group | true top-10% units | W=0 with | W=0 without | W=0 photo gain | windows up | W=1 with | W=1 without | W=1 photo gain | windows up |
+|---|---|---|---|---|---|---|---|---|---|
+| Garment Upper body | 424,881 | 0.645 | 0.564 | +0.081 | 7/7 | 0.659 | 0.600 | +0.059 | 7/7 |
+| Garment Lower body | 142,562 | 0.500 | 0.473 | +0.027 | 3/7 | 0.581 | 0.533 | +0.048 | 6/7 |
+| Garment Full body | 192,333 | 0.482 | 0.386 | +0.096 | 5/7 | 0.499 | 0.435 | +0.063 | 7/7 |
+| Accessories | 36,964 | 0.565 | 0.420 | +0.145 | 7/7 | 0.560 | 0.448 | +0.112 | 5/7 |
+| Shoes | 15,698 | 0.492 | 0.416 | +0.075 | 4/5 | 0.510 | 0.479 | +0.030 | 3/5 |
+| Underwear | 73,747 | 0.558 | 0.561 | -0.003 | 3/7 | 0.640 | 0.609 | +0.031 | 5/7 |
+| Swimwear | 110,230 | 0.556 | 0.538 | +0.018 | 3/5 | 0.586 | 0.635 | -0.049 | 2/5 |
+| Socks & Tights | 2,940 | 0.413 | 0.752 | -0.339 | 1/3 | 0.471 | 0.732 | -0.262 | 1/3 |
+| Nightwear | 16,770 | 0.403 | 0.368 | +0.035 | 4/6 | 0.368 | 0.374 | -0.006 | 4/6 |
+
+hm: season gross margin by product group (2-week lead time; pre-buy share at each rule's overall best: counting 70%, with photos 50%, without 50%; % of the group's best possible; share = the group's part of the total photo value in margin)
+| product group | true winners | counting | model with photos | model without | photo value (points) | share of photo value |
+|---|---|---|---|---|---|---|
+| Garment Upper body | 902 | 57.9% | 64.2% | 62.6% | +1.6 | 53% |
+| Garment Lower body | 295 | 57.8% | 63.0% | 61.9% | +1.1 | 12% |
+| Garment Full body | 436 | 54.8% | 61.4% | 60.2% | +1.2 | 17% |
+| Accessories | 213 | 58.4% | 62.3% | 60.0% | +2.3 | 6% |
+| Shoes | 66 | 57.5% | 59.1% | 59.1% | +0.0 | 0% |
+| Underwear | 94 | 63.9% | 67.3% | 66.3% | +1.0 | 7% |
+| Swimwear | 76 | 59.2% | 63.1% | 62.6% | +0.5 | 4% |
+| Socks & Tights | 18 | 64.5% | 56.1% | 59.8% | -3.7 | -1% |
+| Nightwear | 39 | 59.1% | 61.2% | 60.6% | +0.6 | 1% |

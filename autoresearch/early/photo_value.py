@@ -1,0 +1,284 @@
+"""E15 (main session's E15a/b): what product photos are worth in gross margin, on full H&M and the Villoid replica.
+
+  dump   run the current model (a30e8be: ridge score + PCA 8 + photo/text MLP in the pre-launch and day-1..3 models)
+         and the same model with every image feature removed (E10 / E10_W0 off, MLP probe off; text, history,
+         price, season unchanged) on the 7 rolling windows; one subprocess per (variant, window), resumable.
+         Saves per test launch: outcome, department, merged product group, index group, early units (days 1-3),
+         and the W=0..3 forecasts -> .photo_value/<data>_<variant>/plan<w>.npz
+  sim    E47 season simulation (as plan_sim.py on claude/early-v3-ca58e3, E77 Poisson reorders): price 1, cost 0.40,
+         outlet 0.20 after week 8; each department buys exactly its weeks 2-8 demand; a share f before launch, the
+         rest ordered after 2 days of sales and arriving L = 2 or 4 weeks later. Counting rule: pre-buy equal per
+         launch, reorder by units sold in 2 days. Model rule: pre-buy by the W=0 forecast, reorder by the shortfall of a
+         Poisson newsvendor quantity (CR 0.6) around the W=2 forecast. Gross margin as % of the best possible; each rule
+         at its own best f. Photo value = (model - counting) with photos minus the same without photos.
+  groups E15b: units captured (department top 10%) by product group at W=0 and W=1 with and without photos, and the
+         season margin by product group.
+
+Usage: python photo_value.py dump --data hm|villoid [--variants full,noimg] [--windows 0,...,6] [--budget 430]
+       python photo_value.py sim|groups [--log-file path]
+"""
+import argparse
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, ".photo_value")
+DATA = {"hm": "~/.cache/hm", "villoid": "~/.cache/hm_villoid"}
+NOIMG = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}, "MLP": {"on": False}}
+COST, SALV = 0.40, 0.20
+FS = (0.3, 0.5, 0.7, 0.9, 1.0)
+
+
+def child(data, variant, wi):
+    sys.path.insert(0, HERE)
+    os.chdir(HERE)
+    import runpy
+    import early_prepare as ep
+    import rolling_eval as rv
+    lo, hi = rv.WINDOWS_[wi]
+    ep.DATA_DIR = os.path.expanduser(DATA[data])     # before make_window_loader (it copies the module namespace)
+    ep.MIN_GROUP_TEST = 30
+    ep.load_split = rv.make_window_loader(ep, lo, hi)
+    preds = {}
+    ep.report = lambda p: preds.update(p)
+    g = runpy.run_path(os.path.join(HERE, "early_train.py"), run_name="__main__",
+                       init_globals={"_OVERRIDE": NOIMG} if variant == "noimg" else None)
+    st = ep._STATE
+    ids = st["test_ids"]
+    rows = st["test_rows"]
+    arts = st["articles"].reindex(ids)
+    out = dict(ids=np.asarray(ids), y=st["y_test"].values.astype(float), grp=st["groups"].values.astype(str),
+               scored=np.asarray(st["scored"]), dept=arts["department_no"].values,
+               pgroup=st["pgroups"].values.astype(str), igroup=arts["index_group_name"].values.astype(str),
+               img_cols=np.array(g["IMG_E"] + ["|"] + g["IMG_E0"]))
+    for W in (0, 1, 2, 3):
+        out[f"p{W}"] = np.asarray(ep._as_pred(preds[W], ids), dtype=float)
+        if W:
+            out[f"naive{W}"] = rows[rows["age"] < W].groupby("article_id").size().reindex(ids).fillna(0).values.astype(float)
+    d = os.path.join(OUT, f"{data}_{variant}")
+    os.makedirs(d, exist_ok=True)
+    np.savez(os.path.join(d, f"plan{wi}.npz"), **out)
+    print(f"SAVED {data} {variant} window {wi}: {len(ids)} launches, {int(np.sum(st['scored']))} scored, "
+          f"image features W>=1 {g['IMG_E']} W0 {g['IMG_E0']}", flush=True)
+    os._exit(0)
+
+
+def dump(a):
+    t0 = time.time()
+    todo = [(v, w) for v in a.variants.split(",") for w in map(int, a.windows.split(","))
+            if not os.path.exists(os.path.join(OUT, f"{a.data}_{v}", f"plan{w}.npz"))]
+    print(f"{a.data}: {len(todo)} runs to do", flush=True)
+    for v, w in todo:
+        if time.time() - t0 > a.budget:
+            print("BUDGET stop; run again to resume", flush=True)
+            break
+        ts = time.time()
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), "child", a.data, v, str(w)],
+                           capture_output=True, text=True, timeout=560)
+        last = [s for s in r.stdout.strip().split("\n") if s.startswith("SAVED")]
+        print((last[-1] if last else f"FAILED {v} {w}: {r.stderr[-600:]}") + f"  ({time.time() - ts:.0f}s)", flush=True)
+
+
+# ------------------------------------------------------------------------------------------------ season sim
+def load(data, variant):
+    Z = []
+    for w in range(7):
+        z = dict(np.load(os.path.join(OUT, f"{data}_{variant}", f"plan{w}.npz"), allow_pickle=True))
+        s = z["scored"]
+        for k in [k for k in z if isinstance(z[k], np.ndarray) and z[k].shape == s.shape and k != "scored"]:
+            z[k] = z[k][s]
+        z["G"] = [np.asarray(ix) for ix in pd.Series(z["grp"]).groupby(z["grp"]).groups.values()]
+        Z.append(z)
+    return Z
+
+
+def split(total, w, n):
+    w = np.clip(np.asarray(w, float), 0, None)
+    return total * w / w.sum() if w.sum() > 0 else np.full(n, total / n)
+
+
+def season(y, I, R, arrive):
+    """per-launch profit: weeks 2-8 demand spread evenly over 7 weeks, reorder arrives in week `arrive`."""
+    rem, val = I.copy(), np.zeros(len(y))
+    for wk in range(1, 8):
+        if wk == arrive:
+            rem = rem + R
+        s = np.minimum(rem, y / 7)
+        val += s
+        rem -= s
+    return val + SALV * rem - COST * (I + R)
+
+
+def run(z, f, L, rule):
+    from scipy.stats import poisson
+    y = z["y"]
+    I, R = np.zeros(len(y)), np.zeros(len(y))
+    for idx in z["G"]:
+        V = y[idx].sum()
+        if rule == "naive":
+            I[idx] = split(f * V, np.ones(len(idx)), len(idx))
+            R[idx] = split((1 - f) * V, z["naive2"][idx], len(idx))
+        else:
+            I[idx] = split(f * V, np.expm1(z["p0"][idx]), len(idx))
+            tgt = poisson.ppf(0.6, np.maximum(split(V, np.exp(z["p2"][idx]), len(idx)), 1e-6))
+            short = np.maximum(tgt - I[idx], 0)
+            R[idx] = split((1 - f) * V, short if short.sum() > 0 else np.exp(z["p2"][idx]), len(idx))
+    return season(y, I, R, 1 + L)
+
+
+def margin(prof, y):
+    return 100 * prof.sum() / ((1 - COST) * y.sum())
+
+
+def sim(say):
+    say("E15a: what photos are worth in the season P&L (E47 simulation, Poisson reorders, 7 windows, seed 0).")
+    say("Gross margin as % of the best possible; each rule at its own best pre-buy share f; mean over windows.")
+    res = {}
+    for data in ("villoid", "hm"):
+        Zf, Zn = load(data, "full"), load(data, "noimg")
+        assert all((a["ids"] == b["ids"]).all() for a, b in zip(Zf, Zn))
+        n = sum(len(z["y"]) for z in Zf)
+        say(f"\n{data}: {n} scored launches over 7 windows "
+            f"({'online only, 2% of customers' if data == 'villoid' else 'all customers and channels'})")
+        sys.path.insert(0, HERE)
+        import rolling_eval as rv
+        for W in (0, 1, 2, 3):
+            r = [[rv.fast_wg(z["y"], z[f"p{W}"], z["G"]) for z in Z] for Z in (Zf, Zn)]
+            nv = [rv.fast_wg(z["y"], z[f"naive{W}"], z["G"]) for z in Zf] if W else None
+            say(f"  W={W}: units captured with photos {np.mean([x[0] for x in r[0]]):.4f} (winners caught "
+                f"{np.mean([x[1] for x in r[0]]):.3f}), without {np.mean([x[0] for x in r[1]]):.4f} "
+                f"({np.mean([x[1] for x in r[1]]):.3f})" +
+                (f", counting rule {np.mean([x[0] for x in nv]):.4f}" if nv else ""))
+        say("| lead time | rule | " + " | ".join(f"f = {f:.0%}" for f in FS) + " | best f | margin at best | gain over counting |")
+        say("|---|---|" + "---|" * len(FS) + "---|---|---|")
+        for L in (2, 4):
+            tab = {}
+            for name, Z, rule in (("counting rule", Zf, "naive"), ("model, with photos", Zf, "model"),
+                                  ("model, no photos", Zn, "model")):
+                per = np.array([[margin(run(z, f, L, rule), z["y"]) for f in FS] for z in Z])   # windows x f
+                v = per.mean(0)
+                j = int(np.argmax(v))
+                tab[name] = (FS[j], v[j], per[:, j], v)
+            nb = tab["counting rule"][1]
+            for name, (fb, vb, _, v) in tab.items():
+                say(f"| {L} weeks | {name} | " + " | ".join(f"{x:.1f}%" for x in v) + f" | {fb:.0%} | {vb:.1f}% | "
+                    + ("–" if name == "counting rule" else f"{vb - nb:+.1f}") + " |")
+            gf, gn = tab["model, with photos"][1] - nb, tab["model, no photos"][1] - nb
+            dw = tab["model, with photos"][2] - tab["model, no photos"][2]
+            say(f"\n{data}, {L}-week lead time: gain over counting {gf:+.2f} with photos, {gn:+.2f} without -> "
+                f"photos are worth **{gf - gn:+.2f} points** of the achievable gross margin "
+                f"(windows with photos ahead: {int((dw > 0).sum())}/7; per window {np.round(dw, 2).tolist()})\n")
+            res[(data, L)] = (gf, gn, gf - gn, int((dw > 0).sum()))
+    say("summary (points of the achievable gross margin; x 0.6 = points of sales):")
+    for (data, L), (gf, gn, d, up) in res.items():
+        say(f"  {data:<8} {L}-week lead: model gain {gf:+.2f} with photos / {gn:+.2f} without; photos {d:+.2f} "
+            f"({0.6 * d:+.2f}% of sales), {up}/7 windows")
+
+
+# ------------------------------------------------------------------------------------------------ groups
+PG_ORDER = ["Garment Upper body", "Garment Lower body", "Garment Full body", "Accessories", "Shoes", "Underwear",
+            "Swimwear", "Socks & Tights", "Nightwear"]
+
+
+def uc_by_group(z, p):
+    """department top 10% (as the score); units of the predicted top 10% that fall in product group G over the units
+    of the true top 10% in G, summed over departments."""
+    num, den = {}, {}
+    for idx in z["G"]:
+        k = max(1, int(len(idx) * 0.1))
+        tt = idx[np.argsort(-z["y"][idx], kind="stable")[:k]]
+        pt = idx[np.argsort(-p[idx], kind="stable")[:k]]
+        for i in pt:
+            num[z["pgroup"][i]] = num.get(z["pgroup"][i], 0) + z["y"][i]
+        for i in tt:
+            den[z["pgroup"][i]] = den.get(z["pgroup"][i], 0) + z["y"][i]
+    return num, den
+
+
+def groups(say):
+    say("E15b: where photos help - units captured (department top 10%) by product group, with and without photos.")
+    for data in ("villoid", "hm"):
+        Zf, Zn = load(data, "full"), load(data, "noimg")
+        pg = pd.Series(np.concatenate([z["pgroup"] for z in Zf])).value_counts()
+        say(f"\n{data}: launches by product group: {pg.to_dict()}")
+        say("| product group | true top-10% units | W=0 with | W=0 without | W=0 photo gain | windows up | "
+            "W=1 with | W=1 without | W=1 photo gain | windows up |")
+        say("|---|---|---|---|---|---|---|---|---|---|")
+        stats = {}
+        for W in (0, 1):
+            for name, Z in (("with", Zf), ("without", Zn)):
+                for wi, z in enumerate(Z):
+                    nm, dn = uc_by_group(z, z[f"p{W}"])
+                    for gname in dn:
+                        stats.setdefault((gname, W, name), []).append((nm.get(gname, 0.0), dn[gname]))
+        groups_ = [g for g in PG_ORDER if (g, 0, "with") in stats] + \
+                  sorted({k[0] for k in stats} - set(PG_ORDER))
+        for gname in groups_:
+            cells = []
+            den_total = sum(d for _, d in stats[(gname, 0, "with")])
+            for W in (0, 1):
+                a = stats[(gname, W, "with")]
+                b = stats[(gname, W, "without")]
+                ua = sum(x for x, _ in a) / sum(d for _, d in a)
+                ub = sum(x for x, _ in b) / sum(d for _, d in b)
+                up = sum((x1 / max(d1, 1e-9)) > (x2 / max(d2, 1e-9)) for (x1, d1), (x2, d2) in zip(a, b))
+                cells += [f"{ua:.3f}", f"{ub:.3f}", f"{ua - ub:+.3f}", f"{up}/{len(a)}"]
+            say(f"| {gname} | {den_total:,.0f} | " + " | ".join(cells) + " |")
+        # season margin by product group (2-week lead, each rule at its own overall best f, as in the sim)
+        def best_f(Z, rule):
+            return FS[int(np.argmax([np.mean([margin(run(z, f, 2, rule), z["y"]) for z in Z]) for f in FS]))]
+        fn_, ff_, fnn_ = best_f(Zf, "naive"), best_f(Zf, "model"), best_f(Zn, "model")
+        say(f"\n{data}: season gross margin by product group (2-week lead time; pre-buy share at each rule's overall "
+            f"best: counting {fn_:.0%}, with photos {ff_:.0%}, without {fnn_:.0%}; % of the group's best possible; "
+            f"share = the group's part of the total photo value in margin)")
+        say("| product group | true winners | counting | model with photos | model without | photo value (points) | "
+            "share of photo value |")
+        say("|---|---|---|---|---|---|---|")
+        acc, nwin = {}, {}
+        for z_f, z_n in zip(Zf, Zn):
+            pn, pf_, pnn = run(z_f, fn_, 2, "naive"), run(z_f, ff_, 2, "model"), run(z_n, fnn_, 2, "model")
+            for idx in z_f["G"]:
+                k = max(1, int(len(idx) * 0.1))
+                for i in idx[np.argsort(-z_f["y"][idx], kind="stable")[:k]]:
+                    nwin[z_f["pgroup"][i]] = nwin.get(z_f["pgroup"][i], 0) + 1
+            for gname in np.unique(z_f["pgroup"]):
+                m = z_f["pgroup"] == gname
+                a = acc.setdefault(gname, np.zeros(4))
+                a += [pn[m].sum(), pf_[m].sum(), pnn[m].sum(), (1 - COST) * z_f["y"][m].sum()]
+        tot = sum(a[1] - a[2] for a in acc.values())
+        for gname in [g for g in PG_ORDER if g in acc] + sorted(set(acc) - set(PG_ORDER)):
+            a = acc[gname]
+            say(f"| {gname} | {nwin.get(gname, 0)} | {100 * a[0] / a[3]:.1f}% | {100 * a[1] / a[3]:.1f}% | "
+                f"{100 * a[2] / a[3]:.1f}% | {100 * (a[1] - a[2]) / a[3]:+.1f} | {100 * (a[1] - a[2]) / tot:.0f}% |")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "child":
+        child(sys.argv[2], sys.argv[3], int(sys.argv[4]))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["dump", "sim", "groups"])
+    ap.add_argument("--data", default="villoid", choices=list(DATA))
+    ap.add_argument("--variants", default="full,noimg")
+    ap.add_argument("--windows", default="0,1,2,3,4,5,6")
+    ap.add_argument("--budget", type=float, default=430)
+    ap.add_argument("--log-file", default="")
+    a = ap.parse_args()
+    out = open(a.log_file, "w") if a.log_file else None
+
+    def say(s=""):
+        print(s, flush=True)
+        if out:
+            out.write(s + "\n")
+            out.flush()
+    if a.what == "dump":
+        dump(a)
+    elif a.what == "sim":
+        sim(say)
+    else:
+        groups(say)
+    os._exit(0)
