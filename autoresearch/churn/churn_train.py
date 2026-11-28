@@ -396,7 +396,8 @@ BLEND_W = 0.5                # weight of the classifier in the blend
 STACK = False                # C17 full 0.826958 (+0.0003, 2 windows lost, below the bar): off
 DUMP_TAG = "exp"             # experiments dump as "exp"; the merged config's dumps are "best"
 # C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
-CLF_PARAMS = {}              # C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
+CLF_PARAMS = {"boosting": "dart", "drop_rate": 0.1, "skip_drop": 0.5, "learning_rate": 0.1}
+                             # C25 DART (above); C12a lr .03/800/127 leaves: screen -0.0025; C12b lr .03/700/ff .6: +0.0001
 CLF_ROUNDS = 400             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
@@ -786,7 +787,7 @@ _PRE = {}
 # C23: recency weighting of the training cutoffs: row weight 0.5 ** ((latest cutoff - t) / CUT_HL) (0 = off)
 CUT_HL = 0                   # C23 half-life 112 days: screen 0.818542 (-0.0015): off
 # C24: the C19 / C20 statistics also from the cutoffs halfway between the training cutoffs (t - 28)
-STATS_DENSE = True
+STATS_DENSE = False          # C24 full 0.828052 (+0.00007 over C20): off
 
 
 def stat_cutoffs(ctx):
