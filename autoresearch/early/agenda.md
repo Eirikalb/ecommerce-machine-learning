@@ -201,6 +201,16 @@ Lessons:
   up), wc 0.2444 vs 0.2382; seed 1 (same cached probe) uc 0.5547 vs 0.5303 (6/7), wc 0.2533 vs 0.2431. Score unchanged.
   SIB + SEAS alone, L2: uc 0.5471 (5/7), wc 0.2397 (E10s1, superseded). Buying sim: proportional policy serves 71.1%
   (vs 70.8% on E10n, 70.3% on d53a95a), 7/7 windows over the naive proportional rule.
+- E10u launch price in the W=0 model. Raw day-0 mean price vs dept (34b539f): W0 uc 0.5747 / wc 0.2664 (+0.022 /
+  +0.022) but it LEAKS (`diag_price0.py`, price0_check.txt): online and store prices differ, so the day-0 mean price
+  encodes the day-0 online share (Spearman +0.14), which predicts the outcome (-0.20); beyond the article's own list
+  price on days 1-13 it still correlates -0.028 with the outcome. Discard.
+  **E10u2 KEEP (a30e8be)**: channel-normalised launch price (per-channel day-0 mean / dept x channel median over train
+  launches, averaged over channels): +0.006 beyond the list price, -0.03 with the online share, i.e. clean. W0 uc
+  0.5659 vs 0.5527 (6/7), wc 0.2554 vs 0.2444 (6/7); seed 1 uc 0.5628 vs 0.5547 (5/7), wc 0.2560 vs 0.2533. Buying
+  sim: proportional policy 71.5% served, the pre-launch split alone 70.3%. Lesson: any "pre-launch" fact read from
+  launch-day transactions must be checked for traces of launch-day demand.
+- Current best: a30e8be = W>=1 E10n (5a1a460 config, score 0.619224) + pre-launch E10s2 + E10u2 (W0 uc 0.566, wc 0.255).
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
