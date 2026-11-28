@@ -6,8 +6,9 @@ days before T; features from the 365 days before T:
   2 one-off              one purchase day in the year (and not new)
   3 loyal, full price    6+ purchase days in the year, under 30% of items bought at a discount
   4 loyal, deal-seeking  6+ purchase days, 30%+ at a discount
-  5 family               2-5 purchase days, half or more of the items in Baby/Children
-  6 occasional           2-5 purchase days, the rest
+  5 occasional, lapsing  2-5 purchase days, the last one 60+ days before T
+  6 occasional, active   2-5 purchase days, the last one within 60 days
+  (a "family" rule, half the items in Baby/Children, held ~0% of the online customers and was dropped)
 Discount = below 95% of the article's 8-week median price (promo.py). Per segment, averaged over the six dates:
 share of customers, of trailing-180-day revenue and of the value at risk (churned in the next 56 days x trailing
 spend), churn rate, the model's mean P(churn), trailing spend per customer, basket, discount share, online share.
@@ -27,11 +28,12 @@ sys.path.insert(0, HERE)
 import churn_prepare as cp  # noqa: E402
 
 OUT = []
-SEGS = ["new", "one-off", "loyal, full price", "loyal, deal-seeking", "family", "occasional"]
+SEGS = ["new", "one-off", "loyal, full price", "loyal, deal-seeking", "occasional, lapsing", "occasional, active"]
 DESC = {"new": "first purchase in the last 90 days", "one-off": "one purchase day in the year",
         "loyal, full price": "6+ purchase days a year, mostly full price",
         "loyal, deal-seeking": "6+ purchase days a year, 30%+ on discount",
-        "family": "2–5 purchase days, mostly baby and children's wear", "occasional": "2–5 purchase days, the rest"}
+        "occasional, lapsing": "2–5 purchase days, none in the last 60 days",
+        "occasional, active": "2–5 purchase days, one in the last 60 days"}
 
 
 def say(s=""):
@@ -85,27 +87,27 @@ def main():
         nd = np.bincount(np.unique(q * 1024 + (dy - (T - 400))) // 1024, minlength=m)
         new = (T - first[ids]) < 90
         seg = np.where(new, 0, np.where(nd <= 1, 1, np.where(nd >= 6, np.where(disc < 0.3, 2, 3),
-                                                              np.where(kid >= 0.5, 4, 5))))
+                                                              np.where(R >= 60, 4, 5))))
         lost = y * trail
         for j, s in enumerate(SEGS):
             mm = seg == j
             acc[s].append(dict(cust=mm.mean(), rev=trail[mm].sum() / trail.sum(), var=lost[mm].sum() / lost.sum(),
                                churn=y[mm].mean(), pred=p[mm].mean(), spend=trail[mm].mean() * x.eur_per_unit,
                                basket=(trail[mm].sum() / max(F[mm].sum(), 1)) * x.eur_per_unit,
-                               disc=disc[mm].mean(), online=onl[mm].mean(), days=nd[mm].mean()))
+                               disc=disc[mm].mean(), online=onl[mm].mean(), days=nd[mm].mean(), kids=kid[mm].mean()))
         print(f"  {d}: {m:,} customers, {time.time() - t0:.0f}s", flush=True)
     say(f"# C76: customer segments ({'Villoid replica' if x.data == 'villoid' else 'H&M'})\n")
     say("Rule-based, each active customer in one segment; means over the six test dates. Value at risk = trailing "
         f"spend of the customers who did not buy in the next 56 days. Money at the fixed scale of €{x.eur_per_unit:.0f} "
         "per data unit (4,700 NOK), as in the payback section.\n")
     say("| segment | who | customers | revenue (180 days) | value at risk | churn rate (model) | spend per customer, "
-        "180 days | basket | purchase days a year | bought on discount | online |")
-    say("|---|---|---|---|---|---|---|---|---|---|---|")
+        "180 days | basket | purchase days a year | bought on discount | children's wear | online |")
+    say("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for s in SEGS:
         g = lambda k: np.mean([r[k] for r in acc[s]])                    # noqa: E731
         say(f"| {s} | {DESC[s]} | {g('cust'):.0%} | {g('rev'):.0%} | {g('var'):.0%} | {g('churn'):.0%} "
             f"({g('pred'):.0%}) | €{g('spend'):,.0f} | €{g('basket'):,.0f} | {g('days'):.1f} | {g('disc'):.0%} | "
-            f"{g('online'):.0%} |")
+            f"{g('kids'):.0%} | {g('online'):.0%} |")
     if x.out:
         open(x.out, "w").write("\n".join(OUT) + "\n")
     print(f"done in {time.time() - t0:.0f}s")
