@@ -1,0 +1,168 @@
+"""E13a: do image + text features transfer to an index group ("brand") the model has never seen?
+
+For a held-out index group G and each of the 7 rolling windows: train on the window's train launches of all OTHER
+groups, score G's test launches only (within-department top 10%, departments with >= 30 G launches in the window).
+  full     the normal model (early_train.py FEATURE_MODE "full"), trained without G
+  imgtext  image + text only (FEATURE_MODE "imgtext"): text score, image ridge score, 8 PCA dims, the image + text probe
+           without a department embedding, launch price vs product type, launch month / weekday; at W=1 also the
+           generic early-sales counts. No attributes, no department or brand history.
+References: naive (sort by day-1 units, W=1), random (W=0: 0.10 winners caught), and in-brand = the normal model trained
+WITH G's history (from predictions/winners_*_W{0,1}.csv).
+Each (group, mode, window) runs in its own subprocess and is cached in .transfer_cache/, so runs resume.
+
+Usage: python transfer_eval.py run --group Ladieswear [--budget 450]
+       python transfer_eval.py report [--log-file transfer_results.txt]
+"""
+import argparse
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+CACHE = os.path.join(HERE, ".transfer_cache")
+GROUPS = ["Ladieswear", "Divided", "Menswear"]
+MODES = ["full", "imgtext"]
+MIN_DEPT = 30
+
+CHILD = r'''
+import os, sys, json, runpy
+sys.path.insert(0, HERE)
+os.chdir(HERE)
+import numpy as np, pandas as pd
+import early_prepare as ep, rolling_eval as rv
+from transfer_eval import metrics
+_ld = rv.make_window_loader(ep, LO, HI)
+IG = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"), columns=["article_id", "index_group_name"]
+                     ).drop_duplicates("article_id").set_index("article_id")["index_group_name"]
+def _wrap(*a, **k):
+    s = _ld(*a, **k)
+    s.train = s.train[IG.reindex(s.train.index).values != GROUP]
+    s.test = s.test[IG.reindex(s.test.index).values == GROUP]
+    return s
+ep.load_split = _wrap
+cap = {}
+ep.report = lambda p: cap.update(p)
+g = runpy.run_path(os.path.join(HERE, "early_train.py"), run_name="__main__",
+                   init_globals={"_OVERRIDE": {"FEATURE_MODE": MODE}})
+st = ep._STATE
+te_idx = g["te"].index
+y = pd.Series(np.asarray(st["y_test"], dtype=float), index=np.asarray(st["test_ids"])).reindex(te_idx).values
+dep = g["split"].articles["department_no"].reindex(te_idx).values
+e1 = g["split"].test_early(1)
+naive1 = e1.groupby("article_id").size().reindex(te_idx).fillna(0).values.astype(float)
+out = {"n_test": int(len(te_idx)), "n_train": int(len(g["tr"]))}
+for W in (0, 1):
+    uc, wc, nd = metrics(y, np.asarray(cap[W], dtype=float), dep)
+    out[f"w{W}_uc"], out[f"w{W}_wc"], out["n_dept"] = uc, wc, nd
+uc, wc, _ = metrics(y, naive1, dep)
+out["naive1_uc"], out["naive1_wc"] = uc, wc
+print("RESULT " + json.dumps(out), flush=True)
+os._exit(0)
+'''
+
+
+def metrics(y, p, dep, min_dept=MIN_DEPT):
+    """within-department top 10% units captured / winners caught over departments with >= min_dept launches."""
+    cn = cd = ca = nw = 0.0
+    nd = 0
+    for d in np.unique(dep):
+        ix = np.where(dep == d)[0]
+        if len(ix) < min_dept:
+            continue
+        nd += 1
+        k = max(1, int(len(ix) * 0.10))
+        tt = ix[np.argsort(-y[ix], kind="stable")[:k]]
+        pt = ix[np.argsort(-p[ix], kind="stable")[:k]]
+        cn += y[pt].sum(); cd += y[tt].sum(); ca += len(np.intersect1d(tt, pt)); nw += k
+    return (cn / cd if cd > 0 else float("nan")), (ca / nw if nw > 0 else float("nan")), nd
+
+
+def run(group, budget):
+    from rolling_eval import WINDOWS_
+    os.makedirs(CACHE, exist_ok=True)
+    t0 = time.time()
+    for mode in MODES:
+        for i, (lo, hi) in enumerate(WINDOWS_):
+            path = os.path.join(CACHE, f"{group}_{mode}_{i}.json")
+            if os.path.exists(path):
+                continue
+            if time.time() - t0 > budget:
+                print("BUDGET stop; run again to resume", flush=True)
+                return
+            code = f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nGROUP = {group!r}\nMODE = {mode!r}\n" + CHILD
+            r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=480)
+            line = [ln for ln in r.stdout.splitlines() if ln.startswith("RESULT ")]
+            if not line:
+                print(f"FAILED {group} {mode} {lo}: {r.stdout[-500:]} {r.stderr[-1500:]}", flush=True)
+                return
+            res = json.loads(line[0][7:])
+            json.dump(res, open(path, "w"))
+            print(f"{group} {mode} {lo}: n_test {res['n_test']} depts {res['n_dept']}  W0 uc {res['w0_uc']:.3f} wc "
+                  f"{res['w0_wc']:.3f}  W1 uc {res['w1_uc']:.3f} wc {res['w1_wc']:.3f}  naive1 uc {res['naive1_uc']:.3f} "
+                  f"({time.time() - t0:.0f}s)", flush=True)
+
+
+def inbrand(group):
+    """the normal model (trained with G's history) on G's launches, from the predictions CSVs."""
+    art = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"), columns=["article_id", "index_group_name"])
+    art["article_id"] = art["article_id"].astype(str).str.zfill(10)
+    ig = art.drop_duplicates("article_id").set_index("article_id")["index_group_name"]
+    res = {}
+    for W in (0, 1):
+        ucs, wcs = [], []
+        for f in sorted(glob.glob(os.path.join(HERE, "predictions", f"winners_*_W{W}.csv"))):
+            d = pd.read_csv(f, dtype={"article_id": str})
+            d = d[ig.reindex(d["article_id"]).values == group]
+            uc, wc, _ = metrics(d["actual_units"].values.astype(float), d["pred_units"].values.astype(float),
+                                d["department_no"].values)
+            ucs.append(uc); wcs.append(wc)
+        res[W] = (np.nanmean(ucs), np.nanmean(wcs))
+    return res
+
+
+def report(log_file):
+    out = open(log_file, "w") if log_file else None
+
+    def say(s=""):
+        print(s, flush=True)
+        if out:
+            out.write(s + "\n")
+    say("E13a transfer to an unseen index group: mean over the 7 windows (G's departments with >= 30 launches)")
+    say("units captured / winners caught; W=0 random = 0.10 winners caught")
+    say("| Held-out group | in-brand W=0 | full, transferred W=0 | image+text W=0 | in-brand W=1 | full transferred W=1 | "
+        "image+text W=1 | naive W=1 |")
+    say("|---|---|---|---|---|---|---|---|")
+    for g in GROUPS:
+        r = {m: [json.load(open(os.path.join(CACHE, f"{g}_{m}_{i}.json"))) for i in range(7)
+                 if os.path.exists(os.path.join(CACHE, f"{g}_{m}_{i}.json"))] for m in MODES}
+        if any(len(v) < 7 for v in r.values()):
+            say(f"| {g} | incomplete ({ {m: len(v) for m, v in r.items()} }) |")
+            continue
+        mean = lambda m, k: np.nanmean([x[k] for x in r[m]])   # noqa: E731
+        ib = inbrand(g)
+        say(f"| {g} | {ib[0][0]:.3f} / {ib[0][1]:.3f} | {mean('full', 'w0_uc'):.3f} / {mean('full', 'w0_wc'):.3f} | "
+            f"{mean('imgtext', 'w0_uc'):.3f} / {mean('imgtext', 'w0_wc'):.3f} | {ib[1][0]:.3f} / {ib[1][1]:.3f} | "
+            f"{mean('full', 'w1_uc'):.3f} / {mean('full', 'w1_wc'):.3f} | {mean('imgtext', 'w1_uc'):.3f} / "
+            f"{mean('imgtext', 'w1_wc'):.3f} | {mean('full', 'naive1_uc'):.3f} / {mean('full', 'naive1_wc'):.3f} |")
+        for m in MODES:
+            say(f"  {g} {m} per window W0 uc: " + " ".join(f"{x['w0_uc']:.3f}" for x in r[m])
+                + "   W1 uc: " + " ".join(f"{x['w1_uc']:.3f}" for x in r[m]))
+    if out:
+        out.close()
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["run", "report"])
+    ap.add_argument("--group", default="Ladieswear")
+    ap.add_argument("--budget", type=float, default=420)
+    ap.add_argument("--log-file", default="")
+    a = ap.parse_args()
+    run(a.group, a.budget) if a.what == "run" else report(a.log_file)

@@ -203,11 +203,18 @@ def _mlp_tab():
     return np.hstack([np.nan_to_num(T.values.astype(np.float32))] + oh)
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
 NOV = dict(on=False, days=365, recent=28, w0=True, w1=False, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
+# E13a: "imgtext" = image + text + price-vs-product-type only (no brand / department history, no department embedding
+# in the probe), for scoring a held-out index group with transfer_eval.py. "full" = the normal model.
+FEATURE_MODE = "full"
+EARLY_BASIC = ["units", "revenue", "buyers", "online_share", "active_days", "avg_price", "units_day0", "units_last_day",
+               "units_per_buyer", "last_vs_first"]
 for _k, _v in globals().get("_OVERRIDE", {}).items():   # diag scripts: runpy.run_path(init_globals={"_OVERRIDE": ..})
     if isinstance(globals().get(_k), dict):
         globals()[_k].update(_v)
     else:
         globals()[_k] = _v
+if FEATURE_MODE == "imgtext":
+    MLP["demb"] = 0          # held-out departments would get an untrained embedding
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
 if any(use.values()) or MLP["on"] or NOV["on"]:
@@ -774,6 +781,20 @@ pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["
             + (["plan_ncol", "plan_dept", "plan_ncol_day"] if W0_PLUS["plan"] else [])
             + (list(SIB.columns) if W0_PLUS["sib"] else []) + (["te_dep_month"] if W0_PLUS["seas"] else [])
             + {False: [], True: ["price_vs_dept"], "cn": ["price0_cn"]}[W0_PLUS["price"]])
+PT_PRICE = pd.Series(np.nan, index=ids, name="price0_ptype")
+if FEATURE_MODE == "imgtext":
+    # launch-day price per channel / the product type x channel median over train launches, averaged over channels
+    _e0 = pd.concat([early_tr[early_tr["age"] == 0], split.test_early(1)], ignore_index=True)
+    _e0 = _e0[_e0["age"] == 0]
+    _pc = _e0.groupby(["article_id", "sales_channel_id"])["price"].mean().rename("p").reset_index()
+    _pc["k"] = split.articles["product_type_no"].reindex(_pc["article_id"].values).values
+    _ref = _pc[_pc["article_id"].isin(tr.index)].groupby(["k", "sales_channel_id"])["p"].median()
+    _pc["r"] = _pc["p"].values / _ref.reindex(pd.MultiIndex.from_arrays([_pc["k"], _pc["sales_channel_id"]])).values
+    PT_PRICE = _pc.groupby("article_id")["r"].mean().reindex(ids).rename("price0_ptype")
+    F["price0_ptype"] = PT_PRICE.reindex(F.index).values
+    pre_cols = ["launch_month", "launch_dow", "text_score"] + IMG_E0 + ["price0_ptype"]
+    del _e0, _pc, _ref
+_cat0 = [c for c in ATTRS if c in pre_cols]
 if W0_PLUS["tweedie"]:
     p = 0
     W0_BAG = 3     # E12b: bag size of the pre-launch model; 10: uc 0.5655 vs 0.5659 (no gain)
@@ -785,7 +806,7 @@ if W0_PLUS["tweedie"]:
                                subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                num_threads=NUM_THREADS, extra_trees=True)
-        m0.fit(F.loc[tr.index, pre_cols], tr["y"], sample_weight=_w0w, categorical_feature=ATTRS)
+        m0.fit(F.loc[tr.index, pre_cols], tr["y"], sample_weight=_w0w, categorical_feature=_cat0)
         p = p + np.log1p(m0.predict(F.loc[te.index, pre_cols])) / W0_BAG   # log1p scale, as the L2 model
     preds[0] = p
 else:
@@ -819,6 +840,9 @@ for W in WINDOWS:
         F = F.join(two_level(W, F))
     _sets = ([[c for c in F.columns if c != "tab_mlp"], [c for c in F.columns if c != "img_mlp"]]
              if ENS_TAB and "tab_mlp" in F.columns else [list(F.columns)])
+    if FEATURE_MODE == "imgtext":
+        F = F.join(PT_PRICE)
+        _sets = [EARLY_BASIC + ["launch_month", "launch_dow", "text_score"] + IMG_E + ["price0_ptype"]]
     p = 0
     for cs in _sets:
         for b in range(3):   # small bag: average log-predictions of 3 subsampled models
@@ -826,7 +850,7 @@ for W in WINDOWS:
                                     subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                     objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                     num_threads=NUM_THREADS, extra_trees=True)
-            mdl.fit(F.loc[tr.index, cs], tr["y"], categorical_feature=ATTRS)
+            mdl.fit(F.loc[tr.index, cs], tr["y"], categorical_feature=[c for c in ATTRS if c in cs])
             p = p + np.log(mdl.predict(F.loc[te.index, cs])) / (3 * len(_sets))
     preds[W] = p
 
