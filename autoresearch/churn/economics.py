@@ -84,10 +84,10 @@ def main():
                 p, h = z["p_final"], cp.HORIZON
                 unit.append(B)
                 sizes.append(int(np.ceil(x.budget * len(ids))))
+            else:                                          # 6-month dumps carry their own outcome
+                y, p, h = z["y"], z["p"], 182
             if x.eur_per_unit:                             # money at a fixed scale: values stay in data units
                 B = 1.0
-            else:
-                y, p, h = z["y"], z["p"], 182
             y = y.astype(np.int8)
             lost = y * trail * h / cp.LOOKBACK
             k = int(np.ceil(x.budget * len(ids)))

@@ -544,6 +544,22 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   0.1737 → 0.1756, 0.160 → 0.160): no gain.
 - **C87** REPORT: "Baskets and cross-sell".
 
+## C88–C91: consolidate and harden
+
+- **C88** `BRIEF.md`: one page for management in the early loop's style: nine headlines (whom to contact, a
+  list's worth, the churn model, bidding, payback, segment playbook, department budgets, markdowns as a negative,
+  complete the look), six actions, caveats, and a reproduce table (commands and where each number is).
+  `run_part.py part ... --dump-tag best` writes the dumps that `economics.py` and `playbook.py` read.
+- **C89** (`REPRO.md`): a fresh `git worktree add --detach ~/.cache/hm/repro_churn ee63b2d`, empty `.cache/`,
+  every BRIEF command in order. Identical: payback (both), elasticity, markdown policy, price tests (but for a
+  blank line), department forecasts (both), new-customer headlines (both), replica churn 0.851836 and RFM
+  0.814354, replica lists, replica economics, playbook, cross-sell (both, `diff` empty); H&M churn per date to 4
+  decimals. Fixed: (1) the BRIEF's `replica.py lists --out analysis_villoid.md` would have overwritten the
+  hand-written C60 summary (now `analysis_villoid_lists.md`); (2) `payback.py` silently drops its bidding table
+  unless `newcust.py --extra` ran first (order stated); (3) `analysis_newcust.md`'s sensitivity lines came from
+  base and snapshot runs made before C61 changed the postal size (third-decimal moves, file regenerated; the
+  profile needs `--profile --extra`); (4) the hand-edited `analysis_pricetest.md` replaced by the script output.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
