@@ -342,7 +342,7 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c9"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c10"             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
@@ -383,6 +383,39 @@ def season(tx, t, ids):
     return names, np.column_stack([np.asarray(cols[k], np.float64).astype(np.float32) for k in names])
 
 
+# C10: postal code. Smoothed churn rate of the customer's postal code on the training cutoffs (out-of-fold for
+# training rows, 5 folds by cid), and the postal code's size. A local proxy for store closures and region.
+USE_POSTAL = True
+PC_PRIOR_M = 50.0
+
+
+def postal(customers, ids):
+    if "pc" not in _CUST:
+        n = int(customers.cid.max()) + 1
+        a = np.full(n, -1, np.int64)
+        a[customers.cid.values] = customers.postal_code.cat.codes.values
+        _CUST["pc"] = a
+        _CUST["pc_size"] = np.bincount(a[a >= 0]).astype(np.float32)
+    return _CUST["pc"][ids]
+
+
+def postal_te(pc_tr, y_tr, fold_tr, pc_te):
+    npc = int(max(pc_tr.max(), pc_te.max())) + 2
+    prior = y_tr.mean()
+    k = np.where(pc_tr >= 0, pc_tr, npc - 1)
+    s_all = np.bincount(k, weights=y_tr, minlength=npc)
+    c_all = np.bincount(k, minlength=npc).astype(np.float64)
+    te_tr = np.empty(len(pc_tr))
+    for f in range(5):
+        m = fold_tr == f
+        s = s_all - np.bincount(k[m], weights=y_tr[m], minlength=npc)
+        c = c_all - np.bincount(k[m], minlength=npc)
+        te_tr[m] = ((s + PC_PRIOR_M * prior) / (c + PC_PRIOR_M))[k[m]]
+    kt = np.where(pc_te >= 0, pc_te, npc - 1)
+    te_te = ((s_all + PC_PRIOR_M * prior) / (c_all + PC_PRIOR_M))[kt]
+    return te_tr, te_te
+
+
 class Tx_sub:
     def __init__(self, w, m):
         self.day, self.cid = w.day[m], w.cid[m]
@@ -420,18 +453,28 @@ def fit_predict(ctx):
     if BG_ONLY:
         names, X = bg_features(ctx.tx, ctx.T, ctx.test_ids, rng)
         return {"p_churn": X[:, names.index("bg_p_churn")], "value": X[:, names.index("bg_value")]}
-    Xs, ys, vs, fws = [], [], [], []
+    Xs, ys, vs, fws, idl = [], [], [], [], []
     for t in ctx.train_cutoffs[-N_TRAIN_CUTOFFS:]:
         ids = ctx.population(t)
         if len(ids) > PER_CUTOFF:
             ids = np.sort(rng.choice(ids, PER_CUTOFF, replace=False))
         names, X = build(ctx.tx, t, ids, rng, ctx.articles, ctx.customers)
         c, s = ctx.labels(t, ids)
-        Xs.append(X); ys.append(c); vs.append(s)
+        Xs.append(X); ys.append(c); vs.append(s); idl.append(ids)
         if HAZARD:
             fws.append(first_week(ctx.tx, t, ids))
     X = np.vstack(Xs); y = np.concatenate(ys); v = np.concatenate(vs)
     del Xs
+    pc_extra = None
+    if USE_POSTAL:
+        ids_all = np.concatenate(idl).astype(np.int64)
+        pc_tr, pc_te = postal(ctx.customers, ids_all), postal(ctx.customers, ctx.test_ids)
+        te_tr, te_te = postal_te(pc_tr, y.astype(np.float64), ids_all % 5, pc_te)
+        size = _CUST["pc_size"]
+        sz = lambda pc: np.where(pc >= 0, size[np.maximum(pc, 0)], np.nan)          # noqa: E731
+        X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
+        pc_extra = np.column_stack([te_te, sz(pc_te)]).astype(np.float32)
+        names = names + ["pc_churn_te", "pc_size"]
     base = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8,
                 bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, num_threads=ctx.num_threads,
                 seed=ctx.seed, verbose=-1, deterministic=True, force_row_wise=True)
@@ -470,6 +513,8 @@ def fit_predict(ctx):
     LAST.update(clf=clf, reg=reg, haz=haz, names=names)
     del X
     _, Xt = build(ctx.tx, ctx.T, ctx.test_ids, rng, ctx.articles, ctx.customers)
+    if pc_extra is not None:
+        Xt = np.hstack([Xt, pc_extra])
     p_clf = clf.predict(Xt)
     if seg_models is not None:
         sgt = _segment(Xt, names)
