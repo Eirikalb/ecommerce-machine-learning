@@ -51,7 +51,31 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - Lesson: the single-window "borderline keeps" were noise; over 7 windows they are slightly negative. The 7-window
   score is the first metric here that can tell features apart reliably.
 
-## Summary
+## v3 (3 threads, 3.0 GB cap; c725262 re-base 0.594853)
+
+## E7. Launch waves (two-level style x colour share): merged
+- E7c, two-level outputs as features (OOF log style prediction on the visible wave's pooled units, log EB colour
+  share, their sum): **0.599053** (+0.0042, falls 2/7). Merged as 32857a7. Seed 1: 0.5981 vs base 0.5992, so the gain
+  is within seed noise; kept by the rule.
+- E7d, EB share alpha by multinomial likelihood (grid to 1e6): +0.0027 vs 32857a7, falls 2/7. Near-miss, parked.
+- E7a pooled features alone +0.0005; E7b two-level alone -0.017; E7e attractiveness prior -0.0035.
+
+## E8. Poisson-Gamma shrinkage of early rates: not merged (closed)
+- E8a, prior dept x product type x price band (LOO), shape per dept by moments: -0.0037, falls 6/7.
+- E8b, model-based prior (OOF LightGBM Poisson on pre-launch features): -0.0020, falls 4/7.
+- Lesson: the trees already combine the pre-launch prior with the raw count; a hand-made posterior mean is a
+  redundant, noisier view of the same two inputs.
+
+## E9. Exposure normalisation: not merged (closed)
+- Stopping rule from here: a bet stops as soon as more than 2 windows fall (the merge rule can no longer pass).
+- E9a, units vs same-day launches (all, and same dept) + online share vs same day: windows 0-2 -0.0075, falls 3/3.
+- E9b, units vs same-day same-dept launches only: windows 0-2 -0.0101 (-0.011, +0.007, -0.026).
+- E9c, units vs train mean of the same launch weekday: windows 0-5 -0.0003, falls 3/6.
+- Lesson: units_vs_grp7 (product group, last 7 days) and launch_dow already carry the exposure signal. A single
+  extra feature moves single windows by ±0.01-0.025, so per-window noise from model perturbation is large; only
+  bets with a mean effect of ~+0.01 will show through.
+
+## Summary (v2)
 Best full score **0.594853** (c6493d5), vs 0.592320 at the start of the agenda, with less code. None of the 6 bets
 cleared +0.004. Updated rolling numbers (seed 0, 7 windows): winners caught W=1/2/3 0.24/0.29/0.31 vs naive
 0.17/0.22/0.24; units captured 0.55/0.60/0.63 vs naive 0.49/0.54/0.56.
