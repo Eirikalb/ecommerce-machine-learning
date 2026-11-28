@@ -40,7 +40,7 @@ DISK_DIR = os.path.expanduser("~/.cache/hm/seq_snapshots")
 FT_MODE = "wa"           # weekly fine-tune: "ar" next-item within the week, "wa" week-ahead (state at week start
                          # predicts every item bought that week, which is how the model is used at inference)
 FT_EPOCHS = 2
-BASE_WA_WEEKS = 16     # after the next-item base fit, week-ahead passes over this many weeks before the origin
+BASE_WA_WEEKS = 16       # after the next-item base fit, week-ahead passes over this many weeks before the origin
 
 
 def _disk_path(seed, origin, day):
