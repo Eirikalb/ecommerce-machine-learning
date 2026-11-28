@@ -75,6 +75,19 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   extra feature moves single windows by ±0.01-0.025, so per-window noise from model perturbation is large; only
   bets with a mean effect of ~+0.01 will show through.
 
+## E11. Stockholm weather (Open-Meteo archive, fetch_weather.py, ~/.cache/hm/weather_stockholm.parquet)
+- E11a, mean temp, temp anomaly vs day-of-year climatology (+-15 days), rain and sunshine over the early days:
+  -0.0002, falls 4/7. Pre-COVID windows +0.005 (3/4 up); all 3 COVID windows down (stores shut, no lockdown in train).
+- E11b, temperature anomaly only: -0.0023, falls 3/7.
+
+## C. Near-miss combinations
+- Merge decision: seed 0 vs seed 1 of the same model differ by ~0.009 per window (sd of the 7-window mean ~0.0035),
+  so from here a near-miss (+0.002 .. +0.004 at seed 0) is also run at seed 1, and it merges if the 2-seed mean is
+  +0.004 over the base's 2-seed mean and neither seed falls in more than 2 of 7 windows.
+- **C1 = E7d (multinomial EB alpha) + E11a (weather): merged (35f2bdd).** Seed 0 0.601992 (+0.0029, falls 2/7),
+  seed 1 0.603798 (+0.0057, falls 2/7); 2-seed 0.602895 vs 0.598590. Pre-COVID up 4/4 at seed 0; Dec-Jan
+  +0.019/+0.021 at both seeds.
+
 ## Summary (v2)
 Best full score **0.594853** (c6493d5), vs 0.592320 at the start of the agenda, with less code. None of the 6 bets
 cleared +0.004. Updated rolling numbers (seed 0, 7 windows): winners caught W=1/2/3 0.24/0.29/0.31 vs naive
