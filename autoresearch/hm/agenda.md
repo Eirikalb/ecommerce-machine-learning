@@ -157,3 +157,7 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B17a week-ahead loss without the logQ correction (the next-item base keeps it): 0.040097 (+0.00025, 3/3 weeks
   up), recall 0.211 -> 0.218. Subtracting log-popularity is right for learning item similarity, but next week's
   basket really is popularity-heavy, so the week-ahead head should keep that prior.
+  Correction to that reasoning: sampled softmax with negatives from q and no correction learns ~ log p(i) - log q(i),
+  so dropping logQ takes popularity^0.75 *out* of the scores. The popular / pop_age / trend sources and a_n1w etc.
+  already give the ranker popularity, so a SASRec score free of it is the more complementary feature.
+- B17b N_SEQ 60 / N_POP 20 on top: 0.040102, tie (recall 0.227). B17c negatives from pop^1.0: 0.040064, tie.
