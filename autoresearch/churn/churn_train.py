@@ -150,6 +150,7 @@ USE_WEEK = False            # C30 screen 0.821370 (see the C29 screen reference 
 # C35: market state at the cutoff (the same value for every customer at t): online share of the items sold in the
 # last 28 days, and units sold in the last 28 days vs the same 28 days one year earlier (NaN before the data).
 USE_MARKET = True
+MARKET_PLUS = True           # C36: + the market churn rate of the last completed 56-day window, online-share trend
 
 
 def market(tx, t, ids):
@@ -158,7 +159,19 @@ def market(tx, t, ids):
     ly = tx.between(t - 365 - 28, t - 365) if t - 365 - 28 >= 0 else None
     yoy = len(w) / max(len(ly), 1) if ly is not None else np.nan
     names = ["mkt_online_28", "mkt_yoy_28"]
-    return names, np.column_stack([np.full(len(ids), on), np.full(len(ids), yoy)]).astype(np.float32)
+    vals = [on, yoy]
+    if MARKET_PLUS:
+        p = tx.between(t - 112, t - 28)
+        vals.append(on - float((p.ch == 2).mean()) if len(p) else np.nan)
+        t0 = t - 56                                  # last cutoff whose 56-day outcome has ended by t
+        if t0 - LOOKBACK >= 0:
+            act = np.unique(tx.between(t0 - LOOKBACK, t0).cid)
+            back = np.unique(tx.between(t0, t).cid)
+            vals.append(1.0 - np.isin(act, back, assume_unique=True).mean())
+        else:
+            vals.append(np.nan)
+        names += ["mkt_online_trend", "mkt_churn_last"]
+    return names, np.column_stack([np.full(len(ids), v) for v in vals]).astype(np.float32)
 RENEW_A = 2.0
 
 
