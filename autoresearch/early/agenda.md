@@ -212,6 +212,14 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   +3.7 / +3.2 / +2.2 / +0.8 at 0 / 2 / 4 / 6 weeks.
 - E46: REPORT "How to reproduce every headline number" table; BRIEF sensitivity / lead-time / pre-launch paragraphs.
 
+## E47-E51 (plan_dump.py, plan_sim.py)
+- E47 best pre-buy share: lead 2 w naive 70% 58.2% vs model 50% 61.9% (+3.7); lead 4 w both 90%, 57.3 vs 60.3 (+3.0).
+- E48 pre-buy rule: W0 newsvendor quantile >= W0 forecast-proportional > equal (+0.2 .. +2.3 points).
+- **E49 merged (6e5ffb3):** W=0 + launch price + same-calendar-months training launches x2: W0 0.4935 -> 0.5222
+  (6/7), winner rate 0.221; W1-3 unchanged (0.621046 at seed 0).
+- E50 open-to-buy across departments: W0 forecast shares 55.2% vs last year's 52.4% (+2.8, 5/5), perfect 58.0%.
+- E51 BRIEF headline leads with the realistic pre-buy + lead-time scenario.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

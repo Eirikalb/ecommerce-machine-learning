@@ -205,6 +205,32 @@ allocate equally well; the value is in having the forecast.
   from pre-launch stock only). With 70% bought before launch: model − naive reorder +3.7 / +3.2 / +2.2 / +0.8 points
   at L = 0 / 2 / 4 / 6 weeks (7/7 each). With nothing pre-bought: +15.2 / +10.9 / +6.5 / +2.2.
 
+## Pre-buy, pre-launch model and open-to-buy (E47–E51; `plan_sim.md`)
+
+Set-up: each department buys exactly its weeks 2–8 demand; a share f before launch, the rest after 2 days arriving
+L weeks later; price 1, cost 0.40, outlet 0.20, no markdowns. Inputs: `plan_dump.py` (current model; also fits
+the W=0 and W=2 quantile ranges and the E49 W=0 variants).
+
+| Lead time | Rules | f = 30% | 50% | 70% | 90% | 100% | Best |
+|---|---|---|---|---|---|---|---|
+| 2 weeks | naive | 52.2% | 56.7% | 58.2% | 57.3% | 55.8% | 70% → 58.2% |
+| 2 weeks | model | 61.4% | 61.9% | 61.8% | 60.5% | 58.0% | 50% → 61.9% |
+| 4 weeks | naive | 42.1% | 52.3% | 57.1% | 57.3% | 55.8% | 90% → 57.3% |
+| 4 weeks | model | 49.0% | 56.7% | 60.1% | 60.3% | 58.0% | 90% → 60.3% |
+
+- **E47:** at each rule's best pre-buy share, the model gains **+3.7 points (2-week lead time) and +3.0 (4 weeks)**.
+  A good early forecast makes a smaller pre-buy pay when replenishment is fast.
+- **E48:** splitting the pre-buy by the W=0 newsvendor quantile (CR 0.6, calibrated) ≥ by the W=0 forecast >
+  equally: e.g. 90% pre-buy, 4 weeks: 60.5% / 60.3% / 58.2%.
+- **E49 (merged):** the W=0 model also gets the launch price (set before launch; proxied by the first day's paid
+  price, as markdowns in days 1–3 are rare, E21) and doubles the weight of training launches from the same calendar
+  months. W=0 units captured **0.494 → 0.522** (6/7 windows), top-10% winner rate 0.215 → 0.221. Season weights
+  alone: −0.001. W=1–3 unchanged.
+- **E50:** open-to-buy across departments (windows 2–6, all bought before launch): by the W=0 forecast 55.2% of the
+  maximum margin vs 52.4% by last year's department shares (+2.8, 5/5), perfect 58.0%, equal per launch 28.5%.
+- **E51:** BRIEF.md now leads with this realistic scenario; the earlier +11 to +19 points (all stock placed after
+  2 days, no lead time) are the ceiling.
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,
@@ -228,6 +254,7 @@ All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-lear
 | Colour split (E38) | `$PY $E/colour_split.py <dumps> $E/colour_split.md` |
 | P&L sensitivity, lead time (E44, E45) | `$PY $E/ops_sens.py <dumps> <qdumps> $E/ops_sens.md` |
 | SHAP appendix (E41) | `$PY $E/shap_explain.py $E/shap_appendix.md no_e7` |
+| Pre-buy share, pre-buy rule, W=0 variants, open-to-buy (E47–E50) | `$PY $E/plan_dump.py 0,1,2,3,4,5,6 <pdumps>` (repeat to resume); `$PY $E/plan_sim.py <pdumps> $E/plan_sim.md` |
 
 The buyer tables, P&L and ranges in this report were computed on E18a's seed-0 dumps (with the text score). The
 current default (`early_train.py`: E18a without the text score, plus the E43 pre-launch model) gives the same W=1–3

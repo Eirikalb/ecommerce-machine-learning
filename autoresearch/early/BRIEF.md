@@ -10,7 +10,24 @@ over the next seven weeks? Today the usual answer is "look at what sold the most
 with a model that also uses the product's photo, description, price, earlier colours of the same style, and who
 bought it.
 
-## The headline
+## The headline: what it is worth in a realistic season
+
+A realistic buying set-up: most stock is bought before launch, and the rest is reordered after two days of sales
+and arrives two or four weeks later. Each department's total buy is set right, so only *when* and *on which
+products* differ. Gross margin as a share of the best possible, averaged over seven two-month periods:
+
+| | Supplier lead time 2 weeks | Lead time 4 weeks |
+|---|---|---|
+| Rule of thumb (pre-buy split evenly, reorder by sales so far), at its best pre-buy share | 58.2% (pre-buy 70%) | 57.3% (pre-buy 90%) |
+| **Model (pre-buy by the pre-launch forecast, reorder by the early forecast), at its best share** | **61.9% (pre-buy 50%)** | **60.3% (pre-buy 90%)** |
+| Gain | **+3.7 points of gross margin** | **+3.0 points** |
+
+- **Recommendation:** with a 2-week supplier, pre-buy about half and let the model place the rest after two days.
+  With a 4-week supplier, pre-buy about 90%, and most of the gain then comes from the pre-launch forecast.
+- **Across departments:** splitting the season's budget by the model's pre-launch forecast, instead of last year's
+  department shares, adds **+2.8 points** of gross margin (5 of 5 periods; a perfect split would add 5.6).
+- The much larger numbers further down (+11 to +19 points) assume all stock is placed after two days with no lead
+  time. That is the ceiling, not the expected case.
 
 | | Rule of thumb: sort by sales so far | Model |
 |---|---|---|
@@ -70,7 +87,8 @@ replenishment, the more early sales are worth. With fast, small first buys (noth
 is +15 points at no delay and +7 at four weeks.
 
 **Before any sale (assortment planning).** From the photo, description, price point, earlier colours and season
-alone, the model's top-10% picks become winners 21% of the time, against 10% by chance and 16% from attributes alone.
+alone, the model's top-10% picks become winners 22% of the time, against 9% by chance and 16% from attributes alone.
+They capture 52% of winners' sales before a single unit is sold (attributes alone: 44%).
 
 ## Does it work for a much smaller retailer?
 
