@@ -18,7 +18,9 @@ USE_WX = True   # ablation switch: E11 weather features
 USE_TXT = False  # E31 ablation switches: TF-IDF text score, CLIP image features, E18 customer signals
 USE_IMG = True
 USE_CUST = True
-USE_BREL = False  # E33 (discarded): brand-relative features (image / text score z-scored and price percentile within index group)
+USE_BREL = False  # E33 (discarded)
+WEIGHT_HL = 52    # E42: training-weight half-life in weeks of launch age (0 = off)
+LOCK_W = 0.5      # E42: weight of Mar-Jun 2020 lockdown launches: brand-relative features (image / text score z-scored and price percentile within index group)
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -240,14 +242,14 @@ P_same = (np.isin(P_a, tr.index) & np.isin(P_s, tr.index)) | (np.isin(P_a, te.in
 P_y = tr["y"].reindex(P_s).fillna(0).values
 
 
-def lgb_bag(X, y, Xp, cats):
+def lgb_bag(X, y, Xp, cats, w=None):
     p = 0
     for b in range(3):   # small bag: average log-predictions of 3 subsampled models
         mdl = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
                                 subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                 objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                 num_threads=NUM_THREADS, extra_trees=True)
-        mdl.fit(X, y, categorical_feature=cats)
+        mdl.fit(X, y, sample_weight=w, categorical_feature=cats)
         p = p + np.log(mdl.predict(Xp)) / 3
     return p
 
@@ -295,6 +297,14 @@ def two_level(W, F):
                          "st_two_level": np.concatenate([oof, pte]) + lsh}, index=ids)
 
 
+# E42 training weights: halve every WEIGHT_HL weeks of launch age (0 = off), and x LOCK_W for launches in the
+# Mar-Jun 2020 lockdown
+_age_w = (split.test_start_day - tr["first_day"].values.astype(float)) / 7
+TRW = 0.5 ** (_age_w / WEIGHT_HL) if WEIGHT_HL else np.ones(len(tr))
+_lt = launch.loc[tr.index]
+TRW = TRW * np.where(((_lt >= "2020-03-01") & (_lt <= "2020-06-30")).values, LOCK_W, 1.0)
+TRW = TRW / TRW.mean()
+
 preds = {}
 for W in WINDOWS:
     F = build_features(W).join(SIB).join(SEAS)
@@ -314,13 +324,13 @@ for W in WINDOWS:
         F["price_pct_g"] = F.groupby(key2)["avg_price"].rank(pct=True)
     if USE_E7:
         F = F.join(two_level(W, F))
-    preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS)
+    preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS, TRW)
 
 F = build_features(1)
 pre_cols = ATTRS + ["launch_month", "launch_dow"]
 m0 = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1,
                        random_state=SEED, num_threads=NUM_THREADS)
-m0.fit(F.loc[tr.index, pre_cols], ytr, categorical_feature=ATTRS)
+m0.fit(F.loc[tr.index, pre_cols], ytr, sample_weight=TRW, categorical_feature=ATTRS)
 preds[0] = m0.predict(F.loc[te.index, pre_cols])
 
 report(preds)
