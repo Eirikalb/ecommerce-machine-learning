@@ -446,10 +446,12 @@ PC_EXCL_SELF = True          # C10b: test rows exclude their own past rows too (
 PC_HIDE_PLACEHOLDER = True   # C10c: hide the placeholder code (3% of customers, churn 0.81; possibly wiped data)
 
 
-PC_MODE = "oof"              # "oof" (C10c: OOF by cid over the sampled training rows) or "time" (C20: as C19, the
+PC_MODE = "time"             # "oof" (C10c: OOF by cid over the sampled training rows) or "time" (C20: as C19, the
                              # excess churn of the whole population at the cutoffs whose outcome ended before the
                              # row's cutoff, the customer's own past outcomes included)
-PC_SPLIT = False             # C21: neighbours-only rate + the customer's own past excess churn and count, apart
+PC_SPLIT = True              # C21: neighbours-only rate + the customer's own past excess churn and count, apart
+                             # (screen 0.817585; C21b without the count 0.817826; C19b screen 0.818517, C20 0.820063)
+PC_OWN_FEATS = False         # C21c: neighbours-only rate, no own features (to attribute C20's gain)
 OWN_M = 1.0
 
 
@@ -867,7 +869,7 @@ def fit_predict(ctx):
         X = np.hstack([X, np.column_stack([te_tr, sz(pc_tr)]).astype(np.float32)])
         pc_extra = np.column_stack([te_te, sz(pc_te)]).astype(np.float32)
         names = names + ["pc_churn_te", "pc_size"]
-        if own_tr is not None:                                       # C21b: without the count (train/test shift)
+        if own_tr is not None and PC_OWN_FEATS:                      # C21b: without the count (train/test shift)
             X = np.hstack([X, own_tr[:, :1].astype(np.float32)])
             pc_extra = np.hstack([pc_extra, own_te[:, :1].astype(np.float32)])
             names = names + ["own_excess_churn"]
