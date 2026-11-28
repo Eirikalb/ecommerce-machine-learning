@@ -157,7 +157,7 @@ TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finish
 # outcome, OOF like img_score, as feature img_mlp (W>=1 and W=0). inp: img | img+txt (E10n, + CLIP text) | txt.
 # target: resid (log outcome - dept mean, as the ridge) | pct (percentile within department, centred and scaled).
 MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3, wd=1e-4, lr=1e-3, epochs=60,
-           patience=4, bags=5, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
+           patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
