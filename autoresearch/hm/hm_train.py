@@ -10,7 +10,9 @@ from scipy.sparse.linalg import svds
 import numpy as np
 import pandas as pd
 
-from hm_prepare import K, NUM_THREADS, SEED, run
+from hm_prepare import K, SEED, run
+
+NUM_THREADS = 5         # shared Mac: 4 loops overnight
 
 N_TRAIN_WEEKS = 4
 HIST_DAYS = 730         # repurchase window
