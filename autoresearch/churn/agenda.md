@@ -558,7 +558,25 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   hand-written C60 summary (now `analysis_villoid_lists.md`); (2) `payback.py` silently drops its bidding table
   unless `newcust.py --extra` ran first (order stated); (3) `analysis_newcust.md`'s sensitivity lines came from
   base and snapshot runs made before C61 changed the postal size (third-decimal moves, file regenerated; the
-  profile needs `--profile --extra`); (4) the hand-edited `analysis_pricetest.md` replaced by the script output.
+  profile needs `--profile --extra`); (4) the hand-edited `analysis_pricetest.md` replaced by the script output;
+  (5) `economics.py` crashed on H&M (`KeyError: 'y'`): since C72 the 6-month `else` hung on the new
+  `if x.eur_per_unit`; fixed, and with the 6-month dumps it regenerates the committed file byte for byte. H&M churn
+  0.829674, RFM 0.770122, recency 0.725111, every date identical.
+- **C90** (`drift.py`, `analysis_drift.md`): models fitted for each of the six dates (saved with
+  `Booster.save_model`), then scored frozen at every later date with features recomputed there (15 pairs; frozen
+  scoring rebuilds training rows with 2,000 per cutoff, unused; reload check 0.8202 / 0.8385 identical). Frozen
+  minus refit by age 8 / 16 / 24 / 32 / 40 weeks: PR-AUC −0.0018 / −0.0016 / −0.0022 / −0.0015 / −0.0020, 5%
+  reach −0.12 / −0.09 / −0.10 / −0.03 / −0.12 points, level error frozen 4.4 / 5.4 / 3.5 / 2.5 / 1.2 vs refit
+  3.4 / 3.5 / 3.3 / 4.8 / 3.1 points. By date: at 2020-04-07 every older model −0.0035 to −0.0057; at 2020-06-02
+  the February and April models +0.0011 / +0.0003, the 2019 models −0.0031 / −0.0016. No decay with age: the
+  drifting statistics live in the features. Cadence: weekly scoring, monthly refit, refit after a shock, level
+  from the plan.
+- **C91** `MODEL_CARD.md` with `modelcard.py` / `analysis_modelcard.md` (run on the fresh copy's dumps):
+  per-date PR-AUC 0.810–0.839 with bootstrap intervals ±0.001, ECE 0.005–0.066, 5% reach 20.4–21.6%, money total
+  0.81–1.22 of actual. Slices: mostly-in-store customers 22% of the value at risk but 4.3% of the 5% list (ROC
+  0.735 vs 0.788 online); age 25–39 52% of the list vs 42% of the value at risk, under-25 14% vs 21%; ROC by age
+  0.756 → 0.799; calibration within 3.5 points in every slice. Monitoring alarm on the lead over RFM (+0.05 to
+  +0.09 normally), not raw PR-AUC (±0.015 between dates).
 
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 

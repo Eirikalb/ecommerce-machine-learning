@@ -4,7 +4,8 @@
 customers) as a stand-in for our own data, and on a **Villoid-sized replica** (online purchases only, 2% of the
 customers: 445,000 purchases, 10–12k active customers at any time). Every model only sees data from before the
 date it is scored on. Money is at a fixed scale (mean basket €40 at H&M, €49 on the replica, 50% gross margin).
-Details: `REPORT.md`; how to re-run each number: the table at the end.*
+Details: `REPORT.md`; the model's limits and monitoring: `MODEL_CARD.md`; how to re-run each number: the table
+at the end, checked from a fresh copy in `REPRO.md`.*
 
 ## The headlines
 
@@ -24,7 +25,9 @@ Details: `REPORT.md`; how to re-run each number: the table at the end.*
 
 1. **Run weekly retention waves to the value-ranked list, with a randomised holdout.** At Villoid's size the classic
    lifetime model × spend is enough to rank; keep the gradient-boosted model for budgets. About 1,300 customers per
-   arm detect a 10% win-back; measure on the churn rate, not spend (5× more customers).
+   arm detect a 10% win-back; measure on the churn rate, not spend (5× more customers). Refit the model monthly and
+   after any market shock: left alone for 40 weeks it loses only 0.002 PR-AUC, because its inputs are recomputed
+   each week, but a lockdown cost two to three times that.
 2. **No vouchers to whole segments.** Messages to everyone on the list; vouchers only to its top, after the holdout
    shows they pay.
 3. **Bid on value.** Send the order value to the ad platforms. Lower bids for sale-day and all-markdown first

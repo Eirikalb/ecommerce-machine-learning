@@ -471,6 +471,18 @@ by units over the 4 weeks before):
   bidding, own favourites in the win-back email, and the gradient-boosted model only where its better calibration
   and ranking matter (budgets).
 
+## Drift and retraining (`drift.py`, `analysis_drift.md`)
+
+Each date's model was scored at every later date without refitting (15 pairs, 8 to 40 weeks old), with features
+recomputed at the scoring date. Not refitting costs about 0.002 PR-AUC (−0.0015 to −0.0022 at every age) and 0.1
+point of the 5% list's reach, and the cost does not grow over 40 weeks. The drifting parts (BG/NBD fits,
+neighbours' and products' churn rates, the market state) are refreshed in the features at every scoring. The
+exception is a shock: every model fitted before the April 2020 lockdown lost 0.0035–0.0057 there, while at the
+June reopening the February and April models matched the refit. Refitting does not fix the churn level (3.1–4.8
+points off either way). Cadence: score weekly with fresh features, refit monthly (4–6 minutes) and at once after a
+shock, set the level from the plan. Model card: `MODEL_CARD.md`; management summary: `BRIEF.md`; reproduction log:
+`REPRO.md`.
+
 ## Where the model is blind
 
 - **Loyal customers who simply stop** (12+ purchase days a year, top-20% spend: 8–9% of the base, churn 12–21%):
@@ -503,5 +515,6 @@ by units over the 4 weeks before):
 `analysis_launch_villoid.md`, `analysis_segments_villoid.md`, `analysis_playbook.md`, `analysis_deptfc.md`,
 `analysis_deptfc_villoid.md`, `analysis_elasticity.md`, `analysis_elasticity_villoid.md`, `analysis_markdown.md`,
 `analysis_pricetest.md`, `analysis_basket.md`, `analysis_basket_villoid.md`, `analysis_crosssell.md`,
-`analysis_crosssell_villoid.md`, `analysis_newin.md`, `analysis_newin_villoid.md`, `analysis_c17_stack.md`; all
+`analysis_crosssell_villoid.md`, `analysis_newin.md`, `analysis_newin_villoid.md`, `analysis_villoid_lists.md`,
+`analysis_modelcard.md`, `analysis_drift.md`, `analysis_c17_stack.md`; all
 runs: `results.tsv`, `results_6m.tsv`, `results_villoid.tsv`.*

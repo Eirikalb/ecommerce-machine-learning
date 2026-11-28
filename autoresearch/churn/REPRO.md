@@ -20,6 +20,8 @@ the committed one (`diff`).
 | 9. complete the look, H&M | 13.0% vs 3.9% | 13.0% vs 3.9% | identical (`diff` empty) |
 | 9. complete the look, replica | 9.6% vs 2.7%; €6k / €15k | same | identical |
 
+The model card's numbers (`modelcard.py`, C91) were also computed on the fresh copy's dumps.
+
 ## Mismatches and fixes
 
 1. **`BRIEF.md` would have overwritten a document.** Its replica command was `replica.py lists --out
