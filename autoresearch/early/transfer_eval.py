@@ -30,6 +30,7 @@ CACHE = os.path.join(HERE, ".transfer_cache")
 GROUPS = ["Ladieswear", "Divided", "Menswear"]
 MODES = ["full", "imgtext", "imgattr"]
 MIN_DEPT = 30
+SAVE_PREDS = False     # --save-preds: rerun cached children that have no saved per-article predictions
 
 CHILD = r'''
 import os, sys, json, runpy
@@ -67,6 +68,9 @@ for W in (0, 1):
     out[f"w{W}_uc"], out[f"w{W}_wc"], out["n_dept"] = uc, wc, nd
 uc, wc, _ = metrics(y, naive1, dep)
 out["naive1_uc"], out["naive1_wc"] = uc, wc
+e2 = g["split"].test_early(2).groupby("article_id").size().reindex(te_idx).fillna(0).values.astype(float)
+np.savez(PREDS, ids=np.asarray(te_idx), y=y, dep=dep, p0=np.asarray(cap[0], dtype=float),
+         p2=np.asarray(cap[2], dtype=float), early2=e2)
 print("RESULT " + json.dumps(out), flush=True)
 os._exit(0)
 '''
@@ -95,12 +99,14 @@ def run(group, budget, modes=None):
     for mode in (modes or MODES):
         for i, (lo, hi) in enumerate(WINDOWS_):
             path = os.path.join(CACHE, f"{group}_{mode}_{i}.json")
-            if os.path.exists(path):
+            ppath = os.path.join(CACHE, f"{group}_{mode}_{i}_preds.npz")
+            if os.path.exists(path) and (os.path.exists(ppath) or not SAVE_PREDS):
                 continue
             if time.time() - t0 > budget:
                 print("BUDGET stop; run again to resume", flush=True)
                 return
-            code = f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nGROUP = {group!r}\nMODE = {mode!r}\n" + CHILD
+            code = (f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nGROUP = {group!r}\nMODE = {mode!r}\nPREDS = {ppath!r}\n"
+                    + CHILD)
             r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=480)
             line = [ln for ln in r.stdout.splitlines() if ln.startswith("RESULT ")]
             if not line:
@@ -139,6 +145,61 @@ def inbrand(group):
         res[W] = (np.nanmean(ucs), np.nanmean(wcs))
     res["rand"] = np.nanmean(res["rand"])
     return res
+
+
+def _sim(frames, initial):
+    """buying_sim policies on per-window frames (columns D, p0, p2, early_units, dep); departments >= MIN_DEPT."""
+    import buying_sim as bs
+    acc = {}
+    for d in frames:
+        for _, x in d.groupby("dep"):
+            if len(x) < MIN_DEPT or x["D"].sum() <= 0:
+                continue
+            x = x.copy()
+            k = max(1, int(len(x) * 0.10))
+            x["p2top"] = x["p2"].rank(ascending=False, method="first") <= k
+            x["naivetop"] = x["early_units"].rank(ascending=False, method="first") <= k
+            for pol, (s0, s1) in bs.simulate(x, initial).items():
+                sold, dem = acc.get(pol, (0.0, 0.0))
+                acc[pol] = (sold + np.minimum(x["D"].values, s0 + s1).sum(), dem + x["D"].sum())
+    return {p: 100 * s / dm for p, (s, dm) in acc.items()}
+
+
+def buy(groups, mode, initial, log_file):
+    """demand served for the held-out group: the transferred model's forecasts vs the normal (in-brand) model's."""
+    out = open(log_file, "w") if log_file else None
+
+    def say(s=""):
+        print(s, flush=True)
+        if out:
+            out.write(s + "\n")
+    art = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"), columns=["article_id", "index_group_name"])
+    art["article_id"] = art["article_id"].astype(str).str.zfill(10)
+    ig = art.drop_duplicates("article_id").set_index("article_id")["index_group_name"]
+    say(f"Buying simulation on held-out groups ({initial:.0%} bought before launch, reorder after 2 days): demand served")
+    say("| Held-out group | Equal | Reorder on early sales | Pre-launch forecast only | Forecast + model reorder |")
+    say("|---|---|---|---|---|")
+    for g in groups:
+        tf = []
+        for i in range(7):
+            z = np.load(os.path.join(CACHE, f"{g}_{mode}_{i}_preds.npz"), allow_pickle=True)
+            tf.append(pd.DataFrame({"D": z["y"], "p0": np.expm1(z["p0"]), "p2": np.exp(z["p2"]),
+                                    "early_units": z["early2"], "dep": z["dep"]}))
+        ib = []
+        for f0 in sorted(glob.glob(os.path.join(HERE, "predictions", "winners_*_W0.csv"))):
+            d0 = pd.read_csv(f0, dtype={"article_id": str})
+            d2 = pd.read_csv(f0.replace("_W0.csv", "_W2.csv"), dtype={"article_id": str})
+            d = d0[["article_id", "department_no", "actual_units", "pred_units"]].merge(
+                d2[["article_id", "pred_units", "early_units"]], on="article_id", suffixes=("_0", "_2"))
+            d = d[ig.reindex(d["article_id"]).values == g]
+            ib.append(pd.DataFrame({"D": d["actual_units"].values.astype(float), "p0": d["pred_units_0"].values,
+                                    "p2": d["pred_units_2"].values, "early_units": d["early_units"].values,
+                                    "dep": d["department_no"].values}))
+        for name, fr in ((f"{g}, model trained on other groups ({mode})", tf), (f"{g}, normal model (own history)", ib)):
+            r = _sim(fr, initial)
+            say(f"| {name} | {r['equal']:.1f}% | {r['naive_prop']:.1f}% | {r['image_buy']:.1f}% | {r['model_prop']:.1f}% |")
+    if out:
+        out.close()
 
 
 def report(log_file):
@@ -186,11 +247,20 @@ def report(log_file):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["run", "report"])
+    ap.add_argument("what", choices=["run", "report", "buy"])
+    ap.add_argument("--save-preds", action="store_true")
+    ap.add_argument("--mode", default="imgattr", help="buy: which transferred model")
+    ap.add_argument("--initial", type=float, default=0.7)
     ap.add_argument("--group", default="Ladieswear")
     ap.add_argument("--budget", type=float, default=420)
     ap.add_argument("--log-file", default="")
     ap.add_argument("--modes", nargs="+", default=None, help="e.g. full_h3 full_h6: full model + 3 / 6 months of the "
                                                              "held-out group's own most recent finished launches")
     a = ap.parse_args()
-    run(a.group, a.budget, a.modes) if a.what == "run" else report(a.log_file)
+    SAVE_PREDS = a.save_preds
+    if a.what == "run":
+        run(a.group, a.budget, a.modes)
+    elif a.what == "buy":
+        buy(["Ladieswear", "Divided"], a.mode, a.initial, a.log_file)
+    else:
+        report(a.log_file)
