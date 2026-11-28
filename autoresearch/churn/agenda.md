@@ -277,6 +277,24 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   −0.00018 vs C20). Most of C20's gain is the better neighbour estimate; own history inside the smoothed rate adds
   ~+0.0002.
 
+## C22–C24: not kept
+
+- C22 promotion and newness (units sold on the last / first purchase day vs the median day; share of items bought
+  within 14 days of launch): screen 0.819805 (−0.0003 vs C20 screen 0.820063).
+- C23 recency weighting of the training cutoffs (half-life 112 days): screen 0.818542 (−0.0015). Older cutoffs
+  bring other seasons and regimes; down-weighting them hurts.
+- C24 product and postal statistics also from the cutoffs halfway between the training cutoffs: screen +0.00005,
+  full 0.828052 (+0.00007). The statistics have enough support already.
+
+## C25. DART boosting for the classifier: merged, full 0.828836 (+0.00085 over C20, 6/6 windows)
+
+- `boosting=dart`, drop_rate 0.1, skip_drop 0.5, lr 0.1, 400 rounds (value models unchanged). The harness screen
+  budget (180 s) is too short for DART; `run_part.py --mode screen` runs screens under its own watchdog.
+- Screen 0.821532 (+0.0015). Full per window vs C20: +0.00096, +0.00025, +0.00065, +0.00035, +0.00223 (reopening),
+  +0.00068; ROC-AUC 0.7724 → 0.7735. Classifier time ~3× (a full run is 1340 s of window time in 3 parts).
+- The first model-side change that helped (C12 capacity, C17 stacking did not): dropping trees during boosting
+  keeps later trees from only correcting earlier ones, which matters with many correlated features.
+
 ## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
