@@ -93,6 +93,8 @@ for L in (2, 4):
     for v in ("base", "poisson", "integer"):
         n = np.mean([run(z, L, "naive", v) for z in Z]); m = np.mean([run(z, L, "model", v) for z in Z])
         lines.append(f"| {L} weeks | {v} | {n:.1f}% | {m:.1f}% | {m - n:+.1f} |")
+    pb = np.array([run(z, L, "model", "poisson") - run(z, L, "model", "base") for z in Z])
+    lines.append(f"| {L} weeks | Poisson vs log-normal, model | | | {pb.mean():+.2f} (better in {(pb > 0).sum()}/7 windows) |")
     o = np.mean([run(z, L, "model", "oracle") for z in Z])
     n = np.mean([run(z, L, "naive", "base") for z in Z])
     m = np.mean([run(z, L, "model", "base") for z in Z])

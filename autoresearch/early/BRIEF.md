@@ -20,16 +20,19 @@ re-ran everything (`make_villoid_replica.py`, `villoid_eval.py`, `villoid_plan_s
 |---|---|---|---|
 | Share of winners' future sales captured, days 1–3 | 36% | **47%** (45% before any sale) | **+11 points, 7 of 7 periods** |
 | Winners spotted after 1 day (of every 10) | 1.2 | **1.8** | |
-| Season gross margin, 90% bought before launch, 2-week reorders | 47.8% | **50.3%** | **+2.5 points** |
-| Same, 4-week reorders | 47.8% | **50.2%** | **+2.4 points** |
-| 40% of brands on drop-ship / consignment terms | 49.7% | **53.4%** | **+3.6 points** |
-| All brands on drop-ship terms | 52.6% | **57.9%** | **+5.3 points** |
+| Season gross margin, 2-week reorders (each rule at its best pre-buy: model 70%, rule of thumb 90%) | 47.8% | **51.1%** | **+3.3 points** |
+| Same, 4-week reorders (both 90%) | 47.8% | **50.8%** | **+3.0 points** |
+| 40% of brands on drop-ship / consignment terms | 49.7% | **53.8%** | **+4.0 points** |
+| All brands on drop-ship terms | 52.6% | **58.1%** | **+5.5 points** |
+
+*Reorders are sized with a count-based (Poisson) rule, which beats a smooth forecast range in 7 of 7 periods at
+this scale (+0.5 to +0.6 points).*
 | Season budget split across departments (vs last year's shares) | 44.0% | **47.2%** | **+3.2 points** |
 
 At this size the model's edge in *ranking* products is as large as at H&M (+11 points), but it is worth less in
 the season P&L: about 60% of the H&M gain. With one or two sales per product there is little for a late reorder
-to aim at, so pre-buy about 90% and let the model do most of its work **before launch** (the pre-launch forecast
-alone captures 45%). The more brands sell on flexible terms, the more the model is worth.
+to aim at. Pre-buy 70–90% and let the model do most of its work **before launch** (the pre-launch forecast alone
+captures 45%). The more brands sell on flexible terms, the more the model is worth.
 
 **What changes at Villoid's scale.** The model ranks new products just as well at a fiftieth of H&M's online
 volume, about 11 points ahead of the rule of thumb. But with one or two sales per product, much less of that

@@ -16,10 +16,11 @@ import sys
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
+from scipy.stats import norm, poisson
 
 D, OUT = sys.argv[1:3]
 COST = 0.40
+POISSON = "--lognormal" not in sys.argv   # E77: Poisson reorder sizing by default
 Z = [dict(np.load(os.path.join(D, f"plan{w}.npz"), allow_pickle=True)) for w in range(7)]
 for z in Z:
     s = z["scored"]
@@ -76,7 +77,8 @@ def dept_buy(z, idx, f, rule, cap=None, gate=None, arrive=1):
         R = split((1 - f) * V, z["naive2"][idx])
         return I, R
     I = split(f * V, z["f0"][idx], None if cap is None else cap * V / len(idx))
-    short = np.maximum(z["nv2"][idx] - I, 0)
+    tgt = poisson.ppf(0.6, np.maximum(split(V, np.exp(z["p2"][idx])), 1e-6)) if POISSON else z["nv2"][idx]   # E77
+    short = np.maximum(tgt - I, 0)
     if gate is None:
         R = split((1 - f) * V, short if short.sum() > 0 else np.exp(z["p2"][idx]))
     else:

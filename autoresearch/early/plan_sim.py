@@ -14,10 +14,11 @@ import sys
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
+from scipy.stats import norm, poisson
 
 D, OUT = sys.argv[1:3]
 COST, SALV = 0.40, 0.20
+POISSON = "--lognormal" not in sys.argv   # E77: Poisson reorder sizing by default
 Z = [dict(np.load(os.path.join(D, f"plan{w}.npz"), allow_pickle=True)) for w in range(7)]
 for z in Z:
     s = z["scored"]
@@ -60,7 +61,9 @@ def run(z, f, L, pre="model", re="model"):
         V = y[idx].sum()
         wpre = {"equal": np.ones(len(idx)), "model": np.expm1(z["p0"][idx]), "nv": z["nv0"][idx]}[pre]
         I[idx] = split(f * V, wpre, idx)
-        short = np.maximum(z["nv2"][idx] - I[idx], 0)
+        # E77 default: Poisson newsvendor (CR 0.6) around the W=2 point forecast scaled to the department volume
+        tgt = poisson.ppf(0.6, np.maximum(split(V, np.exp(z["p2"][idx]), idx), 1e-6)) if POISSON else z["nv2"][idx]
+        short = np.maximum(tgt - I[idx], 0)
         wre = {"naive": z["naive2"][idx], "model": short if short.sum() > 0 else np.exp(z["p2"][idx])}[re]
         R[idx] = split((1 - f) * V, wre, idx)
     return 100 * season(y, I, R, 1 + L) / ((1 - COST) * y.sum())
