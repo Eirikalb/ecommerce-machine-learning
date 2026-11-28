@@ -15,8 +15,8 @@ split = load_split()
 
 USE_E7 = True    # ablation switch: launch-wave two-level features (E7c/E7d)
 USE_WX = True   # ablation switch: E11 weather features
-USE_TXT = False  # E31 ablation switches: TF-IDF text score, CLIP image features, E18 customer signals
-USE_IMG = True
+USE_TXT = True   # E31 ablation switches: TF-IDF text score, CLIP image features, E18 customer signals
+USE_IMG = False
 USE_CUST = True
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
