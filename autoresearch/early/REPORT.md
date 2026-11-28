@@ -189,6 +189,50 @@ allocate equally well; the value is in having the forecast.
   price vs department 7%, colour 6%. Of the 20 most confident day-1 winners 9 won (chance: 2); of the 20 most
   confident losers 10 ended in the bottom fifth (chance: 4).
 
+## Training weights, pre-launch planning, sensitivity, lead time (E42–E45)
+
+- **E42 time-decay weights hurt.** Half-life 52 weeks: windows 0–3 −0.008 vs the lean model's 3-seed means; 26 weeks:
+  −0.003 (window 6: 0.587 vs 0.614). Old launches still teach the model. Down-weighting lockdown launches (×0.25)
+  costs W=1–3 a little (window 6: 0.609 vs 0.614) but lifts the pre-launch model (W=0 0.434 → 0.473).
+- **E43 pre-launch planning model (merged; W=1–3 unchanged).** The W=0 model now uses all pre-launch information
+  (attributes, season, TF-IDF text score, image score + PCA, earlier colours of the style, department × month prior),
+  with lockdown launches ×0.25. W=0 units captured **0.436 → 0.494** (6/7 windows up); top-10% winner rate
+  **0.160 → 0.213** (random 0.092).
+- **E44 sensitivity of the +11.3-point P&L gap** (`ops_sens.md`): critical ratio 0.5 / 0.8 → +8.4 / +12.8; outlet
+  salvage 0.1 / 0.4 → +12.6 / +8.5; markdown depth 20% / 50% → +12.1 / +10.1; elasticity −0.6 / −1.6 → +11.3 /
+  +11.2. The smallest of 16 corner combinations is +1.8 (CR 0.5, salvage 0.4, depth 50%, elasticity −1.6; 5/7).
+- **E45 supplier lead time.** Reorder decided after 2 days, arriving L weeks later (demand before arrival served
+  from pre-launch stock only). With 70% bought before launch: model − naive reorder +3.7 / +3.2 / +2.2 / +0.8 points
+  at L = 0 / 2 / 4 / 6 weeks (7/7 each). With nothing pre-bought: +15.2 / +10.9 / +6.5 / +2.2.
+
+## How to reproduce every headline number
+
+All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,
+`E=autoresearch/early` (absolute paths in practice). Dump folders (`<dumps>`) are any empty directory.
+
+| Number | Command |
+|---|---|
+| 7-window score of the current model (per seed) | `$PY $E/eval_v2.py full [--seed N] [--only 0,1,2,3]` (cached; re-run to resume) |
+| W=0 units / winner rate of the last full run | `$PY $E/w0_stats.py 7` |
+| Per-window prediction dumps (inputs to everything below) | `$PY $E/diag_dump.py <window 0..6> <dumps>` |
+| Headline W=0–3 table, bootstrap, COVID split | `$PY $E/robust.py <dumps> <purchases-only dumps> $E/robustness.md E18a "label"` |
+| Error analysis by department / season | `$PY $E/diag_errors.py <dumps> $E/error_analysis.md` |
+| Days of waiting saved, day-1 flag, calibration | `$PY $E/buyer_tables.py <dumps> $E/buyer_tables.md` |
+| Buying simulation (E26) | `$PY $E/buying_sim_dumps.py <dumps> <purchases-only dumps> $E/buying_sim.md` |
+| Untouched Aug 2020 holdout (E27) | `$PY $E/window_dump.py <out.npz> 2020-08-01 2030-01-01 --horizon 35` then `$PY $E/score_npz.py 10 name=<out.npz>` |
+| Smaller retailer (E28) | `$PY $E/make_subsample.py 5 ~/.cache/hm_sub05`; `$PY $E/window_dump.py <out> <lo> <hi> --data ~/.cache/hm_sub05`; `$PY $E/scale_curve.py ...` |
+| New brand / onboarding (E29, E32) | `$PY $E/batch_dump.py <dir> --groups Ladieswear --weeks 0 12 --windows 1 3 5 6`; `$PY $E/brand_eval.py ...`, `$PY $E/onboard_eval.py ...` |
+| Quantile ranges + calibration (E30) | `$PY $E/quantile_dump.py <window> <qdumps>`; `$PY $E/quantile_eval.py <qdumps> $E/quantiles.md` |
+| Newsvendor (E34) | `$PY $E/newsvendor.py <qdumps> <dumps> $E/newsvendor.md` |
+| Losers, markdowns, season P&L (E37, E39) | `$PY $E/ops_sim.py <dumps> <qdumps> $E/ops_sim.md` |
+| Colour split (E38) | `$PY $E/colour_split.py <dumps> $E/colour_split.md` |
+| P&L sensitivity, lead time (E44, E45) | `$PY $E/ops_sens.py <dumps> <qdumps> $E/ops_sens.md` |
+| SHAP appendix (E41) | `$PY $E/shap_explain.py $E/shap_appendix.md no_e7` |
+
+The buyer tables, P&L and ranges in this report were computed on E18a's seed-0 dumps (with the text score). The
+current default (`early_train.py`: E18a without the text score, plus the E43 pre-launch model) gives the same W=1–3
+numbers within seed noise.
+
 ## For a buyer: what day-1 to day-3 sales buy you (final model E18a, seed 0, 7 windows)
 
 **Days of waiting saved** (`buyer_tables.md`, `buyer_tables.py`). After 1 day of sales the model captures 0.595 of

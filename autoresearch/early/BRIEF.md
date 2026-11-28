@@ -52,6 +52,26 @@ Spotting losers early works: 40% of the model's bottom-20% flags are bottom-20%,
 that is better used to stop reorders than to cut prices. Splitting a style's stock across its colours goes the
 same way: the model's split sells 86% of demand, an even split 84%, and a split by each colour's first sales only 80%.
 
+**How sure is the +11 points?** Change one assumption at a time and the gap stays between +8 and +13:
+
+| Assumption | Low end → gap | High end → gap |
+|---|---|---|
+| How much a leftover hurts vs a lost sale (critical ratio) | 0.5 → +8.4 | 0.8 → +12.8 |
+| Outlet price for leftovers | 0.10 → +12.6 | 0.40 → +8.5 |
+| Markdown depth | 20% → +12.1 | 50% → +10.1 |
+| Price sensitivity (elasticity) | −0.6 → +11.3 | −1.6 → +11.2 |
+
+It drops below +5 only when several things line up at once: leftovers sell well at the outlet (0.40), markdowns
+are deep and work (50%, elasticity −1.6), and lost sales are cheap (ratio 0.5). Then it is +1.8.
+
+**Supplier lead time matters most.** If 70% is bought before launch and a reorder arrives in week 2, the model
+adds +3.7 points; if it arrives 2 / 4 / 6 weeks after the decision, +3.2 / +2.2 / +0.8. The faster the
+replenishment, the more early sales are worth. With fast, small first buys (nothing committed up front) the gain
+is +15 points at no delay and +7 at four weeks.
+
+**Before any sale (assortment planning).** From the photo, description, price point, earlier colours and season
+alone, the model's top-10% picks become winners 21% of the time, against 10% by chance and 16% from attributes alone.
+
 ## Does it work for a much smaller retailer?
 
 Yes, with one big condition. We shrank H&M to 2%, 5% and 20% of its customers, closer to a Norwegian e-tailer's

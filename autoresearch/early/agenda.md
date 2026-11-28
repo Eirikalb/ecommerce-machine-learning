@@ -202,6 +202,16 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   photo style 8%, share online 12%, sales vs similar launches 7%, price vs dept 7%, colour 6%. Top-20 confident
   winners 9/20 right, losers 10/20. Appendix in BRIEF.md, full list shap_appendix.md.
 
+## E42-E46
+- E42 weights (WEIGHT_HL / LOCK_W switches): half-life 52 w -0.008, 26 w -0.003 on windows 0-3 vs lean 3-seed means;
+  window 6 HL26 0.587. Lockdown x0.25 in the W>=1 bag: window 6 0.609 (-0.005), W=0 0.434 -> 0.473. Not merged for
+  W>=1; WEIGHT_HL = 0.
+- **E43 merged (70f0ccb):** W=0 model on all pre-launch features + lockdown x0.25 (TRW0, W=0 only): W0 units 0.4357
+  -> 0.4935 (6/7), W0 top-10% winner rate 0.160 -> 0.213. W=1-3 identical to the lean model (0.621046 at seed 0).
+- E44 / E45 (ops_sens.py): P&L gap +8.4 .. +12.8 one at a time, worst corner +1.8; lead time with 70% pre-bought
+  +3.7 / +3.2 / +2.2 / +0.8 at 0 / 2 / 4 / 6 weeks.
+- E46: REPORT "How to reproduce every headline number" table; BRIEF sensitivity / lead-time / pre-launch paragraphs.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.
