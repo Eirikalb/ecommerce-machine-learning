@@ -642,6 +642,7 @@ for W in WINDOWS:
 # price: each channel's day-0 mean price / that channel's department median over train launches, averaged over the
 # channels the article sold in on day 0 (diag_price0.py, price0_check.txt).
 W0_PLUS = dict(sib=True, seas=True, tweedie=True, price="cn")
+W0_TREE = (15, 50)    # E10x: (num_leaves, min_child_samples) of the pre-launch tweedie bag; was (31, 20)
 F = build_features(1).join(TXT).join(IMGF[IMG_E0]).join(SIB).join(SEAS)
 if W0_PLUS["price"] == "cn":
     _e0 = pd.concat([early_tr[early_tr["age"] == 0], split.test_early(1)], ignore_index=True)
@@ -658,7 +659,7 @@ pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["
 if W0_PLUS["tweedie"]:
     p = 0
     for b in range(3):
-        m0 = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31, min_child_samples=20,
+        m0 = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=W0_TREE[0], min_child_samples=W0_TREE[1],
                                subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                num_threads=NUM_THREADS, extra_trees=True)
