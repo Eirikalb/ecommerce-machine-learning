@@ -242,6 +242,20 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E65 default model 4 seeds 0.6210 / 0.6219 / 0.6184 / 0.6164, mean 0.6194 (E18a 0.6184); holdout 0.649.
 - E66 nothing merged; BRIEF unchanged.
 
+## E64b, E67, E62b plan
+- E64b co-purchase pull, built point-in-time from the raw log (USE_COPUR): windows 0-2 -0.004 / -0.006 / -0.004 vs the
+  default's 4-seed means; peak RSS 2.35 GB. Discarded.
+- E67a price ladder within product type (USE_LADDER): 0.619410 at seed 0 (= the 4-seed mean 0.6194), falls 4/7.
+  Discarded.
+- E62b (pending, plan): a point-in-time audience-reach feature needs one embedding snapshot per launch month (each
+  train launch must be scored as of its own launch). Plan: `seq_pit.py --cutoff <month start>` trains a small model
+  on the 180 days before the cutoff (SASRec d 64, 1-2 epochs, or as a fast stand-in a truncated SVD of the
+  customer x item matrix), saves item + customer factors and each active customer's 50th-best item score to
+  ~/.cache/hm/seq_pit/<cutoff>/; launch vector = mean of the 20 CLIP-nearest existing items of the same department;
+  reach = sampled active customers (20k) whose launch score beats their 50th-best, scaled. About 20 monthly
+  snapshots (2018-12 .. 2020-07), each a separate <590 s command; early_train then loads the snapshot for each
+  article's launch month.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

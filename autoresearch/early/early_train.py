@@ -23,7 +23,7 @@ WEIGHT_HL = 0    # E42: training-weight half-life in weeks of launch age (0 = of
 LOCK_W = 0.25     # E42/E43: weight of Mar-Jun 2020 lockdown launches (W=0 model only)
 W0_PRICE_SEASON = True   # E49: W=0 also uses the launch price; same-calendar-months training launches x2
 USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
-USE_LADDER = True   # E67: price ladder position within product type over the last 8 weeks
+USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
 #: co-purchase pull from raw baskets (point-in-time)
 USE_BUYERQ = False  # E63 (discarded: -0.004..-0.018 on windows 0-3): quality of early buyers (point-in-time purchase history)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
