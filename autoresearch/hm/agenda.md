@@ -51,3 +51,13 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   lightgbm is imported lazily inside fit_predict. Worker peak RSS 1.8 GB on top of the parent's 4.8.
 - seq_score is the top feature by gain (0.18, ahead of rep_days). The seq source adds recall 0.043 from 18 candidates
   (wk1 train), and total recall goes 0.179 -> 0.192. All three weeks rose: +0.0007 / +0.0007 / +0.0002.
+- B6b N_SEQ 40 with N_POP 60 -> 40: 0.038035 (+0.00013, 3/3 weeks up, 70 s faster). Seq candidates beat popular ones:
+  40 seq give recall 0.066 vs 0.054 for 40 popular.
+- B6c SASRec d 96, 3 base epochs: 0.038149 (+0.00011, 3/3 up), base fit ~200 s. Bet total +0.00079 over B3d.
+
+## B7 CLIP item vectors — not merged
+- B7a customer CLIP taste vector (recency-weighted mean of bought items, 64-d PCA): clip_cos for every candidate +
+  10 nearest items first sold within 14 days: 0.038043 vs 0.038035 (tie) and +170 s. The CLIP source finds recall
+  0.008 from 9 candidates; clip_cos isn't in the top-12 gain. CLIP already reaches the ranker through SASRec's item
+  vectors (learned + linear(CLIP)), which is the supervised use the early-winner loop also found works; raw cosine adds
+  nothing on top.
