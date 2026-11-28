@@ -18,6 +18,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIN, OUT = sys.argv[1], sys.argv[2]
 BUDGET = float(sys.argv[sys.argv.index("--budget") + 1]) if "--budget" in sys.argv else 540
+DATA = sys.argv[sys.argv.index("--data") + 1] if "--data" in sys.argv else ""          # E69: another data folder
+MING = int(sys.argv[sys.argv.index("--min-group") + 1]) if "--min-group" in sys.argv else 30   # scored dept size
 os.makedirs(OUT, exist_ok=True)
 if "," in WIN:
     t0 = time.time()
@@ -26,7 +28,9 @@ if "," in WIN:
             continue
         if time.time() - t0 > BUDGET - 170:
             break
-        r = subprocess.run([sys.executable, os.path.abspath(__file__), w, OUT], capture_output=True, text=True, timeout=420)
+        extra = (["--data", DATA] if DATA else []) + ["--min-group", str(MING)]
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), w, OUT] + extra, capture_output=True, text=True,
+                           timeout=420)
         print(r.stdout.strip() or f"FAILED {w}: {r.stderr[-300:]}", flush=True)
     print(f"{sum(os.path.exists(os.path.join(OUT, f'plan{w}.npz')) for w in WIN.split(','))} done, {time.time() - t0:.0f}s")
     sys.exit(0)
@@ -46,6 +50,9 @@ import early_prepare as ep  # noqa: E402
 import rolling_eval as rv  # noqa: E402
 
 lo, hi = rv.WINDOWS_[WI]
+if DATA:
+    ep.DATA_DIR = os.path.expanduser(DATA)
+ep.MIN_GROUP_TEST = MING
 ep.load_split = rv.make_window_loader(ep, lo, hi)
 ep.report = lambda p: None
 g = runpy.run_path(os.path.join(HERE, "early_train.py"), run_name="__main__")
@@ -58,7 +65,10 @@ out = dict(ids=ids.values, y=st["y_test"].values.astype(float), grp=st["groups"]
            scored=np.asarray(st["scored"]), dept=arts["department_no"].values,
            naive2=rows[rows["age"] < 2].groupby("article_id").size().reindex(ids).fillna(0).values.astype(float),
            p0=np.asarray(ep._as_pred(g["preds"][0], ids), dtype=float),
-           p2=np.asarray(ep._as_pred(g["preds"][2], ids), dtype=float))
+           index_group_name=arts["index_group_name"].values.astype(str))
+for W in (1, 2, 3):
+    out[f"p{W}"] = np.asarray(ep._as_pred(g["preds"][W], ids), dtype=float)
+    out[f"naive{W}"] = rows[rows["age"] < W].groupby("article_id").size().reindex(ids).fillna(0).values.astype(float)
 prm = dict(learning_rate=0.05, num_leaves=31, min_child_samples=20, subsample=0.8, subsample_freq=1,
            colsample_bytree=0.8, verbose=-1, random_state=g["SEED"], num_threads=g["NUM_THREADS"])
 # W=2 ranges (as quantile_dump.py)
@@ -84,8 +94,8 @@ for a in (0.1, 0.5, 0.9):
     out[f"q{int(a * 100)}_0"] = np.expm1(m.predict(F0.loc[ids, cols0]))
 tm = {pd.Timestamp(lo).month, (pd.Timestamp(hi) - pd.Timedelta(days=1)).month}
 ws = w0 * np.where(g["launch"].loc[tr.index].dt.month.isin(tm).values, 2.0, 1.0)
-for name, cols, w in (("v_price", cols0 + ["avg_price", "price_vs_dept"], w0), ("v_season", cols0, ws),
-                      ("v_both", cols0 + ["avg_price", "price_vs_dept"], ws)):
+pcols = cols0 + [c for c in ("avg_price", "price_vs_dept") if c not in cols0]
+for name, cols, w in (("v_price", pcols, w0), ("v_season", cols0, ws), ("v_both", pcols, ws)):
     m = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1, random_state=g["SEED"],
                           num_threads=g["NUM_THREADS"])
     m.fit(F0.loc[tr.index, cols], ly, sample_weight=w / w.mean(), categorical_feature=ATTRS)

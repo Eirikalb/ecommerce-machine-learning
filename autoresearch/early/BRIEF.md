@@ -10,7 +10,28 @@ over the next seven weeks? Today the usual answer is "look at what sold the most
 with a model that also uses the product's photo, description, price, earlier colours of the same style, and who
 bought it.
 
-## The headline: what it is worth in a realistic season
+## The headline for a Villoid-sized online retailer
+
+We shrank H&M to a Villoid-like business: **online purchases only, 2% of customers** (445,000 purchases over two
+years; a typical new product sells 1 unit in its first three days and about 2 in weeks 2–8). Then we retrained and
+re-ran everything (`make_villoid_replica.py`, `villoid_eval.py`, `villoid_plan_sim*.md`):
+
+| | Rule of thumb | Model | Gain |
+|---|---|---|---|
+| Share of winners' future sales captured, days 1–3 | 36% | **47%** (45% before any sale) | **+11 points, 7 of 7 periods** |
+| Winners spotted after 1 day (of every 10) | 1.2 | **1.8** | |
+| Season gross margin, 90% bought before launch, 2-week reorders | 47.8% | **50.3%** | **+2.5 points** |
+| Same, 4-week reorders | 47.8% | **50.2%** | **+2.4 points** |
+| 40% of brands on drop-ship / consignment terms | 49.7% | **53.4%** | **+3.6 points** |
+| All brands on drop-ship terms | 52.6% | **57.9%** | **+5.3 points** |
+| Season budget split across departments (vs last year's shares) | 44.0% | **47.2%** | **+3.2 points** |
+
+At this size the model's edge in *ranking* products is as large as at H&M (+11 points), but it is worth less in
+the season P&L: about 60% of the H&M gain. With one or two sales per product there is little for a late reorder
+to aim at, so pre-buy about 90% and let the model do most of its work **before launch** (the pre-launch forecast
+alone captures 45%). The more brands sell on flexible terms, the more the model is worth.
+
+## The headline at H&M scale: what it is worth in a realistic season
 
 A realistic buying set-up: most stock is bought before launch, and the rest is reordered after two days of sales
 and arrives two or four weeks later. Each department's total buy is set right, so only *when* and *on which
