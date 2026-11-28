@@ -53,15 +53,22 @@ def main():
     a.add_argument("--basket-eur", type=float, default=40.0)
     a.add_argument("--budget", type=float, default=0.05)
     a.add_argument("--out", default="")
+    a.add_argument("--data", default="hm", choices=["hm", "villoid"])
+    a.add_argument("--eur-per-unit", type=float, default=0.0, help="fixed price scale instead of basket = EUR 40")
     x = a.parse_args()
     cp._watchdog(580)
+    x.tag = "best"
+    if x.data == "villoid":                # C72: the replica, its own model dumps; no 6-month dumps there
+        cp.DATA = os.path.expanduser("~/.cache/hm_villoid")
+        cp.CACHE = os.path.join(HERE, ".cache", "villoid")
+        x.tag, x.tag6 = "villoid", "none"
     tx = cp._load("full")
     rng = np.random.default_rng(0)
     horizons = {"56 days": [], "6 months": []}
-    unit = []
+    unit, sizes = [], []
     for d in cp.TEST_DATES + ["2020-03-24"]:
         T = cp.day(d)
-        f56 = os.path.join(HERE, ".cache", "dumps", f"best_full_{d}_s0.npz")
+        f56 = os.path.join(HERE, ".cache", "dumps", f"{x.tag}_full_{d}_s0.npz")
         f6 = os.path.join(HERE, ".cache", "dumps6", f"{x.tag6}_{d}_s0.npz")
         for hname, f in (("56 days", f56), ("6 months", f6)):
             if not os.path.exists(f):
@@ -76,6 +83,9 @@ def main():
                 y, _ = cp._outcome(tx, T, ids)
                 p, h = z["p_final"], cp.HORIZON
                 unit.append(B)
+                sizes.append(int(np.ceil(x.budget * len(ids))))
+            if x.eur_per_unit:                             # money at a fixed scale: values stay in data units
+                B = 1.0
             else:
                 y, p, h = z["y"], z["p"], 182
             y = y.astype(np.int8)
@@ -86,10 +96,14 @@ def main():
                 r = per_1000(y, lost / B, basket / B, np.argsort(-s, kind="mergesort")[:k])
                 row[name] = r
             horizons[hname].append((d, row))
-    eur = x.basket_eur
-    say(f"# C18: contribution saved per 1,000 contacts (list = top {x.budget:.0%} of the base)\n")
-    say(f"Assumptions: gross margin {x.margin:.0%} on recovered spend; one basket = the base's mean spend per purchase "
-        f"day (data units {np.mean(unit):.4f}; EUR {eur:.0f} assumed). Value at risk = trailing-180-day spend × "
+    eur = x.eur_per_unit or x.basket_eur
+    scale = (f"prices at a fixed scale of EUR {x.eur_per_unit:,.0f} per data unit (= {x.eur_per_unit * 11.5:,.0f} NOK at "
+             f"11.5 NOK/EUR; mean basket EUR {x.eur_per_unit * np.mean(unit):.0f})" if x.eur_per_unit else
+             f"one basket = the base's mean spend per purchase day (data units {np.mean(unit):.4f}; EUR {eur:.0f} "
+             "assumed)")
+    say(f"# C18: contribution saved per 1,000 contacts (list = top {x.budget:.0%} of the base"
+        + (f"; Villoid replica, {np.mean(sizes):,.0f} contacts per wave" if x.data == "villoid" else "") + ")\n")
+    say(f"Assumptions: gross margin {x.margin:.0%} on recovered spend; {scale}. Value at risk = trailing-180-day spend × "
         "horizon/180 of the listed customers who churned. Win-back rate = share of contacted would-be churners "
         "kept by the contact; it must be measured with a holdout. Three offers: a message with no incentive "
         f"(cost ~0), a fixed EUR {x.voucher_eur:.0f} voucher and a {x.voucher:.0%}-of-one-basket voucher; a voucher "
@@ -130,7 +144,7 @@ def power(tx, x):
     ps, mus, sds = [], [], []
     for d in cp.TEST_DATES:
         T = cp.day(d)
-        zz = np.load(os.path.join(HERE, ".cache", "dumps", f"best_full_{d}_s0.npz"))
+        zz = np.load(os.path.join(HERE, ".cache", "dumps", f"{x.tag}_full_{d}_s0.npz"))
         ids, p = zz["ids"], zz["p_final"]
         trail = cp.trailing_spend(tx, T, ids).astype(np.float64)
         top = np.argsort(-p * trail, kind="mergesort")[:int(np.ceil(x.budget * len(ids)))]
