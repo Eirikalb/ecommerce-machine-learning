@@ -486,9 +486,10 @@ class Tx_sub:
 # the sales mean of the last 28 days minus the 84 before).
 USE_TASTE = True
 TASTE_K = 8
-TASTE_DIM = 64
-TASTE_SUP = True             # C15b: OOF ridge from the 64-dim mean taste to churn, one feature (taste_score)
+TASTE_DIM = 16
+TASTE_SUP = False            # C15b: OOF ridge from the 64-dim mean taste to churn: screen 0.817955 (-0.0001), off
 TASTE_ALPHA = 10.0
+TASTE_NEW = True             # C15c: fit of the new arrivals (first sold in the 28 days before t) with the taste
 TASTE_FILE = os.path.expanduser("~/.cache/hm/clip_vitb32.parquet")
 _EMB = {}
 
@@ -523,7 +524,11 @@ def taste_basis(tx, T, articles):
     V = V[:, ::-1][:, :TASTE_DIM]
     P = np.zeros((na, TASTE_DIM), np.float32)
     P[has] = (raw[has] - mu) @ V
-    _EMB.update(P=P, sq=(P.astype(np.float64) ** 2).sum(1), T=T)
+    first = np.full(na, 1 << 30, np.int64)
+    if TASTE_NEW:                                    # first sale day of each article, from data before T
+        u, i0 = np.unique(tx.art, return_index=True)
+        first[np.searchsorted(A["ids"], u)] = tx.day[i0]
+    _EMB.update(P=P, sq=(P.astype(np.float64) ** 2).sum(1), T=T, first=first)
 
 
 def taste(tx, t, ids, articles):
@@ -573,6 +578,24 @@ def taste(tx, t, ids, articles):
         if TASTE_SUP:
             for j in range(TASTE_DIM):
                 cols[f"taste_hd{j}"] = mean[:, j]
+        if TASTE_NEW:
+            first = _EMB["first"]
+            new = np.nonzero(has & (first >= t - 28) & (first < t))[0]
+            Pn = P[new].astype(np.float32)
+            Pn /= np.maximum(np.linalg.norm(Pn, axis=1, keepdims=True), 1e-6)
+            mn = (mean / np.maximum(nm, 1e-9)[:, None]).astype(np.float32)
+            nmax = np.full(m, np.nan)
+            ntop = np.full(m, np.nan)
+            okc = np.nonzero(c_all > 0)[0] if len(new) else np.zeros(0, np.int64)
+            for a in range(0, len(okc), 5_000):
+                ch = okc[a:a + 5_000]
+                s = mn[ch] @ Pn.T
+                k = min(10, s.shape[1])
+                part = -np.partition(-s, k - 1, axis=1)[:, :k]
+                nmax[ch] = part.max(1)
+                ntop[ch] = part.mean(1)
+            cols["taste_new_max"] = nmax
+            cols["taste_new_top10"] = ntop
     names = list(cols)
     X = np.column_stack([np.asarray(cols[k], np.float64).astype(np.float32) for k in names])
     X[~np.isfinite(X)] = np.nan
