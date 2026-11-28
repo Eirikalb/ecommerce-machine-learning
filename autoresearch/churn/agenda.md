@@ -131,7 +131,33 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - Screen +0.0005. The gain is largest where the outcome window has a strong calendar pattern (Christmas and the
   January sale; the spring). A retailer with 3+ years of history would get this in every window.
 
-## Analysis of the C7 full run (`analysis_c7_full.md`)
+## C10. Postal-code neighbours: merged as C10c, full 0.826630 (+0.0022 over C9, 6/6 windows)
+
+- Smoothed (m = 50) churn rate of the customer's postal code over the training cutoffs' labels, out-of-fold by cid
+  for training rows, plus the code's size. C10a (test rows include their own past labels) screen +0.0024; C10b
+  (test rows exclude their own rows: neighbours only) the same, +0.0025 screen, full **0.827506** (+0.0031):
+  2019-10-22 +0.0023, 12-17 +0.0028, 02-11 +0.0053, 04-07 +0.0071 (lockdown), 06-02 +0.0008, 07-28 +0.0004.
+- **Caveat found by `analyze.py compare`:** one postal code holds 120k customers (3% of the population in 2020-07,
+  more earlier), churn 0.81: a placeholder. Inside every size bucket C10b gains only +0.0005 to +0.0009; most of
+  its gain is *between* buckets, i.e. the model learns "placeholder code → churn". The customer table is a Sep 2020
+  snapshot, so if addresses are wiped when accounts lapse, the flag leaks the future.
+- C10c hides the placeholder (prior rate, median size): **0.826630, +0.0022 over C9**, 6/6 windows (+0.0021,
+  +0.0019, +0.0031, +0.0047, +0.0015, +0.0001). Kept as the conservative best; C10b is an upper bound (status
+  discard in results.tsv). The remaining gain is a genuine neighbour signal; codes are granular (median 4
+  customers), so this is close to household / building level: people who shop together leave together.
+
+## C11. Local activity now: not kept, full 0.827791 on top of C10b (+0.0003)
+
+- Share of postal-code neighbours active in the last 28 days, their trend vs the 84 days before, their online share
+  and its shift. No window moved by more than +0.0005 (lockdown 2020-04-07: +0.00004). The neighbour effect is a
+  stable propensity, not "the local store closed this month".
+
+## C12. Classifier capacity: not kept
+
+- lr 0.03, 800 rounds, 127 leaves: screen −0.0025 (vs C10c screen 0.818046). lr 0.03, 700 rounds, feature
+  fraction 0.6: +0.0001. With C2's "more data does not help", the model is saturated on these features.
+
+## Analysis of the C7 full run (`analysis_c7_full.md`; the best model's is `analysis_best_full.md`)
 
 - Calibration: within a window the reliability curve is close to the diagonal (e.g. 2020-07-28 bins under by
   0.01–0.04), but the window-level mean misses by up to 7 points: 0.552 vs 0.584 (2019-10-22), 0.583 vs 0.634
