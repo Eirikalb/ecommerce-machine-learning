@@ -119,9 +119,19 @@ def load_l14(dev):
         path = hf_hub_download(repo, "open_clip_pytorch_model.bin")
         full = torch.load(path, map_location="cpu", mmap=True, weights_only=True)
         full = full.get("state_dict", full)
-        sd = {k[len("visual."):]: v.half() for k, v in full.items() if k.startswith("visual.")}
-        del full
-    vis.load_state_dict(sd, strict=True)
+        # copy each tensor straight into the fp16 model (no second fp16 copy of the state dict: E15 saw a 3.2 GB peak)
+        target = vis.state_dict()
+        seen = set()
+        with torch.no_grad():
+            for k, v in full.items():
+                if k.startswith("visual."):
+                    target[k[len("visual."):]].copy_(v)
+                    seen.add(k[len("visual."):])
+        assert seen == set(target), (set(target) - seen, seen - set(target))
+        del full, target
+        sd = None
+    if sd is not None:
+        vis.load_state_dict(sd, strict=True)
     del sd
     vis.eval().to(dev)
     vis.encode_image = lambda x: vis(x.half())

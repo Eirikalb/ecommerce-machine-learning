@@ -6,4 +6,5 @@ __pycache__/
 .probe_cache/
 .mlp_cache/
 .transfer_cache/
+.style_cache/
 results_v2*.tsv

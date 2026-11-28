@@ -1,0 +1,389 @@
+"""E15: how much does the image score move when the same products are photographed in another style?
+
+A multi-brand retailer mixes brands that shoot differently (white or coloured backgrounds, tighter or looser framing),
+while the image model only ever saw H&M's light-grey packshots. In H&M's data, pure-white backgrounds mark old stock
+(E14), so a model could learn "white background = poor seller". This script re-photographs a window's launches
+synthetically and re-scores them:
+
+  orig      the photo as stored (sanity: must reproduce the stored ViT-L-14 embedding)
+  flip      mirrored (sanity: the score should not move)
+  white_bg  background pixels (close to the photo's border colour) set to pure white
+  beige_bg  background set to a warm beige (235, 222, 205)
+  dark_bg   background set to dark grey (55, 55, 55)
+  zoom_in   centre 75% crop (garment edges cut, like a tighter close-up framing)
+  zoom_out  photo pasted on a 1.4x larger canvas of its own background colour (garment smaller in frame)
+
+Image score = ridge (alpha 10) on the stored L-14 embedding, trained on every launch whose 8-week outcome was complete
+before the window (from Nov 2018, old stock included, as in the production model), target log1p(units weeks 2-8)
+minus the department mean. Reported per style: mean score shift (in SD of the original score), rank stability vs the
+original (within-department Spearman), accuracy (within-department Spearman with actual units), and a mixed-assortment
+test: a random half of the launches is shown in the new style (as if from another brand) and we count how much of the
+department's predicted top 25% it gets vs its share when everything is shot the H&M way (20 random halves).
+
+Usage: python style_robust.py embed --window 2019-10-01 [--budget 500]
+       python style_robust.py report --window 2019-10-01 [--window ...] [--log-file path]
+"""
+import argparse
+import os
+import resource
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CACHE = os.path.expanduser("~/.cache/hm")
+OUT = os.path.join(HERE, ".style_cache")
+STYLES = ["orig", "flip", "white_bg", "beige_bg", "dark_bg", "zoom_in", "zoom_out"]
+BG = {"white_bg": (255, 255, 255), "beige_bg": (235, 222, 205), "dark_bg": (55, 55, 55)}
+# training-time augmentation palette (E15b), deliberately different from the three test backgrounds above
+PAL = [(200, 220, 240), (240, 200, 210), (200, 235, 215), (150, 150, 150), (120, 90, 70), (30, 60, 110)]
+for _k, _c in enumerate(PAL):
+    BG[f"pal{_k}"] = _c
+TRAIN_CHUNK = 4096
+BATCH = 64
+
+
+def rss():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9
+
+
+def img_path(aid):
+    s = f"{int(aid):010d}"
+    return os.path.join(CACHE, "images", s[:3], s + ".jpg")
+
+
+def restyle(im, style):
+    """PIL RGB image -> restyled PIL image (before the white-padded square used for every stored embedding)."""
+    from PIL import Image, ImageOps
+    a = np.asarray(im, dtype=np.float32) / 255.0
+    border = np.concatenate([a[:3].reshape(-1, 3), a[-3:].reshape(-1, 3), a[:, :3].reshape(-1, 3), a[:, -3:].reshape(-1, 3)])
+    bgc = np.median(border, 0)
+    if style == "orig":
+        return im, (255, 255, 255)
+    if style == "flip":
+        return ImageOps.mirror(im), (255, 255, 255)
+    if style in BG:
+        bg = np.sqrt(((a - bgc) ** 2).sum(2)) < 0.08
+        b = a.copy()
+        b[bg] = np.array(BG[style], np.float32) / 255.0
+        return Image.fromarray((b * 255).round().astype(np.uint8)), BG[style]
+    w, h = im.size
+    if style == "zoom_in":
+        dx, dy = int(w * 0.125), int(h * 0.125)
+        return im.crop((dx, dy, w - dx, h - dy)), (255, 255, 255)
+    if style == "zoom_out":
+        col = tuple(int(round(c * 255)) for c in bgc)
+        W, H = int(w * 1.4), int(h * 1.4)
+        c = Image.new("RGB", (W, H), col)
+        c.paste(im, ((W - w) // 2, (H - h) // 2))
+        return c, (255, 255, 255)
+    raise ValueError(style)
+
+
+class Styled:
+    def __init__(self, ids, pre, style):
+        self.ids, self.pre, self.style = ids, pre, style
+
+    def __len__(self):
+        return len(self.ids)
+
+    def __getitem__(self, i):
+        import torch
+        from PIL import Image
+        try:
+            im = Image.open(img_path(self.ids[i]))
+            im.draft("RGB", (448, 448))
+            im = im.convert("RGB")
+            style = f"pal{int(self.ids[i]) % len(PAL)}" if self.style == "augpal" else self.style
+            im, pad = restyle(im, style)
+            w, h = im.size
+            s = max(w, h)
+            sq = Image.new("RGB", (s, s), pad)
+            sq.paste(im, ((s - w) // 2, (s - h) // 2))
+            return self.pre(sq), 1
+        except Exception:                                   # noqa: BLE001
+            return torch.zeros(3, 224, 224), 0
+
+
+def frame():
+    f = pd.read_parquet(os.path.join(CACHE, "content_frame.parquet"))
+    px = pd.read_parquet(os.path.join(CACHE, "photo_pix.parquet"), columns=["article_id", "px_bg_r", "px_bg_g", "px_bg_b"])
+    f = f.merge(px, on="article_id", how="left")
+    f["has_img"] = f["px_bg_r"].notna()
+    f["white_bg"] = (f[["px_bg_r", "px_bg_g", "px_bg_b"]].min(axis=1) >= 0.97) & f["has_img"]
+    f["y"] = np.log1p(f["units"])
+    return f
+
+
+def test_ids(f, lo):
+    lo_t = pd.Timestamp(lo)
+    m = (f["launch"] >= lo_t) & (f["launch"] < lo_t + pd.DateOffset(months=2)) & f["has_img"] & ~f["white_bg"]
+    return np.sort(f.loc[m, "article_id"].values.astype(np.int64))
+
+
+def embed(lo, budget):
+    import torch
+    sys.path.insert(0, HERE)
+    import clip_embed as ce
+    os.makedirs(OUT, exist_ok=True)
+    ids = test_ids(frame(), lo)
+    todo = [s for s in STYLES if not os.path.exists(os.path.join(OUT, f"{lo}_{s}.npz"))]
+    print(f"window {lo}: {len(ids)} launches with a photo; styles to do {todo}", flush=True)
+    if not todo:
+        return
+    dev = "mps" if torch.backends.mps.is_available() else "cpu"
+    torch.set_num_threads(3)
+    vis, pre, _, dev = ce.load_l14(dev)
+    t0 = time.time()
+    for s in todo:
+        dl = torch.utils.data.DataLoader(Styled(ids, pre, s), batch_size=BATCH, num_workers=3,
+                                         multiprocessing_context="spawn")
+        E, OK, ts = [], [], time.time()
+        with torch.no_grad():
+            for x, ok in dl:
+                e = vis.encode_image(x.to(dev))
+                e = e / e.norm(dim=-1, keepdim=True)
+                E.append(e.float().cpu().numpy().astype(np.float16))
+                OK.append(ok.numpy())
+        E, OK = np.concatenate(E), np.concatenate(OK).astype(bool)
+        np.savez(os.path.join(OUT, f"{lo}_{s}.npz"), ids=ids[OK], emb=E[OK])
+        print(f"  {s}: {OK.sum()} photos, {len(ids) / (time.time() - ts):.0f} img/s, rss_peak {rss():.2f} GB, "
+              f"elapsed {time.time() - t0:.0f}s", flush=True)
+        if time.time() - t0 > budget and s != todo[-1]:
+            print("BUDGET stop; run again to resume", flush=True)
+            os._exit(2)
+
+
+def train_ids(f, lo):
+    m = (f["launch"] < pd.Timestamp(lo) - pd.Timedelta(days=56)) & f["has_img"]
+    return np.sort(f.loc[m, "article_id"].values.astype(np.int64))
+
+
+def embed_aug(lo, budget):
+    """E15b: the window's training launches with a random palette background (colour = article_id mod 6)."""
+    import torch
+    sys.path.insert(0, HERE)
+    import clip_embed as ce
+    os.makedirs(OUT, exist_ok=True)
+    ids = train_ids(frame(), lo)
+    todo = [c for c in range(0, len(ids), TRAIN_CHUNK)
+            if not os.path.exists(os.path.join(OUT, f"{lo}_train_augpal_{c // TRAIN_CHUNK:03d}.npz"))]
+    print(f"window {lo}: {len(ids)} training launches; {len(todo)} chunks to do", flush=True)
+    if not todo:
+        return
+    torch.set_num_threads(3)
+    vis, pre, _, dev = ce.load_l14("mps" if torch.backends.mps.is_available() else "cpu")
+    t0 = time.time()
+    for c in todo:
+        cid = ids[c:c + TRAIN_CHUNK]
+        dl = torch.utils.data.DataLoader(Styled(cid, pre, "augpal"), batch_size=BATCH, num_workers=3,
+                                         multiprocessing_context="spawn")
+        E, OK = [], []
+        with torch.no_grad():
+            for x, ok in dl:
+                e = vis.encode_image(x.to(dev))
+                E.append((e / e.norm(dim=-1, keepdim=True)).float().cpu().numpy().astype(np.float16))
+                OK.append(ok.numpy())
+        E, OK = np.concatenate(E), np.concatenate(OK).astype(bool)
+        np.savez(os.path.join(OUT, f"{lo}_train_augpal_{c // TRAIN_CHUNK:03d}.npz"), ids=cid[OK], emb=E[OK])
+        print(f"  chunk {c // TRAIN_CHUNK}: {OK.sum()} photos, elapsed {time.time() - t0:.0f}s, rss_peak {rss():.2f} GB",
+              flush=True)
+        if time.time() - t0 > budget and c != todo[-1]:
+            print("BUDGET stop; run again to resume", flush=True)
+            os._exit(2)
+
+
+def load_aug(lo):
+    fs = sorted(x for x in os.listdir(OUT) if x.startswith(f"{lo}_train_augpal_"))
+    if not fs:
+        return None, None
+    z = [np.load(os.path.join(OUT, x)) for x in fs]
+    return np.concatenate([p["ids"] for p in z]), np.concatenate([p["emb"] for p in z]).astype(np.float32)
+
+
+def load_l14(ids):
+    import pyarrow.parquet as pq
+    tab = pq.read_table(os.path.join(CACHE, "clip_vitl14.parquet"))
+    aid = tab.column("article_id").to_numpy()
+    pos = pd.Series(np.arange(len(aid)), index=aid).reindex(ids).values
+    ok = np.isfinite(pos)
+    E = np.zeros((len(ids), 768), np.float32)
+    p = pos[ok].astype(int)
+    for j in range(768):
+        E[ok, j] = tab.column(f"e{j}").to_numpy()[p]
+    return E, ok
+
+
+def wspear(a, b, g):
+    d = pd.DataFrame({"a": a, "b": b, "g": g})
+    r = d.groupby("g").apply(lambda x: x["a"].rank().corr(x["b"].rank()) if len(x) >= 10 else np.nan)
+    w = d.groupby("g").size()
+    r = r.dropna()
+    return float((r * w[r.index]).sum() / w[r.index].sum())
+
+
+def load_txt(ids):
+    import pyarrow.parquet as pq
+    tab = pq.read_table(os.path.join(CACHE, "clip_text_vitb32.parquet"))
+    aid = tab.column("article_id").to_numpy()
+    pos = pd.Series(np.arange(len(aid)), index=aid).reindex(ids).values
+    ok = np.isfinite(pos)
+    T = np.zeros((len(ids), 512), np.float32)
+    p = pos[ok].astype(int)
+    for j in range(512):
+        T[ok, j] = tab.column(f"t{j}").to_numpy()[p]
+    return T
+
+
+def mlp_scores(Etr, Ttr, ytr, dtr, Ete_list, Tte, dte, nd, use_txt, seed=0):
+    """production-like probe (E10n settings, one bag): [image (+ CLIP text)] standardised + 16-d dept embedding."""
+    sys.path.insert(0, HERE)
+    import probe_embed as pe
+    a = argparse.Namespace(dev="mps", demb=16, onehot=True, indrop=0.0, hidden=256, drop=0.3, lr=1e-3, wd=1e-4,
+                           loss="mse", epochs=60, patience=4)
+    Xtr = np.hstack([Etr, Ttr]) if use_txt else Etr
+    m, s = Xtr.mean(0), Xtr.std(0) + 1e-6
+    Xte = np.vstack([np.hstack([E, Tte]) if use_txt else E for E in Ete_list])
+    p, ep, _ = pe.fit_mlp(((Xtr - m) / s).astype(np.float32), ytr, dtr, ((Xte - m) / s).astype(np.float32),
+                          np.tile(dte, len(Ete_list)), nd, a, seed=seed)
+    n = len(dte)
+    return [p[k * n:(k + 1) * n] for k in range(len(Ete_list))], ep
+
+
+def report(windows, say):
+    f = frame()
+    rng = np.random.default_rng(0)
+    rows = []
+    for lo in windows:
+        lo_t = pd.Timestamp(lo)
+        tr = f[(f["launch"] < lo_t - pd.Timedelta(days=56)) & f["has_img"]]
+        E, ok = load_l14(tr["article_id"].values)
+        tr, E = tr[ok], E[ok]
+        yt = (tr["y"] - tr.groupby("department_no")["y"].transform("mean")).values
+        mu = E.mean(0)
+        X = (E - mu).astype(np.float64)
+        XtX, Xty = X.T @ X, X.T @ (yt - yt.mean())
+        del X
+        wb = tr["white_bg"].values
+        say(f"\nwindow {lo}: scorers trained on {len(tr)} launches ({int(wb.sum())} with a pure-white background, "
+            f"median units {tr.loc[wb, 'units'].median():.0f} vs {tr.loc[~wb, 'units'].median():.0f})")
+        z = np.load(os.path.join(OUT, f"{lo}_orig.npz"))
+        ids = z["ids"]
+        te = f.set_index("article_id").loc[ids]
+        stored, okc = load_l14(ids)
+        cos = (stored[okc] * z["emb"][okc].astype(np.float32)).sum(1)
+        say(f"  {len(ids)} test launches; re-embedded 'orig' vs stored embedding cosine: median {np.median(cos):.4f}, "
+            f"min {cos.min():.4f}")
+        EMB = {}
+        for s in STYLES:
+            zz = np.load(os.path.join(OUT, f"{lo}_{s}.npz"))
+            assert (zz["ids"] == ids).all(), s
+            EMB[s] = zz["emb"].astype(np.float32)
+        dep = te["department_no"].values
+        y = te["units"].values
+        # scorers
+        SC = {}
+        # (an alpha sweep 10/100/1000/10000 was run first: more shrinkage loses accuracy and does not fix the shifts)
+        w = np.linalg.solve(XtX + 10 * np.eye(768), Xty)
+        SC["ridge a10"] = {s: (EMB[s].astype(np.float64) - mu) @ w for s in STYLES}
+        codes_, uniq = pd.factorize(np.concatenate([tr["department_no"].values, dep]))
+        dtr, dte = codes_[:len(tr)], codes_[len(tr):]
+        Ttr, Tte = load_txt(tr["article_id"].values), load_txt(ids)
+        Ete = [EMB[s] for s in STYLES]
+        y32 = yt.astype(np.float32)
+        for use_txt, name in ((False, "mlp image"), (True, "mlp image+text")):
+            out, ep = mlp_scores(E, Ttr, y32, dtr, Ete, Tte, dte, len(uniq), use_txt)
+            SC[name] = dict(zip(STYLES, out))
+            say(f"  {name}: trained {ep} epochs")
+        # E15b remedies: (1) drop the old-stock white-background launches from training; (2) train on each photo
+        # twice, as shot and with a random palette background (colours unlike the test backgrounds)
+        out, ep = mlp_scores(E[~wb], None, y32[~wb], dtr[~wb], Ete, None, dte, len(uniq), False)
+        SC["mlp image, no white-bg train"] = dict(zip(STYLES, out))
+        out, ep = mlp_scores(E, None, y32, dtr, Ete, None, dte, len(uniq), False, seed=1)
+        SC["mlp image (seed 1)"] = dict(zip(STYLES, out))
+        out, ep = mlp_scores(E[~wb], None, y32[~wb], dtr[~wb], Ete, None, dte, len(uniq), False, seed=1)
+        SC["mlp image, no white-bg train (seed 1)"] = dict(zip(STYLES, out))
+        out, ep = mlp_scores(E[~wb], Ttr[~wb], y32[~wb], dtr[~wb], Ete, Tte, dte, len(uniq), True)
+        SC["mlp image+text, no white-bg train"] = dict(zip(STYLES, out))
+        aid_aug, E_aug = load_aug(lo)
+        if aid_aug is not None:
+            pos = pd.Series(np.arange(len(aid_aug)), index=aid_aug).reindex(tr["article_id"].values).values
+            ha = np.isfinite(pos)
+            Ea = E_aug[pos[ha].astype(int)]
+            say(f"  augmentation: {int(ha.sum())} of {len(tr)} training photos re-shot on palette backgrounds")
+            out, ep = mlp_scores(np.vstack([E, Ea]), None, np.concatenate([y32, y32[ha]]),
+                                 np.concatenate([dtr, dtr[ha]]), Ete, None, dte, len(uniq), False)
+            SC["mlp image +bg augmentation"] = dict(zip(STYLES, out))
+            say(f"  mlp image +bg augmentation: trained {ep} epochs")
+            keep_tr = ~wb
+            keep_a = keep_tr[ha]
+            out, ep = mlp_scores(np.vstack([E[keep_tr], Ea[keep_a]]), None,
+                                 np.concatenate([y32[keep_tr], y32[ha][keep_a]]),
+                                 np.concatenate([dtr[keep_tr], dtr[ha][keep_a]]), Ete, None, dte, len(uniq), False)
+            SC["mlp image, no white-bg +bg augmentation"] = dict(zip(STYLES, out))
+        del E, Ttr
+        n_dep = pd.Series(dep).map(pd.Series(dep).value_counts()).values
+        keep = n_dep >= 20
+        dk, yk = dep[keep], y[keep]
+
+        def zwithin(v, g):
+            s_ = pd.Series(v)
+            return ((s_ - s_.groupby(g).transform("mean")) / (s_.groupby(g).transform("std") + 1e-9)).values
+        say("  shift = mean score change in SD of the original score; stab = within-dept Spearman with the original; "
+            "acc = within-dept Spearman with units; top25 = share of the dept's predicted top 25% won by a random "
+            "restyled half (fair 50%); mixed acc = accuracy of that mixed ranking, raw | z-scored within style x dept "
+            "(all-original acc in the orig row)")
+        for name, S in SC.items():
+            s0 = S["orig"]
+            sd = s0.std()
+            say(f"  {name}:")
+            for s in STYLES:
+                st = S[s]
+                shift = (st.mean() - s0.mean()) / sd
+                stab = wspear(st[keep], s0[keep], dk)
+                acc = wspear(st[keep], yk, dk)
+                shares, macc, macz = [], [], []
+                for _ in range(20):
+                    half = rng.random(keep.sum()) < 0.5
+                    mix = np.where(half, st[keep], s0[keep])
+                    d = pd.DataFrame({"m": mix, "dep": dk, "half": half})
+                    top = d.groupby("dep")["m"].rank(pct=True, ascending=False) <= 0.25
+                    shares.append(d.loc[top, "half"].mean())
+                    macc.append(wspear(mix, yk, dk))
+                    mz = np.where(half, zwithin(st[keep], dk), zwithin(s0[keep], dk))
+                    macz.append(wspear(mz, yk, dk))
+                sh, ma, mz_ = np.mean(shares), np.mean(macc), np.mean(macz)
+                say(f"    {s:<9} shift {shift:+6.2f}  stab {stab:.3f}  acc {acc:.3f}  top25 {sh:5.1%}  "
+                    f"mixed acc {ma:.3f} | {mz_:.3f}")
+                rows.append((lo, name, s, shift, stab, acc, sh, ma, mz_))
+    R = pd.DataFrame(rows, columns=["window", "scorer", "style", "shift_sd", "rank_stab", "accuracy",
+                                    "top25_share_half", "mixed_acc", "mixed_acc_z"])
+    R.to_csv(os.path.join(HERE, f"style_robust_{'_'.join(windows)}.csv"), index=False)
+    say("\nmean over windows:\n" + R.groupby(["scorer", "style"], sort=False)[
+        ["shift_sd", "rank_stab", "accuracy", "top25_share_half", "mixed_acc", "mixed_acc_z"]].mean().round(3).to_string())
+    say(f"rss_peak {rss():.2f} GB")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["embed", "embed_aug", "report"])
+    ap.add_argument("--window", action="append", default=[])
+    ap.add_argument("--budget", type=float, default=500)
+    ap.add_argument("--log-file", default="")
+    a = ap.parse_args()
+    out = open(a.log_file, "w") if a.log_file else None
+
+    def say(s=""):
+        print(s, flush=True)
+        if out:
+            out.write(s + "\n")
+            out.flush()
+    if a.what == "embed":
+        embed(a.window[0], a.budget)
+    elif a.what == "embed_aug":
+        embed_aug(a.window[0], a.budget)
+    else:
+        report(a.window or ["2019-10-01"], say)
+    os._exit(0)

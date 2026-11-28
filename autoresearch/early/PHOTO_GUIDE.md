@@ -60,6 +60,9 @@ H&M copy is a short spec (median 23 words, for example "Jersey top with narrow s
    predict a win.
 5. **To learn what photo style works, create the variation:** split traffic between on-model and flat lay for the
    same products, log the photo style of every article, and measure conversion per product view, not units sold.
+6. **If a model scores photos across brands, keep backgrounds consistent or check the model first.** An H&M-trained
+   image score drops by 2–5 standard deviations on a white, beige or dark background, because H&M's only white
+   backgrounds are old stock (E15 in `REPORT.md`). Framing changes are harmless.
 
 ## Caveats
 

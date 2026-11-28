@@ -390,6 +390,32 @@ and the network has no department code.
 - **Caveat:** H&M's index groups share one design team, one customer base and one photo style. A genuinely different
   brand, photographed differently and sold to different customers, will transfer less than this.
 
+### Will the photo model survive another brand's photography? (E15)
+
+A multi-brand retailer mixes brands that shoot differently. E15 re-photographed two windows' launches synthetically
+(Oct–Nov 2019, 4,586 launches; Apr–May 2020, 5,579). Each photo was mirrored, cropped tighter, given a looser frame,
+and had its light-grey background replaced with white, beige or dark grey. It was then re-scored with image probes
+trained on H&M's own photos (`style_robust.py`, `style_robust*.txt`). Re-embedding the unchanged photo reproduces the
+stored embedding (cosine 1.000).
+
+- **Framing is safe.** The production-style probe (MLP with a department embedding) barely moves on a mirrored, cropped
+  or zoomed-out photo: shift ≤0.3 SD, and it still wins roughly its fair share (43–56%) of the predicted top 25% when
+  half the assortment is reframed. A plain ridge is not safe here: it loses 0.4–1.1 SD.
+- **Background is not.** A white, beige or dark background lowers the score by 1.9–4.8 SD. A random half of the
+  assortment shot that way wins only 0.5–13% of the department's predicted top 25% instead of 50%. Even within that
+  half, the ranking gets worse (Spearman with units 0.01–0.18, against 0.26–0.28 for the original photos).
+- **Cause: old stock in training.** The penalty is learned from about 1,500 old-stock launches with H&M's pre-2018
+  pure-white photos (3–5% of training, median 0 units; see E14). They are the only non-grey backgrounds the model
+  sees, so it learns "different background = dead stock". Dropped from training, the shifts become −0.8 to +1.3 SD
+  (two windows, two seeds). Accuracy on the original photos stays within seed noise (0.259–0.273 vs 0.262–0.279).
+- **Fixes, in order.** (1) Remove photo conventions that are confounded with the outcome from training. (2) Train
+  with random background colours (Oct–Nov 2019; test colours unseen in training): together with (1), every style
+  stays within ±0.2 SD, its top-25% share is 48–54%, and accuracy is 0.23–0.26 in every style. The cost is about
+  −0.015 on the original photos, near seed noise. (3) Rank within each brand or photo style (z-score per department):
+  this restores a fair share but not the lost accuracy.
+- **For Villoid:** an image model trained on one retailer's photos must be checked like this before it ranks
+  products across brands. Run the same check on every new brand's photo style.
+
 ### How to run it
 
 ```bash
@@ -421,6 +447,9 @@ and the network has no department code.
 - `content_analysis.py build` (one pass over the transactions, about a minute), then `photo`, `desc`, `misses` and
   `sheet --col <label> --out <file.jpg>` for the E14 content analysis below. Needs `photo_stats.py prompts|pixels|finish`
   first (zero-shot photo labels and pixel stats in `~/.cache/hm/`).
+- `style_robust.py embed --window 2019-10-01` (7 restyled versions of the window's photos, about 20 minutes on the
+  GPU, resumable), `embed_aug --window 2019-10-01` (training photos on palette backgrounds, about 20 minutes), then
+  `report --window 2019-10-01` for the E15 table. Needs `content_analysis.py build` first.
 
 ## What a content team can act on (E14)
 

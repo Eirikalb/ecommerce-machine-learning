@@ -332,6 +332,27 @@ section "What a content team can act on". No model change; nothing logged to res
   photo-readability problem.
 - Possible follow-up (not done): drop the white-background stragglers from the model's training/test data.
 
+## E15: does the image score survive another brand's photography? (own idea, 2026-11-29)
+`style_robust.py` (embed / embed_aug / report; caches in .style_cache/, logs style_robust.txt (Oct-Nov 2019) and
+style_robust_2020-04.txt, csv per window). Test launches re-embedded with L-14 as orig / flip / white_bg / beige_bg /
+dark_bg (border-colour mask, distance < 0.08) / zoom_in (centre 75%) / zoom_out (1.4x canvas of own background).
+Scorers trained on launches complete before the window (old stock included, like production): ridge a10 on L-14,
+MLP probe (E10n settings, one bag) image-only and image + CLIP text, plus remedies.
+- Sanity: re-embedded orig vs stored cosine median 1.0000, min 0.9990.
+- Ridge: fragile to everything (flip -0.9..-1.1 SD, zoom -0.4..-0.6, background -4.8..-7.2; an alpha sweep
+  10..10000 loses accuracy without fixing the shifts).
+- MLP: framing-robust (flip/zoom shifts within 0.32 SD, top-25% share of a restyled half 43-56%). Background:
+  -1.9..-4.8 SD, restyled half wins 0.5-13% of the top 25%, within-style accuracy 0.01-0.18 vs 0.26-0.28.
+- Cause: the ~1,450-1,550 old-stock white-background training launches. Without them: shifts -0.8..+1.3 SD (2
+  windows x 2 seeds + image+text), orig accuracy 0.259-0.273 vs 0.262-0.279 with them.
+- Background augmentation (training photos once more on one of 6 palette colours unlike the test colours; Oct-Nov 2019
+  only): alone shifts -0.36..+0.20, orig acc 0.254; with the old stock dropped as well: every style within +-0.18 SD,
+  top-25% share 48-54%, accuracy 0.23-0.26 in every style, orig 0.249 (vs 0.262-0.267).
+- z-scoring within style x dept restores the fair share but mixed accuracy stays 0.14-0.24 vs 0.26-0.28.
+- clip_embed.load_l14 now copies the .bin tensors straight into the fp16 model (peak 3.16 GB -> ~2.2 GB); the
+  re-embedded orig (new loader, Apr 2020) still matches the stored embeddings (cosine 1.000).
+- REPORT: "Will the photo model survive another brand's photography? (E15)"; PHOTO_GUIDE checklist item 6.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

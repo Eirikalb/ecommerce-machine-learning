@@ -65,6 +65,11 @@ min_child_samples 20, subsample 0.8 (freq 1), colsample 0.8, extra_trees, catego
   (`diag_price0.py`, `price0_check.txt`).
 - The day-1-3 models use the same `img_score`, PCA 8, `img_mlp`, SIB and seasonal prior, plus the early-sales features;
   their price is the raw mean over the first W days (fine once sales are visible). Only `price0_cn` is W=0-specific.
+- **Before using the photo probe on another brand's photos (E15, `style_robust.py`):** H&M's ~1,500 old-stock
+  "launches" with pre-2018 pure-white photos teach the probe that a non-grey background means dead stock. On a white,
+  beige or dark background its score drops 2–5 SD. Drop those launches (min background RGB ≥ 0.97 in
+  `photo_pix.parquet`) from the probe's training set, and ideally also train each photo once more on a random background
+  colour. Framing changes (crop, zoom, mirror) are harmless for the MLP probe. A plain ridge is fragile to everything.
 
 ## Tried for W=0 and not worth porting
 
