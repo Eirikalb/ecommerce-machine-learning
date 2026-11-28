@@ -260,6 +260,12 @@ is the share of winners' demand left unserved. Overstock is stock left over on l
   pre-launch prediction instead of equally serves 70.3% instead of 66.7% of demand (photo-only model 68.9%) and cuts
   overstock on losers by 18% (7/7 windows). That is more than reordering on early sales achieves (68.6%).
 
+**Assumptions, stated plainly.** Demand = observed week 2–8 sales. Those sales were capped by H&M's real stock, so true
+winners' demand is understated, which favours no policy in particular. The department total is assumed known; only
+the split is decided. The reorder arrives in time for weeks 2–8. There are no sizes, lead times, minimum order
+quantities or markdowns. The numbers show *direction and relative size*, not a profit forecast. Per-window results are
+in `buying_sim.tsv`.
+
 ### Where it works
 
 Pooled over the 7 windows (23,335 launches, 2,139 winners; `where_it_works.py`, full table in `where_it_works.txt`).
@@ -285,12 +291,6 @@ Winners caught = share of the department's true top 10% that is in the model's t
   (82% in the top half).
 - **Where it adds little:** knitwear and swimwear, where two days of sales alone do about as well (0.26–0.34), and
   girls' dresses and skirts (0.16 before launch). For these a buyer should lean on early sales.
-
-**Assumptions, stated plainly.** Demand = observed week 2–8 sales. Those sales were capped by H&M's real stock, so true
-winners' demand is understated, which favours no policy in particular. The department total is assumed known; only
-the split is decided. The reorder arrives in time for weeks 2–8. There are no sizes, lead times, minimum order
-quantities or markdowns. The numbers show *direction and relative size*, not a profit forecast. Per-window results are
-in `buying_sim.tsv`.
 
 ### How to run it
 
