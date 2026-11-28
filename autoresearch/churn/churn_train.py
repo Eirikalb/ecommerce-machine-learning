@@ -342,7 +342,10 @@ def hazard_predict(model, Xt):
 
 P_MODE = "blend"             # "clf", "hazard", "blend"
 BLEND_W = 0.5                # weight of the classifier in the blend
-DUMP_TAG = "c10c"             # predictions per window into .cache/dumps for offline analysis ("" = off)
+DUMP_TAG = "c12"
+# C12: classifier capacity (C1-C11: lr 0.05, 400 rounds, 63 leaves)
+CLF_PARAMS = {"learning_rate": 0.03, "num_leaves": 127, "min_data_in_leaf": 300}
+CLF_ROUNDS = 800             # predictions per window into .cache/dumps for offline analysis ("" = off)
 
 # C7: value-aware. VALUE_MODE "log" = L2 on log1p(spend) (C1-C6), "tweedie" = E[spend] directly, "hurdle" =
 # (1 - p_churn) x E[spend | buys] (gamma GBDT on buyers). TARGET_MODE: who to contact; "p" = P(churn),
@@ -542,7 +545,8 @@ def fit_predict(ctx):
     base = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8,
                 bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, num_threads=ctx.num_threads,
                 seed=ctx.seed, verbose=-1, deterministic=True, force_row_wise=True)
-    clf = lgb.train({**base, "objective": "binary"}, lgb.Dataset(X, y, feature_name=names), num_boost_round=400)
+    clf = lgb.train({**base, "objective": "binary", **CLF_PARAMS}, lgb.Dataset(X, y, feature_name=names),
+                    num_boost_round=CLF_ROUNDS)
     seg_models = None
     if SEGMENT:                                                      # C8: one classifier per segment
         sg = _segment(X, names)
