@@ -109,7 +109,8 @@ def main():
     tot = r.groupby("policy").apply(summarise).reindex(POLICIES)
     pw = r.groupby(["window", "policy"]).apply(summarise)
     out = os.path.join(HERE, ("buying_sim" if a.reorder_w == 2 else f"buying_sim_w{a.reorder_w}")
-                       + ("" if a.alpha == 1.0 else f"_a{a.alpha:g}") + ".tsv")
+                       + ("" if a.alpha == 1.0 else f"_a{a.alpha:g}")
+                       + ("" if a.initial == 0.7 else f"_i{a.initial:g}") + ".tsv")
     pw.reset_index().to_csv(out, sep="\t", index=False, float_format="%.2f")
     print(f"{r['window'].nunique()} windows, {r.groupby('window')['dept'].nunique().sum()} department-windows, "
           f"{r.loc[r['policy'] == 'equal', 'demand'].sum():,.0f} units of demand; initial buy {a.initial:.0%}, "

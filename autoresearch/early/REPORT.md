@@ -265,6 +265,17 @@ is the share of winners' demand left unserved. Overstock is stock left over on l
 - **The prediction alone, before any sale,** is already worth using for the initial buy. Splitting the first 70% by the
   pre-launch prediction instead of equally serves 70.3% instead of 66.7% of demand (photo-only model 68.9%) and cuts
   overstock on losers by 18% (7/7 windows). That is more than reordering on early sales achieves (68.6%).
+- **The more is bought before launch, the more the pre-launch forecast matters** (`buying_sim.py --initial`; demand
+  served):
+
+  | Share bought before launch | Equal | Reorder on early sales | Pre-launch forecast only (equal reorder) | Model before launch + model reorder |
+  |---|---|---|---|---|
+  | 50% | 66.7% | 67.7% | 69.8% | **72.0%** |
+  | 70% | 66.7% | 68.6% | 70.3% | **71.5%** |
+  | 90% | 66.7% | 67.8% | 70.4% | **70.7%** |
+
+  At 90% pre-bought, the pre-launch forecast alone delivers almost all of the gain (70.4% vs 70.7%). With a large
+  reorder budget (50%), reordering on the model is worth most (72.0%), and the early-sales rule barely beats equal.
 - **The forecast's size is calibrated, and there is a dial.** Allocating in proportion to forecast^α
   (`buying_sim.py --alpha`): α = 0.5 / 0.8 / 1 / 1.2 / 1.5 / 2 serves 70.6 / 71.4 / **71.5** / 71.1 / 69.7 / 66.0% of
   demand. Plain proportional allocation is best for total sales (the early-sales rule peaks lower, 68.8% at α = 0.8). A
