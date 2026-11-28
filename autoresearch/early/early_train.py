@@ -157,10 +157,10 @@ TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finish
 # outcome, OOF like img_score, as feature img_mlp (W>=1 and W=0). inp: img | img+txt (E10n, + CLIP text) | txt.
 # target: resid (log outcome - dept mean, as the ridge) | pct (percentile within department, centred and scaled).
 MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3, wd=1e-4, lr=1e-3, epochs=60,
-           patience=4, bags=3, dev="mps", w0=True)
+           patience=4, bags=3, dev="mps", w0=True)   # cpu segfaults (torch + LightGBM OpenMP runtimes)
 TXT_FILE = "clip_text_vitb32.parquet"
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
-NOV = dict(on=True, days=365, recent=28, w0=True, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
+NOV = dict(on=False, days=365, recent=28, w0=True, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))
 for _k, _v in globals().get("_OVERRIDE", {}).items():   # diag scripts: runpy.run_path(init_globals={"_OVERRIDE": ..})
     if isinstance(globals().get(_k), dict):
         globals()[_k].update(_v)
@@ -173,12 +173,29 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
     import pyarrow.parquet as pq
     _c = os.path.expanduser("~/.cache/hm")
 
-    def _emb(path):
-        t = pq.read_table(path).to_pandas().set_index("article_id")
-        has = pd.Series(ids.isin(t.index), index=ids)
-        E = t.reindex(ids).to_numpy(np.float32)
-        del t
-        return np.nan_to_num(E), has.values
+    _E16 = {}
+
+    def _load16(path):
+        """article ids + the whole embedding file as float16, straight from arrow (no pandas copies)."""
+        tab = pq.read_table(path)
+        aid = tab.column("article_id").to_numpy().astype(np.int64)
+        names = [c for c in tab.column_names if c != "article_id"]
+        E16 = np.empty((len(aid), len(names)), np.float16)
+        for j, nm in enumerate(names):
+            E16[:, j] = tab.column(nm).to_numpy()
+        del tab
+        return aid, E16
+
+    def _emb(path, keep=False):
+        """float32 embedding rows for ids (zeros where an article has none) and the has-embedding mask."""
+        aid, E16 = _E16[path] if path in _E16 else _load16(path)
+        if keep:
+            _E16[path] = (aid, E16)
+        pos = pd.Index(aid).get_indexer(ids)
+        has = pos >= 0
+        E = np.zeros((len(ids), E16.shape[1]), np.float32)
+        E[has] = E16[pos[has]]
+        return E, has
     dep_ids = art_attr["department_no"].values
     is_tr = np.zeros(len(ids), bool); is_tr[pos_tr] = True
     fdv = first_day.loc[ids].values.astype(np.int64)
@@ -213,7 +230,7 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         del Et
     img_on = use["pca"] or use["score"] or use["knn"] or use["trend"] or NOV["on"] or (MLP["on"] and "img" in MLP["inp"])
     _img_path = os.environ.get("E10_IMG_PATH", os.path.join(_c, IMG_FILE))     # env override: smoke tests only
-    Ei, hi = _emb(_img_path) if img_on else (None, None)
+    Ei, hi = _emb(_img_path, keep=NOV["on"]) if img_on else (None, None)
     if img_on:
         IMGF["has_img"] = hi.astype("float32")
     if use["score"] and IMG_JOINT:
@@ -232,18 +249,33 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         E2, h2 = _emb(os.path.join(_c, IMG_FILE2))
         _ridge_score(E2, h2, "img2_score")
         del E2
-    if MLP["on"]:
+    # MLP outputs are cached on disk per (window, config): MPS training leaves low-bit differences between runs that
+    # LightGBM amplifies (W=1 units 0.572 vs 0.560 on the same window), so variants built on top of the probe reuse
+    # one realisation of it and compare cleanly.
+    import hashlib
+    import json
+    _mkey = hashlib.sha1(json.dumps([MLP, IMG_FILE, TXT_FILE, IMG_FOLD, SEED, float(split.test_start_day), len(tr),
+                                     len(te), int(ids.values.astype(np.int64).sum() % 1000003)],
+                                    sort_keys=True, default=str).encode()).hexdigest()[:12]
+    _mpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mlp_cache", f"{_mkey}.npy")
+    if MLP["on"] and os.path.exists(_mpath):
+        IMGF["img_mlp"] = np.load(_mpath)
+        print(f"E10m: cached probe {_mkey}", flush=True)
+    elif MLP["on"]:
         import torch
         torch.set_num_threads(NUM_THREADS)
         _dev = "mps" if MLP["dev"] == "mps" and torch.backends.mps.is_available() else "cpu"
         _blocks = [Ei] if "img" in MLP["inp"] else []
         if "txt" in MLP["inp"]:
             _blocks.append(_emb(os.path.join(_c, TXT_FILE))[0])
-        X = np.hstack(_blocks) if len(_blocks) > 1 else _blocks[0]
+        X = np.hstack(_blocks) if len(_blocks) > 1 else _blocks[0].copy()
+        del _blocks
         okm = hi if "img" in MLP["inp"] else np.ones(len(ids), bool)
         _ref = X[pos_tr[okm[pos_tr]]]
-        X = (X - _ref.mean(0)) / (_ref.std(0) + 1e-6)
-        del _ref, _blocks
+        _mu, _sd = _ref.mean(0), _ref.std(0) + 1e-6
+        del _ref
+        X -= _mu
+        X /= _sd
         Xd = torch.tensor(X, dtype=torch.float32, device=_dev)
         del X
         dcode = pd.factorize(dep_ids)[0]
@@ -317,6 +349,8 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
             out[app] = acc
             print(f"E10m fit {j}: {ne} epochs, inner val mse {bl:.4f}", flush=True)
         IMGF["img_mlp"] = out
+        os.makedirs(os.path.dirname(_mpath), exist_ok=True)
+        np.save(_mpath, out)
         _o = out[pos_tr]; _m = np.isfinite(_o)
         _msg = f"E10m OOF corr with target: mlp {np.corrcoef(_o[_m], _t[_m])[0, 1]:.4f}"
         if "img_score" in IMGF:
@@ -330,12 +364,11 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         # launched 0..days days before the article, other colours of its product_code excluded. Images only, so all
         # pre-launch information. nov_max / nov_top5: highest / mean top-5 cosine similarity over the last `days` days;
         # nov_recent: highest over the last `recent` days; nov_lastyear: highest over launches 335..395 days earlier.
-        _t = pq.read_table(_img_path).to_pandas().set_index("article_id")
+        _aid16, _P16 = _E16[_img_path]
         _fdu = pd.concat([fd_all, te["first_day"]]).astype("int64")
         _fdu = _fdu[~_fdu.index.duplicated()]
-        _pid = _fdu.index[_fdu.index.isin(_t.index)]
-        Ep = _t.reindex(_pid).to_numpy(np.float32)
-        del _t
+        _pid = _fdu.index[_fdu.index.isin(_aid16)]
+        prow = pd.Index(_aid16).get_indexer(_pid)           # pool rows in the float16 file matrix
         pdp = dep_all.reindex(_pid).values
         pfd = _fdu.reindex(_pid).values
         ppc = pc_all.reindex(_pid).values
@@ -348,9 +381,10 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
             p = np.where(pdp == d)[0]
             if len(q) == 0 or len(p) < 10:
                 continue
-            for s0 in range(0, len(q), 1500):
-                qq = q[s0:s0 + 1500]
-                S = Ei[qq] @ Ep[p].T
+            Epd = _P16[prow[p]].astype(np.float32)
+            for s0 in range(0, len(q), 1000):
+                qq = q[s0:s0 + 1000]
+                S = Ei[qq] @ Epd.T
                 dd = fdv[qq][:, None] - pfd[p][None, :]
                 base = (pcq[qq][:, None] != ppc[p][None, :]) & (aidv[qq][:, None] != pidv[p][None, :])
                 m = base & (dd >= 0) & (dd <= NOV["days"])
@@ -370,7 +404,8 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
                 del S, dd, base, m, Sm
         for n in NOV["cols"]:
             IMGF[n] = nc[n]
-        del Ep
+        del _P16, Epd
+        _E16.clear()
     if use["pca"]:
         from sklearn.decomposition import PCA
         k = max(E10["pca"], E10_W0["pca"])

@@ -78,10 +78,22 @@ def fit_mlp(Xtr, ytr, dtr, Xte, dte, nd, a, seed=0):
     perm0 = rs.permutation(len(Xtr)); nv = len(Xtr) // 10
     va, ft = torch.tensor(perm0[:nv], device=dev), perm0[nv:]
 
+    class OneHot(torch.nn.Module):
+        def __init__(s, n):
+            super().__init__()
+            s.n = n
+
+        def forward(s, d):
+            return torch.nn.functional.one_hot(d, s.n).float()
+
     class Probe(torch.nn.Module):
         def __init__(s):
             super().__init__()
-            s.emb = torch.nn.Embedding(nd, a.demb) if a.demb else None
+            s.emb = None
+            if a.demb:   # one-hot @ weight: a dense matmul backward (an Embedding's scatter backward is not
+                         # deterministic on MPS)
+                s.emb = (torch.nn.Embedding(nd, a.demb) if not a.onehot else
+                         torch.nn.Sequential(OneHot(nd), torch.nn.Linear(nd, a.demb, bias=False)))
             s.net = torch.nn.Sequential(torch.nn.Dropout(a.indrop), torch.nn.Linear(Xtr.shape[1] + a.demb, a.hidden),
                                         torch.nn.GELU(), torch.nn.Dropout(a.drop),
                                         torch.nn.Linear(a.hidden, a.hidden // 2), torch.nn.GELU(),
@@ -187,6 +199,7 @@ if __name__ == "__main__":
     ap.add_argument("--patience", type=int, default=4)
     ap.add_argument("--bags", type=int, default=1)
     ap.add_argument("--dev", default="mps")
+    ap.add_argument("--onehot", action="store_true", help="department one-hot @ weight instead of nn.Embedding")
     ap.add_argument("--windows", type=int, nargs="+", default=list(range(7)))
     a = ap.parse_args()
     prep() if a.what == "prep" else run(a)
