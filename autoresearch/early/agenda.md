@@ -143,3 +143,10 @@ ViT-B-32 laion2b_s34b_b79k image embeddings (white-padded square). `~/.cache/hm/
 `article_id` int32 + `t0..t511` float16, L2-normalised CLIP text of prod_name + ". " + detail_desc.
 `~/.cache/hm/resnet50_in1k.parquet`: 105,100 rows, `article_id` + `r0..r511` float16 (ImageNet ResNet-50, PCA 512, L2).
 `~/.cache/hm/clip_vitb16.parquet`: 105,100 rows, `article_id` + `e0..e511` float16 (OpenCLIP ViT-B-16 laion2b_s34b_b88k, L2).
+
+### Operating rules for this loop (from the main session, 2026-11-28)
+No questions to the user and no permission-prompt command shapes: decide, note the choice here, continue. No `rm -rf` /
+bulk deletes (move to `trash/` in the worktree), no `kill`/`pkill` (rely on `timeout`), no `sudo`/`chmod`/`chown`, no
+writes outside the worktree except `~/.cache/hm/`. Simple single commands with absolute paths; experiments in the
+foreground under `timeout`. Git is unrestricted in this throwaway repo, but this branch is still never pushed (original
+brief); main is untouched.
