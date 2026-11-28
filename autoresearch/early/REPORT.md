@@ -351,6 +351,13 @@ both windows.
 - **Seasonal department prior** (department × launch month), and **launch price relative to the department.**
 - **Product text** (TF-IDF of name + description): the only gain that held in both windows (+0.005 units captured in the main window, +0.008 one window earlier).
 - **Early units relative to same-group launches of the past week** (removing it costs 0.003 over 7 windows).
+- **The product photo, read by a supervised model:** first a ridge score + 8 summary dimensions (+0.018 on the 7-window
+  score, 4 seeds), then a small network on photo + text with a department code (+0.009 more over 4 seeds, and about
+  +0.07 units captured before launch). Unsupervised uses of the same pictures (nearest analogs, trend centroids,
+  novelty) never helped.
+- **A pre-launch model that uses everything a buyer knows before launch:** earlier colours' sales, the seasonal
+  pattern and the launch price (normalised per sales channel, because the raw launch-day price leaked the online
+  share of launch-day sales).
 - **What did not help:** buyer profiles, buyer "taste" and trendsetter scores, analog (nearest-past-launch)
   features, text embeddings beyond the supervised text score, colour trends, geographic spread, launch-drop size,
   un-censored labels, ranking objectives (LambdaRank) and most tuning. A department offset and a sold-out share of
