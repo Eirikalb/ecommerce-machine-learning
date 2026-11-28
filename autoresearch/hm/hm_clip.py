@@ -13,6 +13,11 @@ def clip_vectors():
     if "v" in _cache:
         return _cache["v"]
     d = os.path.expanduser("~/.cache/hm")
+    cache = os.path.join(d, f"clip_pca{CLIP_DIM}.npz")   # the PCA pass peaks near 1 GB; later runs load 27 MB
+    if os.path.exists(cache):
+        z = np.load(cache)
+        _cache["v"] = (pd.Index(z["ids"]), z["Z"])
+        return _cache["v"]
     im = pd.read_parquet(os.path.join(d, "clip_vitb32.parquet"))
     ids = im["article_id"].to_numpy().astype("int32")
     X = im.drop(columns="article_id").to_numpy(dtype="float32")
@@ -32,6 +37,7 @@ def clip_vectors():
     Z = (Xc @ vt[:CLIP_DIM].T).astype("float32")
     del X, Xc, sub
     Z /= np.linalg.norm(Z, axis=1, keepdims=True) + 1e-9
+    np.savez(cache, ids=ids, Z=Z)
     _cache["v"] = (pd.Index(ids), Z)
     return _cache["v"]
 
