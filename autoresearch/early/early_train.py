@@ -156,8 +156,8 @@ TREND_DAYS = 91           # E10c: pool = same-dept launches whose outcome finish
 # E10m trained probe: a small MLP (PyTorch) from the embedding (+ a learned department embedding) to the dept-relative
 # outcome, OOF like img_score, as feature img_mlp (W>=1 and W=0). inp: img | img+txt (E10n, + CLIP text) | txt.
 # target: resid (log outcome - dept mean, as the ridge) | pct (percentile within department, centred and scaled).
-MLP = dict(on=False, inp="img", target="resid", demb=16, hidden=256, drop=0.3, wd=1e-4, lr=1e-3, epochs=60,
-           patience=4, bags=1, dev="mps", w0=True)
+MLP = dict(on=True, inp="img", target="resid", demb=16, hidden=256, drop=0.3, wd=1e-4, lr=1e-3, epochs=60,
+           patience=4, bags=3, dev="mps", w0=True)
 TXT_FILE = "clip_text_vitb32.parquet"
 # E10o visual novelty: similarity of the photo to the same department's earlier launches (images only, no outcomes)
 NOV = dict(on=False, days=365, recent=28, w0=True, cols=("nov_max", "nov_top5", "nov_recent", "nov_lastyear", "nov_n"))

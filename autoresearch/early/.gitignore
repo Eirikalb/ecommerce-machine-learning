@@ -3,4 +3,5 @@ results*.tsv
 check*.tsv
 __pycache__/
 .eval_v2_cache/
+.probe_cache/
 results_v2*.tsv
