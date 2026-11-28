@@ -750,7 +750,28 @@ if W0_PLUS["price"] == "cn":
     _pc["r"] = _pc["p"].values / _ref.reindex(pd.MultiIndex.from_arrays([_pc["dept"], _pc["sales_channel_id"]])).values
     F["price0_cn"] = _pc.groupby("article_id")["r"].mean().reindex(F.index).values
     del _e0, _pc, _ref
+# E12a launch plan (known to the buyer before launch): colours of the same product launched within +-3 days, launches
+# of the same department within +-3 days, and same-product colours launched the same day. Counts over all launches
+# (train, gap and test), from per-(key, day) counts shifted by -3..+3 days.
+W0_PLUS["plan"] = True
+if W0_PLUS["plan"]:
+    _fdu = pd.concat([fd_all, te["first_day"]]).astype("int64")
+    _fdu = _fdu[~_fdu.index.duplicated()]
+    _L = pd.DataFrame({"pc": pc_all.reindex(_fdu.index).values, "dep": dep_all.reindex(_fdu.index).values,
+                       "d": _fdu.values})
+    _q = pd.DataFrame({"pc": pc_all.reindex(F.index).values, "dep": art_dep.reindex(F.index).values,
+                       "d": first_day.reindex(F.index).values.astype("int64")}, index=F.index)
+    for _key, _name in (("pc", "plan_ncol"), ("dep", "plan_dept")):
+        _cnt = _L.groupby([_key, "d"]).size()
+        _acc = np.zeros(len(_q))
+        for _k in range(-3, 4):
+            _acc += _cnt.reindex(pd.MultiIndex.from_arrays([_q[_key].values, _q["d"].values + _k])).fillna(0).values
+        F[_name] = _acc
+    F["plan_ncol_day"] = _L.groupby(["pc", "d"]).size().reindex(
+        pd.MultiIndex.from_arrays([_q["pc"].values, _q["d"].values])).fillna(0).values
+    del _L, _q
 pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["text"] else []) + IMG_E0
+            + (["plan_ncol", "plan_dept", "plan_ncol_day"] if W0_PLUS["plan"] else [])
             + (list(SIB.columns) if W0_PLUS["sib"] else []) + (["te_dep_month"] if W0_PLUS["seas"] else [])
             + {False: [], True: ["price_vs_dept"], "cn": ["price0_cn"]}[W0_PLUS["price"]])
 if W0_PLUS["tweedie"]:
