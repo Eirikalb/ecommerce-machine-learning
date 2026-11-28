@@ -776,13 +776,14 @@ pre_cols = (ATTRS + ["launch_month", "launch_dow"] + (["text_score"] if E10_W0["
             + {False: [], True: ["price_vs_dept"], "cn": ["price0_cn"]}[W0_PLUS["price"]])
 if W0_PLUS["tweedie"]:
     p = 0
-    for b in range(3):
+    W0_BAG = 10    # E12b: bag size of the pre-launch model (was 3)
+    for b in range(W0_BAG):
         m0 = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=W0_TREE[0], min_child_samples=W0_TREE[1],
                                subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1,
                                objective="tweedie", tweedie_variance_power=1.3, random_state=SEED * 100 + b,
                                num_threads=NUM_THREADS, extra_trees=True)
         m0.fit(F.loc[tr.index, pre_cols], tr["y"], categorical_feature=ATTRS)
-        p = p + np.log1p(m0.predict(F.loc[te.index, pre_cols])) / 3   # log1p scale, as the L2 model
+        p = p + np.log1p(m0.predict(F.loc[te.index, pre_cols])) / W0_BAG   # log1p scale, as the L2 model
     preds[0] = p
 else:
     m0 = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1,
