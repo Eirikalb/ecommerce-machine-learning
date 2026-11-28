@@ -171,8 +171,11 @@ basket held, and how well 12 articles chosen on the day of the list would have m
   0.77 vs 0.75; there are too few customers to learn the repeat part). Value-based bidding still pays: 1.6× the
   value per krone of flat bidding at constant cost, 1.2× with diminishing returns, all of it from reporting the
   order value.
+- Win-back content (1,344 returners): the customer's own past articles are again the best 12 to show (MAP@12
+  0.0086, a hit in 9% of first return baskets), ahead of department best sellers (0.0049) and new arrivals.
 - For a retailer of this size: BG/NBD or RFM × trailing spend for the retention list, the order value for
-  bidding, and the gradient-boosted model only where its better calibration and ranking matter (budgets).
+  bidding, own favourites in the win-back email, and the gradient-boosted model only where its better calibration
+  and ranking matter (budgets).
 
 ## Where the model is blind
 

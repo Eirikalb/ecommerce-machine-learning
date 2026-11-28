@@ -44,6 +44,14 @@ no online purchase in the next 56 days. 10–12k customers in the base per date,
 - Postal-code size and household features use only the replica's own customers in `newcust.py`; the churn harness
   takes postal size from the whole customer table, but the ablation shows the postal features carry ~0 here.
 
+# C62 on the replica: win-back content (`winback.py --data villoid`, `analysis_winback_villoid.md`)
+
+- 1,344 returners from the value-ranked 5% lists over six dates. MAP@12 on the first return basket: own past
+  articles 0.0086 (hit 9.0%), mix 2 0.0072, mix 0.0071, own departments 0.0049, global best sellers 0.0045, new
+  arrivals 0.0012–0.0037. Same ranking as at H&M scale.
+- "Launched after T" is 34% here (H&M 17%) and best sellers 3.4% (11.3%): launch dates and best-seller ranks
+  measured on 2% of the online sales are noisy. A retailer would use its own catalogue's launch dates.
+
 # C61: new-customer value on the replica (`newcust.py --data villoid --extra`, `analysis_newcust_villoid.md`)
 
 - 14,965 new online customers since 2018-12-20; a 28-day test cohort holds ~450, the training cohorts 2.4–7.2k
