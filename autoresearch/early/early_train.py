@@ -537,7 +537,7 @@ def e10_cols(cfg, w0=False):
     if cfg["ctxt"]:
         c += ["ctxt_score"]
     if MLP["on"] and (MLP["w0"] or not w0):
-        c += ["img_mlp"] + (["tab_mlp"] if MLP_TAB == "both" else [])
+        c += ["img_mlp"] + (["tab_mlp"] if MLP_TAB == "both" and w0 else [])   # E10z3: tab probe in W=0 only
     if NOV["on"] and (NOV["w0"] if w0 else NOV["w1"]):
         c += list(NOV["cols"])
     return c
