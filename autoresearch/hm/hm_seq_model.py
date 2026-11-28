@@ -37,8 +37,15 @@ SEQ_VERSION = "v1"       # bump whenever the model or training code changes: it 
 DISK_DIR = os.path.expanduser("~/.cache/hm/seq_snapshots")
 
 
+FT_MODE = "wa"           # weekly fine-tune: "ar" next-item within the week, "wa" week-ahead (state at week start
+                         # predicts every item bought that week, which is how the model is used at inference)
+FT_EPOCHS = 1
+
+
 def _disk_path(seed, origin, day):
     cfg = f"{SEQ_VERSION}_L{SEQ_L}_d{SEQ_D}_e{SEQ_EPOCHS}_b{SEQ_BASE_DAYS}_bs{SEQ_BATCH}_n{SEQ_NEG}_s{seed}"
+    if day != origin and FT_MODE != "ar":   # the base snapshot doesn't depend on the fine-tune mode
+        cfg += f"_ft{FT_MODE}{FT_EPOCHS}"
     return os.path.join(DISK_DIR, f"{cfg}_o{origin.date()}_t{day.date()}.pt")
 
 
@@ -185,8 +192,57 @@ class SeqModel:
         if self.load_disk(nxt):
             return
         part = tx[(tx["t_dat"] >= t - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < nxt)]
-        self.fit(part, 1, min_target_day=t)
+        if FT_MODE == "wa":
+            for _ in range(FT_EPOCHS):
+                self.fit_week_ahead(part, t)
+        else:
+            self.fit(part, 1, min_target_day=t)
         self.save_disk(nxt)
+
+    def fit_week_ahead(self, part, t):
+        """One epoch: the hidden state after each customer's purchases before t scores every item they bought in
+        [t, t + 7) (sampled softmax per (customer, item) pair)."""
+        t_start = time.monotonic()
+        self._set_q(part[part["t_dat"] >= t - pd.Timedelta(days=28)])
+        wk = part.loc[part["t_dat"] >= t, ["cid", "article_id"]].drop_duplicates()
+        ctx = part[(part["t_dat"] < t) & part["cid"].isin(wk["cid"].unique())]
+        ucode, S = self._sequences(ctx, None)
+        del ctx
+        r = np.searchsorted(ucode, wk["cid"].to_numpy())
+        r = np.minimum(r, len(ucode) - 1)
+        tg = self.ids.get_indexer(wk["article_id"].to_numpy()) + 1
+        ok = (ucode[r] == wk["cid"].to_numpy()) & (tg > 0)
+        pr, pt = r[ok], tg[ok]
+        n = len(ucode)
+        self.model.train()
+        tot, steps = 0.0, 0
+        perm = self.rng.permutation(n)
+        inv = np.empty(n, dtype=np.int64)
+        for st in range(0, n, SEQ_BATCH):
+            b = perm[st:st + SEQ_BATCH]
+            sel = np.isin(pr, b)
+            if not sel.any():
+                continue
+            inv[b] = np.arange(len(b))
+            loc = torch.from_numpy(inv[pr[sel]]).to(DEV)
+            tgt = torch.from_numpy(pt[sel].astype("int64")).to(DEV)
+            h = self.model(torch.from_numpy(S[b].astype("int64")).to(DEV))[:, -1][loc]
+            neg = torch.from_numpy(self.rng.choice(len(self.q), size=SEQ_NEG, p=self.q)).to(DEV)
+            E = self.model.item_vecs()
+            lp = (h * E[tgt]).sum(-1, keepdim=True) - self.logq[tgt][:, None]
+            ln = h @ E[neg].T - self.logq[neg][None, :]
+            ln = ln.masked_fill(neg[None, :] == tgt[:, None], float("-inf"))
+            loss = nn.functional.cross_entropy(torch.cat([lp, ln], dim=1),
+                                               torch.zeros(len(tgt), dtype=torch.long, device=DEV))
+            self.opt.zero_grad()
+            loss.backward()
+            self.opt.step()
+            tot += float(loss.detach())
+            steps += 1
+        print(f"  seq week-ahead fit: {n:,} customers, {len(pr):,} pairs, {steps} steps, loss "
+              f"{tot / max(steps, 1):.3f}, {time.monotonic() - t_start:.0f}s", flush=True)
+        if DEV.type == "mps":
+            torch.mps.empty_cache()
 
     def _state(self):
         return (_copy_state(self.model.state_dict()), _copy_state(self.opt.state_dict()),
