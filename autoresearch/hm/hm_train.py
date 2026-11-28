@@ -23,7 +23,7 @@ EMB_K = 32              # SVD rank
 N_EMB = 20              # nearest-item candidates per customer, 0 = feature only
 EMB_POOL = 3000         # items eligible as embedding candidates (top by decayed popularity)
 CF_TAU = 14.0           # ItemCF decay (days) of the co-purchase weight
-N_POP = 60              # popular candidates per customer
+N_POP = 40              # popular candidates per customer
 NEG_FRAC = 0.2          # share of negatives kept in training
 N_PARTNERS = 5          # bought-together partners per history article
 
@@ -34,7 +34,7 @@ N_TREND = 20            # trending candidates (last week vs the 4 before), 0 = o
 N_PT = 0                # popular items within each of the customer's top product types, 0 = off
 N_TOP_PT = 2            # how many of the customer's top product types
 USE_SEQ = True          # SASRec customer state: seq_score feature for every candidate
-N_SEQ = 20              # SASRec nearest items from the top SEQ_POOL by decayed popularity, 0 = feature only
+N_SEQ = 40             # SASRec nearest items from the top SEQ_POOL by decayed popularity, 0 = feature only
 SEQ_POOL = 3000
 USE_CLIP = False        # CLIP customer taste vector: clip_cos feature
 N_CLIP = 0              # CLIP nearest new items (first sold within CLIP_NEW_DAYS), 0 = feature only
