@@ -136,3 +136,13 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   (215 vs 218). The base fit is unchanged (cached).
 - Next: more week-ahead epochs; week-ahead targets in the base fit too (every week of the 365 days, not only the
   fine-tunes); a third seed now that the models differ more.
+
+## B15 more week-ahead training — merged, full 0.039851 (+0.00045 over B14a), 1259 s (bet/b15-wa-pretrain)
+- B15a 2 week-ahead epochs per weekly fine-tune: 0.039650 (+0.00025; weeks -0.0003 / +0.0004 / +0.0007). The
+  later holdouts, which have had more weeks of week-ahead training since the base fit, gained most.
+- B15b so the base snapshot also gets it: after the next-item base fit, week-ahead passes (2 epochs each) over the
+  16 weeks before the chain origin (still only data before the origin): 0.039851, 3/3 weeks up over B14a
+  (+0.0004 / +0.0003 / +0.0007). The first-epoch loss on each new week (measured before training on that week, so
+  out of sample) fell 7.15 -> 6.87 for the 08-05 week.
+- seq_rel's gain share went to 0.375 (from ~0.13): the ranker now leans mostly on the sequence model.
+- Ideas: more pretraining weeks (32, the whole 365 days), drop the next-item base entirely, three seeds.
