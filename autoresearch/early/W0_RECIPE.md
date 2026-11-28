@@ -63,7 +63,8 @@ min_child_samples 20, subsample 0.8 (freq 1), colsample 0.8, extra_trees, catego
 - **Leak to avoid:** the raw launch-day mean price encodes the online share of launch-day sales (+0.14 rank correlation),
   which predicts the outcome (-0.20). It looked like +0.022 units; the channel-normalised price is clean
   (`diag_price0.py`, `price0_check.txt`).
-- The day-1-3 models use the same `img_score`, PCA 8 and `img_mlp`, but not the W=0 additions 5-7 changes.
+- The day-1-3 models use the same `img_score`, PCA 8, `img_mlp`, SIB and seasonal prior, plus the early-sales features;
+  their price is the raw mean over the first W days (fine once sales are visible). Only `price0_cn` is W=0-specific.
 
 ## Tried for W=0 and not worth porting
 
