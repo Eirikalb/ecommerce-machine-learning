@@ -20,7 +20,9 @@ from scipy.stats import poisson
 OUT = sys.argv[1]
 ARROW = "--arrow" in sys.argv   # E109: read only the plan dumps' launches, row group by row group (full H&M)
 W0 = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--w0=")), "p0")   # e.g. v_both on old H&M dumps
-PAIRS = [a.split(":") for a in sys.argv[2:] if not a.startswith("--")]
+CSV = sys.argv[sys.argv.index("--csv") + 1] if "--csv" in sys.argv else None   # E115: per-sample levels
+MING = next((int(a.split("=", 1)[1]) for a in sys.argv if a.startswith("--min-group=")), 0)   # E114: e.g. 30
+PAIRS = [a.split(":") for a in sys.argv[2:] if ":" in a and not a.startswith("--")]
 
 
 def load_tx(DATA, D):
@@ -116,6 +118,8 @@ for si, (D, DATA) in enumerate(PAIRS):
             continue
         z = np.load(f, allow_pickle=True)
         sc = z["scored"]
+        if MING:   # only departments with at least MING test launches in the window (the images loop scores 30+)
+            sc = sc & (pd.Series(z["grp"]).map(pd.Series(z["grp"]).value_counts()).values >= MING)
         ids, y, grp = z["ids"][sc], z["y"][sc].astype(float), z["grp"][sc]
         p0, p2, n2 = z[W0][sc], z["p2"][sc], z["naive2"][sc].astype(float)
         G = [np.asarray(ix) for ix in pd.Series(np.arange(len(y))).groupby(grp).groups.values()]
@@ -155,6 +159,8 @@ for si, (D, DATA) in enumerate(PAIRS):
                                      "pct": 100 * season(Dw, I, R, 1 + L, P, nc) / mx})
 T = pd.DataFrame(rows)
 A = T.groupby(["val", "shape", "L", "rule", "f", "sample"])["pct"].mean()
+if CSV:
+    A.reset_index().to_csv(CSV, index=False)
 pf = np.mean(prof, axis=0)
 where = f"full H&M, W=0 = {W0}" if ARROW else "Villoid replica"
 lines = [f"# E108: the E47 stock gain under three weekly demand shapes ({where}, {len(PAIRS)} samples x 7 windows)",
