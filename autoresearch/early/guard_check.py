@@ -6,6 +6,8 @@ spec = NAME=KIND=METRIC=new_commit:mode+new_commit:mode...=old_commit:mode+old_c
   METRIC score (mean units captured W=1..3) or w0_uc (pre-launch, W=0)
   one commit:mode per seed, in seed order (mode full = seed 0, full_s1 = seed 1, ...), new and old paired by seed.
   A pair can also come from another results_v2_windows.tsv: commit:mode@/abs/path/results_v2_windows.tsv
+  or be an absolute folder of window_dump.py outputs w0..w6.npz made with the holdout's design (--horizon 35,
+  departments with 10+ launches), scored like h35_windows.py (E131b).
 Per window: new - old, averaged over the seeds used. Rules (an add must pass; a simp must not lose more than 0.002):
   BAR   the current rule: seed-mean gain >= +0.004 and no more than 2 of 7 windows down (all seeds given).
   LATE  gain on the mean of the last two windows (Apr-May and Jun-Jul 2020), on the first 2 seeds.
@@ -29,7 +31,28 @@ def table(path):
     return _W[path]
 
 
+def h35(d, metric):
+    """per-window score of window_dump.py outputs <d>/w0..w6.npz (holdout design: weeks 2-5, departments 10+)"""
+    out = []
+    for w in range(7):
+        z = np.load(os.path.join(d, f"w{w}.npz"), allow_pickle=True)
+        grp = z["grp"]
+        keep = pd.Series(grp).map(pd.Series(grp).value_counts()).values >= 10
+        y, g = z["y"][keep].astype(float), grp[keep]
+        G = [np.asarray(ix) for ix in pd.Series(np.arange(len(y))).groupby(g).groups.values()]
+        s = []
+        for W in ((0,) if metric == "w0_uc" else (1, 2, 3)):
+            p = z[f"p{W}"][keep]
+            cap = sum(y[i[np.argsort(-p[i], kind="stable")[:max(1, int(len(i) * 0.1))]]].sum() for i in G)
+            best = sum(y[i[np.argsort(-y[i], kind="stable")[:max(1, int(len(i) * 0.1))]]].sum() for i in G)
+            s.append(cap / best)
+        out.append(np.mean(s))
+    return np.array(out)
+
+
 def win(cm, metric):
+    if cm.startswith("/"):                       # a folder of holdout-design dumps
+        return h35(cm, metric)
     path = os.path.join(HERE, "results_v2_windows.tsv")
     if "@" in cm:
         cm, path = cm.split("@")

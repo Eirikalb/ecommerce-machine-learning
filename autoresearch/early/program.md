@@ -133,6 +133,53 @@ one model across W or one per W, ensembles: everything is fair game.
 - Also watch the per-W lines, `w0_attrs_only` and the `aa_*` / `pg_*` lines. They are not part of the decision, but write a
   note when a change helps one and hurts another.
 
+## The keep rule for the 7-window loop (v3 onwards, `eval_v2.py`; guard added in E131)
+
+Written in by the agent at the watchdog's request (E131), after E117 won the 7 windows and lost the untouched August
+2020 holdout (E126). The evidence is in `guard_check.md` (`guard_check.py`) and `h35_windows.md` (`h35_windows.py`).
+
+**The rule so far** (agenda.md): keep a change if the 7-window score (units captured, mean of W = 1–3, within
+department) rises by **≥ +0.004** and **no more than 2 of 7 windows fall**. A near-miss (+0.002 to +0.004 at seed 0)
+is re-run at seed 1 and judged on the 2-seed mean, per window against the base's all-seed mean. A change aimed at W=0
+is judged the same way on W=0 units captured. A simplification is kept if it loses no more than 0.002.
+
+**Added in E131.** None of these touches the August 2020 holdout.
+1. **Two seeds, always.** Every addition is judged on the mean of seeds 0 and 1, not only near-misses. Seed 0 alone
+   moves a window by ±0.01.
+2. **Breadth:** at least **5 of 7 windows up** on the 2-seed mean.
+3. **Recency:** a gain on the mean of the **last two windows** (Apr–May and Jun–Jul 2020) on the 2-seed mean. The newest
+   windows are the closest to how the model will be used.
+4. **Part by part:** a change that bundles separable parts (a new embedding and a network on it; two features) is
+   kept part by part. Each part must pass 1–3 on top of the others. Bundles hide a part that does nothing or harm.
+5. **A fresh-period check before anything reaches the money or production.** A kept change is scored once against the
+   incumbent on the newest launches that no decision has used. If it is lower at most seeds, switch it off, as E117
+   was (E126). After that check the period counts as used.
+   - On H&M, the only such period (August 2020) is now used up.
+   - At Villoid, each month's launches whose 4-week outcome has come in are the next fresh period. Run a change in
+     shadow mode for a month before it drives buying.
+
+**What rules 1–4 cannot catch.** Re-scoring the last ten kept changes under rules 1–3 (`guard_check.md`):
+- **They reject E7c** (2-seed gain +0.0016) **and C1** (2-seed +0.0043 but 3 of 7 windows down, 4 of 7 up, last two
+  windows −0.0011).
+- **They keep I1, E18a, E43, E49 and E117**, and the simplifications E6b, E6c and E36 pass.
+- **Rule 4 splits E117.** Its ViT-L/14 photo part fails (−0.0010, 2 of 7 up). Its photo + text network passes
+  everything: +0.0118 over four seeds, up in 7 of 7 windows.
+- **That network is the part that lost August 2020** (−0.046 against photos-only, E126). No re-scoring of the 7 windows
+  shows it.
+- **Scoring the windows the holdout's way does not show it either** (weeks 2–5 outcome, departments with 10+ launches;
+  `h35_windows.md`). E117 drops to +0.0051 (4 of 7 windows down) and the network part to +0.0039. But I1, a change that
+  held, drops further (+0.0015, 3 of 7 up at seed 0). So that check cannot tell the two apart.
+- The August loss is about the period: the first launches after the lockdown, with all of it in the training data. Only
+  a period no decision has seen (rule 5) can catch that.
+
+**Rejected rule.** "Each of the two seeds clears the bar on its own" catches E117 (seed 0 +0.0032, 3 of 7 down). But it
+also rejects I1 and E18a, so it is too strict.
+
+**Design note, not yet a rule.** The network was trained on all earlier launches with equal weight. The pre-launch model
+down-weights the lockdown launches ×0.25. A learned feature fed into the main model should use the same training
+weights. That is the leading guess for E117's loss. It is untested, and it cannot be tested on the holdout without
+tuning on it.
+
 ## Output
 
 `runseeds.sh` prints seed 0's block (within-group lines, then `aa_*` all-assortment and `dept_*` within-department
