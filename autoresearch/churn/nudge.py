@@ -106,6 +106,112 @@ def run(data):
     json.dump(res, open(os.path.join(DIR, f"{data}.json"), "w"), indent=1)
 
 
+def power(data):
+    """C117: the flow of new customers still waiting at day 14 (first purchases 2019-08-06 .. 2020-07-28) and their
+    natural second-purchase rate within 56 and 182 days of the nudge; saved for power_report."""
+    if data.startswith("premium"):
+        cp.DATA = os.path.expanduser(f"~/.cache/hm_villoid_{data}")
+        cp.CACHE = os.path.join(HERE, ".cache", f"villoid_{data}")
+    else:
+        setup(data)
+    tx = cp._load("full")
+    last = int(tx.day.max())
+    key = tx.cid.astype(np.int64) * KM + tx.day
+    ek = np.unique(key)
+    ec, ed = ek // KM, ek % KM
+    first = np.searchsorted(ek, ec * KM, side="left") == np.arange(len(ek))
+    i0 = np.flatnonzero(first)
+    nx = np.minimum(i0 + 1, len(ek) - 1)
+    f = ed[i0]
+    s2 = np.where((i0 + 1 < len(ek)) & (ec[nx] == ec[i0]), ed[nx], 1 << 20)
+    d14 = f + 14
+    wait = (f >= BURN) & (s2 > d14)
+    lo, hi = cp.day("2019-08-06"), cp.day("2019-08-06") + 364
+    flow = float((wait & (f >= lo) & (f < hi)).sum() / 52)
+    res = {"data": data, "waiting14_per_week": flow,
+           "new_per_week": float(((f >= BURN) & (f >= lo) & (f < hi)).sum() / 52)}
+    for h in (56, 182):
+        m = wait & (d14 + h <= last)
+        res[f"p{h}"] = float((s2[m] <= d14[m] + h).mean())
+        res[f"n{h}"] = int(m.sum())
+    os.makedirs(DIR, exist_ok=True)
+    json.dump(res, open(os.path.join(DIR, f"power_{data}.json"), "w"), indent=1)
+    print(json.dumps(res))
+
+
+def n_needed(p0, d, share_t=0.5, za=1.959964, zb=0.841621):
+    """Total customers for a two-sided 5% test with 80% power of p0 -> p0 + d, share_t treated."""
+    p1 = p0 + d
+    lo, hi = 1, 10 ** 8
+    while lo < hi:
+        n = (lo + hi) // 2
+        nt, nc = n * share_t, n * (1 - share_t)
+        se = np.sqrt(p1 * (1 - p1) / nt + p0 * (1 - p0) / nc)
+        if d / se >= za + zb:
+            hi = n
+        else:
+            lo = n + 1
+    return lo
+
+
+def power_report(out_md=os.path.join(HERE, "analysis_nudge_power.md")):
+    R = {d: json.load(open(os.path.join(DIR, f"power_{d}.json"))) for d in
+         ("villoid", "villoid_s1", "villoid_s2", "villoid_s3", "villoid_s4", "premium", "premium2")
+         if os.path.exists(os.path.join(DIR, f"power_{d}.json"))}
+    reps = [d for d in R if d.startswith("villoid")]
+    out = []
+    say = out.append
+    flow = float(np.mean([R[d]["waiting14_per_week"] for d in reps]))
+    newpm = float(np.mean([R[d]["new_per_week"] for d in reps])) * 52 / 12
+    say("# C117: how long a test of the second-purchase nudge takes")
+    say("")
+    say(f"New customers still waiting at day 14 are nudged; a test splits them 50/50 (or holds out 10%). The flow is "
+        f"measured on first purchases 2019-08-06 .. 2020-07-28: on the replica {newpm:,.0f} new customers a month, "
+        f"{flow:,.1f} a week still waiting at day 14 (means of the five samples). Two-sided 5% test, 80% power, on the "
+        "second-purchase rate within the window after the nudge. Weeks = the enrolment needed; the readout comes one "
+        "window later.")
+    say("")
+    say("| base | window | natural rate | waiting a week | lift | customers needed, 50/50 | weeks to enrol, 50/50 | "
+        "weeks to enrol, 10% holdout | weeks to readout, 50/50 |")
+    say("|---|---|---|---|---|---|---|---|---|")
+    summ = {}
+    rows = [("Villoid replica (five samples)", reps, 56), ("Villoid replica (five samples)", reps, 182),
+            ("premium (basket x1.5, gap x1.6)", ["premium"], 56), ("premium (basket x1.5, gap x1.6)", ["premium"], 182),
+            ("strong premium (x2, x2.5)", ["premium2"], 56), ("strong premium (x2, x2.5)", ["premium2"], 182)]
+    for lab, ds, h in rows:
+        if not all(d in R for d in ds):
+            continue
+        p0 = float(np.mean([R[d][f"p{h}"] for d in ds]))
+        fl = float(np.mean([R[d]["waiting14_per_week"] for d in ds]))
+        for d_ in (0.03, 0.05, 0.10):
+            n5 = n_needed(p0, d_)
+            n9 = n_needed(p0, d_, 0.9)
+            w5, w9 = n5 / fl, n9 / fl
+            say(f"| {lab} | {h} days | {p0:.1%} | {fl:,.0f} | +{d_ * 100:.0f} points | {n5:,} | {w5:,.0f} | {w9:,.0f} | "
+                f"{w5 + h / 7:,.0f} |")
+            summ[f"{lab}|{h}|{d_}"] = {"p0": p0, "flow": fl, "n_5050": n5, "weeks_5050": w5, "n_9010": n9,
+                                       "weeks_9010": w9, "readout_weeks": w5 + h / 7}
+    say("")
+    r56 = summ.get(f"Villoid replica (five samples)|56|0.05")
+    pr = summ.get(f"premium (basket x1.5, gap x1.6)|182|0.05")
+    if r56 and pr:
+        say(f"- **On the replica a 5-point lift needs {r56['weeks_5050']:.0f} weeks of new customers at 50/50** "
+            f"({r56['n_5050']:,} customers), read out {r56['readout_weeks']:.0f} weeks after the start; a 10-point lift "
+            "a few weeks, a 3-point lift most of a year. With only a 10% holdout every figure is about 2.8 times "
+            f"longer: test the nudge 50/50 first, then keep a holdout. At about 450 new customers a month instead of "
+            f"the replica's {newpm:,.0f}, every enrolment figure is {newpm / 450:.1f} times longer.")
+        say(f"- **A premium base, scored on 6 months:** about as many new customers wait at day 14, but the natural "
+            f"rate over 6 months is {pr['p0']:.0%} and its variance is larger: a 5-point lift needs "
+            f"{pr['weeks_5050']:.0f} weeks of enrolment and {pr['readout_weeks']:.0f} weeks to the readout, almost a "
+            "year. On 56 days a premium base reads faster (lower natural rate), but 56 days is too short for its "
+            "gaps (C113); judge the nudge on 6 months and decide early only on a 10-point effect.")
+    say("")
+    open(out_md, "w").write("\n".join(out) + "\n")
+    json.dump(summ, open(os.path.join(DIR, "power_summary.json"), "w"), indent=1)
+    print("\n".join(out))
+    print(f"wrote {out_md}")
+
+
 def report(out_md=os.path.join(HERE, "analysis_nudge.md")):
     R = {d: json.load(open(os.path.join(DIR, f"{d}.json"))) for d in
          ("villoid", "villoid_s1", "villoid_s2", "villoid_s3", "villoid_s4", "hm")
@@ -170,12 +276,16 @@ def report(out_md=os.path.join(HERE, "analysis_nudge.md")):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("cmd", choices=["run", "report"])
+    a.add_argument("cmd", choices=["run", "report", "power", "power_report"])
     a.add_argument("--data", default="villoid")
     x = a.parse_args()
     cp._watchdog(585)
     if x.cmd == "run":
         run(x.data)
+    elif x.cmd == "power":
+        power(x.data)
+    elif x.cmd == "power_report":
+        power_report()
     else:
         report()
 
