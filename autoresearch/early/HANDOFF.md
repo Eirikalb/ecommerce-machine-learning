@@ -48,6 +48,8 @@ $PY $E/clip_embed.py newtext
 - A re-shot photo or edited description: add `--ids 123,456`. The run prints the cosine between the old and new rows:
   about 1.000 for an unchanged photo, so a low value flags a changed photo or a broken pipeline. `--dry-run` only
   counts; `--out` writes elsewhere.
+- **Cheaper encoder:** OpenCLIP ViT-B/16 (`clip_embed.py --model clip_b16`) gave the same 7-window score within noise
+  (E29) at a fraction of the compute. Use it if ViT-L/14 is too slow. Don't combine two encoders: it hurts.
 - **Cost on a Mac GPU:** about 10 s for a small batch including model load (measured: 3 photos in 10.9 s), then
   23–29 photos/s. A full rebuild (`image` then `finish`) takes about an hour per 100k photos. No paid API.
 - Run it after the daily data export and before the buyer sheet, so every launch of the day has its embedding.

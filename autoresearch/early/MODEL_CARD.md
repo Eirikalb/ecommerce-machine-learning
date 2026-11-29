@@ -97,6 +97,10 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
 7. **Category proxies.** The photo encodes product type strongly. Zero-shot "style" labels on these photos are
    category proxies (E14 audit), so photo-style conclusions can't be read off this model.
 
+**Encoder choice (E10l, E29).** Swapping ViT-L/14 for the smaller OpenCLIP ViT-B/16 throughout is equal within noise
+over two seeds (score +0.0014, pre-launch units −0.004). Adding B/16 or an ImageNet ResNet-50 as a second ridge score
+hurts (−0.003 / −0.006). One CLIP encoder read by the network is the recipe. B/16 is the cheaper option.
+
 ## Compute and cost to embed a new catalogue
 
 Measured on the Mac used here (Apple-silicon GPU via MPS, 3 CPU threads):

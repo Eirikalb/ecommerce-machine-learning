@@ -444,6 +444,11 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   full +0.60, nightwear +0.46, shoes +0.37, socks -3.20. H&M W0 units gain: accessories +0.106, full +0.081, upper
   +0.069 ... underwear -0.012, socks -0.274. Departments (>= 150 scored launches, 53): 13 positive on all seeds at W0
   and W1; none on average at either: Newborn, Jersey Fancy, Young Girl Jersey Fancy, Kids Girl Knitwear.
+- E29 second encoder, local only (HF cache has laion ViT-B-16 / B-32 / L-14 and a Depth-Anything-V2-Small depth model,
+  not used; clip_vitb16.parquet and resnet50_in1k.parquet already embedded). IMG_FILE2 extra ridge score (network
+  cached): B/16 0.616497 (-0.0027, falls 4/7, W0 0.5569); ResNet-50 0.612862 (-0.0064, 6/7, W0 0.5546). IMG_FILE = B/16
+  for everything: 0.623562 seed 0 (+0.0043, 4/7, W0 0.5575), 0.622435 seed 1 (-0.0015 vs 0.623927, W0 0.5636): equal
+  within noise. Switches reverted (IMG_FILE2 "", IMG_FILE clip_vitl14).
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

@@ -599,6 +599,13 @@ labels were audited by eye on contact sheets (not published); aggregates only. C
   16% of the photos' margin value at Villoid size (+0.16 points vs +0.96) and 12–14% on full H&M. They recover
   44–55% of the replica's units-captured gain and are above no photos in 5–6 of 7 windows. For a small retailer
   without a GPU that's something, but the CLIP features are worth about six times as much.
+- **E29: a second encoder, only from what is already on disk.** Two encoders were available without a download:
+  OpenCLIP ViT-B/16 (LAION-2B) and an ImageNet ResNet-50. Both catalogues were embedded earlier for E10h/E10i.
+  As a second ridge score next to ViT-L/14 they hurt: B/16 −0.0027 (4/7 windows down), ResNet-50 −0.0064 (6/7).
+  The photo network was cached, so these comparisons are clean. **Replacing ViT-L/14 with ViT-B/16 throughout**
+  scores +0.0043 on seed 0 and −0.0015 on seed 1, against the same seeds of the current model. Pre-launch units
+  captured are −0.008 and +0.001. So B/16 is as good within noise, and it is the smaller, cheaper encoder. ViT-L/14
+  stays as the default. A retailer short on compute loses little with B/16.
 - **E26: the traits are a description, not a forecast.** One ridge score on the 13 traits replaced all photo
   features in the pre-launch and day 1–3 models (`TRAIT_SCORE`, `photo_value.py traits`, `photo_checklist.txt`). It
   recovers almost none of the photos' value: about 0% of the margin gain on the replica and on H&M (−4% to +3%),
