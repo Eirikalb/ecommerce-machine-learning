@@ -1,6 +1,6 @@
 # E108: the E47 stock gain under three weekly demand shapes (Villoid replica, 5 samples x 7 windows)
 
-Replica weekly profile of weeks 2-8 units (share by life week, all scored launches): week 2 21%, week 3 17%, week 4 15%, week 5 13%, week 6 12%, week 7 11%, week 8 10%
+Weekly profile of weeks 2-8 units (share by life week, all scored launches): week 2 21%, week 3 17%, week 4 15%, week 5 13%, week 6 12%, week 7 11%, week 8 10%
 
 | valuation | shape | lead time | naive 90% | model 70% | gain at E47 shares | best naive share | best model share | gain at best shares |
 |---|---|---|---|---|---|---|---|---|

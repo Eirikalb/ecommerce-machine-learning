@@ -207,6 +207,9 @@ allocate equally well; the value is in having the forecast.
 
 ## Pre-buy, pre-launch model and open-to-buy (E47–E51; `plan_sim.md`)
 
+*Money figures from here to E104 are as run: mostly one sample and an even spread of demand over weeks 2–8. The
+reconciled set (five samples, real weekly sales) is `CASE_NUMBERS.md`; see also E108 / E109 below.*
+
 Set-up: each department buys exactly its weeks 2–8 demand; a share f before launch, the rest after 2 days arriving
 L weeks later; price 1, cost 0.40, outlet 0.20, no markdowns. Inputs: `plan_dump.py` (current model; also fits
 the W=0 and W=2 quantile ranges and the E49 W=0 variants).
@@ -274,6 +277,9 @@ the W=0 and W=2 quantile ranges and the E49 W=0 variants).
   seeds: a simplification at no cost, not a gain.
 
 ## A Villoid-like replica (E69, E72)
+
+*The E69 money figures below use the log-normal reorder rule, which E77 replaced, and the original sample only.
+Current figures: `CASE_NUMBERS.md`.*
 
 `make_villoid_replica.py`: online purchases only, 2% of customers: 445,417 transactions (1.4% of H&M); a median
 of 1 unit in days 1–3 and 1.7 in weeks 2–8; departments with 15+ launches scored (75 per window, about 2,600
@@ -475,7 +481,7 @@ The early-loser signal is worth more in reorders than in prices, as at H&M scale
 **Weekly demand shape (E108).** Every margin figure from E47 to E104 spreads weeks 2–8 demand evenly. On the
 replica, each week's share of the seven weeks' units is 21 / 17 / 15 / 13 / 12 / 11 / 10% (life weeks 2–8). At
 one or two units per launch, it also jumps from week to week. Three shapes were tested, each with a re-searched
-pre-buy share (naive 80–100%, model 50–100%):
+pre-buy share (50–100% for both rules; widening the rule of thumb's grid from 80–100% changed no replica figure):
 - even;
 - the department's pooled weekly profile (decay only);
 - each launch's own weekly sales (decay plus noise).
@@ -502,7 +508,37 @@ Model minus counting, points:
 - **Re-checked from the shares above.** At 70% pre-buy under even demand, shape_sim reproduces E104 exactly:
   conservative lookup +2.6 (2.4–2.9) / +2.2 (2.0–2.5). The full model's lookup figure over five samples is
   +2.9 / +2.5; E100's +2.8 / +2.4 was the original sample alone.
-- **Not yet re-run on weekly sales:** drop-ship mixes (E52), small departments (E98, E102), views (E78).
+- **E109, full H&M** (`shape_sim.py --arrow --w0=v_both` on the E47-era plan dumps; current W=0 and Poisson
+  reorders). The weekly profile is 17 / 16 / 15 / 14 / 13 / 13 / 12%. Results at the best shares:
+  - even demand: +5.2 (2 weeks) / +4.8 (4 weeks);
+  - own weeks: **+4.9 / +4.4** (rule of thumb 80% / model 70% at 2 weeks, both 90% at 4 weeks);
+  - own weeks, lookup valuation: +4.6 / +4.1;
+  - own weeks at the old 90 / 70% shares: +5.5 / +2.4.
+
+  The shape costs about 0.4 points at H&M scale, against 0.6–0.8 on the replica.
+- **Drop-ship on weekly sales (E106, `dropship_sim.py`, five samples).** Full model, flat valuation, best shares,
+  0 / 40 / 100% drop-ship: +2.2 / +3.5 / +5.3. The all-drop-ship case does not depend on the shape. All cells and
+  the conservative model are in `CASE_NUMBERS.md`.
+- **Not yet re-run on weekly sales:** small departments (E98, E102), views (E78).
+
+**Open-to-buy on five samples (E107, `otb_sim.py`).** This is E50 on the replica: windows 2–6, everything bought
+before launch, split within each department by the W=0 forecast. Because nothing is reordered, the weekly shape
+does not matter. Splitting department budgets by the W=0 forecast instead of last year's shares: **46.9% vs 44.0%
+of max, +2.93 (2.47–3.20), ahead in 24 of 25 windows**. Other results:
+- lookup valuation: +3.06 (2.53–3.40);
+- a 50/50 blend with last year: +2.27, 25/25;
+- perfect department shares: +6.21;
+- no department plan (launch counts): −8.0.
+
+The forecast misplaces 14.5% of the budget, against 19.3% for last year's shares. The original sample alone (E69)
+gave +3.2.
+
+**Reconciled money (E106).** `CASE_NUMBERS.md` lists every headline margin figure with its five-sample range and
+source run. It also lists the BRIEF figures it changed and the REPORT figures above that are single-sample or
+even-demand. Five-sample re-runs added for it, all even demand:
+- **E98 department size:** 3–14 launches +1.6 (1.0–2.0), 15–29 +2.8 (2.5–3.2), 30+ +3.4 (3.1–3.7).
+- **E102 pooling:** +0.44 (0.34–0.50) in small departments.
+- **E52 drop-ship:** for the conservative model (`samples/`, `dropship_sim_nohm.md`).
 
 ## How to reproduce every headline number
 
@@ -533,6 +569,11 @@ All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-lear
 | Pre-buy share, pre-buy rule, W=0 variants, open-to-buy (E47–E50) | `$PY $E/plan_dump.py 0,1,2,3,4,5,6 <pdumps>` (repeat to resume); `$PY $E/plan_sim.py <pdumps> $E/plan_sim.md` |
 | Early markdown of predicted losers (E105, E105b) | `$PY $E/markdown_sim.py $E/markdown_sim.md [--weekly] <pdumps>:<replica dir> ...` (five replica samples) |
 | Weekly demand shape and pre-buy share (E108) | `$PY $E/shape_sim.py $E/shape_sim.md <pdumps>:<replica dir> ...` (`_nohm` dumps for the E90 model) |
+| Same at full H&M (E109) | `$PY $E/shape_sim.py $E/shape_sim_hm.md --arrow --w0=v_both <H&M pdumps>:~/.cache/hm` |
+| Open-to-buy on the replica samples (E107) | `$PY $E/otb_sim.py $E/otb_sim.md <pdumps>:<replica dir> ...` |
+| Drop-ship mix, even and weekly demand, five samples (E106) | `$PY $E/dropship_sim.py $E/dropship_sim.md <pdumps>:<replica dir> ...` |
+| Department size and pooling per sample (E106) | `$PY $E/dept_size.py <pdumps> <out>`; `$PY $E/pool_sim.py <pdumps> <replica dir> <out>` (`samples/`) |
+| Reconciled money table (E106) | `CASE_NUMBERS.md` (collects the outputs above) |
 
 The buyer tables, P&L and ranges in this report were computed on E18a's seed-0 dumps (with the text score). The
 current default (`early_train.py`: E18a without the text score, plus the E43 pre-launch model) gives the same W=1–3

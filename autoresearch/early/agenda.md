@@ -299,6 +299,14 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E108 (shape_sim.py) demand shape: replica sales fall from 21% of weeks 2-8 units in week 2 to 10% in week 8. With
   each launch's own weekly sales, the E47 70% pre-buy is wrong: best pre-buy 90% (2w) / 100% (4w); gain at best shares
   +2.8 (2.7-3.0) / +2.2 (2.2-2.3) flat, +2.6 / +2.1 lookup, vs +3.3 / +2.8 even. At 70% the 4-week gain is -1.2.
+  Conservative + lookup + own weeks: +2.3 (2.2-2.6) / +1.9 (1.7-2.2), the new floor.
+- E109 full H&M on its own weekly sales (17% -> 12%), current W=0 + Poisson: +4.9 / +4.4 (even +5.2 / +4.8).
+- E107 (otb_sim.py) open-to-buy on 5 samples: W=0 department budgets vs last year's shares +2.9 (2.5-3.2), 24/25;
+  lookup +3.1; perfect +6.2. Shape-invariant.
+- E106 CASE_NUMBERS.md: every headline figure with five-sample range and source. New five-sample runs: drop-ship
+  (dropship_sim.py; own weeks full +2.2 / +3.5 / +5.3 at 0 / 40 / 100%, conservative lookup +1.9 ... +4.4), dept size
+  3-14 launches +1.6 (1.0-2.0) not +2.0, pooling +0.44. BRIEF headline reconciled (+2.8 / +2.2, OTB +2.9, range
+  +1.9 to +2.8); REPORT single-sample figures flagged.
 
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).

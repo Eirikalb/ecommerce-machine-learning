@@ -16,36 +16,40 @@ We shrank H&M to a Villoid-like business: **online purchases only, 2% of custome
 years; a typical new product sells 1 unit in its first three days and about 2 in weeks 2–8). Then we retrained and
 re-ran everything (`make_villoid_replica.py`, `villoid_eval.py`, `villoid_plan_sim*.md`):
 
+Means over five independent Villoid-sized samples (range in brackets). Margins use each product's own weekly
+sales, and each rule buys at its best pre-buy share:
+
 | | Rule of thumb | Model | Gain |
 |---|---|---|---|
-| Share of winners' future sales captured, days 1–3 | 36% | **47%** (45% before any sale) | **+11 points, 7 of 7 periods** |
-| Winners spotted after 1 day (of every 10) | 1.2 | **1.8** | |
-| Season gross margin, 2-week reorders (each rule at its best pre-buy: model 70%, rule of thumb 90%) | 47.8% | **51.1%** | **+3.3 points** |
-| Same, 4-week reorders (both 90%) | 47.8% | **50.8%** | **+3.0 points** |
-| 40% of brands on drop-ship / consignment terms | 49.7% | **53.8%** | **+4.0 points** |
-| All brands on drop-ship terms | 52.6% | **58.1%** | **+5.5 points** |
+| Share of winners' future sales captured, days 1–3 | 38% | **48%** (45% before any sale) | **+10 points (9–11), 7 of 7 periods in every sample** |
+| Winners spotted after 1 day (of every 10; original sample) | 1.2 | **1.8** | |
+| Season gross margin, 2-week reorders (both rules best at 90% pre-buy) | 47.5% | **50.3%** | **+2.8 points (2.7–3.0)** |
+| Same, 4-week reorders (both best at 100%: buy everything before launch) | 47.4% | **49.6%** | **+2.2 points (2.2–2.3)** |
+| 40% of brands on drop-ship / consignment terms (the rest as the row above) | 49.4% | **52.9%** | **+3.5 points (3.1–4.0)** |
+| All brands on drop-ship terms | 52.7% | **58.0%** | **+5.3 points (5.1–5.5)** |
+| Season budget split across departments (vs last year's shares) | 44.0% | **46.9%** | **+2.9 points (2.5–3.2), 24 of 25 periods** |
 
 *Reorders are sized with a count-based (Poisson) rule, which beats a smooth forecast range in 7 of 7 periods at
-this scale (+0.5 to +0.6 points).*
-| Season budget split across departments (vs last year's shares) | 44.0% | **47.2%** | **+3.2 points** |
+this scale (+0.5 to +0.6 points). Every figure, with its source run, is in `CASE_NUMBERS.md`.*
 
-At this size the model's edge in *ranking* products is as large as at H&M (+11 points), but it is worth less in
-the season P&L: about 60% of the H&M gain. With one or two sales per product there is little for a late reorder
-to aim at. Pre-buy 90% or more and let the model do most of its work **before launch** (the pre-launch forecast
-alone captures 45%). The more brands sell on flexible terms, the more the model is worth.
+At this size the model's edge in *ranking* products is as large as at H&M, but it is worth less in the season
+P&L. With one or two sales per product there is little for a late reorder to aim at. Pre-buy 90% or more and let
+the model do most of its work **before launch** (the pre-launch forecast alone captures 45%). The more brands sell
+on flexible terms, the more the model is worth.
 
-**Real weekly demand (E108).** The margin rows above spread each product's weeks 2–8 demand evenly. Real sales
-are front-loaded: on the replica, week 2 brings 21% of the seven weeks' units and week 8 only 10%, and at one or two
-units a product they jump from week to week. Re-run on each product's own weekly sales, a late reorder arrives after
-much of the demand has gone. The best pre-buy rises to **90% with a 2-week supplier and 100% (no reorder) with a
-4-week one**, and the gain is **+2.8 points (2.7–3.0 over five samples) and +2.2 (2.2–2.3)** instead of +3.3 / +2.8.
-Keep a 70% pre-buy with a 4-week supplier and the model *loses* 1.2 points. Size the pre-buy for the lead time.
+**Why the pre-buy is so high (E108).** Real sales are front-loaded: on the replica, week 2 brings 21% of the seven
+weeks' units and week 8 only 10%. At one or two units per product they also jump from week to week. So a late
+reorder arrives after much of the demand has gone. Earlier versions of this brief spread demand evenly over weeks
+2–8. That gave +3.3 / +2.8 points with a 70% pre-buy, or +3.1 / +2.9 over five samples with each rule at its best
+share. With real weekly sales, a 70% pre-buy and a 4-week supplier would make the model *lose* 1.2 points. **Size
+the pre-buy for the lead time.**
 
 **What changes at Villoid's scale.** The model ranks new products just as well at a fiftieth of H&M's online
 volume, about 11 points ahead of the rule of thumb. But with one or two sales per product, much less of that
 ranking turns into margin. The gap is information, not mechanics: whole-unit stock and a one-unit minimum cost
 nothing, and the model captures 5–7% of the margin a perfect forecast would. The margin gain grows with volume and
-then levels off:
+then levels off (original sample, demand spread evenly, so the levels are about half a point high; the pattern
+across volumes is the point):
 
 | Online volume (share of H&M's customers) | 2% | 5% | 10% | H&M, all channels |
 |---|---|---|---|---|
@@ -54,8 +58,8 @@ then levels off:
 | Season margin gain, 90% pre-buy, 2-week reorders | +2.5 | +3.2 | +3.3 | +3.2 |
 | … with reorders sized by a Poisson rule | **+3.0** | **+3.5** | **+3.9** | +3.5 |
 
-So at Villoid's size, plan with about +3 points of gross margin from the model, rising towards +3.5–4 as volume
-doubles or triples. Size reorders with a count-based (Poisson) rule rather than a smooth range: with so few units,
+So at Villoid's size, plan with about +2 to +3 points of gross margin from the model, rising by roughly half a
+point to a point as volume doubles or triples. Size reorders with a count-based (Poisson) rule rather than a smooth range: with so few units,
 that alone adds half a point.
 
 **What Villoid's data must have.** Removing one ingredient at a time at this size: product photos are worth the
@@ -76,7 +80,9 @@ its correlation r with that demand. We added it to the model on the Villoid-size
 | Season margin gain, 4-week reorders | +3.0 | +4.0 | +6.0 | +9.4 |
 | Best pre-buy share for the model | 70% | 50% | 50% | 50% |
 
-*Simulated: the signal is built from the true outcome plus noise, to price data Villoid does not yet have.* Even a
+*Simulated: the signal is built from the true outcome plus noise, to price data Villoid does not yet have. Original
+sample, demand spread evenly over weeks 2–8, so the "none" column is the old +3.3 / +3.0, not today's +2.8 / +2.2.*
+Even a
 weak views signal adds about 1.5 points of gross margin. A moderate one more than doubles the model's value, and
 lets Villoid commit only half its stock before launch. **Capturing product views and add-to-basket per product
 from day one is the single most valuable data investment**, worth more than any further modelling.
@@ -109,14 +115,20 @@ products* differ. Gross margin as a share of the best possible, averaged over se
 | **Model (pre-buy by the pre-launch forecast, reorder by the early forecast), at its best share** | **61.9% (pre-buy 50%)** | **60.3% (pre-buy 90%)** |
 | Gain | **+3.7 points of gross margin** | **+3.0 points** |
 
-- **Recommendation:** with a 2-week supplier, pre-buy about half and let the model place the rest after two days.
-  With a 4-week supplier, pre-buy about 90%, and most of the gain then comes from the pre-launch forecast.
+- **Recommendation:** with a 2-week supplier, pre-buy about 70% and let the model place the rest after two days
+  (about half if demand were spread evenly). With a 4-week supplier, pre-buy about 90%, and most of the gain then
+  comes from the pre-launch forecast.
 - **Across departments:** splitting the season's budget by the model's pre-launch forecast, instead of last year's
   department shares, adds **+2.8 points** of gross margin (5 of 5 periods; a perfect split would add 5.6).
 - The much larger numbers further down (+11 to +19 points) assume all stock is placed after two days with no lead
   time. That is the ceiling, not the expected case.
 - *Update with the improved pre-launch forecast (E49):* at 90% pre-buy and a 4-week lead time the gain is now
   **+4.1 points** (61.3% vs 57.3%).
+- *The current model on H&M's own weekly sales (E109):* the table above spreads demand evenly and uses an older
+  pre-launch forecast and reorder rule. With today's model, Poisson-sized reorders and each product's real weekly
+  sales, the gain is **+4.9 points (2-week supplier; pre-buy 70%) and +4.4 (4-week; 90%)**, against +5.2 / +4.8
+  if demand were even. H&M's sales are flatter and much less noisy than a small retailer's (17% of the seven
+  weeks' units in week 2, 12% in week 8), so the weekly pattern costs under half a point here.
 
 **Supplier terms are worth more with the model.** Suppose some brands sell on drop-ship or consignment terms: no
 pre-buy, delivery a week after the order, and unsold units returned at 80% of cost. The rest stay on 90% pre-buy
@@ -253,8 +265,8 @@ So the signal is mostly the product and its buyers, not H&M's rollout. The money
 - **At H&M scale,** with store sales taken out of the outcome, the margin gain is +4.7 points (2-week reorders)
   instead of +5.0.
 - **At Villoid scale,** a model that uses only the product and the customers (no H&M decision signals) still adds
-  +2.8 / +2.7 points (2- / 4-week reorders), against +3.3 / +3.0 for the full model, and +2.6 to +5.0 across the
-  drop-ship mixes.
+  +2.5 / +2.1 points (2- / 4-week reorders, five samples, real weekly demand), against +2.8 / +2.2 for the full
+  model, and +2.1 to +4.9 across the drop-ship mixes.
 
 **Does it beat the merchandisers?** H&M's own call to roll a product out to stores (made in weeks 2–3, with
 up to 20 days of sales) is the closest proxy for a buyer's decision. The model's day-2 call, using only product and
@@ -268,27 +280,26 @@ customer signals, is more accurate:
 The two pick different products (only 22% overlap); flagging what either one picks catches 54% of best sellers.
 The model would be a second opinion that sees more winners earlier, not a replacement for the buyer.
 
-**How stable is the money?** Across five independent Villoid-sized samples of H&M's customers the gain is
-+3.1 points (range 2.9–3.4) with 2-week reorders and +2.9 (2.8–3.1) with 4-week. With all brands on drop-ship
-terms it is +5.3 (5.1–5.5). It is largest in big departments (+3.5 points with 30+ launches per period) but holds
-in small ones (+2.0 with fewer than 15).
+**How stable is the money?** Across five independent Villoid-sized samples of H&M's customers, with real weekly
+demand and each rule at its best pre-buy, the gain is +2.8 points (range 2.7–3.0) with 2-week reorders and +2.2
+(2.2–2.3) with 4-week. With all brands on drop-ship terms it is +5.3 (5.1–5.5). At 4 weeks it is ahead in 34 of the
+35 periods across the samples. It is largest in big departments, about +3.4 points with 30+ launches per period (3.1–3.7, even demand), and
+holds in small ones: +1.6 (1.0–2.0) with fewer than 15.
 
-The conservative version (product and customer signals only) is +2.8 (2.5–3.0) and +2.7 (2.5–2.9) across the
-same five samples. If each unit is valued at its margin plus the new customers it brings (the churn study's
-lookup, 10–26% extra per unit), the gain is +2.8 / +2.4 points instead of +3.3 / +2.8. It is a little smaller,
-because that lookup puts more value on pricier products, where the model is weakest.
+The conservative version (product and customer signals only) is +2.5 (2.4–2.8) and +2.1 (2.0–2.3). Value each
+unit at its margin plus the new customers it brings (the churn study's lookup, 10–26% extra per unit), and the full
+model's gain is +2.6 / +2.1 instead of +2.8 / +2.2. It is a little smaller because the lookup puts more value on
+pricier products, where the model is weakest.
 
-The most conservative combination: product and customer signals only, each unit valued at margin plus
-new-customer value, 70% pre-buy, five samples. It gives **+2.6 points (2.4–2.9) with 2-week reorders and +2.2
-(2.0–2.5) with 4-week**, ahead in every period of every sample. Pooling the reorders of small departments with their
-siblings adds about half a point in those departments (+2.0 → +2.5), but almost nothing overall. With each
-product's own weekly sales instead of an even spread, and each rule at its best pre-buy (90% / 100%), the same
-combination gives **+2.3 (2.2–2.6) and +1.9 (1.7–2.2)**.
+The most conservative combination is product and customer signals only, each unit valued at margin plus
+new-customer value, real weekly demand, five samples. It gives **+2.3 points (2.2–2.6) with 2-week reorders and
++1.9 (1.7–2.2) with 4-week**, and at 4 weeks it is ahead in all 35 periods. Pooling the reorders of small departments with
+their siblings adds +0.4 (0.3–0.5) in those departments, but almost nothing overall.
 
-**Conservative range for Villoid:** +1.9 to +2.8 points of gross margin at 2–4-week supplier lead times, with real
-weekly demand (+2.2 to +3.3 if demand were even). All figures are in `CASE_NUMBERS.md`. That is up to +5 with all
-brands on drop-ship terms (even demand; not yet re-run on weekly sales), and +5 to +13 with a day-1 views feed
-(simulated). Two things can't be separated from
+**Conservative range for Villoid:** +1.9 to +2.8 points of gross margin at 2–4-week supplier lead times. Every
+figure, its range and its source run are in `CASE_NUMBERS.md`. The range was +2.2 to +3.3 under the even-demand
+assumption of earlier versions. It rises to +4.4 to +5.3 with all brands on drop-ship terms, and +5 to +13 with a
+day-1 views feed (simulated, even demand). Two things can't be separated from
 purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already
 exclude store rollout. Logging placement and stock is what would close the remaining gap.
 

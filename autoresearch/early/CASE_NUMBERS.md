@@ -1,0 +1,222 @@
+# CASE_NUMBERS: every headline margin figure in one place (E106)
+
+**What a figure means.** Unless stated otherwise, a figure is *points of season gross margin*: the margin as a
+share of the best possible (perfect stock, every unit sold at full price), model rules minus the rule of thumb.
+- Price 1, unit cost 0.40, leftovers to an outlet at 0.20 after week 8.
+- Each department buys exactly its true weeks 2–8 total, so only *which products* and *when* differ.
+- Pre-buy is the share bought before launch. The rest is reordered after 2 days of sales and arrives 2 or 4 weeks
+  later.
+- The rule of thumb splits the pre-buy evenly and reorders by 2-day units. The model splits the pre-buy by its
+  pre-launch (W=0) forecast and reorders by a Poisson newsvendor (CR 0.6) around its day-2 forecast.
+
+**Valuation.** *Flat*: every unit is worth price 1. *Lookup*: each unit is worth its margin × (1 + new-customer
+share), from the churn study's C111 table by product group × price band (`product_value_per_unit.csv`).
+
+**Weekly demand.** *Even*: weeks 2–8 demand spread evenly over the seven weeks, the assumption behind every figure
+before E108. *Own weeks*: each launch's own weekly sales on the replica. These are front-loaded (21% of the seven
+weeks' units in week 2, 10% in week 8) and noisy at one or two units.
+
+**Ranges.** Five samples = the original Villoid replica (`~/.cache/hm_villoid`) plus the churn loop's four
+independent 2% samples (`~/.cache/hm_villoid_s1..s4`). A range is the min–max of the per-sample means over 7 launch
+windows (Jun 2019 – Jul 2020). The *full* model is the default `early_train.py`. The *conservative* model (E90)
+drops the H&M-decision signals: launch waves, online share, earlier colours' sales.
+
+Plan dumps: `plan_dump.py 0,1,2,3,4,5,6 <dir> --data <replica> --min-group 15` (add `--flags` with the E90
+switches for the conservative `_nohm` dirs).
+
+## 1. The figure to plan with (Villoid)
+
+| | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
+|---|---|---|---|
+| **Conservative model, lookup valuation, own weeks (floor)** | **+2.3 (2.2–2.6)** | **+1.9 (1.7–2.2)** | 90% / 100% |
+| Full model, flat valuation, own weeks | +2.8 (2.7–3.0) | +2.2 (2.2–2.3) | 90% / 100% |
+
+**Plan with +1.9 to +2.8 points** of gross margin at 2–4-week supplier lead times. With 100% pre-buy at 4 weeks,
+the model's whole gain is pre-launch allocation. At 4 weeks the model is ahead in 35/35 sample-windows
+(conservative, lookup) and 34/35 (full, flat); the 2-week window counts were not tallied. Best shares are chosen
+on the mean over the five samples from a 50–100% grid for both rules.
+
+## 2. Stock gain on the Villoid replica, five samples
+
+| model | valuation | weekly demand | pre-buy (rule of thumb / model) | 2-week reorders | 4-week reorders | source run |
+|---|---|---|---|---|---|---|
+| full | flat | even | each rule's best per sample, 30–100% | +3.1 (2.9–3.4) | +2.9 (2.8–3.1) | E97: `views_curve.py`, `villoid_samples_e47.md` |
+| full | flat | even | 90% / 70% (E47 shares) | +3.3 (3.1–3.4) | +2.8 (2.6–3.0) | E108: `shape_sim.py`, `shape_sim.md` |
+| full | lookup | even | 90% / 70% | +2.9 (2.8–3.2) | +2.5 (2.4–2.8) | E108 (E100, original sample: +2.8 / +2.4, `value_sim.md`) |
+| full | flat | own weeks | best: 90/90 (2w), 100/100 (4w) | **+2.8 (2.7–3.0)** | **+2.2 (2.2–2.3)** | E108 `shape_sim.md` |
+| full | lookup | own weeks | best: 90/90, 100/100 | +2.6 (2.4–2.8) | +2.1 (1.9–2.3) | E108 `shape_sim.md` |
+| full | flat | own weeks | 90% / 70% (old shares) | +2.0 (1.8–2.1) | **−1.2 (−1.4 to −1.1)** | E108 `shape_sim.md` |
+| conservative | flat | even | each rule's best per sample | +2.8 (2.5–3.0) | +2.7 (2.5–2.9) | E101: `views_curve.py`, `villoid_samples_conservative.md` |
+| conservative | flat | even | 90% / 70% | +2.9 (2.7–3.1) | +2.4 (2.3–2.6) | E104 = E108 `shape_sim_nohm.md` |
+| conservative | lookup | even | 90% / 70% | +2.6 (2.4–2.9) | +2.2 (2.0–2.5) | E104 = E108 `shape_sim_nohm.md` |
+| conservative | flat | own weeks | best: 90/90, 100/100 | +2.5 (2.4–2.8) | +2.1 (2.0–2.3) | E108 `shape_sim_nohm.md` |
+| conservative | lookup | own weeks | best: 90/90, 100/100 | **+2.3 (2.2–2.6)** | **+1.9 (1.7–2.2)** | E108 `shape_sim_nohm.md` |
+| conservative | lookup | own weeks | 90% / 70% (old shares) | +1.4 (1.2–1.6) | −1.7 (−1.9 to −1.4) | E108 `shape_sim_nohm.md` |
+
+- **Why the first two rows differ.** Row 1 picks each rule's best share per sample from 30/50/70/90/100%; the rule
+  of thumb is best at 70% in four of five samples. Row 2 fixes the shares at 90 / 70%.
+- **Even vs own weeks.** At 2 weeks, the department's average weekly profile alone leaves the gain at +3.1–3.2;
+  the cost comes from launch-level noise. At 4 weeks the decay costs: a week-6 reorder lands after most of the
+  demand has gone.
+- **The trap.** The 70% pre-buy recommended under even demand loses money at 4 weeks with real weekly sales.
+
+## 3. Drop-ship / consignment mixes (E52 set-up), five samples
+
+Drop-ship departments buy everything after 2 days, delivered for week 2, with unsold units returned at 0.32.
+Other departments pre-buy f and reorder with a 4-week lead time. Windows ahead are 35/35 in every cell except two
+at 0%: full flat own weeks 34/35, conservative flat own weeks 33/35.
+
+| model | valuation | weekly demand | f (others) | 0% | 20% | 40% | 60% | 100% | source run |
+|---|---|---|---|---|---|---|---|---|---|
+| full | flat | even | 90% | +2.9 (2.8–3.1) | +3.5 (3.1–3.9) | +3.9 (3.5–4.4) | +4.6 (4.4–4.9) | +5.3 (5.1–5.5) | `dropship_sim.py`, `dropship_sim.md` |
+| full | flat | even | 90%, W=0 = v_both | +2.8 (2.7–3.0) | | +4.0 (3.9–4.1) | | +5.3 (5.1–5.5) | E97: `plan_sim2.py`, `samples/s*_e52.md`, `villoid_plan_sim2.md` |
+| full | flat | own weeks | 100% (best) | **+2.2 (2.2–2.3)** | +2.9 (2.5–3.3) | **+3.5 (3.1–4.0)** | +4.4 (4.2–4.6) | **+5.3 (5.1–5.5)** | `dropship_sim.md` |
+| full | lookup | own weeks | 100% | +2.1 (1.9–2.3) | +2.6 (2.2–3.1) | +3.2 (2.8–3.8) | +3.9 (3.7–4.3) | +4.8 (4.5–5.1) | `dropship_sim.md` |
+| conservative | flat | even | 90% | +2.7 (2.5–2.9) | +3.2 (2.9–3.7) | +3.6 (3.3–4.2) | +4.3 (4.0–4.6) | +4.9 (4.6–5.2) | `dropship_sim_nohm.md` |
+| conservative | flat | own weeks | 100% | +2.1 (2.0–2.3) | +2.7 (2.3–3.2) | +3.3 (2.9–3.8) | +4.0 (3.8–4.4) | +4.9 (4.6–5.2) | `dropship_sim_nohm.md` |
+| conservative | lookup | own weeks | 100% | +1.9 (1.7–2.2) | +2.4 (2.0–3.0) | +3.0 (2.6–3.7) | +3.7 (3.4–4.2) | **+4.4 (4.1–4.9)** | `dropship_sim_nohm.md` |
+
+- **All drop-ship does not depend on the weekly shape.** Every unit is on hand from week 2.
+- **Margin levels** (full model, flat, own weeks, f 100%): rule of thumb 47.4% → 52.7%, model 49.6% → 58.0% from
+  0% to 100% drop-ship.
+- **At a 90% pre-buy for both rules,** the own-weeks gains are +2.5 / +3.1 / +3.7 / +4.4 / +5.3, because the rule
+  of thumb suffers more at 90% than at 100%. The table uses each rule at its best share.
+
+## 4. Small departments (E98, E102), five samples
+
+The full model, flat valuation, even weekly demand, E47 shares, 2-week reorders. Not re-run on own weeks.
+
+| department size (launches per window) | share of demand | gain, five samples | original sample alone |
+|---|---|---|---|
+| 3–14 | 7–8% | +1.6 (1.0–2.0) | +2.0 |
+| 15–29 | 18–19% | +2.8 (2.5–3.2) | +2.5 |
+| 30+ | 73–75% | +3.4 (3.1–3.7) | +3.5 |
+
+**Pooling small departments' reorders** by product group (E102) adds, in the small departments themselves:
+- +0.44 (0.34–0.50) at 2 weeks (original sample +0.49);
+- +0.34 (0.23–0.41) at 4 weeks (original sample +0.41).
+
+Overall it adds +0.04 (0.03–0.04).
+
+Sources: `dept_size.py`, `pool_sim.py`; `dept_size.md`, `pool_sim.md` (original sample) and
+`samples/ds_s1..s4.md`, `samples/pool_s1..s4.md`.
+
+## 5. Open-to-buy across departments (E50 / E107), five samples
+
+Department budgets for windows 2–6, everything bought before launch, split within a department by the W=0
+forecast. Because nothing is reordered, the weekly shape does not matter.
+
+| department budget split | flat, vs last year's shares | lookup | windows ahead | budget misplaced |
+|---|---|---|---|---|
+| last year's department shares | (44.0% of max) | (45.3%) | | 19.3% |
+| **W=0 forecast** | **+2.9 (2.5–3.2)** | +3.1 (2.5–3.4) | 24/25 | 14.5% |
+| half last year, half forecast | +2.3 (1.9–2.5) | +2.3 (1.9–2.6) | 25/25 | 15.7% |
+| perfect (actual demand) | +6.2 (5.6–6.5) | +6.1 (5.4–6.5) | 25/25 | 0% |
+
+Source: `otb_sim.py`, `otb_sim.md`. The original sample alone (E69) gave +3.2.
+
+## 6. Early markdowns of predicted losers (E105), five samples
+
+The day-2 bottom 30% of each department is cut by 25% from life week 3. Response from churn C80: e = −1.55, so
+the cut lifts demand ×1.56. Model stock rule, flat valuation. Versus no early markdown:
+
+| who is cut | even weeks | own weeks (E105b) | lookup, even | e = −1.06 |
+|---|---|---|---|---|
+| model bottom 30% | −2.19 (−2.23 to −2.15) | −2.14 (−2.20 to −2.06) | −1.88 | −2.50 |
+| counting bottom 30% | −3.32 (−3.46 to −3.22) | −3.16 (−3.24 to −3.08) | −2.68 | −3.93 |
+| model minus counting | +1.13 (+1.03 to +1.31), 35/35 | +1.02 (+0.94 to +1.17), 35/35 | +0.79 | +1.44 |
+| true bottom 30% | +0.21 | +0.16 | +0.38 | −0.33 |
+| cut exactly where it pays (bound) | +1.14 | +1.00 | +1.80 | 0.00 |
+| day-14 sell-through rule | | −3.86 | | |
+
+**No rank-based early cut beats "no early markdown" in any of 35 windows.** Sources: `markdown_sim.py`,
+`markdown_sim.md`, `markdown_sim_weekly.md`.
+
+## 7. The model against H&M's merchandisers (E96)
+
+This is a ranking comparison, not a margin figure. It runs on full H&M as a single run, so there are no samples:
+the replica has no store rollout to compare against. The model's day-2 call uses product and customer signals
+only (the E90 model); H&M's call is its rollout to stores on days 7–20.
+
+| | precision | recall | winners' units captured |
+|---|---|---|---|
+| H&M rollout, all launches | 0.165 | 0.276 | 0.355 |
+| model, day 2, top 15% per department | 0.231 | 0.379 | 0.455 |
+| like for like: online-only launches, online outcome (rollout / model) | 0.129 / 0.177 | 0.327 / 0.422 | 0.502 / 0.674 |
+
+The two overlap on 22% of picks; their union catches 54% of winners. Source: `channel_eval.py`, `channel_eval.md`.
+It has no margin translation yet. The nearest money proxy is the conservative stock gain in sections 1–2.
+
+**Ranking edge on the replica, five samples (E97):** +10.3 points of winners' sales captured (8.8–11.2) for the
+full model and +8.9 (7.7–10.0) for the conservative model, 7/7 windows in every sample. Source:
+`villoid_samples_e47.md`, `villoid_samples_conservative.md`.
+
+## 8. Views data (E78, simulation)
+
+Original sample only, even weekly demand, each rule at its best pre-buy. Not re-run on five samples or own weeks.
+
+| day-1 views signal | none | r = 0.3 | r = 0.5 | r = 0.7 |
+|---|---|---|---|---|
+| 2-week reorders | +3.3 | +4.7 | +7.7 | +13.0 |
+| 4-week reorders | +3.0 | +4.0 | +6.0 | +9.4 |
+
+Source: `views_curve.py`, `views_curve.md`. Read the views gains relative to the "none" column; its level is the
+old even-demand figure.
+
+## 9. H&M scale (full data, a single run, even weekly demand unless stated)
+
+| figure | value | source |
+|---|---|---|
+| E47 best shares, E43 W=0, log-normal reorders | +3.7 (2w; rule of thumb 70%, model 50%) / +3.0 (4w; both 90%) | `plan_sim.md` (BRIEF's H&M table) |
+| E53: E49 W=0 at 90% / 4 weeks | +4.1 | `plan_sim2.md` |
+| E94: current W=0 (E49) + Poisson reorders, best shares | +5.0 (2w) / +4.3 (4w) | `views_curve.py` on `plan`, `hm_online_e47.md` |
+| E94: same, store sales taken out of the outcome | +4.7 / +4.4 | `hm_online_e47.md` |
+| E52 drop-ship 0/20/40/60/100% (4w, 90%) | +4.1 / +6.1 / +9.0 / +10.3 / +14.0 | `plan_sim2.md` |
+| E50 open-to-buy by W=0 vs last year | +2.8 (5/5 windows) | `plan_sim.md` |
+| E45 lead time at 70% pre-buy, L = 0/2/4/6 weeks | +3.7 / +3.2 / +2.2 / +0.8 | `ops_sens.md` |
+| E39 ceiling: all stock placed after day 2, no lead time | +11.3 (7/7) | `ops_sim.md` |
+| E109: current W=0 (v_both) + Poisson reorders, best shares (50–100% grid), even weeks | +5.2 (2w) / +4.8 (4w) | `shape_sim.py --arrow --w0=v_both`, `shape_sim_hm.md` |
+| **E109: same, H&M's own weekly sales** (17% of weeks 2–8 units in week 2, 12% in week 8) | **+4.9 (2w; rule of thumb 80%, model 70%) / +4.4 (4w; both 90%)** | `shape_sim_hm.md` |
+| E109: same, own weeks, lookup valuation | +4.6 / +4.1 | `shape_sim_hm.md` |
+| E109: own weeks at the old 90% / 70% shares | +5.5 (2w) / +2.4 (4w) | `shape_sim_hm.md` |
+
+At H&M scale real weekly sales cost about 0.4 points, against 0.6–0.8 on the replica. H&M's weekly pattern is
+flatter and far less noisy. The 4-week trap (a 70% pre-buy) costs half the gain here, as on the replica.
+
+## 10. Disagreements found, and what was done
+
+**BRIEF.md (fixed in this commit, E106).** The Villoid headline used the original sample and even demand.
+
+| where in BRIEF | said | reconciled figure (section) |
+|---|---|---|
+| headline table, ranking | 36% → 47%, +11 | 38% → 48%, +10 (9–11) (§7) |
+| headline table, 2-week reorders | +3.3 (70/90% pre-buy) | +2.8 (2.7–3.0), both 90% (§2) |
+| headline table, 4-week reorders | +3.0 (both 90%) | +2.2 (2.2–2.3), both 100% (§2) |
+| headline table, 40% drop-ship | +4.0 | +3.5 (3.1–4.0) (§3) |
+| headline table, all drop-ship | +5.5 | +5.3 (5.1–5.5) (§3) |
+| headline table, department budget split | +3.2 | +2.9 (2.5–3.2) (§5) |
+| "pre-buy 70–90%" | | 90% at 2 weeks, 100% at 4 weeks (§2) |
+| "plan with about +3 points" | | +2 to +3 (§1) |
+| rollout section: conservative vs full | +2.8 / +2.7 vs +3.3 / +3.0; +2.6 to +5.0 drop-ship | +2.5 / +2.1 vs +2.8 / +2.2; +2.1 to +4.9 (§2, §3) |
+| stability section | +3.1 / +2.9; +3.5 in 30+ and +2.0 in small departments | +2.8 / +2.2; +3.4 (3.1–3.7) and +1.6 (1.0–2.0) (§2, §4) |
+| lookup valuation | +2.8 / +2.4 instead of +3.3 / +2.8 | +2.6 / +2.1 instead of +2.8 / +2.2 (§2) |
+| small-department pooling | "+2.0 → +2.5" | +0.4 (0.3–0.5) in small departments (§4) |
+| conservative range | +2.6 to +3.3 | +1.9 to +2.8 (§1) |
+| headline table | a stray footnote line split the table | fixed |
+
+- **Labelled, not changed:** the scale table and the views table now say "original sample, even demand".
+- **H&M section:** the table (+3.7 / +3.0) is the E43 pre-launch model with log-normal reorders and even demand.
+  BRIEF now adds the current figure on H&M's own weekly sales: +4.9 / +4.4 (§9, E109). The H&M drop-ship row
+  (+4.1 to +14.0) is still even demand.
+
+**REPORT.md (flagged, left as the per-experiment record).** These per-experiment figures are right for the run they
+describe but are not the reconciled ones:
+- **E69:** E47 +2.5 / +2.4 and E52 +2.3 … +5.3. Log-normal reorders, superseded by E77.
+- **E77:** +3.3 / +3.0 and E52 +3.0 … +5.5. Original sample.
+- **E92:** conservative +2.8 / +2.7. Original sample; superseded by E101 and §2.
+- **E98:** +2.0 / +2.5 / +3.5, and **E102:** +0.49 / +0.41. Original sample (§4).
+- **E100:** +2.8 / +2.4. Original sample; five samples give +2.9 / +2.5 (§2).
+- **E69 open-to-buy:** +3.2. Original sample (§5).
+- **E47–E104 in general:** every margin figure assumes even weekly demand. See the E108 section.
+
+REPORT now points to this file at the top of its money sections.
