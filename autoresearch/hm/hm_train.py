@@ -28,7 +28,7 @@ CF_TAU = 14.0           # ItemCF decay (days) of the co-purchase weight
 N_POP = 40          # popular candidates per customer
 NEG_FRAC = 0.2        # share of negatives kept in training
 WEEK_DECAY = 0.75
-RANKER_BAGS = 2         # rankers on disjoint NEG_FRAC negative samples (same positives), scores summed      # ranker sample weight per label week: WEEK_DECAY ** (weeks back - 1)
+RANKER_BAGS = 3        # rankers on disjoint NEG_FRAC negative samples (same positives), scores summed      # ranker sample weight per label week: WEEK_DECAY ** (weeks back - 1)
 N_PARTNERS = 5          # bought-together partners per history article
 
 N_POP_AGE = 30
