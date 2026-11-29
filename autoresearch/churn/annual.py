@@ -90,8 +90,9 @@ def holdout_arm(cids, salt="retention-v1", share=0.10):
     return u < share
 
 
-def run_cadence(W, step, budget, cap):
-    """W: list of per-week dicts (T, ids, elv, y, rate). Returns the listings frame and per-wave stats."""
+def run_cadence(W, step, budget, cap, thr=None):
+    """W: list of per-week dicts (T, ids, elv, y, rate). Returns the listings frame and per-wave stats. With thr
+    (data units of expected lost value), each wave lists every eligible customer at or above it instead of a budget."""
     rows, waves = [], []
     last_listed = {}                                        # cid -> last wave day listed (either arm)
     prev = set()
@@ -101,7 +102,7 @@ def run_cadence(W, step, budget, cap):
         if cap:
             ll = np.array([last_listed.get(int(c), -10 ** 6) for c in ids])
             elig &= ~((T - ll > 0) & (T - ll <= cap))
-        k = int(np.ceil(budget * len(ids)))
+        k = int(np.ceil(budget * len(ids))) if thr is None else int((elig & (elv >= thr)).sum())
         order = np.argsort(-np.where(elig, elv, -1.0), kind="mergesort")
         top = order[:min(k, int(elig.sum()))]
         listed = ids[top]
@@ -228,6 +229,159 @@ def combined(samples):
               f"EUR {r['combined182_margin_10']:,.0f} ({r['combined182_margin_10_share_rev']:.2%})", flush=True)
     f = os.path.join(HERE, ".cache", "annual", "combined.json")
     json.dump(out, open(f, "w"), indent=1)
+
+
+CHANNELS = [("app push", 0.0), ("email", 0.002), ("SMS, low", 0.05), ("SMS, high", 0.10),
+            ("paid social, low", 0.50), ("paid social, mid", 1.00), ("paid social, high", 2.00)]
+
+
+def nudge_base(s):
+    """Day-14 nudge contacts of the C112 year (after the 10% holdout), whether each buys in 56 days, V56 / V182."""
+    tx = cp._load("full")
+    last = int(tx.day.max())
+    key = tx.cid.astype(np.int64) * 2048 + tx.day
+    o = np.argsort(key, kind="stable")
+    ks = key[o]
+    st = np.concatenate([[0], np.flatnonzero(np.diff(ks)) + 1])
+    ek = ks[st]
+    es = np.add.reduceat(tx.price[o].astype(np.float64), st)
+    ec, ed = ek // 2048, ek % 2048
+    cs = np.concatenate([[0.0], np.cumsum(es)])
+    i0 = np.flatnonzero(np.searchsorted(ek, ec * 2048, side="left") == np.arange(len(ek)))
+    c, f = ec[i0], ed[i0]
+    nx = np.minimum(i0 + 1, len(ek) - 1)
+    second = np.where((i0 + 1 < len(ek)) & (ec[nx] == c), ed[nx], 1 << 20)
+    dn = f + NUDGE_DAY
+    wait = (f >= BURN) & (second > dn)
+    buy = wait & (second <= dn + H)
+    a = np.searchsorted(ek, c * 2048 + dn, side="right")
+    v56 = cs[np.searchsorted(ek, c * 2048 + dn + H, side="right")] - cs[a]
+    v182 = cs[np.searchsorted(ek, c * 2048 + dn + 182, side="right")] - cs[a]
+    lo, hi = cp.day(T0), cp.day(T0) + 7 * NW
+    iy = wait & (dn >= lo) & (dn < hi)
+    hold = holdout_arm(c[iy])
+    a2, b2 = np.searchsorted(tx.day, [lo, hi])
+    return {"c": c[iy][~hold], "d": dn[iy][~hold], "buy": buy[iy][~hold], "V56": float(v56[buy].mean()),
+            "V182": float(v182[buy & (dn + 182 <= last)].mean()),
+            "revenue": float(tx.price[a2:b2].astype(np.float64).sum() * EUR)}
+
+
+def on_list(nb, L):
+    lt = L[L.treated].groupby("cid")["T"].apply(np.array).to_dict()
+    return np.array([any(abs(t - d) < H for t in lt.get(int(cc), ())) for cc, d in zip(nb["c"], nb["d"])])
+
+
+def channels(samples):
+    """C118: per channel cost, how deep the 4-weekly list should go (every eligible customer whose expected lost value
+    x win-back x 50% exceeds the cost), and the year's margin net of contact costs, list + day-14 nudge."""
+    out = {}
+    for s in samples:
+        W = load_weeks(s)
+        if W is None:
+            continue
+        nb = nudge_base(s)
+        res = {"revenue_year_eur": nb["revenue"], "V56_eur": nb["V56"] * EUR, "nudge_contacts": int(len(nb["c"])),
+               "nudge_buy": float(nb["buy"].mean())}
+        active = float(np.mean([len(w["ids"]) for w in W[::4]]))
+        for name, cost in CHANNELS:
+            for wb in WINBACK:
+                thr = cost / (wb * MARGIN) / EUR                  # data units of expected lost value
+                L, waves = run_cadence(W, 4, None, 28, thr=thr)
+                risk, _, _ = no_overlap(L)
+                tr = int(L.treated.sum())
+                ml = wb * MARGIN * risk * EUR - cost * tr
+                both = on_list(nb, L)
+                keep = ~both
+                per_contact = wb * MARGIN * (1 - nb["buy"][keep].mean()) * nb["V56"] * EUR
+                send = per_contact > cost
+                n_n = int(keep.sum()) if send else 0
+                mn = (wb * MARGIN * float((~nb["buy"][keep]).sum()) * nb["V56"] * EUR - cost * n_n) if send else 0.0
+                r = {"cost": cost, "threshold_elv_eur": cost / (wb * MARGIN),
+                     "list_per_wave": tr / len(waves), "list_share_active": tr / len(waves) / 0.9 / active,
+                     "list_contacts": tr, "list_margin": ml, "list_cost": cost * tr,
+                     "nudge_sent": bool(send), "nudge_contacts": n_n, "nudge_margin": mn,
+                     "nudge_value_per_contact": per_contact, "total": ml + mn,
+                     "share_rev": (ml + mn) / nb["revenue"]}
+                res[f"{name}|{int(wb * 100)}"] = r
+            print(f"s{s} {name:<18} cost {cost:.3f}: " + "; ".join(
+                f"{int(wb * 100)}%: list {res[f'{name}|{int(wb * 100)}']['list_per_wave']:,.0f}/wave "
+                f"({res[f'{name}|{int(wb * 100)}']['list_share_active']:.0%}), total EUR "
+                f"{res[f'{name}|{int(wb * 100)}']['total']:,.0f} ({res[f'{name}|{int(wb * 100)}']['share_rev']:.2%})"
+                for wb in WINBACK), flush=True)
+        out[str(s)] = res
+    json.dump(out, open(os.path.join(HERE, ".cache", "annual", "channels.json"), "w"), indent=1)
+
+
+def channels_report(out_md=os.path.join(HERE, "analysis_channels.md")):
+    Cj = json.load(open(os.path.join(HERE, ".cache", "annual", "channels.json")))
+    ss = sorted(Cj, key=int)
+    out = []
+    say = out.append
+    g = lambda k, f: np.array([Cj[s][k][f] for s in ss])   # noqa: E731
+    rev = np.mean([Cj[s]["revenue_year_eur"] for s in ss])
+    v56 = np.mean([Cj[s]["V56_eur"] for s in ss])
+    say("# C118: what a contact costs, and how deep the list should go (Villoid replica)")
+    say("")
+    say("**Assumptions, stated plainly.** Cost per contact: app push €0 (and every customer assumed to have the app), "
+        "email €0.002, SMS €0.05 / €0.10, paid-social retargeting €0.50 / €1.00 / €2.00 per customer reached. Every "
+        "customer is assumed reachable on every channel (no consent or reach data). The win-back rate is assumed the "
+        "same at every depth of the list, which flatters deep lists. Only the contact is costed: no voucher, no "
+        "creative or set-up cost.")
+    say("")
+    say("**Set-up.** The year of C112 (weekly-refitted model, 2019-08-06 .. 2020-07-28, five samples), a list every 4 "
+        "weeks with the 28-day cap on both arms and the 10% holdout. Each wave lists every eligible customer whose "
+        "expected lost value × win-back × 50% margin exceeds the cost. The day-14 nudge is sent when its value per "
+        f"contact (win-back × 50% × the share who would not buy × €{v56:.0f}, the 56-day spend of a returner) "
+        "exceeds the cost; customers on both are counted on the list. Margin a year = recovered margin − contact "
+        f"costs, as a share of the replica's €{rev / 1e6:.2f}M online revenue. Means of five samples.")
+    say("")
+    say("| channel, cost per contact | win-back | list cut-off: expected lost value | list per wave (share of the "
+        "active) | list margin a year | nudge | margin a year, list + nudge | share of revenue (min – max) |")
+    say("|---|---|---|---|---|---|---|---|")
+    summ = {}
+    for name, cost in CHANNELS:
+        for wb in WINBACK:
+            k = f"{name}|{int(wb * 100)}"
+            sh = g(k, "share_rev")
+            nud = g(k, "nudge_margin").mean()
+            sent = all(Cj[s][k]["nudge_sent"] for s in ss)
+            say(f"| {name}, €{cost:.3f} | {wb:.0%} | €{cost / (wb * MARGIN):,.2f} | {g(k, 'list_per_wave').mean():,.0f} "
+                f"({g(k, 'list_share_active').mean():.0%}) | €{g(k, 'list_margin').mean():,.0f} | "
+                f"{'€' + format(nud, ',.0f') if sent else 'not sent'} | €{g(k, 'total').mean():,.0f} | "
+                f"{sh.mean():.2%} ({sh.min():.2%} – {sh.max():.2%}) |")
+            summ[k] = {"cost": cost, "winback": wb, "list_per_wave": float(g(k, "list_per_wave").mean()),
+                       "list_share_active": float(g(k, "list_share_active").mean()),
+                       "list_margin": float(g(k, "list_margin").mean()), "nudge_margin": float(nud),
+                       "nudge_sent": sent, "total": float(g(k, "total").mean()), "share_rev": float(sh.mean()),
+                       "share_rev_min": float(sh.min()), "share_rev_max": float(sh.max())}
+    say("")
+    e10, s10 = summ["email|10"], summ["SMS, high|10"]
+    p5, p10, p20 = summ["paid social, mid|5"], summ["paid social, mid|10"], summ["paid social, mid|20"]
+    say(f"- **Email and app push pay at any depth:** the cut-off is a few cents of expected lost value, so each wave "
+        f"takes everyone the cap allows ({e10['list_share_active']:.0%} of the active base, about "
+        f"{e10['list_per_wave']:,.0f} customers) and the year brings €{e10['total']:,.0f} at a 10% win-back "
+        f"({e10['share_rev']:.2%} of revenue), against €19.5k for the 5% list. That assumes a customer far down the "
+        "list is won back as often as one at the top; it is the ceiling, and the real limits on these channels are "
+        "consent, fatigue and unsubscribes, not cost.")
+    say(f"- **SMS pays almost as widely:** at €0.10 and 10% the list still covers {s10['list_share_active']:.0%} of "
+        f"the active base, €{s10['total']:,.0f} a year.")
+    say(f"- **Paid social pays only on a short list:** at €1 per reached customer the list is "
+        f"{p5['list_share_active']:.0%} / {p10['list_share_active']:.0%} / {p20['list_share_active']:.0%} of the active "
+        f"base at 5 / 10 / 20% win-back, worth €{p5['total']:,.0f} / €{p10['total']:,.0f} / €{p20['total']:,.0f} a year. "
+        "At €2 and 5% it is barely worth running. Use it for the top of the value list, where the expected lost "
+        "value per customer is highest, and only once the holdout has measured a win-back.")
+    nv = {w: float(g(f"email|{w}", "nudge_value_per_contact").mean()) for w in (5, 10, 20)}
+    say(f"- **The day-14 nudge** is worth €{nv[5]:.2f} / €{nv[10]:.2f} / €{nv[20]:.2f} per contact at 5 / 10 / 20% "
+        "win-back: email, push and SMS always pay, paid social at €0.50–1.00 already at 5%, at €2 from 10%. On the "
+        "cheap channels it adds almost nothing on top of the list: a waiting new customer is active and above a "
+        "cut-off of a few cents, so the deep list already holds nearly every nudge contact (counted once, on the "
+        "list). The nudge matters where the list is short, on paid social, or as its own message with its own "
+        "content (C116).")
+    say("")
+    open(out_md, "w").write("\n".join(out) + "\n")
+    json.dump(summ, open(os.path.join(HERE, ".cache", "annual", "channels_summary.json"), "w"), indent=1)
+    print("\n".join(out))
+    print(f"wrote {out_md}")
 
 
 def simulate(samples):
@@ -369,7 +523,7 @@ def report(out_md=os.path.join(HERE, "analysis_annual.md")):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("cmd", choices=["score", "simulate", "report", "combined"])
+    a.add_argument("cmd", choices=["score", "simulate", "report", "combined", "channels", "channels_report"])
     a.add_argument("rest", nargs="*", type=int)
     a.add_argument("--samples", nargs="*", type=int, default=[0, 1, 2, 3, 4])
     x = a.parse_args()
@@ -380,6 +534,10 @@ def main():
         simulate(x.samples)
     elif x.cmd == "combined":
         combined(x.samples)
+    elif x.cmd == "channels":
+        channels(x.samples)
+    elif x.cmd == "channels_report":
+        channels_report()
     else:
         report()
 
