@@ -28,16 +28,32 @@ switches for the conservative `_nohm` dirs).
 
 | | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
 |---|---|---|---|
-| **Within departments only, department totals right for both rules (§2)** | | | |
-| conservative model, lookup valuation, own weeks (floor) | **+2.3 (2.2–2.6)** | **+1.9 (1.7–2.2)** | 90% / 100% |
-| full model, flat valuation, own weeks | +2.8 (2.7–3.0) | +2.2 (2.2–2.3) | 90% / 100% |
-| **Both levers: department budgets by the forecast + model rule, vs counting + last year's shares (§5b)** | | | |
-| conservative, lookup (floor) | **+4.9 (4.6–5.4)** | **+4.4 (4.2–4.9)** | 90% / 100% |
-| full, flat | +5.2 (5.0–5.8) | +4.6 (4.3–5.1) | 90% / 100% |
+**Current default model (E117 photo recipe), refreshed in E121:**
+
+| | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
+|---|---|---|---|
+| **Within departments only, department totals right for both rules** | | | |
+| conservative model, lookup valuation, own weeks (floor) | **+2.5 (2.5–2.7)** | **+2.1 (2.0–2.2)** | 90% / 100% |
+| full model, flat valuation, own weeks | +3.0 (2.8–3.1) | +2.5 (2.4–2.6) | 90% / 100% |
+| **Both levers: department budgets by the forecast + model rule, vs counting + last year's shares** | | | |
+| conservative, lookup (floor) | **+4.9 (4.6–5.5)** | **+4.5 (4.1–5.1)** | 90% / 100% |
+| full, flat | +5.2 (4.9–5.8) | +4.7 (4.4–5.2) | 90% / 100% |
 
 Which figure to plan with:
-- **+1.9 to +2.8 points** from the within-department rules, when the department plan is already right;
-- **+4.4 to +5.2 points** for a retailer that today plans departments by last year's shares and buys by counting.
+- **+2.1 to +3.0 points** from the within-department rules, when the department plan is already right;
+- **+4.5 to +5.2 points** for a retailer that today plans departments by last year's shares and buys by counting.
+
+Before E117 these were +1.9 to +2.8 and +4.4 to +5.2. That table follows, and §2–§5b keep the pre-E117 figures
+they were written with.
+
+| pre-E117 model | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
+|---|---|---|---|
+| **Within departments only, department totals right for both rules (§2)** | | | |
+| conservative model, lookup valuation, own weeks (floor) | +2.3 (2.2–2.6) | +1.9 (1.7–2.2) | 90% / 100% |
+| full model, flat valuation, own weeks | +2.8 (2.7–3.0) | +2.2 (2.2–2.3) | 90% / 100% |
+| **Both levers: department budgets by the forecast + model rule, vs counting + last year's shares (§5b)** | | | |
+| conservative, lookup (floor) | +4.9 (4.6–5.4) | +4.4 (4.2–4.9) | 90% / 100% |
+| full, flat | +5.2 (5.0–5.8) | +4.6 (4.3–5.1) | 90% / 100% |
 
 Both hold at 2–4-week supplier lead times. With 100% pre-buy at 4 weeks, the model's whole within-department gain
 is pre-launch allocation. At 4 weeks the model is ahead in 35/35 sample-windows
@@ -296,8 +312,28 @@ own weeks, best shares, flat:
 | within departments (A) | +2.96 (2.82–3.13), was +2.81 | +2.47 (2.36–2.60), was +2.24 | +6.2% | +5.2% |
 | both levers vs counting + last year (B) | +5.16 (4.92–5.79), was +5.20 | +4.66 (4.39–5.16), was +4.60 | +12.2% | +11.0% |
 
-The port lifts the within-department gain by +0.15 / +0.23 and leaves the combined gain unchanged. The planning
-rows (conservative model) are unchanged. Sources: `samples/shape_l14.md`, `samples/combo_l14.md`,
+The port lifts the within-department gain by +0.15 / +0.23 and leaves the combined gain unchanged.
+
+**E121, the conservative model with E117** (plan dumps `--flags USE_HMDEC=0,USE_E7=0`, five samples):
+- within departments: flat +2.82 (2.73–2.95) / +2.37 (2.28–2.47), was +2.54 / +2.09; lookup +2.5 / +2.1, was +2.3 / +1.9;
+- both levers: flat +4.96 (4.70–5.68) / +4.52 (4.17–5.19), was +4.94 / +4.39;
+- drop-ship (4-week, others 100%): +2.4 / +3.0 / +3.6 / +4.4 / +5.4 at 0 / 20 / 40 / 60 / 100%, was +2.1 … +4.9.
+
+In ratio form (flat):
+- plan right: +5.9% / +5.0%;
+- with open-to-buy: +11.7% / +10.7%;
+- 40% drop-ship +7.3%, all +10.3%;
+- scope-adjusted (core): 4.7 / 4.0 MNOK, 9.3 / 8.5 MNOK, 5.8 MNOK and 8.1 MNOK.
+
+`VILLOID_WORTH.md` now uses these.
+
+**Robustness of E117 itself:**
+- **E120, four seeds:** 0.6302 vs 0.6194, +0.0108 (95% interval over windows +0.0015 to +0.0201), ahead in 6/7
+  windows.
+- **E122, the untouched August 2020 holdout:** 0.604 vs 0.649 for the model it replaced (rule of thumb 0.527).
+  That is one small period (72 departments) with a wide interval, but it is lower.
+
+Sources: `samples/shape_l14n.md`, `samples/combo_l14n.md`, `samples/dropship_l14*.md`, `seed_compare_e117.md`. Sources: `samples/shape_l14.md`, `samples/combo_l14.md`,
 `samples/worth_table_e117.md`.
 
 ## 9. H&M scale (full data, a single run, even weekly demand unless stated)

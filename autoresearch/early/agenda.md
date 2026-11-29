@@ -320,6 +320,10 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E117 MERGED (963b8c9): images loop photo recipe ported (IMG_L14 ViT-L/14 ridge+PCA, IMG_MLP photo/text probe).
   7-window two-seed 0.6289 vs 0.6215 (+0.0075, falls 1/7); W0 0.559 vs 0.522. Replica money: within depts +2.96 /
   +2.47 (was +2.81 / +2.24), both levers +5.16 / +4.66 (was +5.20 / +4.60). The images loop's 4w lead is its other W0 parts.
+- E120 four seeds: E117 0.6302 vs lean 0.6194, +0.0108 [+0.0015, +0.0201], 6/7 windows. Holds.
+- E122 Aug 2020 holdout (once): E117 0.604 vs replaced model 0.649 (naive 0.527); W0 better, W1-3 lower. Caution.
+- E121 money with E117: conservative within +2.82 / +2.37, both levers +4.96 / +4.52, plan-right ratio +5.9% / +5.0%,
+  last-year +11.7% / +10.7%; scope-adjusted 4.0-9.3 MNOK. VILLOID_WORTH, CASE_NUMBERS 1 / 8c, BRIEF updated.
 - E118 (scope_share.py) scope share 2019: replica new launches weeks 2-8 in simulated depts 32.4% (32.0-32.7) of sales
   value, all new weeks 1-8 43.4%, first season 72.7%, carry-over 27.3%, NOOS 29.3%. Scope-adjusted conservative
   3.5-4.2 MNOK (plan right) to 8.2-9.2 (last year's shares).

@@ -75,11 +75,18 @@ run on the five samples, on real weekly sales, in departments with 30+ launches 
 retailers already have are worth **+1.0 points of gross margin with a 2-week supplier and +1.1 with a 4-week one**
 (range 0.8–1.3). That is about a third of the model's whole gain at the 4-week lead, where everything is bought
 before launch. The images study's model also beats the one in this brief's figures: +3.2 points against +2.3 at a 4-week lead.
-Its photo features are now part of this model (E117). That raised the ranking score (0.621 → 0.629) and the
-pre-launch forecast (0.522 → 0.559) on full H&M. On the Villoid-sized samples it raised the within-department gain
-by only +0.2 to +0.3 points (+3.0 / +2.5), and the gain with both levers not at all. Most of the images study's money
-lead comes from other parts of its pre-launch model, which are not yet ported. The figures above use the model
-before E117 and stay valid within that margin.
+Its photo features are now part of this model (E117).
+- **Ranking score on full H&M:** 0.619 → 0.630 over four seeds (+0.011, interval +0.002 to +0.020; ahead in 6 of
+  7 periods, E120).
+- **Pre-launch forecast:** 0.522 → 0.559.
+- **On the one untouched later period (August 2020)** it scored lower than the model before it: 0.604 vs 0.649,
+  against 0.527 for the rule of thumb (E122). That period is small and noisy, but the drop is a reason for caution.
+- **On the Villoid-sized samples** it raised the within-department gain by +0.2 to +0.3 points (full model +3.0 /
+  +2.5, conservative +2.8 / +2.4). The gain with both levers is about unchanged.
+
+Most of the images study's money lead comes from other parts of its pre-launch model, which are not yet ported.
+The headline table above uses the model before E117. `VILLOID_WORTH.md` and `CASE_NUMBERS.md` §1 carry the E117
+figures.
 
 **What tracking product views would be worth (simulation).** The model reaches only about 6% of the margin a
 perfect forecast would, because one or two sales say little. Views, add-to-basket and conversion are far richer.
@@ -325,15 +332,15 @@ buying within departments. It is **+4.4 to +5.2** if the season's department bud
 shares to the forecast (E113). The two levers add up: the combination is slightly more than the sum of its parts.
 Every figure, its range and its source run are in `CASE_NUMBERS.md`.
 
-**In accounts form (`VILLOID_WORTH.md`)**, the conservative model raises season gross margin on the goods it buys
-by **+4.4% to +5.4%** if the department plan is already right, and **+10.4% to +11.7%** if department budgets
-follow last year's shares today. A plan already half-way to a forecast gives +5.0% to +6.2% (E119).
+**In accounts form (`VILLOID_WORTH.md`, E117 model)**, the conservative model raises season gross margin on the
+goods it buys by **+5.0% to +5.9%** if the department plan is already right, and **+10.7% to +11.7%** if department
+budgets follow last year's shares today. A plan already half-way to a forecast gives +5.4% to +6.4% (E119).
 
 Those goods are not all of the business. On H&M, new launches in their weeks 2–8 in the departments the
 simulation covers are **32% of a year's sales value**. Carry-over and never-out-of-stock basics, and the rest of the
 first season, are not priced (E118). Applied to that share of Villoid's 244.4 MNOK gross margin, the model is worth
-about **3.5–9.2 MNOK a year** (conservative model, 2–4-week suppliers, plan-right to last-year's-shares). That is
-4.7–12.4 MNOK if every new launch's first 8 weeks count.
+about **4.0–9.3 MNOK a year** (conservative model, 2–4-week suppliers, plan-right to last-year's-shares). That is
+5.3–12.4 MNOK if every new launch's first 8 weeks count. With the model before E117 it was 3.5–9.2 MNOK.
 
 The within-department range was +2.2 to +3.3 under the even-demand assumption of earlier versions. It rises to
 +4.4 to +5.3 with all brands on drop-ship terms. A day-1 views feed (simulated) takes it to +3 to +9 with a 2-week

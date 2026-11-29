@@ -620,6 +620,37 @@ channel-normalised launch price, the earlier colours' 28-day sales and the depar
 rows with the new default: `samples/worth_table_e117.md` (A +6.2% / +5.2%, B +12.2% / +11.0%). The conservative
 planning rows still use the pre-E117 photo features.
 
+**E120, E117 over four seeds** (`seed_compare.py`, `seed_compare_e117.md`). The lean-model seeds are the logged
+6e5ffb3 / 6fa6265 / efdb70f / e7d48b5 rows, which share the current W≥1 model.
+
+| seed | 0 | 1 | 2 | 3 | mean |
+|---|---|---|---|---|---|
+| E117 | 0.6243 | 0.6336 | 0.6372 | 0.6258 | **0.6302** |
+| lean model | 0.6210 | 0.6219 | 0.6184 | 0.6164 | 0.6194 |
+
+- **Paired difference: +0.0108**, 95% t-interval over the 7 windows +0.0015 to +0.0201.
+- E117 is ahead in 4, 6, 6 and 6 of 7 windows per seed, and in 6 of 7 on the seed mean (only 2019-06 is down,
+  −0.003). The gain grows in 2020 (+0.019 to +0.027).
+- W=0, like for like (seeds 0 and 3): 0.559 / 0.547 vs 0.522 / 0.539.
+- Peak RSS 2.37 GB (seed 3, 2020-04 window), close to the 2.5 GB cap.
+
+**E122, the untouched August 2020 holdout** (scored once, not tuned; launches 2020-08-01..18, 35-day horizon,
+departments with 10+ launches: 72 departments, 1,195 articles):
+- E117: **0.6037** vs naive 0.5267, +0.077 [−0.050, +0.206];
+- the model it replaced: 0.6487 (+0.122; E40/E83); E18a: 0.6328.
+
+E117's W=0 is better there (0.509 vs 0.444), but its day 1–3 scores are lower (0.555 / 0.603 / 0.654). One small
+period with a wide interval, and a single seed; still, it is the only out-of-sample check and it points the
+other way.
+
+**E121, money with the E117 model, conservative and full** (`samples/worth_table.md`; pre-E117 in
+`samples/worth_table_pre_e117.md`). Conservative model, five samples, own weeks, flat:
+- within departments +2.82 / +2.37 (was +2.54 / +2.09);
+- both levers +4.96 / +4.52 (was +4.94 / +4.39);
+- drop-ship 40% +3.63, all +5.43 (was +3.27 / +4.87);
+- ratios: plan right +5.9% / +5.0%, last year's shares +11.7% / +10.7%;
+- scope-adjusted (core): 4.0–9.3 MNOK across plan baselines and lead times.
+
 **Scope share (E118, `scope_share.py`).** Age counts from the article's first sale on full H&M; articles first
 sold before 2018-11-15 count as older stock; sales value stands in for margin. Shares of calendar 2019's sales
 value, replica (five samples) / full H&M:
