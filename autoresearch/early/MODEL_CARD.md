@@ -39,7 +39,9 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
 
 - **Leakage check.** CLIP's pretraining crawl (to 2021) may contain H&M's own photos. An ImageNet ResNet-50 from about
   2012 keeps about 80% of the first-step gain (+0.014 vs +0.018). The pre-launch part can't be separated this way.
-- **Where it helps most.** New colours of existing styles before launch (winners caught 0.152 → 0.250). Brand-new
+- **Where it helps most.** Launches tied at one early sale, which counting can't separate: at Villoid's size that is 81%
+  of launches after day 1, and photos add +0.033 units captured among them (7/7; E20). New colours of existing styles
+  before launch (winners caught 0.152 → 0.250). Brand-new
   styles mostly after day 1 (via the network). Upper-body garments hold about half of the margin value; accessories
   gain most per item.
 - **Where it doesn't.** Shoes (no margin gain), socks and tights (negative, tiny group), basics (jersey basic). The
