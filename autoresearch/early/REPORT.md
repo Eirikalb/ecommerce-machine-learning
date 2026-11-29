@@ -482,6 +482,35 @@ measure the value of the existing photos as forecast inputs. They do not say whe
 Background consistency matters: see E15. They also assume a perfect department-level plan, as in E47, and come from
 seed 0 with one realisation of the photo network.
 
+### What a best-selling product looks like, in words (E21)
+
+Each launch's stored ViT-L/14 photo embedding was scored against 13 pairs of text prompts, zero-shot. A trait is the
+cosine to "a black or dark garment" minus the cosine to "a white or light garment", and so on. The test is the
+best-seller rate (department top 10%) across quintiles of each trait within window × department. It covers 23,320
+scored launches in the 7 windows, with a base rate of 9.2%. Intervals are a cluster bootstrap over products. The
+labels were audited by eye on contact sheets (not published); aggregates only. Code `photo_traits.py`, output
+`photo_traits.txt`, log `results_photo_traits.tsv`.
+
+| Trait (within department) | Best-seller rate, lowest → highest fifth | Q5 − Q1 [95% CI] | Windows |
+|---|---|---|---|
+| **Dark garment** (vs light) | 7.3% → 12.2% | **+5.0 pts [+3.8, +6.2]** | 7/7 |
+| **Neutral colour** (black, white, grey, beige vs colourful) | 6.9% → 10.9% | **+3.9 [+2.8, +5.1]** | 6/7 |
+| Loose fit (vs fitted) | 7.9% → 9.5% | +1.6 [+0.3, +2.8] | 6/7 |
+| **Pale garment** (the "light background" prompt; backgrounds don't vary, so it picks pastels and white) | 11.4% → 6.6% | **−4.8 [−5.9, −3.6]** | 0/7 up |
+| **Embellished**: lace, ruffles, sequins (vs minimal) | 11.3% → 7.3% | **−4.0 [−5.4, −2.7]** | 0/7 up |
+| **Statement piece / bold print** (the "trendy" prompt) vs classic basic | 9.9% → 7.4% | **−2.5 [−3.7, −1.3]** | 0/7 up |
+| Styled outfit (in practice sets and multipacks), sporty, party, bright colour | about 9.5% → 8% | −1.4 to −1.6, top fifth only | 0–2/7 up |
+| Printed vs plain; "worn by a model"; "whole garment vs close-up" | flat | −0.6 to −0.8, intervals include 0 | 2–4/7 |
+
+- **What a best-seller looks like at H&M:** a dark or neutral, simple, slightly loose classic. Pale, embellished
+  and statement pieces sell less often, within the same department. This agrees with E10o (familiar looks sell)
+  and E14 (light garments sell less).
+- **What the photo score loads on.** The same traits, in the same direction: embellished −0.20, statement −0.22,
+  neutral +0.18, pale −0.16, dark +0.13 (within-department Spearman with the image-only ridge score). Together the 13
+  traits explain 16% of the photo score's within-department variance, 9% of the pre-launch forecast's and 3% of the
+  outcome's. The photo score reads these traits, but most of what it uses has no simple name.
+- "Worn by a model" and "styled outfit" can't be tested here: H&M has no model or lifestyle shots (E14 audit).
+
 ### How to run it
 
 ```bash

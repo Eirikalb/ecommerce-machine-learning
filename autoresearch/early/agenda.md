@@ -388,6 +388,15 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   2+ sold +0.012 (5/7). W=2: 1 sold +0.028 (5/7), 2 sold -0.026 (2/7). H&M: 1 sold +0.096 (W1, 7/7), +0.130 (W2, 7/7);
   3+ sold +0.011.
 
+## E21-E23 (main session's free bets, 2026-11-29)
+- E21 readable traits (`photo_traits.py score|analyse`, ~/.cache/hm/photo_traits.parquet, photo_traits.txt,
+  results_photo_traits.tsv): 13 zero-shot prompt pairs on stored L-14 embeddings; best-seller rate by within
+  window x dept quintile on 23,320 scored test launches. Dark garment +5.0 pts (7/7), neutral +3.9 (6/7), loose +1.6
+  (6/7); pale garment ('light background' prompt) -4.8 (0/7), embellished -4.0 (0/7), statement/bold print ('trendy')
+  -2.5 (0/7); styled/sporty/party/bright -1.4..-1.6; model / whole garment / printed null. Audited on internal contact
+  sheets (~/.cache/hm/e21_sheets, not committed). Traits explain 15.7% of image ridge, 8.9% of pre-launch forecast,
+  3.1% of log units (within dept). content_analysis.load_frame now merges photo_traits when present.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

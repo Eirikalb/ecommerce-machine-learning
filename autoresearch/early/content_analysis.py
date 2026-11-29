@@ -133,6 +133,8 @@ def load_frame():
     pt = pd.read_parquet(os.path.join(CACHE, "photo_type.parquet"))
     px = pd.read_parquet(os.path.join(CACHE, "photo_pix.parquet"))
     f = f.merge(pt, on="article_id", how="left").merge(px, on="article_id", how="left")
+    if os.path.exists(os.path.join(CACHE, "photo_traits.parquet")):     # E21 readable traits (photo_traits.py)
+        f = f.merge(pd.read_parquet(os.path.join(CACHE, "photo_traits.parquet")), on="article_id", how="left")
     art = pd.read_parquet(os.path.join(CACHE, "articles.parquet"), columns=["article_id", "detail_desc"])
     f = f.merge(art, on="article_id", how="left")
     f["y"] = np.log1p(f["units"])

@@ -44,6 +44,10 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
   before launch (winners caught 0.152 → 0.250). Brand-new
   styles mostly after day 1 (via the network). Upper-body garments hold about half of the margin value; accessories
   gain most per item.
+- **What it reads, in words (E21).** Within a department the photo score is higher for dark, neutral, simple items,
+  and lower for pale, embellished (lace, ruffles, sequins) and statement pieces. Best-sellers follow the same traits:
+  dark garments +5.0 points of best-seller rate, top vs bottom fifth, 7/7 windows; embellished −4.0. These 13
+  readable traits explain 16% of the score's within-department variance. The rest has no simple name.
 - **Where it doesn't.** Shoes (no margin gain), socks and tights (negative, tiny group), basics (jersey basic). The
   value fades by day 3 as sales take over.
 
