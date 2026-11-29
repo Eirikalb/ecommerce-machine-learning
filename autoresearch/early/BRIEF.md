@@ -73,22 +73,32 @@ perfect forecast would, because one or two sales say little. Views, add-to-baske
 We simulated a day-1 "views" signal of different quality: a noisy copy of each product's true demand, measured by
 its correlation r with that demand. We added it to the model on the Villoid-sized replica.
 
+Season margin gain over the rule of thumb on each product's real weekly sales, each rule at its best pre-buy
+(E111):
+
 | Day-1 views signal | none | weak (r = 0.3) | moderate (r = 0.5) | strong (r = 0.7) |
 |---|---|---|---|---|
 | Ranking edge over the rule of thumb (points) | +11 | +17 | +23 | +34 |
-| Season margin gain, 2-week reorders | +3.3 | +4.7 | +7.7 | **+13.0** |
-| Season margin gain, 4-week reorders | +3.0 | +4.0 | +6.0 | +9.4 |
-| Best pre-buy share for the model | 70% | 50% | 50% | 50% |
+| Margin gain, 2-week reorders | +2.9 | +3.7 | +5.3 | **+8.8** |
+| Margin gain, 4-week reorders | +2.2 | +2.4 | +3.1 | +4.4 |
+| Margin gain, all brands on drop-ship terms | +5.5 | +7.0 | +9.8 | **+15.5** |
+| Best pre-buy share for the model (2-week) | 90% | 80% | 80% | 70% |
 
 *Simulated: the signal is built from the true outcome plus noise, to price data Villoid does not yet have. Original
-sample, demand spread evenly over weeks 2–8, so the "none" column is the old +3.3 / +3.0, not today's +2.8 / +2.2.*
-Even a
-weak views signal adds about 1.5 points of gross margin. A moderate one more than doubles the model's value, and
-lets Villoid commit only half its stock before launch. **Capturing product views and add-to-basket per product
-from day one is the single most valuable data investment**, worth more than any further modelling.
+sample. With demand spread evenly, as in earlier versions, the 2-week row read +3.3 / +4.7 / +7.7 / +13.0.*
+
+Views arrive after launch, so they pay only through what is ordered after launch. Real demand is front-loaded, so
+a reorder that lands in week 4 or 6 has missed much of it. A moderate views feed therefore adds:
+- +2.4 points with a 2-week supplier;
+- +0.9 with a 4-week supplier;
+- **+4.3 when brands ship on drop-ship terms** (order after day 2, on hand for week 2).
+
+**Capturing product views and add-to-basket per product from day one is the most valuable data investment, but
+only alongside fast or flexible supply.** The two multiply each other. Views with 4-week suppliers are worth little.
 
 **Log placement with the views (stress test, simulation).** Real views partly reflect where a product was shown,
-not only how much people want it. We multiplied the moderate (r = 0.5) views signal by a placement "exposure":
+not only how much people want it. We multiplied the moderate (r = 0.5) views signal by a placement "exposure"
+(demand spread evenly, so read the "kept" column; on real weekly sales the clean gain is +5.3):
 
 | Placement in the views signal | Margin gain, 2-week reorders | Kept of the clean gain |
 |---|---|---|
@@ -298,8 +308,8 @@ their siblings adds +0.4 (0.3–0.5) in those departments, but almost nothing ov
 
 **Conservative range for Villoid:** +1.9 to +2.8 points of gross margin at 2–4-week supplier lead times. Every
 figure, its range and its source run are in `CASE_NUMBERS.md`. The range was +2.2 to +3.3 under the even-demand
-assumption of earlier versions. It rises to +4.4 to +5.3 with all brands on drop-ship terms, and +5 to +13 with a
-day-1 views feed (simulated, even demand). Two things can't be separated from
+assumption of earlier versions. It rises to +4.4 to +5.3 with all brands on drop-ship terms. A day-1 views feed
+(simulated) takes it to +3 to +9 with a 2-week supplier, and +7 to +15 with all brands on drop-ship terms. Two things can't be separated from
 purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already
 exclude store rollout. Logging placement and stock is what would close the remaining gap.
 

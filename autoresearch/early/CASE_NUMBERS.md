@@ -151,17 +151,22 @@ It has no margin translation yet. The nearest money proxy is the conservative st
 full model and +8.9 (7.7–10.0) for the conservative model, 7/7 windows in every sample. Source:
 `villoid_samples_e47.md`, `villoid_samples_conservative.md`.
 
-## 8. Views data (E78, simulation)
+## 8. Views data (E78, E111; simulation)
 
-Original sample only, even weekly demand, each rule at its best pre-buy. Not re-run on five samples or own weeks.
+Original sample only, flat valuation, each rule at its best pre-buy. Not run on the other four samples.
 
-| day-1 views signal | none | r = 0.3 | r = 0.5 | r = 0.7 |
-|---|---|---|---|---|
-| 2-week reorders | +3.3 | +4.7 | +7.7 | +13.0 |
-| 4-week reorders | +3.0 | +4.0 | +6.0 | +9.4 |
+| day-1 views signal | none | r = 0.3 | r = 0.5 | r = 0.7 | source run |
+|---|---|---|---|---|---|
+| 2-week reorders, even weeks (E78) | +3.3 | +4.7 | +7.7 | +13.0 | `views_curve.py`, `views_curve.md` |
+| 4-week reorders, even weeks (E78) | +3.0 | +4.0 | +6.0 | +9.4 | `views_curve.md` |
+| **2-week reorders, own weeks (E111)** | **+2.9** | **+3.7** | **+5.3** | **+8.8** | `shape_sim.py`, `samples/shape_views0x.md` |
+| **4-week reorders, own weeks (E111)** | **+2.2** | **+2.4** | **+3.1** | **+4.4** | `samples/shape_views0x.md` |
+| 40% drop-ship, others 100% pre-buy, own weeks | +3.5 | +4.0 | +5.1 | +7.2 | `dropship_sim.py`, `samples/ds_views0x.md` |
+| **all drop-ship (shape-free)** | **+5.5** | **+7.0** | **+9.8** | **+15.5** | `samples/ds_views0x.md` |
 
-Source: `views_curve.py`, `views_curve.md`. Read the views gains relative to the "none" column; its level is the
-old even-demand figure.
+The views gain over "none" with a moderate signal is +2.4 at 2 weeks, +0.9 at 4 weeks and +4.3 with all brands on
+drop-ship terms. Under even demand it was +4.4 and +3.0. Views pay through post-launch orders, so their value
+depends on the supply terms. The views dumps are `plan_dump.py ... --views r` on the original replica (E78).
 
 ## 9. H&M scale (full data, a single run, even weekly demand unless stated)
 

@@ -303,6 +303,8 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E109 full H&M on its own weekly sales (17% -> 12%), current W=0 + Poisson: +4.9 / +4.4 (even +5.2 / +4.8).
 - E110 shape-aware reorder (post-arrival shortfall, point-in-time profile): own weeks 2w -0.01 (14/35), 4w same;
   discarded.
+- E111 views on weekly sales (original sample): none/0.3/0.5/0.7 = 2w +2.9/+3.7/+5.3/+8.8, 4w +2.2/+2.4/+3.1/+4.4,
+  all drop-ship +5.5/+7.0/+9.8/+15.5. Views pay only with fast or flexible supply; BRIEF views section rewritten.
 - E107 (otb_sim.py) open-to-buy on 5 samples: W=0 department budgets vs last year's shares +2.9 (2.5-3.2), 24/25;
   lookup +3.1; perfect +6.2. Shape-invariant.
 - E106 CASE_NUMBERS.md: every headline figure with five-sample range and source. New five-sample runs: drop-ship

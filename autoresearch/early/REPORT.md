@@ -519,7 +519,19 @@ Model minus counting, points:
 - **Drop-ship on weekly sales (E106, `dropship_sim.py`, five samples).** Full model, flat valuation, best shares,
   0 / 40 / 100% drop-ship: +2.2 / +3.5 / +5.3. The all-drop-ship case does not depend on the shape. All cells and
   the conservative model are in `CASE_NUMBERS.md`.
-- **Not yet re-run on weekly sales:** small departments (E98, E102), views (E78).
+- **E111, views on weekly sales** (original sample, views dumps r = 0.3 / 0.5 / 0.7; `samples/shape_views0x.md`,
+  `samples/ds_views0x.md`). For none / 0.3 / 0.5 / 0.7, at best shares, flat:
+
+  | supply terms | none | r = 0.3 | r = 0.5 | r = 0.7 | even weeks (E78) |
+  |---|---|---|---|---|---|
+  | 2-week reorders, own weeks | +2.9 | +3.7 | +5.3 | +8.8 | +3.3 / +4.7 / +7.7 / +13.0 |
+  | 4-week reorders, own weeks | +2.2 | +2.4 | +3.1 | +4.4 | +3.0 / +4.0 / +6.0 / +9.4 |
+  | all drop-ship (shape-free) | +5.5 | +7.0 | +9.8 | +15.5 | |
+
+  Views act only through post-launch orders. Real front-loaded demand halves their value at 2 weeks and cuts it
+  by two-thirds or more at 4 weeks. Drop-ship terms keep all of it. The model's best 2-week pre-buy falls from 90%
+  (no views) to 70% (r = 0.7).
+- **Not yet re-run on weekly sales:** small departments (E98, E102).
 - **E110, shape-aware reorder: discarded** (`shape_sim.py --shape-aware`, `shape_sa.md`). The reorder budget is
   split by the Poisson shortfall of the forecast *post-arrival* demand below the stock expected to be left when the
   reorder lands. The pre-arrival share comes from a point-in-time weekly profile: launches whose weeks 2–8 ended
