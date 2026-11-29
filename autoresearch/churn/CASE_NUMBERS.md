@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115; contact costs, returns and email content added in C118–C120)
+# Retention case: the money in one place (C115; updated through C125)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -148,7 +148,29 @@ Two-sided 5% test, 80% power. Nudge: about 120 new customers a week still waitin
 | the weekly value list (C99) | | +2 points | 32 | 88 | |
 | the weekly value list (C99) | | +5 points | 5 | | |
 
-## 15. Figures elsewhere that disagree
+## 15. The dormant base (C124, `dormant.py`; 35% returns, win-back assumed as for the active list)
+
+Dormant 6–12 months: 4,413 customers (active 10,698), 11.3% of the last year's revenue, 11.7% buy again within 56 days and 28.4% within 6 months unprompted (1–2 years: 6.3% in 56 days). Ranking who comes back (average precision, base 0.101): refitted model 0.151, frequency 0.154, recency 0.132, BG/NBD 0.082.
+
+| quarterly win-back email to the top 10% of the dormant base | 5% | 10% | 20% |
+|---|---|---|---|
+| message per 1,000 contacts | €1,320 | €2,639 | €5,278 |
+| margin a year (2,280 contacts) | €3.0k (€2.8k – €3.1k) | €6.0k (€5.6k – €6.3k) | €11.9k (€11.2k – €12.6k) |
+| share of net revenue | 0.17% | 0.35% | 0.70% |
+
+€5 voucher break-even 3.9%; 32% of the list carries the newsletter flag.
+
+## 16. The programme scored on 6 months, standard and premium-shaped (C125, `annual6.py`; 35% returns)
+
+5% list every 4 weeks + day-14 nudge, 182-day windows, Sep 2019 – Mar 2020 annualised, one sample per base, everyone reachable.
+
+| base | margin a year at 5 / 10 / 20% | share of net revenue at 5 / 10 / 20% |
+|---|---|---|
+| standard replica | €12.3k / €24.5k / €49.1k | 0.71% / 1.43% / 2.86% |
+| premium (basket ×1.5, gap ×1.6) | €16.5k / €32.9k / €65.8k | 0.91% / 1.82% / 3.63% |
+| strong premium (×2, ×2.5) | €19.5k / €39.0k / €78.0k | 1.25% / 2.50% / 5.00% |
+
+## 17. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 

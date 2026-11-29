@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115; contact costs, returns and email content added in C118–C120)")
+    say("# Retention case: the money in one place (C115; updated through C125)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -275,7 +275,41 @@ def main():
     say("| the weekly value list (C99) | | +2 points | 32 | 88 | |")
     say("| the weekly value list (C99) | | +5 points | 5 | | |")
     say("")
-    say("## 15. Figures elsewhere that disagree")
+    DM = json.load(open(os.path.join(C, "dormant", "summary.json")))
+    say("## 15. The dormant base (C124, `dormant.py`; 35% returns, win-back assumed as for the active list)")
+    say("")
+    say(f"Dormant 6–12 months: {DM['dormant_6_12']:,.0f} customers (active {DM['active']:,.0f}), "
+        f"{DM['rev_share_6_12']:.1%} of the last year's revenue, {DM['react56_6_12']:.1%} buy again within 56 days and "
+        f"{DM['react182_6_12']:.1%} within 6 months unprompted (1–2 years: {DM['react56_1_2']:.1%} in 56 days). Ranking "
+        f"who comes back (average precision, base {DM['base']:.3f}): refitted model {DM['ap_model']:.3f}, frequency "
+        f"{DM['ap_days']:.3f}, recency {DM['ap_recency']:.3f}, BG/NBD {DM['ap_bg']:.3f}.")
+    say("")
+    say("| quarterly win-back email to the top 10% of the dormant base | 5% | 10% | 20% |")
+    say("|---|---|---|---|")
+    say("| message per 1,000 contacts | " + " | ".join(eur(DM["message_per_1000"][k]) for k in ("5", "10", "20")) + " |")
+    say(f"| margin a year ({DM['year_contacts']:,.0f} contacts) | " + " | ".join(
+        f"{eurk(DM['year_margin'][k])} ({eurk(DM['year_margin_min'][k])} – {eurk(DM['year_margin_max'][k])})"
+        for k in ("5", "10", "20")) + " |")
+    say("| share of net revenue | " + " | ".join(pct2(DM["share_net"][k]) for k in ("5", "10", "20")) + " |")
+    say("")
+    say(f"€5 voucher break-even {pct(DM['voucher_break_even'])}; {DM['flag_share_list']:.0%} of the list carries the "
+        "newsletter flag.")
+    say("")
+    P6 = json.load(open(os.path.join(C, "annual6", "programme.json")))
+    say("## 16. The programme scored on 6 months, standard and premium-shaped (C125, `annual6.py`; 35% returns)")
+    say("")
+    say("5% list every 4 weeks + day-14 nudge, 182-day windows, Sep 2019 – Mar 2020 annualised, one sample per base, "
+        "everyone reachable.")
+    say("")
+    say("| base | margin a year at 5 / 10 / 20% | share of net revenue at 5 / 10 / 20% |")
+    say("|---|---|---|")
+    for d, lab in (("villoid", "standard replica"), ("villoid_premium", "premium (basket ×1.5, gap ×1.6)"),
+                   ("villoid_premium2", "strong premium (×2, ×2.5)")):
+        q = P6[d]
+        say(f"| {lab} | " + " / ".join(eurk(q[f"margin_{w}"]) for w in (5, 10, 20)) + " | "
+            + " / ".join(pct2(q[f"share_net_{w}"]) for w in (5, 10, 20)) + " |")
+    say("")
+    say("## 17. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "
