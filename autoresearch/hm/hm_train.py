@@ -27,7 +27,8 @@ EMB_POOL = 3000         # items eligible as embedding candidates (top by decayed
 CF_TAU = 14.0           # ItemCF decay (days) of the co-purchase weight
 N_POP = 40          # popular candidates per customer
 NEG_FRAC = 0.2        # share of negatives kept in training
-WEEK_DECAY = 0.75       # ranker sample weight per label week: WEEK_DECAY ** (weeks back - 1)
+WEEK_DECAY = 0.75
+RANKER_BAGS = 2         # rankers on disjoint NEG_FRAC negative samples (same positives), scores summed      # ranker sample weight per label week: WEEK_DECAY ** (weeks back - 1)
 N_PARTNERS = 5          # bought-together partners per history article
 
 N_POP_AGE = 30
@@ -334,7 +335,7 @@ def fit_predict(split):
             if seqm is not None:
                 seqm.step_week(t0)
             c["week"] = np.int8(w)
-            train_parts.append(c[["cid", "week", "y"] + FEATS])
+            train_parts.append(c[["cid", "week", "y", "bag"] + FEATS])
             print(f"  train week {w}: {len(c):,} rows (cached from an earlier holdout)", flush=True)
             del c
             continue
@@ -357,15 +358,19 @@ def fit_predict(split):
             del pos
         c = c[c.groupby("cid")["y"].transform("max") > 0]
         # seeded by the label week's date, so the sample is the same whichever holdout builds it
-        keep = (c["y"] == 1) | (np.random.default_rng(SEED + t0.toordinal()).random(len(c)) < NEG_FRAC)
+        # RANKER_BAGS disjoint negative samples of NEG_FRAC each; positives are in every bag (bag -1)
+        u = np.random.default_rng(SEED + t0.toordinal()).random(len(c))
+        keep = (c["y"] == 1).to_numpy() | (u < NEG_FRAC * RANKER_BAGS)
         c = c[keep]
+        c["bag"] = np.where(c["y"].to_numpy() == 1, -1, (u[keep] / NEG_FRAC).astype("int8")).astype("int8")
+        del u
         c["week"] = np.int8(w)
         if split.sample is None:
             os.makedirs(PART_DIR, exist_ok=True)
             p = os.path.join(PART_DIR, f"{os.getpid()}_{t0.date()}.parquet")
-            c[["cid", "y"] + FEATS].to_parquet(p)
+            c[["cid", "y", "bag"] + FEATS].to_parquet(p)
             _part_cache[t0] = p
-        train_parts.append(c[["cid", "week", "y"] + FEATS])
+        train_parts.append(c[["cid", "week", "y", "bag"] + FEATS])
         print(f"  train week {w}: {len(c):,} rows, pos rate {c['y'].mean():.4f}", flush=True)
         del c, lab
         gc.collect()
@@ -374,17 +379,21 @@ def fit_predict(split):
     oldest = HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS)    # later holdouts never use this label week again
     if oldest in _part_cache:
         os.remove(_part_cache.pop(oldest))
-    groups = train.groupby(["week", "cid"], sort=False).size().to_numpy()
-
-    ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
-                            min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
-                            eval_at=[12], num_threads=NUM_THREADS, seed=SEED, deterministic=True, verbose=-1)
-    t_fit = time.monotonic()
-    wts = (WEEK_DECAY ** (train["week"].to_numpy() - 1)).astype("float32")   # older label weeks count less
-    ranker.fit(train[FEATS], train["y"], group=groups, sample_weight=wts)
-    del wts
-    print(f"  ranker fit: {len(train):,} rows in {time.monotonic() - t_fit:.0f}s", flush=True)
-    imp = pd.Series(ranker.booster_.feature_importance("gain"), index=FEATS).sort_values(ascending=False)
+    rankers = []
+    for b in range(RANKER_BAGS):
+        tb = train[(train["bag"] == -1) | (train["bag"] == b)]
+        groups = tb.groupby(["week", "cid"], sort=False).size().to_numpy()
+        ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
+                                min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
+                                eval_at=[12], num_threads=NUM_THREADS, seed=SEED + b, deterministic=True, verbose=-1)
+        t_fit = time.monotonic()
+        wts = (WEEK_DECAY ** (tb["week"].to_numpy() - 1)).astype("float32")   # older label weeks count less
+        ranker.fit(tb[FEATS], tb["y"], group=groups, sample_weight=wts)
+        print(f"  ranker fit (bag {b}): {len(tb):,} rows in {time.monotonic() - t_fit:.0f}s", flush=True)
+        rankers.append(ranker)
+        del tb, wts, groups
+        gc.collect()
+    imp = pd.Series(rankers[0].booster_.feature_importance("gain"), index=FEATS).sort_values(ascending=False)
     print("  top gain:", "  ".join(f"{k} {v / imp.sum():.3f}" for k, v in imp.head(12).items()), flush=True)
     del train
     gc.collect()
@@ -393,7 +402,9 @@ def fit_predict(split):
     cands, popular = week_candidates(HS, split.target_customers, seqm)
     if seqm is not None:
         print(f"  seq worker peak rss {seqm.child_rss_gb():.2f} GB", flush=True)
-    cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS).astype("float32")
+    cands["score"] = np.float32(0)
+    for ranker in rankers:
+        cands["score"] += ranker.predict(cands[FEATS], num_threads=NUM_THREADS).astype("float32")
     cands = cands.sort_values(["cid", "score"], ascending=[True, False])
     top = cands.groupby("cid").head(K)
     lists = top.groupby("cid")["article_id"].apply(list).to_dict()
