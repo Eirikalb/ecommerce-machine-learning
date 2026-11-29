@@ -75,16 +75,20 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
    transformation tested, even when the offset comes from 100 photos or a product-skewed sample of 200. H&M's own
    score is unchanged because the house photos aren't touched. Projecting out photo-style directions fixes everything
    except white backgrounds, so it is not enough.
-3. **New-brand photography and cold start (E13a, E16c).** With no history for the brand, the photo + text + price +
+3. **New-brand descriptions (E25).** Short copy or copy without H&M's type words is harmless. Copy reduced to colour
+   and material, a marketing template, or no copy cuts a brand to 21–28% of the picks (fair 46.5%), because its text
+   scores lose their spread. Aligning the brand's text (CLIP text embedding to the house mean, TF-IDF score to the
+   house's mean and spread) brings it back to 38–44%.
+4. **New-brand photography and cold start (E13a, E16c).** With no history for the brand, the photo + text + price +
    attributes model recovers about half of the own-history value before launch. That is 0.455 vs 0.574 units
    captured for H&M Ladieswear (random 0.335) and 0.392 vs 0.498 on the Villoid-size replica. Menswear transfers worst
    (about a fifth on H&M; not measurable on the replica). A brand that shoots differently will do worse unless failure
    mode 1 is fixed.
-4. **It favours familiar looks.** The most novel fifth of a department wins 2.4% of the time against 7.0% for the most
+5. **It favours familiar looks.** The most novel fifth of a department wins 2.4% of the time against 7.0% for the most
    familiar. The model learns that. It is therefore weakest on bold new looks, the ones a buyer most wants to judge.
-5. **GPU nondeterminism.** MPS training of the network is not bit-reproducible: ±0.003 on the 7-window score between
+6. **GPU nondeterminism.** MPS training of the network is not bit-reproducible: ±0.003 on the 7-window score between
    runs. Outputs are cached per window (`.mlp_cache/`); a fresh run lands within that spread (`REPRO.md`).
-6. **Category proxies.** The photo encodes product type strongly. Zero-shot "style" labels on these photos are
+7. **Category proxies.** The photo encodes product type strongly. Zero-shot "style" labels on these photos are
    category proxies (E14 audit), so photo-style conclusions can't be read off this model.
 
 ## Compute and cost to embed a new catalogue

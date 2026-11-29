@@ -51,6 +51,10 @@ $PY $E/clip_embed.py newtext
   if the brand covers only some departments. Subtract the offset from the brand's embeddings and renormalise, both
   in training and at scoring time. 100–200 photos are enough to estimate it, and no sales are needed. A
   re-photographed brand then keeps 42–51% of the picks (fair 46%), and the house's own scores don't change.
+- **Do the same for the brand's text (E25).** Align its CLIP text embeddings to the house mean, and match its TF-IDF
+  text score to the house's mean and spread (`BRAND_TXT_ALIGN` override in `early_train.py`). Sparse or templated
+  copy (colour and material only, marketing boilerplate, none at all) otherwise halves the brand's share of the
+  picks. Short copy and copy without the house's type words are harmless.
 - The alternative is retraining with `PROBE_DROP_WHITE = True` and `pca=0` in `E10` / `E10_W0` (E22): 37–54%, at a
   cost of 0.001 on H&M's score. Either way, check with `style_robust.py mixed` on a sample of the brand's photos.
 - Until the brand has about 6 months of launches, expect about half of the own-history value before launch (E13a, E16c).

@@ -148,6 +148,18 @@ for fo in range(5):
 txt[pos_te] = Ridge(alpha=3.0).fit(Xt[pos_tr], resid).predict(Xt[pos_te])
 TXT = pd.DataFrame({"text_score": txt}, index=ids)
 del Xt
+# E25: brand alignment of the text score. Given the article ids of a new brand (an .npy path, set through _OVERRIDE),
+# its test launches' text scores are moved to the mean / sd of the house's test launches (rank within the brand kept).
+_bta = globals().get("_OVERRIDE", {}).get("BRAND_TXT_ALIGN", "")
+if _bta:
+    _b = np.isin(np.asarray(ids), np.load(_bta))
+    _te = np.zeros(len(ids), bool)
+    _te[pos_te] = True
+    _bb, _hh = _b & _te, ~_b & _te
+    _s = TXT["text_score"].values.copy()
+    _s[_bb] = (_s[_bb] - _s[_bb].mean()) / (_s[_bb].std() + 1e-9) * _s[_hh].std() + _s[_hh].mean()
+    TXT["text_score"] = _s
+    print(f"E25: text score of {int(_bb.sum())} brand launches aligned to {int(_hh.sum())} house launches", flush=True)
 
 # ---- E10: CLIP ViT-B-32 image (and text) embeddings, all pre-launch information --------------------------------
 # config: which image features go into the W>=1 models (E) and the W=0 model (E0). Empty = the c6493d5 model.

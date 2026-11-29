@@ -420,6 +420,11 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   palette bg + warm / cool / lowres on 2,000 training photos; top 8 = 68% of the energy) fixes all but white (8.7%);
   7-window score 0.624547 seed 0 (+0.0053, falls 3/7) and 0.623875 seed 1 (vs 0.623927): neutral. Augmentation not run
   in the full model (cost; alignment passes). IMG_FILE reverted to clip_vitl14.parquet.
+- E25 brand descriptions (`brand_text.py prepare|run [--align]|report`, brand_text.txt; ~/.cache/hm/e25/; early_train
+  `BRAND_TXT_ALIGN` read from _OVERRIDE right after the text score). E22 half gets rewritten name + description
+  (TF-IDF via a wrapped load_split, CLIP text via a TXT_FILE override). Picks W0 (fair 46.5%): short 55.2, notype
+  50.4, colmat 27.8, tone 23.9, empty 21.3 (control 50.0). With text alignment: 50.0 / 50.4 / 39.6 / 44.3 / 43.0.
+  Text-score mean shift small (<= 0.33 SD); the loss is spread.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

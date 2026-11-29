@@ -465,6 +465,15 @@ transformation recovers at least 35% of picks, and H&M's 7-window score stays wi
   larger than the product-mix difference. It does not undo every distortion inside the brand. Ranking within the
   brand before launch is 0.46–0.55 units captured, against 0.54 for unchanged photos; dark backgrounds and cool tones
   lose most.
+- **E25, the brand's descriptions.** The same half keeps its photos but gets rewritten names and descriptions
+  (`brand_text.py`, `brand_text.txt`). Short descriptions (6 words) and descriptions without H&M's product-type
+  vocabulary are harmless: 50–55% of picks. Colour-and-material-only text, a marketing template ("Meet your new
+  favourite in black. Soft cotton…") or no text at all cut the brand to 21–28% before launch and 25–31% after day 1.
+  The text score's mean barely moves (−0.0 to +0.3 SD). What the brand loses is spread: with uninformative text,
+  few of its launches score high enough to reach the top 10%. **The same fix works:** align the brand's CLIP text
+  embeddings to the house mean and match its TF-IDF score to the house's mean and spread (`BRAND_TXT_ALIGN`). The
+  brand is back at 38–44% under every rewrite, and the house is untouched. Ranking inside the brand before launch
+  improves from 0.46–0.47 to 0.49–0.52 units captured (control 0.56).
 - **Projection fails on white.** White is the colour H&M's old-stock photos taught the model to penalise, and that
   is not a photo-style direction. Augmentation was not run in the full model: it would need every training photo
   re-embedded, and alignment already passes.
