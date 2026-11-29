@@ -312,6 +312,156 @@ def channels(samples):
     json.dump(out, open(os.path.join(HERE, ".cache", "annual", "channels.json"), "w"), indent=1)
 
 
+RET_FLAT = (0.25, 0.35, 0.50)
+
+
+def basket_return_rates(tx, mean=0.35):
+    """Per customer-day basket: an assumed return rate that rises with the number of items and with the share of items
+    whose product type appears twice or more in the basket (a stand-in for buying several sizes: sizes are not in the
+    data), scaled to a spend-weighted mean of `mean`: s = 1 + 0.10 (items - 1) + 1.0 x that share, r = mean x s /
+    E_spend[s], capped at 0.9."""
+    art = cp._articles().sort_values("article_id")
+    aid = art.article_id.values.astype(np.int64)
+    pt = art.product_type_no.astype("category").cat.codes.values.astype(np.int64)[np.searchsorted(aid, tx.art)]
+    key = tx.cid.astype(np.int64) * 2048 + tx.day
+    o = np.argsort(key, kind="stable")
+    ks = key[o]
+    st = np.concatenate([[0], np.flatnonzero(np.diff(ks)) + 1])
+    nb = len(st)
+    items = np.diff(np.append(st, len(ks))).astype(np.float64)
+    spend = np.add.reduceat(tx.price[o].astype(np.float64), st)
+    bidx = np.repeat(np.arange(nb), items.astype(np.int64))
+    kk = bidx * 4096 + pt[o]
+    _, inv, cnt = np.unique(kk, return_inverse=True, return_counts=True)
+    dup = np.bincount(bidx, weights=(cnt[inv] >= 2).astype(np.float64), minlength=nb) / items
+    s = 1 + 0.10 * (items - 1) + 1.0 * dup
+    r = np.minimum(mean * s / ((spend * s).sum() / spend.sum()), 0.9)
+    ek = ks[st]
+    return {"cid": ek // 2048, "day": ek % 2048, "spend": spend, "r": r, "items": items, "dup": dup}
+
+
+def returns(samples):
+    """C119: the value list, the voucher break-even and the combined programme with value net of assumed returns."""
+    out = {}
+    for s in samples:
+        W = load_weeks(s)
+        if W is None:
+            continue
+        tx = cp._load("full")
+        Bk = basket_return_rates(tx)
+        nb = nudge_base(s)
+        n = int(max(Bk["cid"].max(), max(int(w["ids"].max()) for w in W))) + 1
+        scen = {"none": np.zeros(len(Bk["r"]))}
+        for r in RET_FLAT:
+            scen[f"flat {int(r * 100)}%"] = np.full(len(Bk["r"]), r)
+        scen["variable, mean 35%"] = Bk["r"]
+        res = {"variable_rate_spend_weighted": float((Bk["spend"] * Bk["r"]).sum() / Bk["spend"].sum()),
+               "variable_rate_p10_p90": [float(np.quantile(Bk["r"], 0.1)), float(np.quantile(Bk["r"], 0.9))],
+               "dup_share_baskets": float((Bk["dup"] > 0).mean())}
+        for name, rr in scen.items():
+            net = Bk["spend"] * (1 - rr)
+            Wn, reach_g, reach_n, risk1000, nc1000 = [], [], [], [], []
+            for w in W:
+                T, ids = w["T"], w["ids"]
+                m = (Bk["day"] >= T - cp.LOOKBACK) & (Bk["day"] < T)
+                nt = np.bincount(Bk["cid"][m], weights=net[m], minlength=n)[ids]
+                p = np.where(w["rate"] > 0, w["elv"] / np.maximum(w["rate"] * H, 1e-12), 0.0)
+                lost = w["y"] * nt * H / cp.LOOKBACK
+                k = int(np.ceil(0.05 * len(ids)))
+                tg = np.argsort(-w["elv"], kind="mergesort")[:k]
+                tn = np.argsort(-(p * nt), kind="mergesort")[:k]
+                reach_g.append(lost[tg].sum() / lost.sum())
+                reach_n.append(lost[tn].sum() / lost.sum())
+                risk1000.append(lost[tn].sum() / k * 1000 * EUR)
+                nc1000.append(w["y"][tn].mean() * 1000)
+                Wn.append({**w, "elv": p * nt * H / cp.LOOKBACK, "rate": nt / cp.LOOKBACK})
+            L, _ = run_cadence(Wn, 4, 0.05, 28)
+            risk, _, _ = no_overlap(L)
+            both = on_list(nb, L)
+            rbar = float((Bk["spend"] * rr).sum() / Bk["spend"].sum())
+            nudge = float((~nb["buy"][~both]).sum() * nb["V56"] * (1 - rbar))
+            rk, nk = float(np.mean(risk1000)), float(np.mean(nc1000))
+            r_ = {"reach5_gross_ranking": float(np.mean(reach_g)), "reach5_net_ranking": float(np.mean(reach_n)),
+                  "risk_per_1000_eur": rk, "churners_per_1000": nk,
+                  "break_even_eur5": float(5 * (1000 - nk) / (rk * MARGIN - 5 * nk)) if rk * MARGIN > 5 * nk else float("inf"),
+                  "mean_return_rate": rbar, "list_risk_eur": risk * EUR, "nudge_risk_eur": nudge * EUR}
+            for wb in WINBACK:
+                mg = wb * MARGIN * (risk + nudge) * EUR
+                r_[f"combined_{int(wb * 100)}"] = mg
+                r_[f"combined_{int(wb * 100)}_share_gross"] = mg / nb["revenue"]
+                r_[f"combined_{int(wb * 100)}_share_net"] = mg / (nb["revenue"] * (1 - rbar))
+            res[name] = r_
+            print(f"s{s} {name:<20} reach5 gross-ranked {r_['reach5_gross_ranking']:.3f} net-ranked "
+                  f"{r_['reach5_net_ranking']:.3f}; per 1,000 EUR {rk:,.0f}, BE EUR 5 {r_['break_even_eur5']:.1%}; "
+                  f"combined 10% EUR {r_['combined_10']:,.0f} ({r_['combined_10_share_gross']:.2%} of gross, "
+                  f"{r_['combined_10_share_net']:.2%} of net)", flush=True)
+        out[str(s)] = res
+    json.dump(out, open(os.path.join(HERE, ".cache", "annual", "returns.json"), "w"), indent=1)
+
+
+def returns_report(out_md=os.path.join(HERE, "analysis_returns.md")):
+    Rj = json.load(open(os.path.join(HERE, ".cache", "annual", "returns.json")))
+    ss = sorted(Rj, key=int)
+    out = []
+    say = out.append
+    names = ["none", "flat 25%", "flat 35%", "flat 50%", "variable, mean 35%"]
+    g = lambda k, f: np.array([Rj[s][k][f] for s in ss])   # noqa: E731
+    say("# C119: how much the money depends on returns (assumption-driven)")
+    say("")
+    say("**Everything here is an assumption.** The data has no returns. Value is taken net of a return rate: a flat "
+        "25%, 35% or 50% of spend, or a variable rate per basket that rises with the number of items and with the "
+        "share of items whose product type appears twice or more in the same basket (a stand-in for buying several "
+        "sizes, which the data does not record), scaled to the same 35% spend-weighted mean as the flat case. The "
+        "churn model, its rankings and the outcomes are unchanged; only the euro value of each basket is cut. "
+        "Margin 50% of net value; no handling cost per return.")
+    v0 = Rj[ss[0]]
+    say("")
+    say(f"Variable rates: 10th–90th percentile of baskets {v0['variable_rate_p10_p90'][0]:.0%}–"
+        f"{v0['variable_rate_p10_p90'][1]:.0%}; {np.mean([Rj[s]['dup_share_baskets'] for s in ss]):.0%} of baskets "
+        "hold two or more items of one product type. Year as in C112/C115 (weekly-refitted model, five samples); the "
+        "programme is the 4-weekly 5% value list plus the day-14 nudge, customers on both counted once.")
+    say("")
+    say("| returns | 5% list reach of net value at risk: ranked on gross / net value | net value at risk per 1,000 | €5 "
+        "voucher break-even | programme margin a year at 10% | share of gross revenue at 5 / 10 / 20% | share of net "
+        "revenue at 10% |")
+    say("|---|---|---|---|---|---|---|")
+    summ = {}
+    for nm in names:
+        rg, rn = g(nm, "reach5_gross_ranking"), g(nm, "reach5_net_ranking")
+        be = g(nm, "break_even_eur5")
+        say(f"| {nm} | {rg.mean():.1%} / {rn.mean():.1%} | €{g(nm, 'risk_per_1000_eur').mean() / 1000:,.1f}k | "
+            f"{be.mean():.1%} ({be.min():.1%} – {be.max():.1%}) | €{g(nm, 'combined_10').mean() / 1000:,.1f}k "
+            f"(€{g(nm, 'combined_10').min() / 1000:,.1f}k – {g(nm, 'combined_10').max() / 1000:,.1f}k) | "
+            + " / ".join(f"{g(nm, f'combined_{w}_share_gross').mean():.2%}" for w in (5, 10, 20))
+            + f" | {g(nm, 'combined_10_share_net').mean():.2%} |")
+        summ[nm] = {"reach5_gross": float(rg.mean()), "reach5_net": float(rn.mean()),
+                    "risk_per_1000": float(g(nm, "risk_per_1000_eur").mean()), "break_even_eur5": float(be.mean()),
+                    "combined_10": float(g(nm, "combined_10").mean()),
+                    **{f"share_gross_{w}": float(g(nm, f"combined_{w}_share_gross").mean()) for w in (5, 10, 20)},
+                    "share_net_10": float(g(nm, "combined_10_share_net").mean())}
+    say("")
+    a, f35, v35 = summ["none"], summ["flat 35%"], summ["variable, mean 35%"]
+    say(f"- **A flat return rate scales every euro down and moves nothing else.** The list reaches the same "
+        f"{a['reach5_gross']:.1%}, and the programme's share of *net* revenue stays at {a['share_net_10']:.2%}. It cuts "
+        f"the money in proportion (35% returns: €{f35['combined_10'] / 1000:,.1f}k a year at 10% instead of "
+        f"€{a['combined_10'] / 1000:,.1f}k) and makes vouchers dearer: the €5 break-even rises from "
+        f"{a['break_even_eur5']:.1%} to {summ['flat 25%']['break_even_eur5']:.1%} / {f35['break_even_eur5']:.1%} / "
+        f"{summ['flat 50%']['break_even_eur5']:.1%}.")
+    say(f"- **Returns that rise with basket size hurt more, at the same 35% average.** The value list's best customers "
+        f"buy big baskets, so their net value shrinks most: the list reaches {v35['reach5_gross']:.1%} of the net "
+        f"value at risk instead of {a['reach5_gross']:.1%}, the €5 break-even is {v35['break_even_eur5']:.1%} "
+        f"(flat 35%: {f35['break_even_eur5']:.1%}), and the programme brings {v35['share_net_10']:.2%} of net revenue "
+        f"({v35['share_gross_10']:.2%} of gross). Ranking on net value recovers only "
+        f"{(v35['reach5_net'] - v35['reach5_gross']) * 100:.1f} points of reach: the value is simply less concentrated.")
+    say("- **What to do:** log returns per order line from day one (CASE_OUTLINE §10). Until then, quote money net of "
+        "an assumed 35%, and expect vouchers to need a win-back of about 10–13%, not 6%.")
+    say("")
+    open(out_md, "w").write("\n".join(out) + "\n")
+    json.dump(summ, open(os.path.join(HERE, ".cache", "annual", "returns_summary.json"), "w"), indent=1)
+    print("\n".join(out))
+    print(f"wrote {out_md}")
+
+
 def channels_report(out_md=os.path.join(HERE, "analysis_channels.md")):
     Cj = json.load(open(os.path.join(HERE, ".cache", "annual", "channels.json")))
     ss = sorted(Cj, key=int)
@@ -523,7 +673,8 @@ def report(out_md=os.path.join(HERE, "analysis_annual.md")):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("cmd", choices=["score", "simulate", "report", "combined", "channels", "channels_report"])
+    a.add_argument("cmd", choices=["score", "simulate", "report", "combined", "channels", "channels_report",
+                                   "returns", "returns_report"])
     a.add_argument("rest", nargs="*", type=int)
     a.add_argument("--samples", nargs="*", type=int, default=[0, 1, 2, 3, 4])
     x = a.parse_args()
@@ -538,6 +689,10 @@ def main():
         channels(x.samples)
     elif x.cmd == "channels_report":
         channels_report()
+    elif x.cmd == "returns":
+        returns(x.samples)
+    elif x.cmd == "returns_report":
+        returns_report()
     else:
         report()
 
