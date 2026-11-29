@@ -153,7 +153,10 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   here, unlike the in-sample fine-tune loss used for B13b/B13c.
 - B16b per-model seq_rel0 / seq_rel1 next to the summed seq_rel: 0.039713 (-0.00014). The sum is enough.
 
-## B17 popularity-aware week-ahead objective (in progress; bar 0.040151)
+## B17 week-ahead objective without logQ + wider SASRec pool — merged, full 0.040257 (+0.00041 over B15b), 1267 s (bet/b17-nologq-pool)
+- B17d SASRec candidate pool 8000 instead of 3000 (top by 28-day decayed popularity), on B17a: 0.040257, +0.00016
+  with 3/3 weeks up and the same cached snapshots, so the gain is the candidates'. Follows error analysis 2: mid-age
+  items were outside the old pool.
 - B17a week-ahead loss without the logQ correction (the next-item base keeps it): 0.040097 (+0.00025, 3/3 weeks
   up), recall 0.211 -> 0.218. Subtracting log-popularity is right for learning item similarity, but next week's
   basket really is popularity-heavy, so the week-ahead head should keep that prior.
