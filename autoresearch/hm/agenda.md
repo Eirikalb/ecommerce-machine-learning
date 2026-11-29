@@ -168,6 +168,14 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 ## B18 follow-ups on B17d
 - B18a SASRec pool 20000: 0.040189 (-0.00007). 8000 stays.
 - B18b label-week decay 0.85: 0.040205 (-0.00005). 0.75 stays.
+- B18c SASRec d 128: 0.040154 (-0.0001). The out-of-sample week-ahead loss (first epoch on the 08-05 week, before
+  training on it) was flat, 6.803 vs 6.800, and called it. That loss now has a 3/3 record (B16a, B18c, plus B15b's
+  drop), so it is the screen for SASRec changes: `seq_warm.py 4 42 1`, about 6 min with the base cached.
+
+## B19
+- B19a week-ahead lr 1e-3: screened out (OOS loss 6.806 vs 6.800), not run in full.
+- B19b seq_logp = seq score minus the customer's logsumexp over the 8000 pool (calibrated log-probability):
+  0.040203 (-0.00005). seq_rel already gives the ranker what it needs from the scores.
 
 ## Error analysis 2 (B17a, week 2020-08-19; `analysis_0819_b17a.txt`)
 - MAP that week 0.0316 (B6c) -> 0.0341 (+8%), up in every customer segment; the gain is broad, not one segment.
