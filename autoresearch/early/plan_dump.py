@@ -22,6 +22,10 @@ DATA = sys.argv[sys.argv.index("--data") + 1] if "--data" in sys.argv else ""   
 MING = int(sys.argv[sys.argv.index("--min-group") + 1]) if "--min-group" in sys.argv else 30   # scored dept size
 if "--views" in sys.argv:   # E78 simulation: synthetic first-day views signal with this correlation (children inherit)
     os.environ["EARLY_VIEWS_CORR"] = sys.argv[sys.argv.index("--views") + 1]
+if "--flags" in sys.argv:   # E92: EARLY_FLAGS switch overrides for early_train.py (children inherit)
+    os.environ["EARLY_FLAGS"] = sys.argv[sys.argv.index("--flags") + 1]
+if "--online-target" in sys.argv:   # E94: outcome = online units in weeks 2-8 (children inherit)
+    os.environ["EARLY_ONLINE_TARGET"] = "1"
 if "--expo" in sys.argv:    # E80: placement exposure sigma (log scale); --feedback puts it on the pre-launch favourites
     os.environ["EARLY_VIEWS_EXPO"] = sys.argv[sys.argv.index("--expo") + 1]
 if "--feedback" in sys.argv:
@@ -59,6 +63,9 @@ lo, hi = rv.WINDOWS_[WI]
 if DATA:
     ep.DATA_DIR = os.path.expanduser(DATA)
 ep.MIN_GROUP_TEST = MING
+if os.environ.get("EARLY_ONLINE_TARGET") == "1":   # E94: the loader's copy of the namespace picks this up
+    _ct = ep.compute_target
+    ep.compute_target = lambda rows: _ct(rows[rows["sales_channel_id"] == 2])
 ep.load_split = rv.make_window_loader(ep, lo, hi)
 ep.report = lambda p: None
 g = runpy.run_path(os.path.join(HERE, "early_train.py"), run_name="__main__")
