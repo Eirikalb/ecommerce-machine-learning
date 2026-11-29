@@ -218,6 +218,32 @@ The views gain over "none" with a moderate signal is +2.4 at 2 weeks, +0.9 at 4 
 drop-ship terms. Under even demand it was +4.4 and +3.0. Views pay through post-launch orders, so their value
 depends on the supply terms. The views dumps are `plan_dump.py ... --views r` on the original replica (E78).
 
+## 8b. What the photos are worth once pre-buy is the main decision (E114), five samples
+
+The comparison uses the images loop's best model (a30e8be: ViT-L/14 photo ridge score, PCA 8 and a photo + text
+MLP probe, in the pre-launch and day 1–3 models) and the same model with every image feature removed. Its
+`photo_value.py` dumps for the five replica samples were run from a copy in this loop's scratchpad. Scope is
+departments with 30+ launches per window, as in that loop. Own weeks, each rule at its best pre-buy (90% at 2 weeks,
+100% at 4 weeks).
+
+| model, gain over counting (points) | flat, 2 weeks | flat, 4 weeks | lookup, 2 weeks | lookup, 4 weeks |
+|---|---|---|---|---|
+| images loop, no photos | +2.25 (1.87–2.65) | +2.09 (1.76–2.41) | +2.18 | +2.03 |
+| **images loop, with photos** | **+3.22 (2.84–3.58)** | **+3.20 (2.88–3.52)** | +2.97 | +2.93 |
+| **photos are worth** | **+0.98 (0.77–1.14)** | **+1.11 (0.94–1.25)** | +0.80 (0.58–0.99) | +0.90 (0.71–1.13) |
+| this loop's default model (ViT-B/32 ridge + PCA), same departments | +2.90 (2.66–3.15) | +2.30 (2.11–2.45) | +2.70 | +2.20 |
+
+- **The photos' value does not shrink when pre-buy is the main decision.** It is +1.1 at 100% pre-buy, against
+  +0.93–0.95 with even demand. At a 4-week lead the whole gain is pre-launch allocation, and photos carry about a
+  third of it.
+- **This loop's default pre-launch forecast is the weaker one.** At 100% pre-buy the images loop's model earns
+  +3.20, against +2.30 for this loop's default. Porting its pre-launch recipe (`W0_RECIPE.md` on
+  `claude/images-v3-f88f7c`) would be worth about +0.9 points with 4-week suppliers and +0.3 with 2-week ones, at
+  this scope.
+
+Sources: `photo_margin.py`, `photo_margin.md`; `samples/photo_levels_{full,noimg,own30}.csv`,
+`samples/photo_shape_{full,noimg}.md`; `shape_sim.py --min-group=30` for this loop's model.
+
 ## 9. H&M scale (full data, a single run, even weekly demand unless stated)
 
 | figure | value | source |

@@ -70,6 +70,14 @@ and season, price, and earlier colours of the style. The early-sales refinements
 style's colours, counting repeat buyers) add nothing at one sale per product. In short: **good photos, clean
 product attributes and prices, and a style ID linking colours** matter more than clever use of the first days' sales.
 
+**Photos in money, once most stock is bought before launch (E114).** The photo models from the images study were
+run on the five samples, on real weekly sales, in departments with 30+ launches per period. The product photos
+retailers already have are worth **+1.0 points of gross margin with a 2-week supplier and +1.1 with a 4-week one**
+(range 0.8–1.3). That is about a third of the model's whole gain at the 4-week lead, where everything is bought
+before launch. The images study's photo model also beats the one in this brief's figures: +3.2 points against +2.3
+at a 4-week lead. Using it would add about **+0.9 points** with slow suppliers. All figures above use this brief's
+model and are therefore on the cautious side.
+
 **What tracking product views would be worth (simulation).** The model reaches only about 6% of the margin a
 perfect forecast would, because one or two sales say little. Views, add-to-basket and conversion are far richer.
 We simulated a day-1 "views" signal of different quality: a noisy copy of each product's true demand, measured by

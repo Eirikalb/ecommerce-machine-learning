@@ -574,6 +574,19 @@ All cells are ahead in 25/25 windows.
 - **Perfect department budgets** plus the model rule would give +8.5 / +7.9.
 - **The baseline:** counting with last year's shares is 42.4% of max (flat).
 
+**Photos at high pre-buy (E114, `photo_margin.py`).** The images loop's current model (a30e8be: ViT-L/14 photo ridge
++ PCA 8 + photo/text MLP probe, in the W=0 and W≥1 models) was run with and without every image feature. It ran on
+the five replica samples through a copy of that loop's `photo_value.py dump` in this loop's scratchpad (data map
+extended to `hm_villoid_s1..s4`; about 25–60 s per window on MPS). Its scope is departments with 30+ launches. On own
+weeks at the best shares (90% / 100%), the gains over counting are:
+- with photos +3.22 (2 weeks) / +3.20 (4 weeks);
+- without +2.25 / +2.09;
+- **so photos are worth +0.98 (0.77–1.14) / +1.11 (0.94–1.25)**, and +0.80 / +0.90 with lookup valuation.
+
+Under even demand the photo value is +0.93–0.95, so it does not shrink when pre-buy dominates. This loop's default
+model on the same departments (`shape_sim.py --min-group=30`) gains +2.90 / +2.30. The images loop's pre-launch
+recipe would therefore add about +0.3 / +0.9 if ported.
+
 **Reconciled money (E106).** `CASE_NUMBERS.md` lists every headline margin figure with its five-sample range and
 source run. It also lists the BRIEF figures it changed and the REPORT figures above that are single-sample or
 even-demand. Five-sample re-runs added for it, all even demand:
