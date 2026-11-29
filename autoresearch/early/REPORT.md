@@ -587,6 +587,15 @@ Under even demand the photo value is +0.93–0.95, so it does not shrink when pr
 model on the same departments (`shape_sim.py --min-group=30`) gains +2.90 / +2.30. The images loop's pre-launch
 recipe would therefore add about +0.3 / +0.9 if ported.
 
+**E116, the images model with both levers** (`combo_sim.py --min-group=30`, last-year volumes borrowed from this
+loop's dumps of the same sample). Against counting with last year's shares, windows 2–6, own weeks:
+- images model with photos: +4.58 (2 weeks) / +4.53 (4 weeks);
+- the same without photos: +3.92 / +3.75;
+- this loop's model: +4.35 / +3.67.
+
+In ratio form (model ÷ counting − 1), the images model gives +10.2% / +10.2%, against +9.7% / +8.2% for this
+loop's model (`VILLOID_WORTH.md`).
+
 **Reconciled money (E106).** `CASE_NUMBERS.md` lists every headline margin figure with its five-sample range and
 source run. It also lists the BRIEF figures it changed and the REPORT figures above that are single-sample or
 even-demand. Five-sample re-runs added for it, all even demand:

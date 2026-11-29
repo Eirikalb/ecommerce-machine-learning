@@ -72,5 +72,37 @@ for r in [r for r in rows if r["val"] == "flat"]:
                  f"{rg(r['mdl'], '{:.1f}%')} | {rg(r['mdl'] - r['naive'], '{:+.2f}')} | "
                  f"{rg(100 * ratio, '{:+.1f}%')} | {rg(100 * ratio_l, '{:+.1f}%')} | "
                  f"{rg(GM * ratio, '{:.1f}')} |")
+
+# E116 (optional): departments with 30+ launches, this loop's model vs the images study's model with / without photos
+EXTRA = [("this loop's model", "shape_own30", "combo_own30"), ("images study model, with photos", "shape_img",
+                                                                   "combo_img"),
+         ("images study model, no photos", "shape_noimg", "combo_noimg")]
+if all(k in F for _, a, b in EXTRA for k in (a, b)):
+    lines += ["", "Departments with 30+ launches per window (the images study's scope), flat valuation:", "",
+              "| model | scenario | lead time | counting base | gain, points | ratio model / counting - 1 | "
+              "incl. new-customer value | 244.4 MNOK x ratio |", "|---|---|---|---|---|---|---|---|"]
+    for lab, a, bk in EXTRA:
+        sh = pd.read_csv(F[a]); sh = sh[sh["shape"] == "own"]
+        bb = best(sh, ["val", "L", "rule"])
+        co = pd.read_csv(F[bk]); co = co[co["shape"] == "own"]
+        for scen in ("A", "B"):
+            for L in (2, 4):
+                res = {}
+                for val in ("flat", "lookup"):
+                    if scen == "A":
+                        n = bb[(bb["val"] == val) & (bb["L"] == L) & (bb["rule"] == "naive")].set_index("sample")["pct"]
+                        mo = bb[(bb["val"] == val) & (bb["L"] == L) & (bb["rule"] == "model")].set_index("sample")["pct"]
+                    else:
+                        n = co[(co["val"] == val) & (co["L"] == L) & (co["rule"] == "naive")
+                               & (co["share"] == "ly")].set_index("sample")["pct"]
+                        mo = co[(co["val"] == val) & (co["L"] == L) & (co["rule"] == "model")
+                                & (co["share"] == "fc")].set_index("sample")["pct"]
+                    res[val] = (n, mo)
+                n, mo = res["flat"]
+                nl, ml = res["lookup"]
+                lines.append(f"| {lab} | {'A, department totals right' if scen == 'A' else 'B, with open-to-buy'} | "
+                             f"{L} weeks | {rg(n, '{:.1f}%')} | {rg(mo - n, '{:+.2f}')} | "
+                             f"{rg(100 * (mo / n - 1), '{:+.1f}%')} | {rg(100 * (ml / nl - 1), '{:+.1f}%')} | "
+                             f"{rg(GM * (mo / n - 1), '{:.1f}')} |")
 open(OUT, "w").write("\n".join(lines) + "\n")
 print("\n".join(lines))

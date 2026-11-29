@@ -315,6 +315,8 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E114 (photo_margin.py; images loop a30e8be via its photo_value.py dumps on 5 samples, 30+ depts, own weeks, best
   shares): photos worth +0.98 (0.77-1.14) 2w / +1.11 (0.94-1.25) 4w; images model +3.22 / +3.20 vs this loop's +2.90 /
   +2.30 -> porting W0_RECIPE worth ~+0.9 at 4 weeks.
+- E116 images model with both levers (30+ depts, windows 2-6): +4.58 / +4.53 vs this loop +4.35 / +3.67, no photos
+  +3.92 / +3.75; ratio +10.2% / +10.2% vs +9.7% / +8.2%. Added to VILLOID_WORTH as the upside.
 - E115 VILLOID_WORTH.md (worth_sheet.py): ratio model/counting - 1, conservative flat: today's terms +5.4% / +4.4%,
   with open-to-buy +11.7% / +10.4%, drop-ship 40% +6.6%, all +9.2%; full +5.9% / +4.7%, +12.3% / +10.9%.
 - E107 (otb_sim.py) open-to-buy on 5 samples: W=0 department budgets vs last year's shares +2.9 (2.5-3.2), 24/25;

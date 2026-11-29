@@ -23,6 +23,10 @@ from scipy.stats import poisson
 
 OUT = sys.argv[1]
 CSV = sys.argv[sys.argv.index("--csv") + 1] if "--csv" in sys.argv else None
+MING = next((int(a.split("=", 1)[1]) for a in sys.argv if a.startswith("--min-group=")), 0)   # E116: e.g. 30
+# <plan dir>:<data dir>[:<dir with plan{w}.npz holding ly_dept / ly_units>] (E116: the images loop's dumps have no
+# last-year volumes; they are data-only - training launches a year earlier by department_no - so they can come from
+# this loop's dumps of the same sample)
 PAIRS = [a.split(":") for a in sys.argv[2:] if ":" in a]
 HERE = os.path.dirname(os.path.abspath(__file__))
 LK = pd.read_csv(os.path.join(HERE, "product_value_per_unit.csv"))
@@ -59,8 +63,9 @@ def buy(rule, f, Vd, ix, p0, p2, n2):
 
 
 rows = []
-for si, (D, DATA) in enumerate(PAIRS):
-    DATA = os.path.expanduser(DATA)
+for si, pair in enumerate(PAIRS):
+    D, DATA = pair[0], os.path.expanduser(pair[1])
+    LYD = pair[2] if len(pair) > 2 else D
     art = pd.read_parquet(os.path.join(DATA, "articles.parquet"),
                           columns=["article_id", "product_group_name"]).set_index("article_id")["product_group_name"]
     tx = pd.read_parquet(os.path.join(DATA, "transactions.parquet"), columns=["t_dat", "article_id", "price"])
@@ -76,6 +81,8 @@ for si, (D, DATA) in enumerate(PAIRS):
             continue
         z = np.load(f, allow_pickle=True)
         sc = z["scored"]
+        if MING:   # only departments with at least MING test launches in the window (the images loop scores 30+)
+            sc = sc & (pd.Series(z["grp"]).map(pd.Series(z["grp"]).value_counts()).values >= MING)
         ids, y, dep = z["ids"][sc], z["y"][sc].astype(float), z["dept"][sc]
         p0, p2, n2 = z["p0"][sc], z["p2"][sc], z["naive2"][sc].astype(float)
         g = art.reindex(ids).fillna("Other").values
@@ -90,7 +97,8 @@ for si, (D, DATA) in enumerate(PAIRS):
         deps = np.unique(dep)
         DI = [np.where(dep == d_)[0] for d_ in deps]
         B = y.sum()
-        ly = pd.Series(z["ly_units"], index=z["ly_dept"]).groupby(level=0).sum().reindex(deps)
+        zl = z if LYD == D else np.load(os.path.join(LYD, f"plan{w}.npz"), allow_pickle=True)
+        ly = pd.Series(zl["ly_units"], index=zl["ly_dept"]).groupby(level=0).sum().reindex(deps)
         ly = ly.fillna(ly.mean() if ly.notna().any() else 1.0).values
         fcd = np.array([np.expm1(p0[ix]).sum() for ix in DI])
         act = np.array([y[ix].sum() for ix in DI])

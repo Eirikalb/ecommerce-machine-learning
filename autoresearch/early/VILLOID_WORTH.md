@@ -53,6 +53,35 @@ Scenario B runs on windows 2–6, the periods with a same-period last year; the 
 the counting rule works under the same supplier terms as the model. So the ratio is the model's own contribution.
 The value of moving brands to drop-ship itself (the counting rule goes from 47.4% to 52.7%) is not included.
 
+**Upside: the images study's photo model (E114, E116).** This is the photo model of the images study (`W0_RECIPE.md`
+on `claude/images-v3-f88f7c`: a stronger photo embedding and a photo + text network), with the same rules. It only
+exists for departments with 30+ launches per period, so the rows compare like with like on that scope. Flat
+valuation:
+
+| model (30+ launch departments) | scenario | lead time | counting base | gain, points | **ratio** | check: 244.4 × ratio |
+|---|---|---|---|---|---|---|
+| this sheet's model (full) | A | 2 weeks | 48.4% | +2.90 (2.66–3.15) | **+6.0% (5.5–6.5)** | 14.7 |
+| this sheet's model (full) | A | 4 weeks | 48.2% | +2.30 (2.11–2.45) | **+4.8% (4.4–5.1)** | 11.7 |
+| images study model | A | 2 weeks | 48.4% | +3.22 (2.84–3.58) | **+6.7% (5.9–7.4)** | 16.3 |
+| images study model | A | 4 weeks | 48.2% | +3.20 (2.88–3.52) | **+6.6% (6.0–7.3)** | 16.3 |
+| this sheet's model (full) | B | 2 weeks | 44.7% | +4.35 (3.77–4.89) | **+9.7% (8.3–11.0)** | 23.8 |
+| this sheet's model (full) | B | 4 weeks | 44.6% | +3.67 (3.19–4.11) | **+8.2% (7.1–9.2)** | 20.1 |
+| images study model | B | 2 weeks | 44.7% | +4.58 (4.20–5.22) | **+10.2% (9.3–11.7)** | 25.0 |
+| images study model | B | 4 weeks | 44.6% | +4.53 (4.25–4.99) | **+10.2% (9.4–11.2)** | 24.8 |
+| images study model, photos removed | B | 4 weeks | 44.6% | +3.75 (3.42–4.41) | +8.4% (7.6–9.9) | 20.5 |
+
+- **With 4-week suppliers the better photo model adds about 2 percentage points to the ratio** (A: +4.8% → +6.6%;
+  B: +8.2% → +10.2%). At 100% pre-buy everything rests on the pre-launch forecast.
+- **The photos themselves are worth about 1.8 percentage points of the ratio at 4 weeks** (B: +8.4% without them,
+  +10.2% with).
+- **On this narrower scope, open-to-buy adds less** (B +9.7% vs +12.3% with all 15+ departments). Small departments
+  are where last year's shares are furthest off.
+- Using the images study's model would mean porting its pre-launch recipe into the daily pipeline. That has not
+  been done; the main tables above use this sheet's model.
+
+Sources: `samples/worth_table.md` (second table), `samples/combo_levels_{img_full,img_noimg,own30}.csv`,
+`samples/photo_levels_{full,noimg,own30}.csv`.
+
 ## 3. Which row is Villoid
 
 - **How are department budgets set today?** If from last year's shares (the usual open-to-buy), the baseline is

@@ -244,6 +244,19 @@ departments with 30+ launches per window, as in that loop. Own weeks, each rule 
 Sources: `photo_margin.py`, `photo_margin.md`; `samples/photo_levels_{full,noimg,own30}.csv`,
 `samples/photo_shape_{full,noimg}.md`; `shape_sim.py --min-group=30` for this loop's model.
 
+**With both levers (E116, `combo_sim.py`, windows 2–6, same 30+ departments).** Last year's department volumes come
+from this loop's dumps of the same sample; they are data-only. Against counting with last year's shares:
+
+| model | 2 weeks | 4 weeks |
+|---|---|---|
+| this loop's model | +4.35 (3.77–4.89) | +3.67 (3.19–4.11) |
+| images study model, with photos | **+4.58 (4.20–5.22)** | **+4.53 (4.25–4.99)** |
+| images study model, no photos | +3.92 (3.62–4.66) | +3.75 (3.42–4.41) |
+
+All cells are ahead in 25/25 windows. Open-to-buy is smaller on this scope (+1.8 against +2.8 with all 15+
+departments). The images model's photos are worth +0.66 / +0.78 in the combined set-up.
+`samples/combo_img_{full,noimg}.md`, `samples/combo_own30.md`.
+
 ## 9. H&M scale (full data, a single run, even weekly demand unless stated)
 
 | figure | value | source |
