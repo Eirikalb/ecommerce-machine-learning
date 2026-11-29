@@ -295,3 +295,25 @@ linked". Code: `prodcust.py`; tables: `analysis_product_customer.md` (full H&M) 
 - **What the early-winner case should use:** unit margin × (1 + the category's new-customer share of margin,
   10–26%), per product group and price band. Not buyers' total value, which is reached rather than created.
 
+## 14. Stress tests: a premium base, a year of waves, the second purchase
+
+**If Villoid's customers are premium-shaped (C113, `premium.py`, `analysis_premium.md`).** Two replicas drawn from
+H&M's online customers with larger baskets and longer gaps between purchases (basket €68 / €84 against €49; median
+repeat gap 104 / 194 days against 56), the share of one-day customers held at 37.6%.
+- **The ranking does not move:** the 5% value list reaches 20.9% / 21.5% of the value at risk (replica 20.5%), and
+  BG/NBD × spend still matches the model.
+- **The money per contact rises with the basket:** value at risk per 1,000 contacts €100.5k / €120.7k (replica
+  €74.8k), a message at 10% €5.0k / €6.0k.
+- **Vouchers get closer to paying:** a voucher of 10% of the mean basket breaks even at a 4.7% / 3.4% win-back
+  (replica 5.9%); whole segments still need 12–41%. One-off customers grow from 17% to 34% of the base.
+- **The 56-day window gets too short:** churn rises to 74% / 82%, because most of it is the normal gap. A premium
+  base should be scored on a longer horizon (not tested).
+
+**When to nudge a new customer (C114, `nudge.py`, `analysis_nudge.md`, five samples).** Of the new customers still
+waiting for a second purchase, 18.8% buy within 56 days at day 14 and 15.2% at day 56. The value a nudge could win
+back per contact is a plateau: €97–100 from day 14 to day 70 (€92 at day 7, when one in five would buy anyway).
+Day 14 reaches the most value in total (about 8,500 contacts a year; a message at a 10% win-back €41k a year). A
+€5 voucher breaks even at a 1.6–2.1% win-back, against 6.0% on the churn list, if won-back new customers are worth
+as much as those who return unprompted. Whether early or late nudges work better needs a test: day 14 against
+day 42.
+
