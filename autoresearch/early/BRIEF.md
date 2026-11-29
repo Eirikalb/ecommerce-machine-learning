@@ -28,6 +28,8 @@ sales, and each rule buys at its best pre-buy share:
 | 40% of brands on drop-ship / consignment terms (the rest as the row above) | 49.4% | **52.9%** | **+3.5 points (3.1–4.0)** |
 | All brands on drop-ship terms | 52.7% | **58.0%** | **+5.3 points (5.1–5.5)** |
 | Season budget split across departments (vs last year's shares) | 44.0% | **46.9%** | **+2.9 points (2.5–3.2), 24 of 25 periods** |
+| **Both: department budgets by the forecast and model buying, vs last year's shares and counting, 2-week reorders** | 42.4% | **47.6%** | **+5.2 points (5.0–5.8), 25 of 25 periods** |
+| Same, 4-week reorders | 42.3% | **46.9%** | **+4.6 points (4.3–5.1)** |
 
 *Reorders are sized with a count-based (Poisson) rule, which beats a smooth forecast range in 7 of 7 periods at
 this scale (+0.5 to +0.6 points). Every figure, with its source run, is in `CASE_NUMBERS.md`.*
@@ -307,11 +309,16 @@ new-customer value, real weekly demand, five samples. It gives **+2.3 points (2.
 +1.9 (1.7–2.2) with 4-week**, and at 4 weeks it is ahead in all 35 periods. Pooling the reorders of small departments with
 their siblings adds +0.4 (0.3–0.5) in those departments, but almost nothing overall.
 
-**Conservative range for Villoid:** +1.9 to +2.8 points of gross margin at 2–4-week supplier lead times. Every
-figure, its range and its source run are in `CASE_NUMBERS.md`. The range was +2.2 to +3.3 under the even-demand
-assumption of earlier versions. It rises to +4.4 to +5.3 with all brands on drop-ship terms. A day-1 views feed
-(simulated) takes it to +3 to +9 with a 2-week supplier, and +7 to +15 with all brands on drop-ship terms. Two things can't be separated from
-purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already
+**Conservative range for Villoid:** +1.9 to +2.8 points of gross margin at 2–4-week supplier lead times, from
+buying within departments. It is **+4.4 to +5.2** if the season's department budgets also move from last year's
+shares to the forecast (E113). The two levers add up: the combination is slightly more than the sum of its parts.
+Every figure, its range and its source run are in `CASE_NUMBERS.md`.
+
+The within-department range was +2.2 to +3.3 under the even-demand assumption of earlier versions. It rises to
++4.4 to +5.3 with all brands on drop-ship terms. A day-1 views feed (simulated) takes it to +3 to +9 with a 2-week
+supplier, and +7 to +15 with all brands on drop-ship terms.
+
+Two things can't be separated from purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already
 exclude store rollout. Logging placement and stock is what would close the remaining gap.
 
 ## Running it

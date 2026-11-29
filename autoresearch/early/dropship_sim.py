@@ -16,7 +16,8 @@ import pandas as pd
 from scipy.stats import poisson
 
 OUT = sys.argv[1]
-PAIRS = [a.split(":") for a in sys.argv[2:]]
+CSV = sys.argv[sys.argv.index("--csv") + 1] if "--csv" in sys.argv else None   # E115: per-sample levels
+PAIRS = [a.split(":") for a in sys.argv[2:] if ":" in a]
 HERE = os.path.dirname(os.path.abspath(__file__))
 LK = pd.read_csv(os.path.join(HERE, "product_value_per_unit.csv"))
 BANDS = ["lowest fifth", "second", "middle", "fourth", "highest fifth"]
@@ -104,6 +105,8 @@ T = pd.DataFrame(rows)
 Wp = T.pivot_table(index=["val", "shape", "f", "share", "sample", "window"], columns="rule", values="pct")
 Wp["gain"] = Wp["model"] - Wp["naive"]
 A = Wp.groupby(level=["val", "shape", "f", "share", "sample"]).mean()
+if CSV:
+    A.reset_index().to_csv(CSV, index=False)
 lines = [f"# Drop-ship / consignment mix (E52 set-up) on the Villoid replica ({len(PAIRS)} samples x 7 windows)", "",
          "Gain = model minus naive, points of margin (% of max); range = min-max of the per-sample 7-window means; "
          "windows = model ahead, out of all sample-windows. Non-drop-ship departments: pre-buy f, 4-week reorders.", "",

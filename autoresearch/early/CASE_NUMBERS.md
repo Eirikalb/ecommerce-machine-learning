@@ -28,11 +28,19 @@ switches for the conservative `_nohm` dirs).
 
 | | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
 |---|---|---|---|
-| **Conservative model, lookup valuation, own weeks (floor)** | **+2.3 (2.2–2.6)** | **+1.9 (1.7–2.2)** | 90% / 100% |
-| Full model, flat valuation, own weeks | +2.8 (2.7–3.0) | +2.2 (2.2–2.3) | 90% / 100% |
+| **Within departments only, department totals right for both rules (§2)** | | | |
+| conservative model, lookup valuation, own weeks (floor) | **+2.3 (2.2–2.6)** | **+1.9 (1.7–2.2)** | 90% / 100% |
+| full model, flat valuation, own weeks | +2.8 (2.7–3.0) | +2.2 (2.2–2.3) | 90% / 100% |
+| **Both levers: department budgets by the forecast + model rule, vs counting + last year's shares (§5b)** | | | |
+| conservative, lookup (floor) | **+4.9 (4.6–5.4)** | **+4.4 (4.2–4.9)** | 90% / 100% |
+| full, flat | +5.2 (5.0–5.8) | +4.6 (4.3–5.1) | 90% / 100% |
 
-**Plan with +1.9 to +2.8 points** of gross margin at 2–4-week supplier lead times. With 100% pre-buy at 4 weeks,
-the model's whole gain is pre-launch allocation. At 4 weeks the model is ahead in 35/35 sample-windows
+Which figure to plan with:
+- **+1.9 to +2.8 points** from the within-department rules, when the department plan is already right;
+- **+4.4 to +5.2 points** for a retailer that today plans departments by last year's shares and buys by counting.
+
+Both hold at 2–4-week supplier lead times. With 100% pre-buy at 4 weeks, the model's whole within-department gain
+is pre-launch allocation. At 4 weeks the model is ahead in 35/35 sample-windows
 (conservative, lookup) and 34/35 (full, flat); the 2-week window counts were not tallied. Best shares are chosen
 on the mean over the five samples from a 50–100% grid for both rules.
 
@@ -118,6 +126,35 @@ forecast. Because nothing is reordered, the weekly shape does not matter.
 | perfect (actual demand) | +6.2 (5.6–6.5) | +6.1 (5.4–6.5) | 25/25 | 0% |
 
 Source: `otb_sim.py`, `otb_sim.md`. The original sample alone (E69) gave +3.2.
+
+## 5b. Both levers together (E113), five samples, real weekly sales
+
+Department budgets come from the W=0 forecast, and the model rule runs within each department. The comparison is
+against counting with last year's department shares. Windows 2–6, own weeks, each arm at its best pre-buy share
+(90% at 2 weeks, 100% at 4 weeks).
+
+| model | valuation | lead time | open-to-buy only | reorder rule only | **both** | sum of the two | windows |
+|---|---|---|---|---|---|---|---|
+| full | flat | 2 weeks | +2.80 (2.41–3.17) | +2.24 (1.94–2.58) | **+5.20 (4.96–5.79)** | +5.04 | 25/25 |
+| full | flat | 4 weeks | +2.80 | +1.67 (1.43–1.94) | **+4.60 (4.25–5.14)** | +4.47 | 25/25 |
+| full | lookup | 2 weeks | +2.92 | +2.01 | +5.10 (4.84–5.60) | +4.93 | 25/25 |
+| full | lookup | 4 weeks | +2.92 | +1.52 | +4.58 (4.25–5.02) | +4.43 | 25/25 |
+| conservative | flat | 2 weeks | +2.80 | +1.97 | **+4.94 (4.61–5.51)** | +4.77 | 25/25 |
+| conservative | flat | 4 weeks | +2.79 | +1.46 | **+4.39 (4.01–4.98)** | +4.25 | 25/25 |
+| conservative | lookup | 2 weeks | +2.94 | +1.76 | +4.88 (4.62–5.37) | +4.70 | 25/25 |
+| conservative | lookup | 4 weeks | +2.92 | +1.32 | **+4.39 (4.16–4.88)** | +4.24 | 25/25 |
+
+- **Open-to-buy only** is the rule of thumb with department budgets by the forecast. **Reorder rule only** is the
+  model rule with last year's budgets.
+- **The two levers are additive, slightly more.** The combination beats the sum of its parts by 0.13–0.22 points
+  in every cell. A better department budget gives the within-department forecast the right amount to place.
+- The counting + last-year baseline is 42.4% of max (flat). A perfect department plan plus the model rule would
+  reach +8.5 / +7.9 (full) and +8.2 / +7.7 (conservative).
+- On these five windows the reorder rule with perfect department totals is worth +2.5 / +1.9 (full) and
+  +2.3 / +1.8 (conservative). That is a little below the 7-window figures in §2.
+- **Under even demand** the combined gain is +5.5 / +5.4 (full, flat).
+
+Sources: `combo_sim.py`, `combo_sim.md`, `combo_sim_nohm.md`. Per-sample levels: `samples/combo_levels*.csv`.
 
 ## 6. Early markdowns of predicted losers (E105), five samples
 

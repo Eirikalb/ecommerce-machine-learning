@@ -557,6 +557,23 @@ of max, +2.93 (2.47–3.20), ahead in 24 of 25 windows**. Other results:
 The forecast misplaces 14.5% of the budget, against 19.3% for last year's shares. The original sample alone (E69)
 gave +3.2.
 
+**Both levers together (E113, `combo_sim.py`, five samples, windows 2–6, own weeks, best shares).** Department
+budgets come from the W=0 forecast (instead of last year's shares), with the model rule inside each department
+(instead of counting). Against counting with last year's shares:
+
+| model, valuation | 2 weeks | 4 weeks |
+|---|---|---|
+| full, flat | **+5.20 (4.96–5.79)** | **+4.60 (4.25–5.14)** |
+| full, lookup | +5.10 | +4.58 |
+| conservative, flat | +4.94 (4.61–5.51) | +4.39 (4.01–4.98) |
+| conservative, lookup | +4.88 | +4.39 (4.16–4.88) |
+
+All cells are ahead in 25/25 windows.
+- **The parts (full, flat):** open-to-buy alone +2.80; the model rule alone, with last year's budgets, +2.24 / +1.67.
+  The combination exceeds their sum by 0.13–0.22 points everywhere: the levers are additive, not overlapping.
+- **Perfect department budgets** plus the model rule would give +8.5 / +7.9.
+- **The baseline:** counting with last year's shares is 42.4% of max (flat).
+
 **Reconciled money (E106).** `CASE_NUMBERS.md` lists every headline margin figure with its five-sample range and
 source run. It also lists the BRIEF figures it changed and the REPORT figures above that are single-sample or
 even-demand. Five-sample re-runs added for it, all even demand:
@@ -598,6 +615,7 @@ All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-lear
 | Drop-ship mix, even and weekly demand, five samples (E106) | `$PY $E/dropship_sim.py $E/dropship_sim.md <pdumps>:<replica dir> ...` |
 | Department size and pooling per sample (E106) | `$PY $E/dept_size.py <pdumps> <out>`; `$PY $E/pool_sim.py <pdumps> <replica dir> <out>` (`samples/`) |
 | Reconciled money table (E106) | `CASE_NUMBERS.md` (collects the outputs above) |
+| Open-to-buy + reorder rule combined (E113) | `$PY $E/combo_sim.py $E/combo_sim.md --csv $E/samples/combo_levels.csv <pdumps>:<replica dir> ...` |
 
 The buyer tables, P&L and ranges in this report were computed on E18a's seed-0 dumps (with the text score). The
 current default (`early_train.py`: E18a without the text score, plus the E43 pre-launch model) gives the same W=1–3

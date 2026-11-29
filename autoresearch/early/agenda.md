@@ -307,6 +307,11 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   all drop-ship +5.5/+7.0/+9.8/+15.5. Views pay only with fast or flexible supply; BRIEF views section rewritten.
 - E112 (dept_weekly.py) department size on weekly sales, 5 samples: 3-14 launches +1.3 (0.4-1.8) 2w / +1.0 (-0.2 to
   +1.7) 4w; 30+ +2.9 / +2.3.
+
+## E113-E115 (levers combined, photo value at high pre-buy, Villoid worth inputs)
+- E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat
+  +5.2 (5.0-5.8) / +4.6 (4.3-5.1), conservative lookup +4.9 / +4.4 (4.2-4.9), 25/25; parts +2.8 and +2.2 / +1.7,
+  combined exceeds the sum by 0.13-0.22 (additive).
 - E107 (otb_sim.py) open-to-buy on 5 samples: W=0 department budgets vs last year's shares +2.9 (2.5-3.2), 24/25;
   lookup +3.1; perfect +6.2. Shape-invariant.
 - E106 CASE_NUMBERS.md: every headline figure with five-sample range and source. New five-sample runs: drop-ship
