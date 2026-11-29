@@ -1,0 +1,16 @@
+E23: visual neighbours vs the ridge probe and the photo network, standalone, on the scored test launches of the 7 windows (time-respecting: neighbours and probes only see launches whose weeks 2-8 had ended before the window). Blends = average of within-department ranks.
+  window 6 (2020-06-01): 2269 launches, pool 52040; ridge rho 0.225, network 0.274, knnw20 0.196
+
+| Photo score (standalone) | within-dept Spearman with units | units captured (dept top 10%) | windows ahead of the ridge / of the network (units captured) |
+|---|---|---|---|
+| knn5 | 0.234 | 0.462 | 4/7 / 2/7 |
+| knn20 | 0.227 | 0.463 | 3/7 / 1/7 |
+| knn50 | 0.202 | 0.454 | 3/7 / 2/7 |
+| knnw5 | 0.242 | 0.466 | 4/7 / 2/7 |
+| knnw20 | 0.241 | 0.470 | 4/7 / 2/7 |
+| knnw50 | 0.233 | 0.472 | 5/7 / 2/7 |
+| ridge | 0.234 | 0.462 | 0/7 / 2/7 |
+| photo network | 0.296 | 0.504 | 5/7 / 0/7 |
+| ridge + knnw20 (rank blend) | 0.287 | 0.501 | 6/7 / 2/7 |
+| network + knnw20 (rank blend) | 0.310 | 0.530 | 7/7 / 5/7 |
+| network + ridge (rank blend) | 0.298 | 0.494 | 4/7 / 4/7 |

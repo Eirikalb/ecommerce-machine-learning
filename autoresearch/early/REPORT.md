@@ -537,6 +537,28 @@ labels were audited by eye on contact sheets (not published); aggregates only. C
   outcome's. The photo score reads these traits, but most of what it uses has no simple name.
 - "Worn by a model" and "styled outfit" can't be tested here: H&M has no model or lifestyle shots (E14 audit).
 
+### Visual neighbours as an explanation (E23)
+
+For each test launch, the 5–50 most similar earlier launches by photo. Same department, other products only, and only
+launches whose weeks 2–8 had ended before the window. The neighbour score is their mean department-relative log sales,
+plain or weighted by similarity. Compared standalone with the two photo probes trained on the same earlier launches:
+7 windows, 23,335 scored launches (`visual_neighbours.py eval`, `visual_neighbours.txt`, `results_neighbours.tsv`).
+
+| Photo score, on its own | Within-department Spearman | Units captured | Windows ahead of the network |
+|---|---|---|---|
+| Neighbours, k = 20, similarity-weighted | 0.241 | 0.470 | 2/7 |
+| Ridge probe | 0.234 | 0.462 | 2/7 |
+| Photo network (image only, department code) | **0.296** | **0.504** | – |
+| Network + neighbours (rank average) | **0.310** | **0.530** | 5/7 |
+
+- Neighbours rank about as well as the ridge and below the network, but they add to the network when blended
+  (+0.026 units captured, 5/7). Inside the full model, which also has the earlier colours, the text and the price,
+  the same neighbours as features added nothing (E11a: pre-launch units −0.002 to −0.006, day 1–3 +0.0007).
+- **Use them to explain, not to forecast.** `neighbours_example.md` shows the buyer-facing format: "looks like these
+  five past launches, which sold a median of 892 units (department median 342)", with the five past products, their
+  launch month, units and photo similarity, one colour per product. A spread of hits and misses among the neighbours
+  flags an uncertain look.
+
 ### How to run it
 
 ```bash

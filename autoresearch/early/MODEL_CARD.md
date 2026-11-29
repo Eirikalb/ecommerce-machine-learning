@@ -48,6 +48,9 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
   and lower for pale, embellished (lace, ruffles, sequins) and statement pieces. Best-sellers follow the same traits:
   dark garments +5.0 points of best-seller rate, top vs bottom fifth, 7/7 windows; embellished −4.0. These 13
   readable traits explain 16% of the score's within-department variance. The rest has no simple name.
+- **Explaining a score (E23).** The five most similar earlier launches by photo and their sales make a readable
+  explanation (`neighbours_example.md`). As a forecast they trail the photo network (Spearman 0.241 vs 0.296), and
+  inside the full model they add nothing (E11a).
 - **Where it doesn't.** Shoes (no margin gain), socks and tights (negative, tiny group), basics (jersey basic). The
   value fades by day 3 as sales take over.
 

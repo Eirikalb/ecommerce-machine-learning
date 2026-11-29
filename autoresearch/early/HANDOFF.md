@@ -10,7 +10,7 @@ fail: `MODEL_CARD.md`.
 |---|---|---|
 | 1. Data in | photos embedded once into `clip_vitb32.parquet` | photo embeddings in `clip_vitl14.parquet` and description embeddings in `clip_text_vitb32.parquet`, kept up to date daily (section 3) |
 | 2. Weekly planning dumps | ridge score + 8 PCA dims of the B/32 photo | port the E10 block and the photo + text network from `early_train.py` (a30e8be); `W0_RECIPE.md` lists the switches and pitfalls. Set `PROBE_DROP_WHITE = True` for a multi-brand catalogue |
-| 3. Daily buyer sheet | "+ photo" among the top reasons | unchanged interface: the photo features feed the pre-launch and day 1–3 forecasts, P(winner) and the target stock |
+| 3. Daily buyer sheet | "+ photo" among the top reasons | unchanged interface: the photo features feed the pre-launch and day 1–3 forecasts, P(winner) and the target stock. Optionally add "looks like these five past launches, which sold X" (`visual_neighbours.py`, format in `neighbours_example.md`) as the explanation of the photo reason |
 
 ## 2. File formats
 

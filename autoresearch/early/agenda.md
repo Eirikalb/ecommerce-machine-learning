@@ -405,6 +405,11 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   E10_W0 pca=0: 37-54%. That setting on H&M 7 windows: 0.617985 (-0.0012 vs a30e8be, falls 5/7; -0.0007 vs E15c, same
   probe realisation), W0 0.5592 / 0.2534, logged as E22b discard (row annotated). Switches reverted; the first E22
   run outputs (no saved predictions) are in trash/e22_v1.
+- E23 visual neighbours (`visual_neighbours.py eval|example`, visual_neighbours.txt / .csv, results_neighbours.tsv,
+  neighbours_example.md): same dept, other products, pool = launches complete before the window. Standalone within-dept
+  Spearman / units captured: knnw20 0.241 / 0.470, ridge 0.234 / 0.462, image-only photo network 0.296 / 0.504,
+  network + knnw20 rank blend 0.310 / 0.530 (5/7 ahead of the network). In the full model the same idea was E11a
+  (discarded). Buyer format dedupes neighbours to one colour per past product.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
