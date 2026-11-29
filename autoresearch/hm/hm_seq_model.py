@@ -43,7 +43,8 @@ FT_EPOCHS = 2
 BASE_WA_WEEKS = 16       # after the next-item base fit, week-ahead passes over this many weeks before the origin
 WA_LOGQ = False          # logQ correction in the week-ahead loss. Off, sampled softmax learns ~ log p(i) - log q(i),
                          # i.e. scores with popularity^WA_QPOW taken out (B17a: that helped)
-WA_QPOW = 0.75           # week-ahead negatives drawn from (4-week count + 1) ** WA_QPOW
+WA_QPOW = 0.75
+WA_CUST_W = True         # week-ahead pair weight 1 / (customer's items that week), like MAP's per-customer average           # week-ahead negatives drawn from (4-week count + 1) ** WA_QPOW
 
 
 def _disk_path(seed, origin, day):
@@ -52,6 +53,8 @@ def _disk_path(seed, origin, day):
         cfg += f"_bwa{BASE_WA_WEEKS}x{FT_EPOCHS}"
         if not WA_LOGQ:
             cfg += "nlq" + ("" if WA_QPOW == 0.75 else f"{WA_QPOW}")
+        if WA_CUST_W:
+            cfg += "_cw"
     if day != origin and FT_MODE != "ar":   # the base snapshot doesn't depend on the fine-tune mode
         cfg += f"_ft{FT_MODE}{FT_EPOCHS}"
     return os.path.join(DISK_DIR, f"{cfg}_o{origin.date()}_t{day.date()}.pt")
@@ -228,6 +231,8 @@ class SeqModel:
         ok = (ucode[r] == wk["cid"].to_numpy()) & (tg > 0)
         pr, pt = r[ok], tg[ok]
         n = len(ucode)
+        # MAP weights customers equally: optionally weight each pair by 1 / (customer's pairs that week)
+        pw = (1.0 / np.bincount(pr, minlength=n)[pr]).astype("float32") if WA_CUST_W else np.ones(len(pr), "float32")
         self.model.train()
         tot, steps = 0.0, 0
         perm = self.rng.permutation(n)
@@ -247,12 +252,14 @@ class SeqModel:
             lp = (h * E[tgt]).sum(-1, keepdim=True) - lq[tgt][:, None]
             ln = h @ E[neg].T - lq[neg][None, :]
             ln = ln.masked_fill(neg[None, :] == tgt[:, None], float("-inf"))
-            loss = nn.functional.cross_entropy(torch.cat([lp, ln], dim=1),
-                                               torch.zeros(len(tgt), dtype=torch.long, device=DEV))
+            ce = nn.functional.cross_entropy(torch.cat([lp, ln], dim=1),
+                                             torch.zeros(len(tgt), dtype=torch.long, device=DEV), reduction="none")
+            w = torch.from_numpy(pw[sel]).to(DEV)
+            loss = (ce * w).sum() / w.sum()
             self.opt.zero_grad()
             loss.backward()
             self.opt.step()
-            tot += float(loss.detach())
+            tot += float(ce.detach().mean())          # unweighted, so the screen stays comparable
             steps += 1
         print(f"  seq week-ahead fit: {n:,} customers, {len(pr):,} pairs, {steps} steps, loss "
               f"{tot / max(steps, 1):.3f}, {time.monotonic() - t_start:.0f}s", flush=True)
