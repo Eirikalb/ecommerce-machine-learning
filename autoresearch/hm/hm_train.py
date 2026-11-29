@@ -25,7 +25,7 @@ N_EMB = 20              # nearest-item candidates per customer, 0 = feature only
 EMB_POOL = 3000         # items eligible as embedding candidates (top by decayed popularity)
 CF_TAU = 14.0           # ItemCF decay (days) of the co-purchase weight
 N_POP = 40          # popular candidates per customer
-NEG_FRAC = 0.35         # share of negatives kept in training
+NEG_FRAC = 0.2        # share of negatives kept in training
 WEEK_DECAY = 0.75       # ranker sample weight per label week: WEEK_DECAY ** (weeks back - 1)
 N_PARTNERS = 5          # bought-together partners per history article
 
