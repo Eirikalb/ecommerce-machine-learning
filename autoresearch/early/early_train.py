@@ -35,6 +35,8 @@ USE_HMDEC = True  # E90: keep the features that encode H&M's decisions (earlier 
 STALE_MONTHS = 0  # E84: simulate a model retrained this many months ago (0 = retrained for every window)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
+IMG_L14 = True    # E117: images loop's photo embedding (OpenCLIP ViT-L/14) for img_score + img_pc0..7, not ViT-B/32
+IMG_MLP = True    # E117: images loop's photo + text network (E10n, a30e8be) as img_mlp, in the W>=1 and W=0 models
 for _kv in [x for x in os.environ.get("EARLY_FLAGS", "").split(",") if x]:   # E72: switch overrides, e.g. USE_IMG=0
     _k, _v = _kv.split("=")
     globals()[_k] = int(_v) if _k in ("W0_BAG", "STALE_MONTHS") else bool(int(_v))
@@ -344,7 +346,8 @@ del Xt
 # same department-relative log target as the text score, + 8 PCA dims (fit on train images) + has_img. Pre-launch.
 import pyarrow.parquet as pq   # noqa: E402
 from sklearn.decomposition import PCA   # noqa: E402
-_t = pq.read_table(os.path.expanduser("~/.cache/hm/clip_vitb32.parquet")).to_pandas().set_index("article_id")
+_t = pq.read_table(os.path.expanduser("~/.cache/hm/" + ("clip_vitl14.parquet" if IMG_L14 else "clip_vitb32.parquet"))
+                   ).to_pandas().set_index("article_id")
 hi = ids.isin(_t.index)
 Ei = np.nan_to_num(_t.reindex(ids).to_numpy(np.float32))
 del _t
@@ -360,7 +363,104 @@ Z = PCA(8, random_state=SEED).fit(Ei[pos_tr[ok_tr]]).transform(Ei).astype("float
 Z[~hi] = np.nan
 for j in range(8):
     IMGF[f"img_pc{j}"] = Z[:, j]
-del Ei, Z
+del Z
+
+
+def _photo_text_probe():
+    """E117, ported from claude/images-v3-f88f7c (early_train.py _probe, a30e8be; MODEL_CARD img_mlp): MLP on the
+    standardised [photo embedding, ViT-B/32 text embedding of name + description] + a learned 16-d department code ->
+    the department-relative log outcome (resid). Linear 256 -> GELU -> Linear 128 -> GELU -> Linear 1, dropout 0.1
+    in / 0.3 hidden, AdamW lr 1e-3 wd 1e-4, batch 512, <= 60 epochs, early stopping on a random 10% (patience 4), bag
+    of 3. Out of fold over the text-score folds for train launches, fit on all train launches for test. Trained on
+    MPS (CPU torch segfaults next to LightGBM); output cached per window in .mlp_cache (MPS is not bit-reproducible)."""
+    import hashlib
+    import json
+    mdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".mlp_cache")
+    key = hashlib.sha1(json.dumps(["e117", IMG_L14, SEED, float(split.test_start_day), len(tr), len(te),
+                                   int(ids.values.astype(np.int64).sum() % 1000003)]).encode()).hexdigest()[:12]
+    path = os.path.join(mdir, f"{key}.npy")
+    if os.path.exists(path):
+        return np.load(path)
+    import torch
+    torch.set_num_threads(NUM_THREADS)
+    dev = "mps" if torch.backends.mps.is_available() else "cpu"
+    _tt = pq.read_table(os.path.expanduser("~/.cache/hm/clip_text_vitb32.parquet")).to_pandas().set_index("article_id")
+    X = np.hstack([Ei, np.nan_to_num(_tt.reindex(ids).to_numpy(np.float32))])
+    del _tt
+    rm = np.zeros(len(ids), bool)
+    rm[pos_tr[hi[pos_tr]]] = True
+    mu, sd = X[rm].mean(0), X[rm].std(0) + 1e-6
+    sd[sd < 1e-3] = 1.0
+    X -= mu
+    X /= sd
+    Xd = torch.from_numpy(X.astype(np.float32)).to(dev)
+    del X
+    dcode = pd.factorize(art_attr["department_no"].reindex(ids).values)[0]
+    Dd = torch.tensor(dcode, dtype=torch.long, device=dev)
+    Yf = np.zeros(len(ids), np.float32)
+    Yf[pos_tr] = resid
+    Yd = torch.tensor(Yf, device=dev)
+
+    class _Probe(torch.nn.Module):
+        def __init__(s, din, nd):
+            super().__init__()
+            s.emb = torch.nn.Embedding(nd, 16)
+            s.net = torch.nn.Sequential(torch.nn.Dropout(0.1), torch.nn.Linear(din + 16, 256), torch.nn.GELU(),
+                                        torch.nn.Dropout(0.3), torch.nn.Linear(256, 128), torch.nn.GELU(),
+                                        torch.nn.Dropout(0.3), torch.nn.Linear(128, 1))
+
+        def forward(s, x, d):
+            return s.net(torch.cat([x, s.emb(d)], 1)).squeeze(1)
+
+    def _fit_pred(fit, app, seed):
+        torch.manual_seed(seed)
+        rs = np.random.RandomState(seed)
+        fit = rs.permutation(fit)
+        nv = len(fit) // 10
+        va, ft = torch.tensor(fit[:nv], device=dev), fit[nv:]
+        net = _Probe(Xd.shape[1], int(dcode.max()) + 1).to(dev)
+        opt = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-4)
+        best, state, bad = np.inf, None, 0
+        for _ep in range(60):
+            net.train()
+            perm = torch.tensor(rs.permutation(ft), device=dev)
+            for i in range(0, len(perm), 512):
+                b = perm[i:i + 512]
+                lo = torch.nn.functional.mse_loss(net(Xd[b], Dd[b]), Yd[b])
+                opt.zero_grad()
+                lo.backward()
+                opt.step()
+            net.eval()
+            with torch.no_grad():
+                vl = torch.nn.functional.mse_loss(net(Xd[va], Dd[va]), Yd[va]).item()
+            if vl < best - 1e-4:
+                best, bad = vl, 0
+                state = {k: v.detach().clone() for k, v in net.state_dict().items()}
+            else:
+                bad += 1
+                if bad >= 4:
+                    break
+        net.load_state_dict(state)
+        net.eval()
+        at = torch.tensor(app, device=dev)
+        with torch.no_grad():
+            return net(Xd[at], Dd[at]).float().cpu().numpy()
+
+    out = np.full(len(ids), np.nan)
+    okt = hi[pos_tr]
+    jobs = [(pos_tr[(fold_t != fo) & okt], pos_tr[(fold_t == fo) & okt]) for fo in range(5)]
+    jobs.append((pos_tr[okt], pos_te[hi[pos_te]]))
+    for j, (fit, app) in enumerate(jobs):
+        out[app] = sum(_fit_pred(fit, app, SEED * 1000 + j * 10 + b) for b in range(3)) / 3
+    os.makedirs(mdir, exist_ok=True)
+    np.save(path, out)
+    del Xd, Dd, Yd
+    return out
+
+
+if IMG_MLP:
+    IMGF["img_mlp"] = _photo_text_probe()
+del Ei
 # E7: launch wave = other colours of the same product_code launched within 7 days before .. W-1 days after this one.
 # Point-in-time: a sibling's rows count only at its age < max(WINDOWS) (the harness view) and before day d + W.
 fd_u = pd.concat([fd_all, te["first_day"]]).astype("int64")
