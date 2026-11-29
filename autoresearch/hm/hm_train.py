@@ -47,6 +47,7 @@ CLIP_NEW_DAYS = 14
 tx = art = cust_age = cust_bucket = art_pc = None
 KEEP_CANDS = False
 LAST_CANDS = None
+MEM_TRACE = False       # peak-RSS prints inside week_candidates (mem_probe.py turns it on)
 PART_DIR = os.path.expanduser("~/.cache/hm/train_parts")   # per-run cache of sampled training weeks
 _part_cache = {}                                           # label week start -> parquet path (this process only)
 
@@ -222,6 +223,8 @@ def week_candidates(t0, customers, seqm=None):
 
     # one concat + groupby instead of ~10 chained outer merges (each part has unique (cid, article_id) keys, so
     # first() = the outer-merge value); rows come out sorted by (cid, article_id)
+    if MEM_TRACE:
+        _mem("wc: sources built")
     c = pd.concat([rep] + parts, ignore_index=True)
     del rep, bt, pop, pa, pcv, parts
     c = c.groupby(["cid", "article_id"], sort=True, as_index=False).first()
@@ -256,6 +259,8 @@ def week_candidates(t0, customers, seqm=None):
         c["clip_cos"] = np.float32(np.nan)
     del cid_arr, aid_arr
 
+    if MEM_TRACE:
+        _mem("wc: merged + seq/emb features")
     # article features
     a1 = pop_counts.rename("a_n1w").astype("float32")
     a4 = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)]["article_id"].value_counts().rename("a_n4w").astype("float32")
@@ -269,6 +274,8 @@ def week_candidates(t0, customers, seqm=None):
     aprice = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)].groupby("article_id")["price"].mean()
     c["a_price"] = c["article_id"].map(aprice).astype("float32")
 
+    if MEM_TRACE:
+        _mem("wc: article features")
     # customer features
     cn = hist.groupby("cid").size().rename("c_n6w").astype("float32")
     c = c.join(cn, on="cid").join(cust_age.rename("c_age"), on="cid")
@@ -299,6 +306,8 @@ def week_candidates(t0, customers, seqm=None):
     c["a_bage"] = c["article_id"].map(bage["mean"]).astype("float32")
     c["age_z"] = ((c["c_age"] - c["a_bage"]) / (c["article_id"].map(bage["std"]) + 1)).astype("float32")
     del r12, bage
+    if MEM_TRACE:
+        _mem("wc: customer features")
     print(f"  candidates {t0.date()}: {len(c):,} rows in {time.monotonic() - t_wc:.0f}s", flush=True)
     return c.sort_values("cid", kind="stable").reset_index(drop=True), popular
 
