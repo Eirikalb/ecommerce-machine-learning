@@ -37,7 +37,9 @@ W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
 # E117 (both on) won the 7 windows (+0.0108 over 4 seeds) but lost the untouched Aug 2020 holdout in 4/4 seeds
 # (0.621 vs 0.658; the MLP probe vs photos-only -0.046 [-0.087, -0.001], E126). Default back to the pre-E117 model.
-IMG_L14 = True    # E117: images loop's photo embedding (OpenCLIP ViT-L/14) for img_score + img_pc0..7, not ViT-B/32
+# E129: photos-only (IMG_L14 on, IMG_MLP off) on the 7 windows over 4 seeds: 0.6184 vs 0.6194 (-0.0010 [-0.0124,
+# +0.0104], ahead 4/7). Not at least as good, so it is not the default either.
+IMG_L14 = False   # E117: images loop's photo embedding (OpenCLIP ViT-L/14) for img_score + img_pc0..7, not ViT-B/32
 IMG_MLP = False   # E117: images loop's photo + text network (E10n, a30e8be) as img_mlp, in the W>=1 and W=0 models
 for _kv in [x for x in os.environ.get("EARLY_FLAGS", "").split(",") if x]:   # E72: switch overrides, e.g. USE_IMG=0
     _k, _v = _kv.split("=")
