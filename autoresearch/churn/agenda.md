@@ -621,6 +621,21 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   / 32 weeks, 5 points 14 / 5. Monthly report template.
 - **C100** `CASE_OUTLINE.md` §11 "From research to operations".
 
+## C101–C103: what better data and methods would add (simulations, replica)
+
+- **C101** (`engagement.py`, `analysis_engagement.md`): `churn_train.build` patched to append a synthetic
+  engagement score r z(ret) + sqrt(1 - r^2) e (training rows with their own outcomes, the test date with the test
+  outcome), model refitted on six dates; r = 0 reproduces the replica model (0.8529 ...). PR-AUC 0.852 / 0.866 /
+  0.904 / 0.949 at r 0 / 0.2 / 0.4 / 0.6; 5% reach 20.5 / 21.6 / 23.3 / 26.6%; message at 10% win-back +€3.7k /
+  3.9k / 4.3k / 4.9k per 1,000; €5 voucher break-even 6.0 / 5.2 / 3.9 / 2.2%.
+- **C102** (`uplift.py`, `analysis_uplift.md`): tau = a g(q) u, mean 3 points, u lognormal (sd 0.5), shapes
+  mid-risk 4q(1-q), risk q, sleeping dogs 4q(1-q) - 0.6(1-q)^3 (2% negative); 10% lists, 10 seeds x 6 dates. Per
+  1,000 contacts: P(churn) €67 / 226 / 73, expected lost value €2,095 / 1,363 / 1,968, best on (q, v) €2,421 /
+  1,363 / 2,173, oracle €2,717 / 1,572 / 2,441. Learning with whole-base 50/50 waves: quadratic model beats ELV
+  after 1 wave (mid-risk), half the gap after 4 (sleeping dogs); 30-cell model ~8 waves (mid-risk), never within 64
+  (sleeping dogs).
+- **C103** `CASE_OUTLINE.md` §12 "What better data and methods would add".
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

@@ -183,3 +183,63 @@ level, pooled lift with intervals, money with its interval, running experiments 
 customers) and the arithmetic of when contacting pays. Operating it needs consent, costs, a contact log and,
 above all, holdout history. At Villoid's size that history accumulates slowly, so the first year's job is to
 collect it, with big 50/50 tests, a standing holdout and every contact logged.
+
+## 12. What better data and methods would add (two simulations)
+
+*Both are simulations on the replica. They price data and methods Villoid does not have yet; they are not
+results about real engagement data or real campaign responses. They parallel the early-winner case's simulated
+views signal (E78).*
+
+**Engagement data (C101, `engagement.py`, `analysis_engagement.md`, [c101]).** A synthetic email and app
+engagement score per customer, known at the date and correlated r with whether the customer buys in the next 56
+days, added to the churn model, which is then refitted on all six dates.
+
+| engagement signal | PR-AUC | 5% / 10% list reaches | message, per 1,000 contacts at 5 / 10 / 20% win-back | €5 voucher break-even |
+|---|---|---|---|---|
+| none (today) | 0.852 | 20.5% / 33.0% | +€1.9k / +€3.7k / +€7.5k | 6.0% |
+| weak (r = 0.2) | 0.866 | 21.6% / 34.0% | +€2.0k / +€3.9k / +€7.9k | 5.2% |
+| moderate (r = 0.4) | 0.904 | 23.3% / 36.0% | +€2.1k / +€4.3k / +€8.5k | 3.9% |
+| strong (r = 0.6) | 0.949 | 26.6% / 40.4% | +€2.4k / +€4.9k / +€9.7k | 2.2% |
+
+- **Engagement sharpens who will lapse far more than whose lapse costs money.** PR-AUC rises by up to 0.10, but
+  the value list's reach only from 20.5% to 26.6%: the value ranking is dominated by spend, which engagement does
+  not change.
+- **The bigger effect is on incentives.** With engagement, the list holds fewer people who would buy anyway, so a
+  €5 voucher breaks even at a 3.9% win-back (moderate signal) or 2.2% (strong) instead of 6.0%. Engagement data is
+  what would make vouchers worth testing.
+- In money, at the value list's size (544 contacts per 4-week wave, about 7,000 a year): a moderate signal adds
+  about €3.5k of margin a year in messages at a 10% win-back, a strong one about €8k. Small, but collecting the
+  data costs little: email platforms usually log opens and clicks already.
+
+**Uplift targeting (C102, `uplift.py`, `analysis_uplift.md`, [c102]).** Simulated message effects averaging +3
+points of 56-day return probability, in three plausible shapes. *Mid-risk*: the undecided move most, sure
+churners and sure stayers not at all. *Risk*: the more at risk, the more it helps. *Sleeping dogs*: mid-risk, and
+the most loyal are put off. Responsiveness that nothing observed explains is added on top. Expected extra margin
+per 1,000 contacts of a 10% list:
+
+| list ranked by | mid-risk | risk | sleeping dogs |
+|---|---|---|---|
+| P(churn) alone | €67 (2% of the oracle) | €226 (14%) | €73 (3%) |
+| random | €586 | €401 | €497 |
+| **expected lost value (today's list)** | **€2,095 (77%)** | **€1,363 (87%)** | **€1,968 (81%)** |
+| the best any model on risk and value could do | €2,421 (89%) | €1,363 (87%) | €2,173 (89%) |
+| true uplift (oracle) | €2,717 | €1,572 | €2,441 |
+
+- **Ranking by P(churn) alone is the costly mistake.** It is worse than random under every shape: the surest
+  churners are cheap and rarely respond. Ranking by expected lost value already reaches 77–87% of the oracle.
+- **Risk-and-value targeting leaves €0–326 per 1,000 contacts** against the best an uplift model could learn from
+  risk and value (€0 when effects grow with risk). At about 14,000 contacts a year (10% list, every 4 weeks) that
+  is up to €4.6k of margin a year. The rest of the oracle gap (€209–296 per 1,000) is responsiveness no purchase
+  data explains.
+- **Learning it takes randomised history.** With the whole base randomised 50/50 every 4 weeks, an uplift model
+  that assumes the right shape (quadratic in risk) beats today's list after one wave in the mid-risk case and
+  closes half the gap after four waves (16 weeks) in the sleeping-dogs case. A flexible model (30 cells) needs
+  about 8 waves (32 weeks) to match today's list in the mid-risk case and never does within 64 waves for sleeping
+  dogs. With only the operating 10% holdout on a 10% list, control data accrues about 50× slower and only inside
+  the list: years, not weeks. These are lower bounds, since the simulation treats the same customers' repeated
+  outcomes as independent.
+
+**Reading the two together.** For Villoid, engagement data is the cheaper and surer gain. It is usually
+logged by the email platform already, sharpens risk at once, and is what makes incentives pay. Uplift modelling is worth less
+at this size (up to €4.6k a year) and needs a randomised design far larger than the standing holdout. Build it
+later, from the 50/50 experiments the measurement plan already calls for.
