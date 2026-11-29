@@ -54,8 +54,8 @@ Pre-buy 90% with a 2-week supplier, 100% with a 4-week one.
 
 **Version note (E117 → E126).** E117 raised the 7-window score by +0.011 over four seeds, but lost the untouched
 holdout at every seed: 0.621 vs 0.658. The loss comes from the photo + text network. E117 is therefore switched
-off. Photos-only (ViT-L/14 without the network) scored 0.667 on the holdout. It has not been tested on the 7
-windows.
+off. Photos-only (ViT-L/14 without the network) scored 0.667 on the holdout, but on the 7 windows it is 0.618
+against 0.619 over four seeds (E129), so it is not used either.
 
 ## Where it fails (7 windows, `error_analysis.md`, `fail_slices.md`)
 

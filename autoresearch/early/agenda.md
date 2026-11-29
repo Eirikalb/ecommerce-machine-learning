@@ -322,6 +322,12 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   50); Oct-Nov 2019 23%. Top 20% (21 depts, ~70% of demand) 80% / 76%. Holdout (full H&M, weeks 2-5, 4 seeds, gain
   2.8 pts): replica top 5 71%, full-H&M 7-window top 5 42%, top 20% 72%. Rollout: start with the top 20%, not 5.
 
+## E129-E131 (photos-only on the windows, money, a guard for future keeps)
+- E129 photos-only (IMG_L14=1, IMG_MLP=0; fb4b892) 7 windows x 4 seeds: 0.6206 / 0.6188 / 0.6142 / 0.6201 (0.6184) vs
+  default 0.6194: -0.0010 [-0.0124, +0.0104], 4/7 up (2019 down, 2020 up). E117 vs photos-only +0.0118 [+0.0048,
+  +0.0187], 7/7: the MLP probe is all of E117's window gain. Not made default (772a54d); holdout not used.
+- E130 not triggered: docs already quote one model (default) and one money range (2.6-8.1 MNOK).
+
 ## E113-E115 (levers combined, photo value at high pre-buy, Villoid worth inputs)
 - E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat
   +5.2 (5.0-5.8) / +4.6 (4.3-5.1), conservative lookup +4.9 / +4.4 (4.2-4.9), 25/25; parts +2.8 and +2.2 / +1.7,

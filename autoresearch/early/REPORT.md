@@ -694,6 +694,18 @@ other way.
 money uses the model before E117. The photos-only variant is a candidate for the 7 windows, but the holdout is no
 longer untouched for it, so a win there would need another out-of-sample check.
 
+**E129, photos-only on the 7 windows** (`IMG_L14=1, IMG_MLP=0`, four seeds, `seed_compare_e129.md`): 0.6206 /
+0.6188 / 0.6142 / 0.6201, mean **0.6184** vs 0.6194 for the default.
+- Difference −0.0010 [−0.0124, +0.0104]; per seed −0.0005 / −0.0031 / −0.0042 / +0.0038.
+- Ahead in 4 of 7 windows on the seed mean: the 2019 windows are down (−0.016, −0.002, −0.019), the 2020 windows up
+  (+0.007 to +0.011). The ViT-L/14 photos alone did the same in E25 (−0.010 on 4 windows).
+- W=0, like for like (seeds 0 and 3): 0.5305 / 0.5264 vs 0.5221 / 0.5386.
+- E117 vs photos-only: +0.0118 [+0.0048, +0.0187], ahead 7/7. **The network is all of E117's 7-window gain**, and it
+  is the part that lost the holdout.
+
+Not at least as good as the default, so not made the default (the holdout was not used to choose). E130, the money
+with photos-only, is therefore not needed: the documents keep the default model and the 2.6–8.1 MNOK range.
+
 **E127, the money with the default model at Villoid's calibrated cost** (cost 0.365, outlet 0.20; five samples,
 windows 2–6, `econ_sim.py`, `samples/econ_pre_nohm.md`, `econ_pre.md`). Conservative model, scope-adjusted (core):
 - plan right (A): **+4.2% / +3.3%**, 3.3 / 2.6 MNOK at 2 / 4 weeks (E117: +4.6% / +3.7%, 3.6 / 2.9);

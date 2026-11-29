@@ -246,7 +246,8 @@ valuation:
   full model's ratios moved from +5.9% / +4.7% to +6.2% / +5.2% (A), and the conservative model's from +5.4% / +4.4%
   to +5.9% / +5.0%. B was about unchanged. But E117 lost the untouched August 2020 holdout (E126), so it is switched
   off and §2 uses the model before it. The photos alone, without the photo + text network, held up on the holdout
-  and are the next candidate.
+  but not on the 7 windows (0.618 vs 0.619 over four seeds, E129), so they are not used either. Every figure on
+  this sheet is the default model's.
 - The rest of the images study's lead (30+ departments, rows above) lies in other parts of its pre-launch model,
   not yet ported.
 

@@ -91,8 +91,10 @@ before launch. The images study's model also beats the one in this brief's figur
 
 The money barely depends on it: on the Villoid-sized samples E117 added +0.2 to +0.3 points within departments and
 nothing with both levers. **All money figures in this brief and in `VILLOID_WORTH.md` use the model without
-E117.** Photos-only (the better embedding without the network) is a candidate for a later test on the 7 periods.
-The holdout now argues for it, so it is no longer untouched for that variant.
+E117.** We also tested photos-only (the better embedding without the network) on the 7 periods (E129). It is not
+better than the model in this brief: 0.618 against 0.619 over four seeds (−0.001, interval −0.012 to +0.010), ahead
+in 4 of 7 periods. So the model stays as it is. On the 7 periods all of E117's gain came from the network, the part
+that failed out of sample.
 
 **What tracking product views would be worth (simulation).** The model reaches only about 6% of the margin a
 perfect forecast would, because one or two sales say little. Views, add-to-basket and conversion are far richer.
