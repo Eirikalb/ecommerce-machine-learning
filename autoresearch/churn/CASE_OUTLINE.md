@@ -402,3 +402,14 @@ about €15–23k a year at a 10% win-back, 0.9–1.3% of net revenue.
 premium-shaped bases it brings 0.91–1.25% / 1.82–2.50% / 3.63–5.00%. The page's figures and their sources are in
 `PAGE_FIGURES.md` (C126).
 
+**The simple model, the calendar, the second purchase (C127–C129).**
+- **BG/NBD × recent spend, refitted monthly, brings the same year as the full model** (1.29% of net revenue at
+  10%, within ±1% on every sample). It needs a fraction of a second per refit and only the order table, against
+  44 s and 74 features: Villoid should start with it (`analysis_bgonly.md`).
+- **The calendar hardly matters.** A December wave is worth €56k per 1,000 and a May wave €43k, but 13 even waves
+  are within about 1% of the best calendar picked with hindsight. Bunching waves into rich weeks loses about 4.5%
+  to the cap (`analysis_timing_year.md`; season and sale cannot be separated).
+- **Early second buyers are better customers, by association.** New customers who come back in days 15–70 spend
+  €159 the next year against €68 for matched ones who do not, and half as many stop buying. That gap is a ceiling
+  on what a nudged second purchase might be worth beyond 56 days, not an effect (`analysis_early_second.md`).
+

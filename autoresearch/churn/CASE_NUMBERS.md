@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115; updated through C125)
+# Retention case: the money in one place (C115; updated through C129)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -170,7 +170,29 @@ Dormant 6–12 months: 4,413 customers (active 10,698), 11.3% of the last year's
 | premium (basket ×1.5, gap ×1.6) | €16.5k / €32.9k / €65.8k | 0.91% / 1.82% / 3.63% |
 | strong premium (×2, ×2.5) | €19.5k / €39.0k / €78.0k | 1.25% / 2.50% / 5.00% |
 
-## 17. Figures elsewhere that disagree
+## 17. The simple model: BG/NBD × trailing spend (C127, `annual.py bgonly`; 35% returns)
+
+| | full model | BG/NBD × spend |
+|---|---|---|
+| programme margin a year at 5 / 10 / 20% | €11.0k / €22.0k / €44.0k | €11.0k / €22.1k / €44.1k |
+| share of net revenue at 10% | 1.29% | 1.29% (+0.2%, -0.5% – +0.8% per sample) |
+| fit time per refit / inputs | 44 s / 74 features | 0.25 s / the purchase log (4 numbers per customer) |
+
+## 18. When in the year (C128, `annual.py timing`; 35% returns, list only)
+
+One wave's net value at risk per 1,000 contacts: highest in 2019-12 (€56.2k), lowest in 2020-05 (€42.6k); sale-heavy windows €52.3k against €49.2k. Schedules of 13 waves of 5%, at 10% win-back:
+
+| schedule | list margin a year at 10% | share of net revenue |
+|---|---|---|
+| even every 4 weeks (mean of the four offsets) | €12.8k | 0.74% |
+| best 13 weeks, hindsight (realised value) | €12.9k | 0.75% |
+| best 13 weeks, by the model's predicted value | €12.2k | 0.71% |
+
+## 19. An early second purchase and the next year (C129, `nudge.py early`; association only)
+
+New customers still waiting at day 14: those who buy again in days 15–70 spend €159 in the following 12 months against €68 for matched customers not back by day 70 (gap €91, €84 – €99); 22.3% against 50.2% buy nothing in that year. A ceiling, not a nudge effect.
+
+## 20. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 

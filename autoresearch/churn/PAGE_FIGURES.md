@@ -32,6 +32,9 @@ replica, five samples unless marked; euros at €409 per data price unit, 50% ma
 | 24 | Premium-shaped base on 6 months, 10% (one sample each) | 1.82% / 2.50% of net revenue (standard 1.43%) | §16 | `annual6.py`, `.cache/annual6/programme.json` |
 | 25 | Value-based bidding, day 7, constant CPA / diminishing returns | 1.65× / 1.28× | §7 | `bidding.py`, [c105] |
 | 26 | Payback at a 400 NOK acquisition cost | month 2–3 (Q1 cohort), 4–6 (Q3) | §7 | `payback.py`, [c105] |
+| 27 | The simple model (BG/NBD × spend) against the full model, 10% | 1.29% vs 1.29% of net revenue (+0.2%); 0.25 s vs 44 s per refit | §17 | `annual.py bgonly`, `bgonly_summary.json` |
+| 28 | Even 4-weekly schedule against the best calendar with hindsight | €12.8k vs €12.9k a year at 10% (list only) | §18 | `annual.py timing`, `timing_summary.json` |
+| 29 | Early second purchase and the next year (association) | €159 vs €68 in the following 12 months | §19 | `nudge.py early`, `early_summary.json` |
 
 ## The memo checked against CASE_NUMBERS.md
 
@@ -42,7 +45,9 @@ replica, five samples unless marked; euros at €409 per data price unit, 50% ma
 - One sentence explains a mechanism rather than quoting a figure (with the 28-day cap a weekly list reaches a
   customer about every 5 weeks instead of every 8).
 
-The two lines added with C124–C125 (the dormant base, §15; the premium-shaped range, §16) were checked the same way.
+The lines added since were checked the same way:
+- C124–C125: the dormant base (§15) and the premium-shaped range (§16).
+- C127–C129: the simple model (§17), the calendar (§18) and the early second purchase (§19).
 
 **Labels the page must keep next to the money:**
 - win-back assumed, not measured;

@@ -10,7 +10,9 @@ Start two emails now, keep a holdout from day one, and measure before spending o
 
 1. **A retention email every 4 weeks** to consented customers, ranked by expected lost value: likelihood of lapsing ×
    recent spend. The ranking finds 20.4% of the value at risk with 5% of the customers [§1]. Hold out a stable 10%,
-   and cap contact at once per 28 days, counting the holdout too [§3].
+   and cap contact at once per 28 days, counting the holdout too [§3]. A simple model is enough to start: BG/NBD ×
+   recent spend, refitted monthly from the order table alone, brings the same money as the full model (1.29% of net
+   revenue at 10%) [§17]. Send evenly every 4 weeks; a calendar picked with hindsight gains about 1% [§18].
 2. **A day-14 second-purchase email** to new customers who have not come back. Show their first order again, its
    other colours and the department's best sellers. 11% of those who return buy one of the 12 items shown, and the
    site's best sellers score a tenth as well (MAP@12 0.0039 against 0.0335) [§11].
@@ -74,6 +76,10 @@ The sober headline is **about €15–23k a year at a 10% win-back, 0.9–1.3% o
 - **A measured win-back above 10%.** The money scales with it: €14.8k at 10%, €29.6k at 20% [§12].
 - **Lower returns.** At 25% instead of 35%, the programme rises from €22.0k to €25.4k at 10% [§10].
 - **Email engagement data** (opens, clicks). It sharpens the list: about €2.6k more a year (simulated) [§6].
+- **A nudged second purchase that lasts.** New customers who come back in days 15–70 spend €159 in the next year,
+  against €68 for comparable ones who don't [§19]. If a nudge bought even part of that gap, the nudge is worth more
+  than its 56-day value. This is an association and a ceiling; following the nudge test's two arms for 12 months
+  measures it.
 - **A premium customer base**, with larger baskets and longer gaps. It is worth 35–60% more per contact (€5.0k /
   €6.0k against €3.7k per 1,000) [§8], but should then be judged on 6 months, not 56 days [§8]. Scored that way,
   with everyone reachable, the programme brings 1.82–2.50% of net revenue at 10%, against 1.43% for the standard

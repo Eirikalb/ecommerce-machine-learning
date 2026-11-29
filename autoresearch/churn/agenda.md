@@ -902,6 +902,26 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   rows, 1 mechanism). `PAGE_FIGURES.md` lists 26 headline figures with their CASE_NUMBERS row and the run behind
   them. The memo gained a dormant line (§15) and the premium range (§16).
 
+## C127–C129: the simple model, the calendar, an early second purchase (`CASE_NUMBERS.md` §17–19)
+
+- **C127** (`annual.py bgonly`, `analysis_bgonly.md`; five samples, cadence (a), nudge, 35% returns).
+  BG/NBD × trailing spend, refitted monthly, brings €22.1k a year at 10% against €22.0k for the full model (+0.2%,
+  −0.5% to +0.8% per sample), both 1.29% of net revenue, with the same 20.3% one-wave reach.
+  - Operating cost: 0.25 s per refit and the purchase log alone (4 numbers per customer), against 44 s and 74
+    features for the full model.
+  - Start with BG/NBD.
+- **C128** (`annual.py timing`, `analysis_timing_year.md`).
+  - One wave's net value at risk per 1,000 is €56.2k in Dec 2019 and €42.6k in May 2020; sale-heavy 8-week
+    windows reach €52.3k against €49.2k (correlation +0.36).
+  - 13 waves of 5% at 10%: even €12.8k (offset ±1%), the best 13 weeks with hindsight €12.9k (+1.1%), picked by
+    predicted value €12.2k (−4.5%: bunched waves plus the cap). Keep the even rhythm.
+  - Season, sale and lockdown cannot be separated.
+- **C129** (`nudge.py early`, `analysis_early_second.md`; association only). Among new customers waiting at day 14,
+  those who buy again in days 15–70 (20%) spend €159 in the next 12 months against €68 matched (gap €84–99; full
+  H&M €147 vs €57). 22% vs 50% buy nothing that year.
+  - That is a ceiling of about €91 (€59 net of returns) beyond the nudge's 56-day value.
+- Memo: the simple model, the even rhythm and the C129 ceiling added; PAGE_FIGURES rows 27–29.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

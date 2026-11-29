@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115; updated through C125)")
+    say("# Retention case: the money in one place (C115; updated through C129)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -309,7 +309,44 @@ def main():
         say(f"| {lab} | " + " / ".join(eurk(q[f"margin_{w}"]) for w in (5, 10, 20)) + " | "
             + " / ".join(pct2(q[f"share_net_{w}"]) for w in (5, 10, 20)) + " |")
     say("")
-    say("## 17. Figures elsewhere that disagree")
+    BO = json.load(open(os.path.join(C, "annual", "bgonly_summary.json")))
+    say("## 17. The simple model: BG/NBD × trailing spend (C127, `annual.py bgonly`; 35% returns)")
+    say("")
+    say("| | full model | BG/NBD × spend |")
+    say("|---|---|---|")
+    say(f"| programme margin a year at 5 / 10 / 20% | " + " / ".join(eurk(BO["full"][f"margin_{w}"]) for w in (5, 10, 20))
+        + " | " + " / ".join(eurk(BO["bg"][f"margin_{w}"]) for w in (5, 10, 20)) + " |")
+    say(f"| share of net revenue at 10% | {pct2(BO['full']['share_net_10'])} | {pct2(BO['bg']['share_net_10'])} "
+        f"({BO['diff10']:+.1%}, {BO['diff10_min']:+.1%} – {BO['diff10_max']:+.1%} per sample) |")
+    say(f"| fit time per refit / inputs | {BO['fit_full_s']:.0f} s / {BO['features_full']} features | "
+        f"{BO['fit_bg_s']:.2f} s / the purchase log (4 numbers per customer) |")
+    say("")
+    TM = json.load(open(os.path.join(C, "annual", "timing_summary.json")))
+    say("## 18. When in the year (C128, `annual.py timing`; 35% returns, list only)")
+    say("")
+    mo = {r["month"]: r["risk"] for r in TM["by_month"]}
+    say(f"One wave's net value at risk per 1,000 contacts: highest in {max(mo, key=mo.get)} ({eurk(max(mo.values()))}), "
+        f"lowest in {min(mo, key=mo.get)} ({eurk(min(mo.values()))}); sale-heavy windows {eurk(TM['discount_top_q'])} "
+        f"against {eurk(TM['discount_bottom_q'])}. Schedules of 13 waves of 5%, at 10% win-back:")
+    say("")
+    say("| schedule | list margin a year at 10% | share of net revenue |")
+    say("|---|---|---|")
+    hs = TM["schedules"]["best 13 weeks, hindsight (realised value)"]
+    say(f"| even every 4 weeks (mean of the four offsets) | {eurk(TM['even_margin_10'])} | "
+        f"{pct2(hs['share_net_10'] * TM['even_margin_10'] / hs['margin_10'])} |")
+    for nm in ("best 13 weeks, hindsight (realised value)", "best 13 weeks, by the model's predicted value"):
+        q = TM["schedules"][nm]
+        say(f"| {nm} | {eurk(q['margin_10'])} | {pct2(q['share_net_10'])} |")
+    say("")
+    ES = json.load(open(os.path.join(C, "nudge", "early_summary.json")))
+    say("## 19. An early second purchase and the next year (C129, `nudge.py early`; association only)")
+    say("")
+    say(f"New customers still waiting at day 14: those who buy again in days 15–70 spend {eur(ES['early_value12'])} in "
+        f"the following 12 months against {eur(ES['not_yet_value12_matched'])} for matched customers not back by day "
+        f"70 (gap {eur(ES['gap'])}, {eur(ES['gap_min'])} – {eur(ES['gap_max'])}); {pct(ES['early_none12'])} against "
+        f"{pct(ES['not_yet_none12_matched'])} buy nothing in that year. A ceiling, not a nudge effect.")
+    say("")
+    say("## 20. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "
