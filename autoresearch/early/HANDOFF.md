@@ -17,6 +17,11 @@ such traits recovers about none of the photo score's margin value (E26). Use the
 explain a score, not to make one. Without a GPU, garment-pixel colour statistics (`photo_stats.py pixels`, CPU only)
 are a stopgap worth about a sixth of the CLIP features (E27): +0.16 vs +0.96 points of margin at Villoid's size.
 
+**Where to start (E28, five seeds).** If photos can only be embedded for part of the catalogue, do upper-body
+garments first: half of the margin value, +1.35 points [+1.26, +1.52]. Then dresses, swimwear (+1.48) and lingerie
+or underwear (+1.24). Skip socks, tights and nightwear, and expect little from shoes and kids' basics.
+`photo_places_departments.csv` lists the gain per department.
+
 ## 2. File formats
 
 - **`articles.parquet`** (as today): `article_id` (int), `prod_name`, `detail_desc`, `department_no`, attributes,

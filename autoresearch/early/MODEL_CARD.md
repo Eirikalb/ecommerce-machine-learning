@@ -54,6 +54,9 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
 - **Explaining a score (E23).** The five most similar earlier launches by photo and their sales make a readable
   explanation (`neighbours_example.md`). As a forecast they trail the photo network (Spearman 0.241 vs 0.296), and
   inside the full model they add nothing (E11a).
+- **By product group, five seeds (E28).** Margin value at Villoid's size: upper body +1.35 [+1.26, +1.52] points
+  (half the total), swimwear +1.48, underwear +1.24, accessories +1.04, lower body +0.74, full body +0.60, shoes
+  +0.37, socks & tights −3.2. On H&M, 13 of 53 large departments gain on every seed.
 - **Where it doesn't.** Shoes (no margin gain), socks and tights (negative, tiny group), basics (jersey basic). The
   value fades by day 3 as sales take over.
 

@@ -510,6 +510,28 @@ Code `photo_value.py`, logs `photo_value_sim.txt` and `photo_value_groups.txt`.
   a small share of volume at Villoid's size. Dresses and other full-body garments gain +0.4 / +1.2 points, swimwear
   +1.3 / +0.5, lower body +0.7 / +1.1. Shoes gain nothing (0.0 on both). Socks and tights lose, but that group has
   only 2 / 18 winners.
+- **Where to start, over five seeds (E28,** `photo_value.py places`, `photo_places.txt`, department table in
+  `photo_places_departments.csv`). Mean [min, max] over seeds 0–4, retraining LightGBM and the photo network each
+  time. The range is model randomness, not sampling error.
+
+  | Product group | Margin value at Villoid's size (points) | Share of the value | Units-captured gain on H&M, before launch / day 1 |
+  |---|---|---|---|
+  | Upper body (tops, knitwear, blouses) | **+1.35 [+1.26, +1.52]** | **50%** | +0.069 / +0.043 |
+  | Swimwear | +1.48 [+1.18, +2.14] | 18% | +0.044 / +0.020 |
+  | Full body (dresses, jumpsuits) | +0.60 [+0.37, +0.85] | 11% | +0.081 / +0.058 |
+  | Lower body | +0.74 [+0.64, +0.98] | 10% | +0.041 / +0.049 |
+  | Underwear | +1.24 [+0.86, +1.51] | 10% | −0.012 / +0.014 |
+  | Accessories | +1.04 [+0.76, +1.43] | 1% | +0.106 / +0.099 |
+  | Shoes | +0.37 [+0.02, +0.68] | 1% | +0.032 / −0.014 |
+  | Nightwear | +0.46 [−0.09, +1.15] | 1% | +0.017 / −0.023 |
+  | Socks & tights | −3.20 (22 launches) | – | −0.274 / −0.317 |
+
+  On full H&M, photos help on all five seeds, both before launch and after day 1, in 13 of 53 departments with 150+
+  scored launches. The biggest gains are Ladies' dresses (+0.10 to +0.17 units captured before launch), Jersey and
+  Light Basic Jersey (+0.16), sport bras (+0.12), jewellery (+0.11) and trousers (+0.10). Four departments don't
+  gain on average at either point: Newborn, Jersey Fancy, Young Girl Jersey Fancy and Kids Girl Knitwear.
+  **Embed photos first for tops, dresses, swimwear and lingerie. Skip socks, tights and nightwear, and expect
+  little from shoes and kids' basics.**
 - **New brands at Villoid's size (E16c).** The E13a test was re-run on the replica: hold out an index group and train
   on the others (`transfer_eval.py --data villoid`, `transfer_results_villoid.txt`). Before launch, the model with
   photo + text + price + catalogue attributes and no brand history captures 0.392 of winner units for Ladieswear

@@ -438,6 +438,12 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   score unchanged, W0 uc 0.5729 (+0.0070, 6/7) / wc 0.2568 seed 0, seed 1 uc 0.5652 (+0.0024) / wc 0.2506 (-0.0054):
   not kept. Pixels-only substitute (photo_value.py dump --variants pixels; pixels): replica W0 uc 0.4761 (44%), W1
   55%, margin +2.87 vs +3.67 / +2.71 = 16%; H&M W0 19%, W1 30%, margin 12% / 14%.
+- E28 where photos matter (`photo_value.py dump --seeds 1,2,3,4` -> .photo_value/<data>_<variant>_s<seed>/, 112 runs;
+  `places`, photo_places.txt, photo_places_departments.csv). Replica margin by product group mean [min, max] over 5
+  seeds: upper +1.35 [+1.26, +1.52] (50% of value), swimwear +1.48, underwear +1.24, accessories +1.04, lower +0.74,
+  full +0.60, nightwear +0.46, shoes +0.37, socks -3.20. H&M W0 units gain: accessories +0.106, full +0.081, upper
+  +0.069 ... underwear -0.012, socks -0.274. Departments (>= 150 scored launches, 53): 13 positive on all seeds at W0
+  and W1; none on average at either: Newborn, Jersey Fancy, Young Girl Jersey Fancy, Kids Girl Knitwear.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

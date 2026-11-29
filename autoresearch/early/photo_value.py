@@ -68,35 +68,41 @@ def child(data, variant, wi):
         out[f"p{W}"] = np.asarray(ep._as_pred(preds[W], ids), dtype=float)
         if W:
             out[f"naive{W}"] = rows[rows["age"] < W].groupby("article_id").size().reindex(ids).fillna(0).values.astype(float)
-    d = os.path.join(OUT, f"{data}_{variant}")
+    seed = os.environ.get("EARLY_SEED", "0")
+    d = os.path.join(OUT, f"{data}_{variant}" + ("" if seed == "0" else f"_s{seed}"))
     os.makedirs(d, exist_ok=True)
     np.savez(os.path.join(d, f"plan{wi}.npz"), **out)
-    print(f"SAVED {data} {variant} window {wi}: {len(ids)} launches, {int(np.sum(st['scored']))} scored, "
+    print(f"SAVED {data} {variant} seed {seed} window {wi}: {len(ids)} launches, {int(np.sum(st['scored']))} scored, "
           f"image features W>=1 {g['IMG_E']} W0 {g['IMG_E0']}", flush=True)
     os._exit(0)
 
 
+def vdir(data, variant, seed=0):
+    return os.path.join(OUT, f"{data}_{variant}" + ("" if int(seed) == 0 else f"_s{seed}"))
+
+
 def dump(a):
     t0 = time.time()
-    todo = [(v, w) for v in a.variants.split(",") for w in map(int, a.windows.split(","))
-            if not os.path.exists(os.path.join(OUT, f"{a.data}_{v}", f"plan{w}.npz"))]
+    todo = [(s, v, w) for s in map(int, a.seeds.split(",")) for v in a.variants.split(",")
+            for w in map(int, a.windows.split(",")) if not os.path.exists(os.path.join(vdir(a.data, v, s), f"plan{w}.npz"))]
     print(f"{a.data}: {len(todo)} runs to do", flush=True)
-    for v, w in todo:
+    for s, v, w in todo:
         if time.time() - t0 > a.budget:
             print("BUDGET stop; run again to resume", flush=True)
             break
         ts = time.time()
         r = subprocess.run([sys.executable, os.path.abspath(__file__), "child", a.data, v, str(w)],
-                           capture_output=True, text=True, timeout=560)
-        last = [s for s in r.stdout.strip().split("\n") if s.startswith("SAVED")]
-        print((last[-1] if last else f"FAILED {v} {w}: {r.stderr[-600:]}") + f"  ({time.time() - ts:.0f}s)", flush=True)
+                           capture_output=True, text=True, timeout=560, env={**os.environ, "EARLY_SEED": str(s)})
+        last = [x for x in r.stdout.strip().split("\n") if x.startswith("SAVED")]
+        print((last[-1][:60] if last else f"FAILED {v} {w}: {r.stderr[-600:]}") + f"  ({time.time() - ts:.0f}s)",
+              flush=True)
 
 
 # ------------------------------------------------------------------------------------------------ season sim
-def load(data, variant):
+def load(data, variant, seed=0):
     Z = []
     for w in range(7):
-        z = dict(np.load(os.path.join(OUT, f"{data}_{variant}", f"plan{w}.npz"), allow_pickle=True))
+        z = dict(np.load(os.path.join(vdir(data, variant, seed), f"plan{w}.npz"), allow_pickle=True))
         s = z["scored"]
         for k in [k for k in z if isinstance(z[k], np.ndarray) and z[k].shape == s.shape and k != "scored"]:
             z[k] = z[k][s]
@@ -358,6 +364,108 @@ def substitute(say, var):
                 f"{m[var] - nb:+.2f} | {(m[var] - m['noimg']) / (m['full'] - m['noimg']):.0%} |")
 
 
+def places(say, seeds=(0, 1, 2, 3, 4)):
+    """E28: where photos matter most. Per product group and per department, over 5 seeds (LightGBM bags and the photo
+    network retrained per seed; the spread is model randomness, not sampling error): the photo value in season margin
+    points on the replica (2-week lead, each variant at its own best pre-buy share) and in units captured (department
+    top 10%, W=0 and W=1, pooled over the 7 windows) on full H&M."""
+    art = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"),
+                          columns=["department_no", "department_name"]).drop_duplicates("department_no")
+    dname = dict(zip(art["department_no"].astype(str), art["department_name"]))
+
+    def margins(data, s):
+        Zf, Zn = load(data, "full", s), load(data, "noimg", s)
+        best = {}
+        for v, Z in (("full", Zf), ("noimg", Zn)):
+            best[v] = FS[int(np.argmax([np.mean([margin(run(z, f, 2, "model"), z["y"]) for z in Z]) for f in FS]))]
+        acc = {}
+        for zf, zn in zip(Zf, Zn):
+            pf, pn = run(zf, best["full"], 2, "model"), run(zn, best["noimg"], 2, "model")
+            for key, lab in ((zf["pgroup"], "pg"), (zf["grp"], "dep")):
+                for k in np.unique(key):
+                    m = key == k
+                    a = acc.setdefault((lab, k), np.zeros(4))
+                    a += [pf[m].sum(), pn[m].sum(), (1 - COST) * zf["y"][m].sum(), m.sum()]
+        return acc
+
+    def units(data, s):
+        Zf, Zn = load(data, "full", s), load(data, "noimg", s)
+        acc = {}
+        for zf, zn in zip(Zf, Zn):
+            for W in (0, 1):
+                for v, z in (("full", zf), ("noimg", zn)):
+                    nm, dn = uc_by_group(z, z[f"p{W}"])          # by product group
+                    for g in dn:
+                        a = acc.setdefault(("pg", g, W, v), np.zeros(2))
+                        a += [nm.get(g, 0.0), dn[g]]
+                    for idx in z["G"]:                           # by department
+                        k = max(1, int(len(idx) * 0.1))
+                        d = z["grp"][idx[0]]
+                        a = acc.setdefault(("dep", d, W, v), np.zeros(3))
+                        a += [z["y"][idx[np.argsort(-z[f"p{W}"][idx], kind="stable")[:k]]].sum(),
+                              z["y"][idx[np.argsort(-z["y"][idx], kind="stable")[:k]]].sum(), len(idx)]
+        return acc
+    M = [margins("villoid", s) for s in seeds]
+    U = [units("hm", s) for s in seeds]
+
+    def rng(v):
+        v = np.asarray(v, float)
+        return f"{v.mean():+.2f} [{v.min():+.2f}, {v.max():+.2f}]"
+
+    def rng3(v):
+        v = np.asarray(v, float)
+        return f"{v.mean():+.3f} [{v.min():+.3f}, {v.max():+.3f}]"
+    say(f"E28: where photos matter most - photo value (current model minus the same model without photo features), mean "
+        f"and [min, max] over {len(seeds)} seeds. Replica = Villoid-size margin points (2-week reorder lead); H&M = "
+        f"units captured gain, department top 10%, pooled over the 7 windows.")
+    say("\n| Product group | replica launches | replica margin value (points of the group's achievable margin) | "
+        "share of the replica's total photo value | H&M units captured gain, before launch | after day 1 |")
+    say("|---|---|---|---|---|---|")
+    pgs = [g for g in PG_ORDER if ("pg", g) in M[0]]
+    tot = [sum(a[0] - a[1] for k, a in m.items() if k[0] == "pg") for m in M]
+    for g in pgs:
+        mv = [100 * (m[("pg", g)][0] - m[("pg", g)][1]) / m[("pg", g)][2] for m in M]
+        sh = [100 * (m[("pg", g)][0] - m[("pg", g)][1]) / t for m, t in zip(M, tot)]
+        ug = {W: [u[("pg", g, W, "full")][0] / u[("pg", g, W, "full")][1] - u[("pg", g, W, "noimg")][0] /
+                  u[("pg", g, W, "noimg")][1] for u in U] for W in (0, 1)}
+        say(f"| {g} | {int(M[0][('pg', g)][3] / 1)} | {rng(mv)} | {np.mean(sh):.0f}% | {rng3(ug[0])} | {rng3(ug[1])} |")
+    # departments on full H&M (units captured), with the replica margin where the department has >= 300 replica launches
+    rows = []
+    for key in [k for k in U[0] if k[0] == "dep" and k[2] == 0 and k[3] == "full"]:
+        d = key[1]
+        n = U[0][key][2]
+        if n < 150:
+            continue
+        g0 = [u[("dep", d, 0, "full")][0] / u[("dep", d, 0, "full")][1] - u[("dep", d, 0, "noimg")][0] /
+              u[("dep", d, 0, "noimg")][1] for u in U]
+        g1 = [u[("dep", d, 1, "full")][0] / u[("dep", d, 1, "full")][1] - u[("dep", d, 1, "noimg")][0] /
+              u[("dep", d, 1, "noimg")][1] for u in U]
+        mm = [100 * (m[("dep", d)][0] - m[("dep", d)][1]) / m[("dep", d)][2] for m in M] \
+            if ("dep", d) in M[0] and M[0][("dep", d)][3] >= 300 else None
+        rows.append((d, dname.get(d, d), int(n), g0, g1, mm))
+    rows.sort(key=lambda r: -np.mean(r[3]))
+    say(f"\nDepartments on full H&M with >= 150 scored launches over the 7 windows ({len(rows)}): units captured gain "
+        f"from photos. 'All 5' = positive on every seed. Replica margin shown where the department has >= 300 replica "
+        f"launches.")
+    say("\n| Department | launches | gain before launch | seeds > 0 | gain after day 1 | seeds > 0 | replica margin value |")
+    say("|---|---|---|---|---|---|---|")
+    for r in rows[:15] + [None] + rows[-12:]:
+        if r is None:
+            say("| ... | | | | | | |")
+            continue
+        say(f"| {r[1]} | {r[2]} | {rng3(r[3])} | {sum(x > 0 for x in r[3])}/5 | {rng3(r[4])} | "
+            f"{sum(x > 0 for x in r[4])}/5 | {rng(r[5]) if r[5] else '-'} |")
+    pos = [r for r in rows if all(x > 0 for x in r[3]) and all(x > 0 for x in r[4])]
+    neg = [r for r in rows if np.mean(r[3]) <= 0 and np.mean(r[4]) <= 0]
+    say(f"\nPhotos help in every seed before launch and after day 1 in {len(pos)} of {len(rows)} departments; they "
+        f"don't help on average at either point in {len(neg)}: " + ", ".join(r[1] for r in neg) + ".")
+    R = pd.DataFrame([(r[0], r[1], r[2], np.mean(r[3]), np.min(r[3]), np.max(r[3]), np.mean(r[4]), np.min(r[4]),
+                       np.max(r[4]), np.mean(r[5]) if r[5] else np.nan) for r in rows],
+                     columns=["department_no", "department", "launches", "w0_gain", "w0_min", "w0_max", "w1_gain",
+                              "w1_min", "w1_max", "replica_margin_points"])
+    R.to_csv(os.path.join(HERE, "photo_places_departments.csv"), index=False)
+
+
 def traits(say):
     """E26: how much of the photo features' value a 13-trait checklist recovers (photo_traits.py, E21)."""
     substitute(say, "traits")
@@ -385,10 +493,11 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits", "pixels"])
+    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits", "pixels", "places"])
     ap.add_argument("--data", default="villoid", choices=list(DATA))
     ap.add_argument("--variants", default="full,noimg")
     ap.add_argument("--windows", default="0,1,2,3,4,5,6")
+    ap.add_argument("--seeds", default="0", help="dump: EARLY_SEED values (E28: 0,1,2,3,4)")
     ap.add_argument("--budget", type=float, default=430)
     ap.add_argument("--log-file", default="")
     a = ap.parse_args()
@@ -409,6 +518,8 @@ if __name__ == "__main__":
         traits(say)
     elif a.what == "pixels":
         substitute(say, "pixels")
+    elif a.what == "places":
+        places(say)
     else:
         groups(say)
     os._exit(0)
