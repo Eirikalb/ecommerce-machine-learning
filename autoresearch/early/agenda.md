@@ -431,6 +431,14 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   +2.71 = 3%. H&M: W0 17%, W1 8%, margin -4% / -2%. Multivariate within-dept ridge R^2 0.042 (styled +16%, dark +12%,
   printed +10% ... embellished -15% per SD). Not meaningful: no checklist document written.
 
+## E27-E29 (main session's free bets, 2026-11-29 night)
+- E27 pixel colour statistics (photo_stats.py PIX_COLS + colourfulness, neutral / dark / light shares, circular hue;
+  old parts in trash/photo_parts_v3; early_train PHOTO src="pix" drops bg colour + linear hue = 16 cols; PHOTO now
+  honours _OVERRIDE). Added to a30e8be (network cached): W0+W>=1 0.615685 (-0.0035, 5/7 falls), W0 uc 0.5729; W0 only:
+  score unchanged, W0 uc 0.5729 (+0.0070, 6/7) / wc 0.2568 seed 0, seed 1 uc 0.5652 (+0.0024) / wc 0.2506 (-0.0054):
+  not kept. Pixels-only substitute (photo_value.py dump --variants pixels; pixels): replica W0 uc 0.4761 (44%), W1
+  55%, margin +2.87 vs +3.67 / +2.71 = 16%; H&M W0 19%, W1 30%, margin 12% / 14%.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

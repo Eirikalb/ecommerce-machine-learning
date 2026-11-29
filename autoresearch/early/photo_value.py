@@ -33,7 +33,10 @@ NOIMG = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}
 # E26: no photo features except one ridge score on the 13 readable photo traits of E21 (the "checklist" model)
 TRAITS = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}, "MLP": {"on": False},
           "TRAIT_SCORE": True}
-VARIANT_OVR = {"full": None, "noimg": NOIMG, "traits": TRAITS}
+# E27: no CLIP features; garment-pixel colour statistics only (photo_stats.py pixels), in W=0 and W>=1
+PIXELS = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}, "MLP": {"on": False},
+          "PHOTO": {"on": True, "w1": True, "src": "pix"}}
+VARIANT_OVR = {"full": None, "noimg": NOIMG, "traits": TRAITS, "pixels": PIXELS}
 COST, SALV = 0.40, 0.20
 FS = (0.3, 0.5, 0.7, 0.9, 1.0)
 
@@ -323,27 +326,41 @@ def buckets(say):
                     f"{rh['with']:.3f} / {rh['without']:.3f} |")
 
 
-def traits(say):
-    """E26: how much of the photo features' value a 13-trait checklist recovers (photo_traits.py, E21)."""
+def substitute(say, var):
+    """E26 / E27: how much of the photo features' value a cheaper substitute recovers."""
     sys.path.insert(0, HERE)
     import rolling_eval as rv
-    say("E26: the photo checklist. The 'traits' model has no photo features except one out-of-fold ridge score on the "
-        "13 readable traits of E21 (zero-shot prompt pairs on the ViT-L/14 photo). Recovery = (traits - no photos) / "
-        "(photos - no photos). Margin: E47 season simulation as E16a, each rule at its own best pre-buy share.")
+    lab = {"traits": "13-trait checklist", "pixels": "garment-pixel colour stats"}[var]
+    if var == "traits":
+        say("E26: the photo checklist. The 'traits' model has no photo features except one out-of-fold ridge score on "
+            "the 13 readable traits of E21 (zero-shot prompt pairs on the ViT-L/14 photo).")
+    else:
+        say("E27: pixel colour statistics, no CLIP. The 'pixels' model has no CLIP features; instead 16 colour statistics "
+            "of the garment pixels (background excluded): brightness, contrast, saturation, garment area, dominant colour "
+            "(RGB, saturation, value, share), colourfulness, neutral / dark / light shares, circular hue.")
+    say("Recovery = (substitute - no photos) / (photos - no photos). Margin: E47 season simulation as E16a, each rule at "
+        "its own best pre-buy share; windows = windows where the substitute beats no photos (units captured).")
     for data in ("villoid", "hm"):
-        Z = {v: load(data, v) for v in ("full", "noimg", "traits")}
+        Z = {v: load(data, v) for v in ("full", "noimg", var)}
         say(f"\n{data}:")
-        say("| measure | photos (current model) | no photos | 13-trait checklist | share of the photo value recovered |")
+        say(f"| measure | photos (current model) | no photos | {lab} | share of the photo value recovered |")
         say("|---|---|---|---|---|")
         for W in (0, 1):
-            u = {v: np.mean([rv.fast_wg(z["y"], z[f"p{W}"], z["G"])[0] for z in Z[v]]) for v in Z}
-            say(f"| units captured W={W} | {u['full']:.4f} | {u['noimg']:.4f} | {u['traits']:.4f} | "
-                f"{(u['traits'] - u['noimg']) / (u['full'] - u['noimg']):.0%} |")
+            per = {v: [rv.fast_wg(z["y"], z[f"p{W}"], z["G"])[0] for z in Z[v]] for v in Z}
+            u = {v: np.mean(per[v]) for v in Z}
+            up = sum(a > b for a, b in zip(per[var], per["noimg"]))
+            say(f"| units captured W={W} | {u['full']:.4f} | {u['noimg']:.4f} | {u[var]:.4f} ({up}/7 above none) | "
+                f"{(u[var] - u['noimg']) / (u['full'] - u['noimg']):.0%} |")
         for L in (2, 4):
             nb = max(np.mean([margin(run(z, f, L, "naive"), z["y"]) for z in Z["full"]]) for f in FS)
             m = {v: max(np.mean([margin(run(z, f, L, "model"), z["y"]) for z in Z[v]]) for f in FS) for v in Z}
             say(f"| margin gain over counting, {L}-week lead (points) | {m['full'] - nb:+.2f} | {m['noimg'] - nb:+.2f} | "
-                f"{m['traits'] - nb:+.2f} | {(m['traits'] - m['noimg']) / (m['full'] - m['noimg']):.0%} |")
+                f"{m[var] - nb:+.2f} | {(m[var] - m['noimg']) / (m['full'] - m['noimg']):.0%} |")
+
+
+def traits(say):
+    """E26: how much of the photo features' value a 13-trait checklist recovers (photo_traits.py, E21)."""
+    substitute(say, "traits")
     # the checklist itself: ridge of department-relative log units on the standardised traits, all launches complete
     # before the last window (Jun 2020)
     CACHE = os.path.expanduser("~/.cache/hm")
@@ -368,7 +385,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits"])
+    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits", "pixels"])
     ap.add_argument("--data", default="villoid", choices=list(DATA))
     ap.add_argument("--variants", default="full,noimg")
     ap.add_argument("--windows", default="0,1,2,3,4,5,6")
@@ -390,6 +407,8 @@ if __name__ == "__main__":
         buckets(say)
     elif a.what == "traits":
         traits(say)
+    elif a.what == "pixels":
+        substitute(say, "pixels")
     else:
         groups(say)
     os._exit(0)

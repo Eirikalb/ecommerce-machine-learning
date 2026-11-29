@@ -720,11 +720,19 @@ def e10_cols(cfg, w0=False):
 
 # E11b: photo-type (zero-shot ViT-L-14 prompts) and pixel features (brightness, contrast, saturation, background share,
 # dominant garment colour) from photo_stats.py; pre-launch information, W=0 model (w1: also the W>=1 models)
-PHOTO = dict(on=False, w1=False, cols=[])   # E11b: W0 uc +0.008 seed 0 (4/7), -0.002 seed 1: not kept
+PHOTO = dict(on=False, w1=False, cols=[], src="all")   # E11b: W0 uc +0.008 seed 0 (4/7), -0.002 seed 1: not kept
+# E27 (src="pix", 16 garment-pixel colour stats): W0+W>=1 -0.0035 (5/7 falls), W0 uc 0.5729; W0 only: uc +0.0070
+# (6/7) seed 0 / +0.0024 seed 1, wc +0.0014 / -0.0054: mixed, not kept
+PHOTO.update(globals().get("_OVERRIDE", {}).get("PHOTO", {}))   # defined after the override loop, so apply it here
+# E27: src="pix" = garment-pixel colour statistics only (no CLIP, no zero-shot labels, no background colour)
 if PHOTO["on"]:
     import os as _os
-    _ph = pd.read_parquet(_os.path.expanduser("~/.cache/hm/photo_type.parquet")).set_index("article_id").join(
-        pd.read_parquet(_os.path.expanduser("~/.cache/hm/photo_pix.parquet")).set_index("article_id"), how="outer")
+    _pp = pd.read_parquet(_os.path.expanduser("~/.cache/hm/photo_pix.parquet")).set_index("article_id")
+    if PHOTO.get("src") == "pix":
+        _ph = _pp.drop(columns=["px_bg_r", "px_bg_g", "px_bg_b", "px_dom_h"])
+    else:
+        _ph = pd.read_parquet(_os.path.expanduser("~/.cache/hm/photo_type.parquet")).set_index("article_id").join(
+            _pp, how="outer")
     _ph = _ph.reindex(ids)
     for _col in _ph.columns:
         IMGF[_col] = _ph[_col].values.astype("float32")

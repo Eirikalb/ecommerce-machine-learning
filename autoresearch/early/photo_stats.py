@@ -49,7 +49,10 @@ GROUPS = {
                "alone": "one piece of clothing on its own"},
 }
 PIX_COLS = ["px_bright", "px_contrast", "px_sat", "px_bg", "px_dom_r", "px_dom_g", "px_dom_b", "px_dom_h", "px_dom_s",
-            "px_dom_v", "px_dom_share", "px_bg_r", "px_bg_g", "px_bg_b"]
+            "px_dom_v", "px_dom_share", "px_bg_r", "px_bg_g", "px_bg_b",
+            # E27: Hasler-Suesstrunk colourfulness, shares of neutral (saturation < 0.15), dark (luma < 0.25) and light
+            # (luma > 0.75) garment pixels, and the saturation-weighted circular mean hue (sin, cos)
+            "px_colourful", "px_neutral", "px_dark", "px_light", "px_hue_sin", "px_hue_cos"]
 
 
 def img_path(aid):
@@ -135,8 +138,17 @@ def pix_features(aid):
     sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
     c, share = kmeans_dom(fg)
     h, s, v = colorsys.rgb_to_hsv(*[float(x) for x in c])
+    rg = fg[:, 0] - fg[:, 1]
+    yb = 0.5 * (fg[:, 0] + fg[:, 1]) - fg[:, 2]
+    colourful = np.sqrt(rg.std() ** 2 + yb.std() ** 2) + 0.3 * np.sqrt(rg.mean() ** 2 + yb.mean() ** 2)
+    # per-pixel hue (radians) for the circular mean, weighted by saturation
+    r_, g_, b_ = fg[:, 0], fg[:, 1], fg[:, 2]
+    hue = np.arctan2(np.sqrt(3) * (g_ - b_), 2 * r_ - g_ - b_)
+    w = sat + 1e-6
+    hs, hc = (w * np.sin(hue)).sum() / w.sum(), (w * np.cos(hue)).sum() / w.sum()
     return np.array([lum.mean(), lum.std(), sat.mean(), bg.mean(), c[0], c[1], c[2], h, s, v, share,
-                     bgcol[0], bgcol[1], bgcol[2]], np.float32)
+                     bgcol[0], bgcol[1], bgcol[2], colourful, (sat < 0.15).mean(), (lum < 0.25).mean(),
+                     (lum > 0.75).mean(), hs, hc], np.float32)
 
 
 def run_pixels(budget):

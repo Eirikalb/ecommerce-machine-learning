@@ -568,6 +568,15 @@ labels were audited by eye on contact sheets (not published); aggregates only. C
   traits explain 16% of the photo score's within-department variance, 9% of the pre-launch forecast's and 3% of the
   outcome's. The photo score reads these traits, but most of what it uses has no simple name.
 - "Worn by a model" and "styled outfit" can't be tested here: H&M has no model or lifestyle shots (E14 audit).
+- **E27: pixel colour statistics, no CLIP.** These are 16 cheap statistics of the garment pixels, background
+  excluded: brightness, contrast, saturation, garment area, dominant colour, colourfulness, and the shares of
+  neutral, dark and light pixels, plus the circular hue (`photo_stats.py pixels`, about 4 minutes for 105k photos
+  on the CPU). Added to the current model they don't help: −0.0035 on the 7-window score (5/7 windows down). In the
+  pre-launch model only, units captured rise +0.007 and +0.002 on two seeds, but winners caught move +0.001 and
+  −0.005, so it's not kept. **As a substitute for CLIP** (`photo_value.py pixels`, `photo_pixels.txt`) they recover
+  16% of the photos' margin value at Villoid size (+0.16 points vs +0.96) and 12–14% on full H&M. They recover
+  44–55% of the replica's units-captured gain and are above no photos in 5–6 of 7 windows. For a small retailer
+  without a GPU that's something, but the CLIP features are worth about six times as much.
 - **E26: the traits are a description, not a forecast.** One ridge score on the 13 traits replaced all photo
   features in the pre-launch and day 1–3 models (`TRAIT_SCORE`, `photo_value.py traits`, `photo_checklist.txt`). It
   recovers almost none of the photos' value: about 0% of the margin gain on the replica and on H&M (−4% to +3%),

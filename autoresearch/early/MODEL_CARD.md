@@ -49,6 +49,8 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
   dark garments +5.0 points of best-seller rate, top vs bottom fifth, 7/7 windows; embellished −4.0. These 13
   readable traits explain 16% of the score's within-department variance. The rest has no simple name.
   As a substitute for the photo features, a ridge on the 13 traits recovers about 0% of their margin value (E26).
+  Sixteen cheap garment-pixel colour statistics (no CLIP; 4 CPU minutes per 100k photos) recover 12–16% of it (E27).
+  They add nothing on top of the CLIP features.
 - **Explaining a score (E23).** The five most similar earlier launches by photo and their sales make a readable
   explanation (`neighbours_example.md`). As a forecast they trail the photo network (Spearman 0.241 vs 0.296), and
   inside the full model they add nothing (E11a).

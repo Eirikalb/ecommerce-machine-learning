@@ -14,7 +14,8 @@ fail: `MODEL_CARD.md`.
 
 Don't replace the photo score with a checklist of readable traits (dark, neutral, embellished, …). A ridge on 13
 such traits recovers about none of the photo score's margin value (E26). Use the traits and the visual neighbours to
-explain a score, not to make one.
+explain a score, not to make one. Without a GPU, garment-pixel colour statistics (`photo_stats.py pixels`, CPU only)
+are a stopgap worth about a sixth of the CLIP features (E27): +0.16 vs +0.96 points of margin at Villoid's size.
 
 ## 2. File formats
 
