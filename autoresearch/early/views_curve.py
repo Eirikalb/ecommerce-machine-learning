@@ -74,8 +74,9 @@ lines = ["# E78 (SIMULATION): what a first-day views signal of a given quality w
 for spec in sys.argv[2:]:
     lab, d = spec.split("=", 1)
     Z = load(d)
-    rm = np.mean([np.mean([uc(z[f"p{W}"], z["y"], z["G"]) for W in (1, 2, 3)]) for z in Z])
-    rn = np.mean([np.mean([uc(z[f"naive{W}"], z["y"], z["G"]) for W in (1, 2, 3)]) for z in Z])
+    Ws = (1, 2, 3) if "p1" in Z[0] else (2,)   # older dumps hold only the W=2 forecast
+    rm = np.mean([np.mean([uc(z[f"p{W}"], z["y"], z["G"]) for W in Ws]) for z in Z])
+    rn = np.mean([np.mean([uc(z[f"naive{W}"], z["y"], z["G"]) for W in Ws]) for z in Z])
     cells = []
     for L in (2, 4):
         best_m = max(((f, np.mean([margin(z, f, L, "model") for z in Z])) for f in (0.5, 0.7, 0.9)), key=lambda t: t[1])

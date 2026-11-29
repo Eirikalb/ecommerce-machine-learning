@@ -62,7 +62,9 @@ constant). Calibrated P10–P90 ranges cover 80%. Season P&L at Villoid scale: +
 
 - **Demand is censored by stock:** a product that sold out looks like a weak seller. This biases against true
   winners that were under-bought.
-- **Premium products are under-ranked** (above). For high-price lines, use the rule of thumb or review the ranking by hand.
+- **Premium products are under-ranked** (above): they win less often (5.7% vs 12.4%), sell less and sell more
+  online, so the model learns to rank them low. Gating them to the naive rank helps the slice but costs overall
+  accuracy (E93). For high-price lines, show both ranks.
 - **Shocks:** lockdown-period launches mislead the pre-launch prior (hence ×0.25). Expect no edge in the first
   weeks of a demand shock.
 - **New brands:** no transfer before the brand has its own sales history.

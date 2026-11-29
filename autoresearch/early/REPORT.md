@@ -373,6 +373,22 @@ purchases alone (full H&M, current default, seed 0, 7 windows):
 - **What cannot be separated without placement and stock data:** on-site promotion (homepage, newsletter, search
   rank) in the online outcome; stock-outs and allocation within stores; and whether early sales themselves
   reflect H&M's launch-day placement. The online-only outcome removes store rollout, not on-site merchandising.
+- **The money without H&M's signal (E92, E94).** On the Villoid replica, the product-and-customer-only model (E90
+  switches: no launch waves, online share, earlier colours or launch count) keeps most of the margin gain:
+
+| Season margin gain (points of max gross margin; Poisson reorders, best pre-buy) | 2-week reorders | 4-week reorders | E52, 0 / 40 / 100% drop-ship |
+|---|---|---|---|
+| Replica, full model | +3.3 | +3.0 | +3.0 / +4.0 / +5.5 |
+| Replica, product and customer features only | **+2.8** | **+2.7** | **+2.6 / +3.7 / +5.0** |
+| Full H&M, all channels | +5.0 | +4.3 | – |
+| Full H&M, online-only outcome | +4.7 | +4.4 | – |
+
+  Conservative range for Villoid: **+2.6 to +3.3 points** at 2–4-week lead times.
+- **The premium fifth (E93, `premium_fix.md`).** Its products win less often (5.7% vs 12.4% in the cheapest
+  fifth), sell less (median 29 vs 46 units) and sell more online (84%). The model learns that and under-ranks the
+  ones that do win. Using the naive rank for that fifth lifts the slice (0.144 → 0.233 winner units captured) but
+  costs overall accuracy (5/7 windows worse). A 50/50 blend is neutral (0.342 vs 0.343) and barely helps the slice
+  (0.153). Not merged. The model card advises showing both ranks for premium lines.
 - **For Villoid:** the replica (and all its money figures) is online-only, so store rollout is already out. On-site
   placement is still in it, which is why `BRIEF.md` asks for placement to be logged with views (E80).
 

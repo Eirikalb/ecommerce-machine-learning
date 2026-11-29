@@ -232,7 +232,15 @@ checked how much of the model's edge that explains:
 - Without the inputs that mostly reflect H&M's decisions (which colours were launched together, the online share,
   earlier colours' sales), 84% of the edge remains.
 
-So the signal is mostly the product and its buyers, not H&M's rollout. Two things can't be separated from
+So the signal is mostly the product and its buyers, not H&M's rollout. The money holds too:
+- **At H&M scale,** with store sales taken out of the outcome, the margin gain is +4.7 points (2-week reorders)
+  instead of +5.0.
+- **At Villoid scale,** a model that uses only the product and the customers (no H&M decision signals) still adds
+  +2.8 / +2.7 points (2- / 4-week reorders), against +3.3 / +3.0 for the full model, and +2.6 to +5.0 across the
+  drop-ship mixes.
+
+**Conservative range for Villoid:** +2.6 to +3.3 points of gross margin at 2–4-week supplier lead times. That is
+up to +5 with all brands on drop-ship terms, and +5 to +13 with a day-1 views feed (simulated). Two things can't be separated from
 purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already
 exclude store rollout. Logging placement and stock is what would close the remaining gap.
 
