@@ -706,6 +706,38 @@ longer untouched for it, so a win there would need another out-of-sample check.
 Not at least as good as the default, so not made the default (the holdout was not used to choose). E130, the money
 with photos-only, is therefore not needed: the documents keep the default model and the 2.6–8.1 MNOK range.
 
+**E131, a guard for future keeps** (`guard_check.py`, `guard_check.md`; the rule is in `program.md`, "The keep rule
+for the 7-window loop"). The ten kept changes (E6b … E117) and E117's two parts were re-scored two ways. First on the
+logged 7-window runs. Then on the same windows scored the holdout's way: outcome weeks 2–5, departments with 10+
+launches, 2 seeds. Those dumps come from `h35_batch.py` and `window_dump.py --rev`. The holdout itself was not
+rescored.
+
+- **The two suggested rules don't catch E117.** "Gain on the last two windows" and "5 of 7 windows up over 2 seeds"
+  both pass it: +0.0122 on the last two windows, 6 of 7 up. They reject C1, and on two seeds the existing bar also
+  rejects E7c.
+- **"Each seed clears the bar" catches E117 but also rejects I1 and E18a.** Too strict.
+- **Part by part (E129 ablation):** E117's photo part fails (−0.0010). Its network part passes everything (+0.0118,
+  7 of 7). That is the part that lost August.
+- **The holdout's design on the windows** (2 seeds):
+
+  | change | gain | windows down / up |
+  |---|---|---|
+  | E117 | +0.0051 | 4 down, 3 up |
+  | E18a | +0.0008 | 4 down |
+  | I1 | +0.0058 | 5 up |
+  | E36 | +0.0048 | – |
+  | E117 network part alone | +0.0065 | 5 up |
+
+  This scoring agrees in direction with all three logged August comparisons (E36 +0.016, E18a −0.0016, E117
+  −0.037), where the weeks 2–8 scoring missed two. Three cases picked after the fact, so it is a flag, not a test.
+- **Verdict:** no rule on the 7 windows would have stopped E117's network. Its August loss is specific to the
+  period, so the rule adds a fresh-period check: score every keep once on launches no decision has used before it
+  reaches the money. At Villoid that is a month of shadow running.
+
+Under the full rule, E7c, C1 and E117's photo part would have been rejected, and E18a and E117 sent to the
+fresh-period check, which on the logged August numbers both fail. E7c later carried −0.0035 of I1, so the stricter
+bar has a cost.
+
 **E127, the money with the default model at Villoid's calibrated cost** (cost 0.365, outlet 0.20; five samples,
 windows 2–6, `econ_sim.py`, `samples/econ_pre_nohm.md`, `econ_pre.md`). Conservative model, scope-adjusted (core):
 - plan right (A): **+4.2% / +3.3%**, 3.3 / 2.6 MNOK at 2 / 4 weeks (E117: +4.6% / +3.7%, 3.6 / 2.9);

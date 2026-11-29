@@ -327,6 +327,13 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   default 0.6194: -0.0010 [-0.0124, +0.0104], 4/7 up (2019 down, 2020 up). E117 vs photos-only +0.0118 [+0.0048,
   +0.0187], 7/7: the MLP probe is all of E117's window gain. Not made default (772a54d); holdout not used.
 - E130 not triggered: docs already quote one model (default) and one money range (2.6-8.1 MNOK).
+- E131 guard (guard_check.py / guard_check.md; program.md "The keep rule for the 7-window loop"). Re-scored the 10
+  kept changes. "Last 2 windows up" and "5/7 up over 2 seeds" both PASS E117 (they reject C1; 2-seed bar rejects E7c).
+  "Each seed clears the bar" catches E117 but rejects I1 and E18a. E117 parts: photo -0.0010 (reject), network
+  +0.0118 7/7 (pass) - the network is what lost August. Holdout design on the windows (h35, depts 10+, 2 seeds;
+  h35_batch.py): E117 +0.0051 4/7 down, E18a +0.0008, I1 +0.0058, E36 +0.0048, network part +0.0065; agrees with
+  the 3 logged August comparisons. Rule: two seeds always, 5/7, last-two-windows gain, part by part, weeks 2-5 second
+  scoring as a flag, and a fresh-period check before money/production (Villoid: a month of shadow running).
 
 ## E113-E115 (levers combined, photo value at high pre-buy, Villoid worth inputs)
 - E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat

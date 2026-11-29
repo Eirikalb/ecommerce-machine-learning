@@ -136,7 +136,8 @@ one model across W or one per W, ensembles: everything is fair game.
 ## The keep rule for the 7-window loop (v3 onwards, `eval_v2.py`; guard added in E131)
 
 Written in by the agent at the watchdog's request (E131), after E117 won the 7 windows and lost the untouched August
-2020 holdout (E126). The evidence is in `guard_check.md` (`guard_check.py`) and `h35_windows.md` (`h35_windows.py`).
+2020 holdout (E126). The evidence is in `guard_check.md` (`guard_check.py`). The holdout-design dumps were made with
+`h35_batch.py` (it drives `window_dump.py --horizon 35`) and scored with `h35_windows.py`.
 
 **The rule so far** (agenda.md): keep a change if the 7-window score (units captured, mean of W = 1–3, within
 department) rises by **≥ +0.004** and **no more than 2 of 7 windows fall**. A near-miss (+0.002 to +0.004 at seed 0)
@@ -151,26 +152,47 @@ is judged the same way on W=0 units captured. A simplification is kept if it los
    windows are the closest to how the model will be used.
 4. **Part by part:** a change that bundles separable parts (a new embedding and a network on it; two features) is
    kept part by part. Each part must pass 1–3 on top of the others. Bundles hide a part that does nothing or harm.
-5. **A fresh-period check before anything reaches the money or production.** A kept change is scored once against the
+5. **Second scoring at the holdout's design.** Score the same windows a second time the way a short, recent period
+   is scored: outcome weeks 2–5 (`--horizon 35`), departments with 10+ launches, seeds 0 and 1. This costs 28 dumps,
+   about 30 minutes with `h35_batch.py`.
+   - A change that fails the bar there is outcome-horizon-specific. It may still be kept for the weeks 2–8 decision,
+     but only after rule 6.
+   - Of the three kept changes with a logged August comparison, this scoring agreed with August on all three:
+     - E36 (dropping the text score): +0.0048 here, +0.016 in August;
+     - E18a (buyer signals): +0.0008 here, −0.0016 in August against I1;
+     - E117: +0.0051 here with 4 of 7 windows down, −0.037 in August.
+   - The weeks 2–8 scoring got E18a and E117 wrong.
+6. **A fresh-period check before anything reaches the money or production.** A kept change is scored once against the
    incumbent on the newest launches that no decision has used. If it is lower at most seeds, switch it off, as E117
    was (E126). After that check the period counts as used.
    - On H&M, the only such period (August 2020) is now used up.
    - At Villoid, each month's launches whose 4-week outcome has come in are the next fresh period. Run a change in
      shadow mode for a month before it drives buying.
 
-**What rules 1–4 cannot catch.** Re-scoring the last ten kept changes under rules 1–3 (`guard_check.md`):
-- **They reject E7c** (2-seed gain +0.0016) **and C1** (2-seed +0.0043 but 3 of 7 windows down, 4 of 7 up, last two
-  windows −0.0011).
-- **They keep I1, E18a, E43, E49 and E117**, and the simplifications E6b, E6c and E36 pass.
-- **Rule 4 splits E117.** Its ViT-L/14 photo part fails (−0.0010, 2 of 7 up). Its photo + text network passes
-  everything: +0.0118 over four seeds, up in 7 of 7 windows.
-- **That network is the part that lost August 2020** (−0.046 against photos-only, E126). No re-scoring of the 7 windows
-  shows it.
-- **Scoring the windows the holdout's way does not show it either** (weeks 2–5 outcome, departments with 10+ launches;
-  `h35_windows.md`). E117 drops to +0.0051 (4 of 7 windows down) and the network part to +0.0039. But I1, a change that
-  held, drops further (+0.0015, 3 of 7 up at seed 0). So that check cannot tell the two apart.
-- The August loss is about the period: the first launches after the lockdown, with all of it in the training data. Only
-  a period no decision has seen (rule 5) can catch that.
+**The last ten kept changes, re-scored** (`guard_check.md`; 2 seeds unless noted, holdout not rescored):
+
+| kept change | rules 1–3 (weeks 2–8) | rule 5 (weeks 2–5) | verdict |
+|---|---|---|---|
+| E6b, E6c (simplifications, 1 seed) | pass | – | kept |
+| E7c launch waves | **reject**: +0.0016 | +0.0030 (1 seed) | rejected |
+| C1 EB alpha + weather | **reject**: 3 of 7 down, 4 of 7 up, last two windows −0.0011 | last two −0.0047 (1 seed) | rejected |
+| I1 photo ridge | pass: +0.0095 | pass: +0.0058, 5 of 7 up | kept |
+| E18a buyer signals | pass: +0.0053 over 4 seeds, 7 of 7 | **fail**: +0.0008, 4 of 7 down | to rule 6 |
+| E36 lean (simplification) | pass | pass: +0.0048 | kept |
+| E43, E49 (W=0, 1 seed) | pass: +0.058, +0.029 | pass: +0.076, +0.026 | kept |
+| E117 bundle | pass: +0.0108 over 4 seeds | **fail**: +0.0051, 4 of 7 down | to rule 6 (failed it: August −0.037) |
+| E117 photo part (rule 4) | **reject**: −0.0010 | **fail**: −0.0014 | rejected |
+| E117 network part (rule 4) | pass: +0.0118, 7 of 7 | pass: +0.0065, 5 of 7 up | kept by rules 1–5 |
+
+- **Rules 1–5 would have rejected E7c, C1 and E117's photo part, and sent E18a and E117 to the fresh-period check.**
+  On the logged August numbers both would have failed it.
+- **The cost:** E7c later carried weight inside I1 (removing it cost −0.0035, agenda.md). A stricter bar also drops
+  useful pieces.
+- **What no rule on the windows catches:** E117's network part passes rules 1–5 in both scorings. It is the part that
+  lost August 2020 (−0.046 against photos-only, E126). That loss belongs to the period: the first launches after the
+  lockdown, with all of it in the training data. Only rule 6 catches it.
+- **Caveat:** the three agreements in rule 5 are three cases picked after the fact. They make rule 5 a useful flag,
+  not a proven test.
 
 **Rejected rule.** "Each of the two seeds clears the bar on its own" catches E117 (seed 0 +0.0032, 3 of 7 down). But it
 also rejects I1 and E18a, so it is too strict.
