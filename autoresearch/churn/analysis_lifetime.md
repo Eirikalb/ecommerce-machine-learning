@@ -13,7 +13,7 @@ The 13 four-weekly wave dates of the C112 year on five replica samples; PR-AUC o
 
 BG/NBD's own range across the samples: €881 at 10%, 0.5 points of reach. The money is computed on trailing-spend value at risk, so a different value term (Gamma-Gamma) is scored against the measure it does not use.
 
-- **No variant is kept.** Pareto/NBD and BG/NBD per tenure band rank who lapses a little better (PR-AUC 0.840 and 0.839 against 0.835, higher at every date), but the list and the money do not move: within ±€100 a year at 10%, far inside the samples' range.
+- **No variant is kept.** Pareto/NBD and BG/NBD per tenure band rank who lapses a little better (PR-AUC 0.840 and 0.839 against 0.835; Pareto/NBD at every date, the tenure bands at most), but the list and the money do not move: within ±€100 a year at 10% on average, far inside the samples' range.
 - **Last-12-months BG/NBD is slightly worse**, and Gamma-Gamma spend loses reach because the value at risk is defined on trailing spend; its smoother spend would only help if value were measured as future spend.
 - **Plain BG/NBD × trailing spend stays the simple implementation.** The ranking's money is set by trailing spend, not by how lapsing is modelled (as C127 found for the full model).
 

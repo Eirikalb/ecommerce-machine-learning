@@ -288,8 +288,9 @@ def report(out_md=os.path.join(HERE, "analysis_lifetime.md")):
         "against the measure it does not use.")
     say("")
     say(f"- **No variant is kept.** Pareto/NBD and BG/NBD per tenure band rank who lapses a little better (PR-AUC "
-        f"{summ['pnbd']['ap']:.3f} and {summ['bg_tenure']['ap']:.3f} against {summ['bg']['ap']:.3f}, higher at every "
-        "date), but the list and the money do not move: within ±€100 a year at 10%, far inside the samples' range.")
+        f"{summ['pnbd']['ap']:.3f} and {summ['bg_tenure']['ap']:.3f} against {summ['bg']['ap']:.3f}; Pareto/NBD at "
+        "every date, the tenure bands at most), but the list and the money do not move: within ±€100 a year at 10% on "
+        "average, far inside the samples' range.")
     say("- **Last-12-months BG/NBD is slightly worse**, and Gamma-Gamma spend loses reach because the value at risk "
         "is defined on trailing spend; its smoother spend would only help if value were measured as future spend.")
     say("- **Plain BG/NBD × trailing spend stays the simple implementation.** The ranking's money is set by trailing "
