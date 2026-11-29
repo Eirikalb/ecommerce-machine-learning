@@ -389,3 +389,16 @@ two emails (the 4-weekly value list to consented customers, and the day-14 secon
 from day one, 50/50 tests in the first 90 days, and no vouchers or paid social until a win-back is measured. Worth
 about €15–23k a year at a 10% win-back, 0.9–1.3% of net revenue.
 
+**Beyond the active base: the dormant customers (C124, `analysis_dormant.md`).**
+- **Size:** customers who last bought 6–12 months ago are about 40% as many as the active base. They brought 11%
+  of last year's revenue, and 12% of them come back within 56 days unprompted (28% within 6 months).
+- **Ranking:** nothing ranks them well. Purchase frequency and a refitted model reach an average precision of
+  0.15 against a 0.10 base rate, and BG/NBD falls below random.
+- **Money:** a quarterly win-back email to their top 10% is worth about €6.0k a year at 10%, net of returns, if
+  they respond like active customers. It is a later test, not a first-90-days priority.
+
+**A premium-shaped range (C125, `analysis_programme6.md`).** Scored on 6 months, net of 35% returns, the programme
+(list + nudge) brings 0.71% / 1.43% / 2.86% of net revenue at 5 / 10 / 20% on the standard replica. On the
+premium-shaped bases it brings 0.91–1.25% / 1.82–2.50% / 3.63–5.00%. The page's figures and their sources are in
+`PAGE_FIGURES.md` (C126).
+

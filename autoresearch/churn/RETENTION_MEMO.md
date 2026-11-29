@@ -53,6 +53,9 @@ The sober headline is **about €15–23k a year at a 10% win-back, 0.9–1.3% o
   and only the test shows that.
 - **Paid social: hold until a win-back is measured.** At €1 per reached customer it adds €7.7k a year at a 10% win-back,
   and almost nothing at 5% [§12].
+- **Later, not in the first 90 days: the dormant base.** Customers gone 6–12 months add a quarterly win-back email
+  to their top 10%: about €6.0k a year at 10% if they respond like active customers [§15]. Only a third of that
+  list carries the newsletter flag [§15], and nothing ranks them well. Test it once the two main emails run.
 
 ## What to measure, and when it reads out
 
@@ -72,4 +75,6 @@ The sober headline is **about €15–23k a year at a 10% win-back, 0.9–1.3% o
 - **Lower returns.** At 25% instead of 35%, the programme rises from €22.0k to €25.4k at 10% [§10].
 - **Email engagement data** (opens, clicks). It sharpens the list: about €2.6k more a year (simulated) [§6].
 - **A premium customer base**, with larger baskets and longer gaps. It is worth 35–60% more per contact (€5.0k /
-  €6.0k against €3.7k per 1,000) [§8], but should then be judged on 6 months, not 56 days [§8].
+  €6.0k against €3.7k per 1,000) [§8], but should then be judged on 6 months, not 56 days [§8]. Scored that way,
+  with everyone reachable, the programme brings 1.82–2.50% of net revenue at 10%, against 1.43% for the standard
+  replica [§16].

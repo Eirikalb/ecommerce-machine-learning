@@ -869,6 +869,39 @@ reads them for blends, calibration, segments, targeting, value and error analysi
     social held until a win-back is measured.
   - Readouts: 5 weeks on the list for +5 points; week 12 / 25 for the nudge at +10 / +5 points.
 
+## C124–C126: the dormant base, a premium-shaped programme, the page figures (`CASE_NUMBERS.md` §15–16)
+
+- **C124** (`dormant.py`, `analysis_dormant.md`, five samples, four quarterly dates).
+  - **Size and value:** dormant 6–12 months is 4,413 customers (active 10,698) and brought 11.3% of last year's
+    revenue. The 1–2-year group, truncated, reaches 3,958 at the last date.
+  - **Unprompted return:** 11.7% within 56 days and 28.4% within 6 months (1–2 years: 6.3% in 56 days).
+  - **Ranking (AP, base 0.101):**
+
+    | ranker | AP |
+    |---|---|
+    | frequency | 0.154 |
+    | refitted model | 0.151 |
+    | recency | 0.132 |
+    | BG/NBD | 0.082 (below random) |
+
+  - **Money:** a quarterly email to the top 10%, net of 35% returns, is worth €52.8k at risk per 1,000, message
+    €2.6k at 10%, €5 voucher break-even 3.9%. A year: €3.0k / 6.0k / 11.9k at 5 / 10 / 20% (0.17 / 0.35 / 0.70% of
+    net revenue); 32% of the list carries the newsletter flag.
+  - It does not change the memo's first 90 days; added there as a later test.
+- **C125** (`annual6.py`, `analysis_programme6.md`; 6-month scoring at seven 4-weekly dates, Sep 2019 – Mar 2020
+  annualised, 35% returns, one sample per base). Programme at 10%:
+
+  | base | margin a year | share of net revenue |
+  |---|---|---|
+  | standard | €24.5k | 1.43% |
+  | premium | €32.9k | 1.82% |
+  | strong premium | €39.0k | 2.50% |
+
+  - Ranges at 5–20%: 0.71–2.86% (standard), 0.91–5.00% (premium-shaped).
+- **C126**: every one of the memo's 26 figures checked against CASE_NUMBERS.md (23 direct, 3 differences of cited
+  rows, 1 mechanism). `PAGE_FIGURES.md` lists 26 headline figures with their CASE_NUMBERS row and the run behind
+  them. The memo gained a dormant line (§15) and the premium range (§16).
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
