@@ -36,17 +36,20 @@ monthly:** a 2-month-old model loses nothing measurable, a 6-month-old one 0.013
 
 | Test | Model | Rule of thumb (sort by sales so far) |
 |---|---|---|
-| 7 rolling windows, Jun 2019 – Jul 2020 (E117 photo recipe, seeds 0 / 1) | 0.624 / 0.634 (before E117: 0.621 / 0.622) | 0.53 |
-| 7 rolling windows, before E117 (4 seeds) | 0.619 (0.616–0.622) | |
+| 7 rolling windows, Jun 2019 – Jul 2020 (E117, 4 seeds) | **0.630** (0.624–0.637; before E117 0.619, 0.616–0.622; paired +0.011 [+0.002, +0.020]) | 0.53 |
 | Edge over naive, 7 windows (E18a bootstrap) | +0.086 [+0.061, +0.112] | |
-| Untouched Aug 2020 holdout (4-week outcome) | 0.649 | 0.527 (edge +0.122 [−0.004, +0.240]) |
-| Villoid-like replica (online, 2% of customers; original sample) | 0.486 (before E117: 0.469) | 0.361 |
+| Untouched Aug 2020 holdout (4-week outcome; E117, scored once) | **0.604** (before E117: 0.649) | 0.527 (edge +0.077 [−0.050, +0.206]; before E117 +0.122) |
+| Villoid-like replica (online, 2% of customers; five samples) | 0.491 (before E117: 0.469 on the original sample) | 0.376 (edge +0.115, 0.098–0.130) |
 | Before launch (W=0), 7 windows | 0.559 (before E117: 0.522) | – (random 0.33) |
 
 Day-1 winners caught: 0.26 vs 0.18. P(winner) is reliable up to about 0.3 (Brier score 6–8% better than a
-constant). Calibrated P10–P90 ranges cover 80%. Season P&L at Villoid scale: +1.9 to +2.8 points of gross margin
-at 2–4-week lead times. That is five samples on real weekly sales, conservative to full model; simulation,
-`CASE_NUMBERS.md`. Pre-buy 90% with a 2-week supplier, 100% with a 4-week one.
+constant). Calibrated P10–P90 ranges cover 80%. Season P&L at Villoid scale (E117 model, five samples, real weekly
+sales, simulation; `CASE_NUMBERS.md` §1):
+- +2.1 to +3.0 points of gross margin within departments at 2–4-week lead times, conservative to full model;
+- +4.5 to +5.2 with department budgets by the forecast as well.
+
+Pre-buy 90% with a 2-week supplier, 100% with a 4-week one. The holdout drop under E117 (above) is the main caution
+on the current version.
 
 ## Where it fails (7 windows, `error_analysis.md`, `fail_slices.md`)
 

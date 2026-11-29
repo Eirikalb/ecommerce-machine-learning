@@ -12,6 +12,17 @@ with at least 30 launches in a window. Random picking catches 10% of winners and
 
 ## Headline: 7 rolling launch windows, June 2019 to July 2020
 
+> **Current model (E117, 963b8c9; E125 consistency pass).** E18a-lean plus the images loop's photo recipe.
+> - **7-window score over four seeds: 0.6302** (0.6243 / 0.6336 / 0.6372 / 0.6258), against 0.6194 for the model
+>   it replaced (+0.0108 [+0.0015, +0.0201], ahead in 6/7 windows; E120).
+> - **Pre-launch (W=0) units captured:** 0.559.
+> - **Untouched August 2020 holdout: 0.604** vs 0.527 for the rule of thumb. The model before E117 scored 0.649
+>   there (E122).
+> - **Villoid replica, five samples:** 0.491 vs 0.376 (+0.115).
+> - **Money:** `CASE_NUMBERS.md` §1 and `VILLOID_WORTH.md`.
+>
+> The tables below are the record of the model as it stood at E18a, before the later merges.
+
 Each window is trained only on launches whose 7-week outcome had finished before the window opened. Figures are means
 over the 7 windows; ranges are the spread across windows. The per-window 95% bootstrap intervals are in
 `rolling_eval.tsv`, and are typically ±0.04–0.06. Model = `early_train.py` at 0188024 (I1), seed 0; the earlier
@@ -68,7 +79,9 @@ departments with at least 10 launches are scored (72 departments, 1,195 launches
 |---|---|---|
 | Naive sort | 0.527 | 0.10 / 0.20 / 0.16 |
 | I1 (images) | 0.634 | 0.25 / 0.28 / 0.28 |
-| **E18a (final)** | **0.633** | **0.24 / 0.29 / 0.27** |
+| E18a | 0.633 | 0.24 / 0.29 / 0.27 |
+| Lean model + E43/E49 pre-launch model (E40 / E83; the default until E117) | 0.649 | – |
+| **E117 (current default; E122, seed 0)** | **0.604** | **0.25 / 0.28 / 0.24** |
 
 E18a − naive = **+0.106 [−0.019, +0.228]** (department bootstrap). The same models on Jun–Jul 2020 under the same
 4-week outcome: +0.117 [+0.031, +0.205]. The edge carries over to unseen launches at the same size as in-sample,

@@ -207,7 +207,27 @@ weeks by the counting retailer's plan:
 - 50/50 last year and forecast: +6.2% / +5.0%;
 - plan right (row A): +5.4% / +4.4%.
 
-So the realistic range is +4.4% to +11.7%, or 3.5–9.2 MNOK scope-adjusted. Tables: `VILLOID_WORTH.md` §2b, §2c.
+So the realistic range was +4.4% to +11.7%, or 3.5–9.2 MNOK scope-adjusted, with the model before E117. With E117
+(E121) it is **+5.0% to +11.7%, or 4.0–9.3 MNOK**. Tables: `VILLOID_WORTH.md` §2b, §2c.
+
+## 5e. Unit economics (E123) and where the gain sits (E124)
+
+**Unit economics** (`econ_sim.py`; conservative E117, windows 2–6). Moving the unit cost from 0.40 to 0.53, a 47%
+full-price margin, inflates the ratio:
+- plan right (A): +9.3% / +7.6%;
+- with last year's shares (B): +23.9% / +21.9%.
+
+That is because the simulated counting retailer would then realise only 19% gross margin on revenue. Calibrating
+the cost so that it realises Villoid's 47.2% (0.365 at salvage 0.20) gives A +4.6% / +3.7% and B +10.3% / +9.4%, or
+2.9–8.1 MNOK scope-adjusted. Salvage matters about as much as cost: at cost 0.40, B is +15.9% at salvage 0.10 and
++8.7% at 0.30. Table: `VILLOID_WORTH.md` §2d.
+
+**Where the gain sits** (`dept_gain.py`, `dept_gain.md`):
+- the top 5 departments carry 60–64% of the gain on 33% of demand, the top 20% carry 93–98% on 73%;
+- upper-body garments carry 45% of the gain, and the cheapest two price fifths 63%;
+- department size does not matter much.
+
+Rollout order: `VILLOID_WORTH.md` §2e.
 
 ## 6. Early markdowns of predicted losers (E105), five samples
 
@@ -304,7 +324,8 @@ departments). The images model's photos are worth +0.66 / +0.78 in the combined 
 ## 8c. The new default model with the ported photo recipe (E117), five samples
 
 E117 merged the images loop's ViT-L/14 ridge score, PCA dims and photo + text network into `early_train.py`. The
-7-window score is 0.6289 vs 0.6215 over two seeds, and W=0 is 0.559 vs 0.522. Margin on all 15+ launch departments,
+7-window score is 0.6302 vs 0.6194 over four seeds (E120), and W=0 is 0.559 vs 0.522 (seed 0). On the August 2020
+holdout it scores 0.604 vs 0.649 for the model it replaced (E122). Margin on all 15+ launch departments,
 own weeks, best shares, flat:
 
 | | 2 weeks | 4 weeks | ratio (A / B), 2 weeks | 4 weeks |
@@ -374,7 +395,7 @@ flatter and far less noisy. The 4-week trap (a 70% pre-buy) costs half the gain 
 | stability section | +3.1 / +2.9; +3.5 in 30+ and +2.0 in small departments | +2.8 / +2.2; +2.9 (2.7–3.2) and +1.3 (0.4–1.8), own weeks (§2, §4) |
 | lookup valuation | +2.8 / +2.4 instead of +3.3 / +2.8 | +2.6 / +2.1 instead of +2.8 / +2.2 (§2) |
 | small-department pooling | "+2.0 → +2.5" | +0.4 (0.3–0.5) in small departments (§4) |
-| conservative range | +2.6 to +3.3 | +1.9 to +2.8 (§1) |
+| conservative range | +2.6 to +3.3 | +1.9 to +2.8 (§1); +2.1 to +3.0 with E117 |
 | headline table | a stray footnote line split the table | fixed |
 
 - **Labelled, not changed:** the scale table and the views table now say "original sample, even demand".
@@ -393,3 +414,35 @@ describe but are not the reconciled ones:
 - **E47–E104 in general:** every margin figure assumes even weekly demand. See the E108 section.
 
 REPORT now points to this file at the top of its money sections.
+
+## 11. Consistency pass (E125)
+
+All five documents now quote the same three things:
+- **Final model: E117**, a four-seed 7-window mean of **0.6302** (vs 0.6194 for the model it replaced).
+- **Holdout:** the August 2020 holdout at **0.604** (vs 0.649 for the model before E117, and 0.527 for the rule of
+  thumb).
+- **Money:** the E117 money of §1 / `VILLOID_WORTH.md`, with the conservative planning case:
+  - +2.1 to +3.0 points within departments;
+  - +4.5 to +5.2 with both levers;
+  - ratio +5.0% to +11.7%, or 4.0–9.3 MNOK scope-adjusted at cost 0.40, and 2.9–8.1 MNOK at the calibrated cost
+    of 0.365.
+
+| document | changed in E125 |
+|---|---|
+| BRIEF.md | headline table to E117 (ranking +11 (10–13), 2w +3.0, 4w +2.5, drop-ship +3.8 / +5.6, open-to-buy +2.7, both levers +5.2 / +4.7); holdout bullet 65% → 60% with the drop stated; stability and conservative paragraphs and the range to E117 |
+| MODEL_CARD.md | 7-window row to the four-seed 0.630; holdout row to 0.604 (was 0.649); replica row to five samples (0.491 vs 0.376); season P&L line to E117 |
+| REPORT.md | "current model" box at the top of the headline section; E117 and the pre-E117 default added to the E27 holdout table |
+| CASE_NUMBERS.md | §8c two-seed → four-seed; §5d E117 range added; §5e new |
+| villoid_pipeline.md | money lines to E117 |
+| VILLOID_WORTH.md | already on E117 (E121); §2d / §2e added (E123, E124) |
+
+**Still differing, on purpose:**
+- **Labelled pre-E117 figures.** CASE_NUMBERS §2–§5b, §3–§8 and BRIEF's scale, views and H&M-scale tables are
+  per-experiment records on the model before E117 and say so. Re-running them on E117 would move them by about the
+  E121 margin (+0.1 to +0.5 points).
+- **Department size.** BRIEF's department-size line (E112) is pre-E117 and labelled. E124 supersedes it for
+  rollout.
+- **H&M scale.** BRIEF's H&M section (+3.7 / +3.0, +4.9 / +4.4 on own weeks) is pre-E117. E117 was not re-run on
+  full-H&M plan dumps.
+- **Window sets.** E123's A rows run on windows 2–6 (+5.2% / +4.2% at 0.40 / 0.20); §1 and `VILLOID_WORTH.md` §2
+  use all 7 windows (+5.9% / +5.0%).

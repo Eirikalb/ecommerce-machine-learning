@@ -320,6 +320,12 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E117 MERGED (963b8c9): images loop photo recipe ported (IMG_L14 ViT-L/14 ridge+PCA, IMG_MLP photo/text probe).
   7-window two-seed 0.6289 vs 0.6215 (+0.0075, falls 1/7); W0 0.559 vs 0.522. Replica money: within depts +2.96 /
   +2.47 (was +2.81 / +2.24), both levers +5.16 / +4.66 (was +5.20 / +4.60). The images loop's 4w lead is its other W0 parts.
+- E123 (econ_sim.py) unit economics: cost 0.53 inflates the ratio (counting would realise ~19% GM); calibrated to
+  Villoid's realised 47.2% (cost 0.365, salvage 0.20): A +4.6% / +3.7%, B +10.3% / +9.4%, 2.9-8.1 MNOK. Salvage
+  0.10 / 0.30 moves B to +15.9% / +8.7% (cost 0.40).
+- E124 (dept_gain.py): top 5 depts 60-64% of the gain, top 20% 93-98%; upper body, cheaper price fifths; size flat.
+- E125 consistency pass: all docs on E117 (0.6302), holdout 0.604 (not ahead of the pre-E117 0.649), E117 money;
+  BRIEF headline table refreshed (ranking +11, 2w +3.0, 4w +2.5, OTB +2.7). CASE_NUMBERS 11 lists what still differs.
 - E120 four seeds: E117 0.6302 vs lean 0.6194, +0.0108 [+0.0015, +0.0201], 6/7 windows. Holds.
 - E122 Aug 2020 holdout (once): E117 0.604 vs replaced model 0.649 (naive 0.527); W0 better, W1-3 lower. Caution.
 - E121 money with E117: conservative within +2.82 / +2.37, both levers +4.96 / +4.52, plan-right ratio +5.9% / +5.0%,
