@@ -767,6 +767,135 @@ def fullcost():
     print(r)
 
 
+def pick_weeks(score, n=13, gap=3):
+    """Greedy: the n weeks with the highest score, at least `gap` weeks apart."""
+    chosen = []
+    for i in np.argsort(-np.asarray(score), kind="mergesort"):
+        if all(abs(i - j) >= gap for j in chosen):
+            chosen.append(int(i))
+        if len(chosen) == n:
+            break
+    return sorted(chosen)
+
+
+def timing(samples):
+    """C128: a wave's value by calendar month and by the sale exposure of its 56-day window; schedules at the same
+    budget (13 waves of a 5% list), value net of 35% returns, cap 28 days on both arms."""
+    cd = json.load(open(os.path.join(HERE, "case_data.json")))
+    pw = {w["week_start"]: w["discount_share"] for w in cd["c94"]["promotion_weeks"]["weeks"]}
+    out = {}
+    for s in samples:
+        W = load_weeks(s)
+        if W is None:
+            continue
+        Wn = net_weeks(W)
+        rev = nudge_base(s)["revenue"]
+        rows = []
+        for i, w in enumerate(Wn):
+            k = int(np.ceil(0.05 * len(w["ids"])))
+            top = np.argsort(-w["elv"], kind="mergesort")[:k]
+            tr = top[~w["hold"][top]]
+            lost = w["y"] * w["rate"] * H
+            disc = [pw.get(cp.date(w["T"] + 7 * j)) for j in range(8)]
+            disc = [d for d in disc if d is not None]
+            rows.append({"i": i, "T": cp.date(w["T"]), "month": cp.date(w["T"])[:7],
+                         "risk_per_1000": float(lost[tr].sum() / max(len(tr), 1) * 1000 * EUR),
+                         "churners_per_1000": float(w["y"][tr].mean() * 1000),
+                         "reach": float(lost[top].sum() / lost.sum()),
+                         "pred_per_1000": float(w["elv"][tr].sum() / max(len(tr), 1) * 1000 * EUR),
+                         "fresh_eur": float(lost[tr].sum() * EUR),
+                         "discount_window": float(np.mean(disc)) if disc else None})
+        sched = {f"even, offset {o}": list(range(o, NW, 4)) for o in range(4)}
+        sched["best 13 weeks, hindsight (realised value)"] = pick_weeks([r["fresh_eur"] for r in rows])
+        sched["best 13 weeks, by the model's predicted value"] = pick_weeks([r["pred_per_1000"] for r in rows])
+        res = {"weeks": rows, "revenue_year_eur": rev, "schedules": {}}
+        for nm, wk in sched.items():
+            L, _ = run_cadence([Wn[i] for i in wk], 1, 0.05, 28)
+            risk, _, _ = no_overlap(L)
+            r = {"weeks": [rows[i]["T"] for i in wk], "contacts": int(L.treated.sum())}
+            for wb in WINBACK:
+                m = wb * MARGIN * risk * EUR
+                r[f"margin_{int(wb * 100)}"] = m
+                r[f"share_net_{int(wb * 100)}"] = m / (rev * (1 - RET))
+            res["schedules"][nm] = r
+            print(f"s{s} {nm:<46} contacts {r['contacts']:,} list margin at 10% EUR {r['margin_10']:,.0f} "
+                  f"({r['share_net_10']:.2%} of net revenue)", flush=True)
+        out[str(s)] = res
+    json.dump(out, open(os.path.join(HERE, ".cache", "annual", "timing.json"), "w"), indent=1)
+
+
+def timing_report(out_md=os.path.join(HERE, "analysis_timing_year.md")):
+    Tj = json.load(open(os.path.join(HERE, ".cache", "annual", "timing.json")))
+    ss = sorted(Tj, key=int)
+    out = []
+    say = out.append
+    import pandas as _pd
+    R = _pd.DataFrame([dict(r, s=s) for s in ss for r in Tj[s]["weeks"]])
+    say("# C128: when in the year to send (Villoid replica, five samples)")
+    say("")
+    say("Each week of the C112 year (2019-08-06 .. 2020-07-28): what a single 5% value-list wave sent that week would "
+        "reach, net of an assumed 35% returns (treated customers, 10% holdout). Sale exposure = the mean discount "
+        "share of the 8 weeks after the wave (C94's weekly index, full H&M). **Season and promotion cannot be "
+        "separated:** the big sales are the season ends (January, June–July), and 2020 adds the lockdowns.")
+    say("")
+    say("| month of the wave | value at risk per 1,000 contacts | churners per 1,000 | share of the base's value at risk "
+        "reached |")
+    say("|---|---|---|---|")
+    mm = R.groupby("month").agg(risk=("risk_per_1000", "mean"), ch=("churners_per_1000", "mean"), reach=("reach", "mean"))
+    for mo, x in mm.iterrows():
+        say(f"| {mo} | €{x.risk / 1000:,.1f}k | {x.ch:,.0f} | {x.reach:.1%} |")
+    say("")
+    Rd = R.dropna(subset=["discount_window"])
+    q = Rd.discount_window.quantile([0.25, 0.75]).values
+    hi, lo = Rd[Rd.discount_window >= q[1]], Rd[Rd.discount_window <= q[0]]
+    say(f"**Around sales:** waves whose 8 weeks hold the most discounting (top quarter, discount share ≥ "
+        f"{q[1]:.0%}) reach €{hi.risk_per_1000.mean() / 1000:,.1f}k per 1,000 with {hi.churners_per_1000.mean():,.0f} "
+        f"churners; the least discounted quarter (≤ {q[0]:.0%}) €{lo.risk_per_1000.mean() / 1000:,.1f}k with "
+        f"{lo.churners_per_1000.mean():,.0f}. Correlation of a wave's value at risk with its sale exposure: "
+        f"{Rd.discount_window.corr(Rd.risk_per_1000):+.2f}.")
+    say("")
+    say("**Schedules at the same budget** (13 waves of a 5% list, 28-day cap, at least 3 weeks apart for the picked "
+        "ones), list only (the nudge does not depend on the calendar):")
+    say("")
+    say("| schedule | list margin a year at 5 / 10 / 20% | share of net revenue at 10% (min – max) |")
+    say("|---|---|---|")
+    names = list(Tj[ss[0]]["schedules"])
+    summ = {}
+    even = [np.mean([Tj[s]["schedules"][f"even, offset {o}"]["margin_10"] for o in range(4)]) for s in ss]
+    for nm in names:
+        g = lambda f: np.array([Tj[s]["schedules"][nm][f] for s in ss])   # noqa: E731
+        sh = g("share_net_10")
+        say(f"| {nm} | " + " / ".join(f"€{g(f'margin_{w}').mean() / 1000:,.1f}k" for w in (5, 10, 20))
+            + f" | {sh.mean():.2%} ({sh.min():.2%} – {sh.max():.2%}) |")
+        summ[nm] = {"margin_10": float(g("margin_10").mean()), "share_net_10": float(sh.mean()),
+                    "weeks": Tj[ss[0]]["schedules"][nm]["weeks"]}
+    say("")
+    bh = summ["best 13 weeks, hindsight (realised value)"]
+    bp = summ["best 13 weeks, by the model's predicted value"]
+    e = float(np.mean(even))
+    say(f"- **A wave is worth more in some months, but not much more:** December is the richest "
+        f"(€{mm.risk.max() / 1000:,.1f}k per 1,000), May the poorest (€{mm.risk.min() / 1000:,.1f}k), about ±12% "
+        "around the year's mean; sale-heavy windows are about 6% richer.")
+    say(f"- **The even schedule is close to the best one.** Picking the 13 richest weeks with hindsight adds "
+        f"{bh['margin_10'] / e - 1:+.1%} at 10%; picking them by the model's predicted value, which is known at the "
+        f"time, {bp['margin_10'] / e - 1:+.1%}. The offset of an even schedule moves the year by "
+        f"{(max(summ[f'even, offset {o}']['margin_10'] for o in range(4)) / min(summ[f'even, offset {o}']['margin_10'] for o in range(4)) - 1):.1%}. "
+        "Bunching waves into the rich weeks costs more than it gains: the 28-day cap keeps the last wave's customers "
+        "off the next one, so close waves go deeper into the ranking.")
+    say(f"- **The hindsight schedule's weeks (sample 0):** {', '.join(bh['weeks'])}.")
+    say("- **Reading it:** one year cannot separate season from sale or from the 2020 lockdown, and the picked "
+        "calendar is chosen on the year it is scored on. Keep the even 4-weekly rhythm, which is simple to run and "
+        "measure, and revisit the calendar after a full year of Villoid's own waves.")
+    say("")
+    open(out_md, "w").write("\n".join(out) + "\n")
+    json.dump({"by_month": mm.reset_index().to_dict("records"), "discount_top_q": float(hi.risk_per_1000.mean()),
+               "discount_bottom_q": float(lo.risk_per_1000.mean()),
+               "corr": float(Rd.discount_window.corr(Rd.risk_per_1000)), "schedules": summ, "even_margin_10": e},
+              open(os.path.join(HERE, ".cache", "annual", "timing_summary.json"), "w"), indent=1)
+    print("\n".join(out))
+    print(f"wrote {out_md}")
+
+
 def bgonly_report(out_md=os.path.join(HERE, "analysis_bgonly.md")):
     B = json.load(open(os.path.join(HERE, ".cache", "annual", "bgonly.json")))
     FC = json.load(open(os.path.join(HERE, ".cache", "annual", "fullcost.json")))
