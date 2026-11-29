@@ -108,6 +108,22 @@ for tag, model in (("", "full"), ("_nohm", "conservative")):
                     if SCOPE else "")
             lines.append(f"| {model} | {L} weeks | {lab} | {rg(n, '{:.1f}%')} | {rg(100 * ratio, '{:+.1f}%')} |" + sc_c)
 
+# E123 (optional): other unit economics, per-sample levels from econ_sim.py (econ=<csv>, econ_nohm=<csv>)
+if SCOPE and "econ" in F:
+    lines += ["", "Unit economics (E123; windows 2-6, own weeks, flat): ratio and scope-adjusted MNOK (core) by unit cost "
+              "and outlet salvage:", "", "| model | unit cost | salvage | lead time | A: ratio | A: MNOK | B: ratio | "
+              "B: MNOK |", "|---|---|---|---|---|---|---|---|"]
+    for tag, model in (("", "full"), ("_nohm", "conservative")):
+        if "econ" + tag not in F:
+            continue
+        E = pd.read_csv(F["econ" + tag])
+        for (c, s, L), g in E.groupby(["cost", "salv", "L"], sort=False):
+            g = g.set_index("sample")
+            ra, rb = g["A_model"] / g["A_naive"] - 1, g["B_model"] / g["B_naive"] - 1
+            lines.append(f"| {model} | {c:.3f} | {s:.2f} | {L} weeks | {rg(100 * ra, '{:+.1f}%')} | "
+                         f"{rg(GM * SCOPE['core'] * ra, '{:.1f}')} | {rg(100 * rb, '{:+.1f}%')} | "
+                         f"{rg(GM * SCOPE['core'] * rb, '{:.1f}')} |")
+
 # E116 (optional): departments with 30+ launches, this loop's model vs the images study's model with / without photos
 EXTRA = [("this loop's model", "shape_own30", "combo_own30"), ("images study model, with photos", "shape_img",
                                                                    "combo_img"),

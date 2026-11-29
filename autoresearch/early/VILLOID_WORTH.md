@@ -118,6 +118,57 @@ How good is the counting retailer's department plan today? The model side always
   (core). The full model adds 0.2–0.5 percentage points (`samples/worth_table.md`). Before E117 the range was +4.4%
   to +11.7%, or 3.5–9.2 MNOK.
 
+## 2d. Villoid cost structure (E123)
+
+The simulation's unit economics are price 1, unit cost 0.40 and outlet 0.20. What happens to the ratio under
+Villoid's? Conservative model, windows 2–6, own weeks, flat (`econ_sim.py`, `samples/econ_l14n.md`, `econ_l14.md`):
+
+| unit cost | outlet salvage | counting retailer's realised gross margin on revenue (B) | A: ratio, 2 / 4 weeks | A: MNOK (core) | B: ratio, 2 / 4 weeks | B: MNOK (core) |
+|---|---|---|---|---|---|---|
+| 0.40 (simulation default) | 0.20 | 38.8% | +5.2% / +4.2% | 4.1 / 3.3 | +11.7% / +10.7% | 9.3 / 8.5 |
+| 0.40 | 0.10 | 34.4% | +6.7% / +5.4% | 5.3 / 4.3 | +15.9% / +14.5% | 12.5 / 11.5 |
+| 0.40 | 0.30 | 42.6% | +4.0% / +3.2% | 3.1 / 2.5 | +8.7% / +8.0% | 6.9 / 6.3 |
+| 0.53 (a 47% full-price margin) | 0.10 | 13.1% | +13.9% / +11.2% | 11.0 / 8.9 | +41.3% / +37.9% | 32.7 / 30.0 |
+| 0.53 | 0.20 | 18.9% | +9.3% / +7.6% | 7.4 / 6.0 | +23.9% / +21.9% | 18.9 / 17.3 |
+| 0.53 | 0.30 | 23.9% | +6.6% / +5.3% | 5.2 / 4.2 | +15.5% / +14.2% | 12.3 / 11.2 |
+| **0.365 (realised margin = 47.2%)** | **0.20** | 44.1% | **+4.6% / +3.7%** | **3.6 / 2.9** | **+10.3% / +9.4%** | **8.1 / 7.4** |
+| 0.345 (same, at 0.10 salvage) | 0.10 | 43.4% | +5.5% / +4.4% | 4.3 / 3.5 | +12.6% / +11.5% | 9.9 / 9.1 |
+| 0.385 (same, at 0.30 salvage) | 0.30 | 44.7% | +3.8% / +3.1% | 3.0 / 2.4 | +8.3% / +7.6% | 6.6 / 6.0 |
+
+- **Which cost to use.** Villoid's 47.2% is a *realised* gross margin, after markdowns and outlet sales. A unit cost
+  of 0.53 sets the *full-price* margin to 47%. The simulated counting retailer would then realise only 13–24% on
+  these launches, about half of Villoid's actual rate. Its leftovers would weigh far more, and the ratio would
+  balloon (B +22–24%).
+- **The consistent calibration** picks the unit cost at which the counting retailer realises 47.2% on revenue:
+  about **0.365 at salvage 0.20** (0.345 at 0.10, 0.385 at 0.30). That is a 63–66% intake margin, normal for
+  fashion. The costs are matched in the plan-right world (A). In the last-year's-shares world the same costs
+  realise 43–45%.
+- **At the calibrated cost the ratios are a little below the simulation default:** A +4.6% / +3.7%, B +10.3% /
+  +9.4%. Scope-adjusted that is **2.9–8.1 MNOK** (conservative, 2–4-week suppliers, plan-right to last-year's
+  shares), against 3.3–9.3 at cost 0.40.
+- **Salvage matters about as much as cost.** A weaker outlet (0.10) raises every ratio by a third; a stronger one
+  (0.30) lowers it by a quarter. The model's gain comes from leftovers it avoids, so the worse leftovers are, the
+  more it is worth. **The case page should use Villoid's own outlet recovery rate if known.**
+- **Window note.** Row A here runs on windows 2–6 at department level, to match B. Its 0.40 / 0.20 ratio (+5.2% /
+  +4.2%) is a little below the 7-window §2 figure (+5.9% / +5.0%).
+- **The full model** is about 0.3–1.1 percentage points higher in every row (`samples/worth_table.md`).
+
+## 2e. Where to start (E124)
+
+Departments ranked by their share of the conservative model's gain (`dept_gain.py`, `dept_gain.md`; plan right,
+own weeks, five samples):
+- **Top departments:** the top 5 (Blouse, Swimwear, Dress, Jersey fancy, Trouser) carry about **60–64% of the gain**
+  on a third of the demand. The top 20% (24 of 122) carry 93–98% on 73% of demand.
+- **Departments that lose:** 35–41 departments lose on average, together 9–16% of demand. Start without them.
+- **Size does not decide it:** the gain is +2.2 to +2.8 points in every size bucket.
+- **Product group and price do:**
+  - upper-body garments carry 45% of the gain on 38% of demand; lower body 23%; swimwear 12%;
+  - underwear, nightwear and accessories are about zero;
+  - the cheapest two-fifths of each department carry 63% of the gain; the most expensive fifth 2–3%.
+- **By index group:** Ladieswear 77% of the gain (72% of demand); Sport gains the most per unit of demand.
+- **A phased rollout:** start with Ladieswear tops, dresses and trousers and Sport. Leave underwear, nightwear,
+  accessories and the premium end of each range to the buyer.
+
 **Upside: the images study's photo model (E114, E116).** This is the photo model of the images study (`W0_RECIPE.md`
 on `claude/images-v3-f88f7c`: a stronger photo embedding and a photo + text network), with the same rules. It only
 exists for departments with 30+ launches per period, so the rows compare like with like on that scope. Flat
