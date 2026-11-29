@@ -353,5 +353,24 @@ best sellers at Villoid's size. 36% of second-basket items were not on sale in t
 **How long a nudge test takes (C117, `analysis_nudge_power.md`).** About 120 new customers a week are still waiting
 at day 14; 17.6% buy within 56 days anyway. At 50/50 a 5-point lift needs 17 weeks of enrolment (readout after
 25), a 10-point lift 4 weeks and a 3-point lift 45 weeks. A 10% holdout takes 2.8 times longer. A premium base
-judged on 6 months needs 24 weeks of enrolment for 5 points and reads out after about a year.
+judged on 6 months needs 24 weeks of enrolment for 5 points and reads out after about a year. On the premium bases
+the same email content wins (C120: MAP@12 0.028 / 0.025, hit rate about 11%).
+
+**What contacting costs (C118, `analysis_channels.md`; assumed costs, everyone reachable, the same win-back at any
+depth).**
+- **Email and push cost next to nothing**, so the list should take everyone the cap allows (54% of the active base
+  every 4 weeks): €63.6k a year at a 10% win-back (2.41% of revenue). That is a ceiling: far down the list the
+  win-back is surely lower, and consent, fatigue and unsubscribes limit these channels, not cost.
+- **SMS at €0.10** still covers 53% (€57.6k).
+- **Paid social at €1 per reached customer** pays only for the top 6 / 17 / 33% of the active base at 5 / 10 / 20%
+  win-back (€5.1k / €27.7k / €85.4k a year); at €2 and 5% it is not worth running.
+- **The nudge** is worth €1.26–5.02 per contact and pays on every channel but the dearest paid social at 5%.
+
+**Net of returns (C119, `analysis_returns.md`; assumed rates, none in the data).**
+- **A flat rate cuts every euro in proportion** (35%: the programme brings €22.0k a year at 10% instead of €33.9k;
+  the same 1.29% of net revenue) and raises the €5 voucher's break-even from 6.1% to 8.4 / 9.9 / 13.4% at
+  25 / 35 / 50%.
+- **Rates that rise with basket size hurt more at the same 35% average:** the 5% list reaches 16.0% of the net
+  value at risk instead of 20.3%, the voucher needs 13.3%, and the programme brings 1.17% of net revenue.
+- **Until returns are logged,** quote money net of an assumed 35%.
 

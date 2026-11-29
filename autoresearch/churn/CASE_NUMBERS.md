@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115)
+# Retention case: the money in one place (C115; contact costs, returns and email content added in C118–C120)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -84,7 +84,37 @@ Simulations (C101, C102), not measured effects. Gain per 1,000 contacts of an is
 | voucher of 10% of the basket: break-even, 56 days | 5.9% | 4.7% | 3.4% |
 | the same on 6 months: message at 10% / break-even | €5.9k / 4.2% | €9.2k / 3.2% | €13.0k / 2.3% |
 
-## 9. Figures elsewhere that disagree
+## 9. Contact cost per channel (C118, `annual.py channels`; assumed costs)
+
+Email €0.002, app push €0, SMS €0.05–0.10, paid social €0.50–2.00 per customer reached; everyone reachable; win-back assumed equal at every depth (a ceiling for deep lists). Each 4-weekly wave lists every eligible customer whose expected lost value × win-back × 50% exceeds the cost; plus the day-14 nudge where it pays.
+
+| channel | list per wave (share of the active) at 10% | margin a year, list + nudge, at 5 / 10 / 20% | share of revenue at 10% (min – max) |
+|---|---|---|---|
+| app push, €0.000 | 5,267 (54%) | €31.9k / €63.7k / €127.4k | 2.42% (2.38% – 2.47%) |
+| email, €0.002 | 5,267 (54%) | €31.7k / €63.6k / €127.3k | 2.41% (2.37% – 2.46%) |
+| SMS, low, €0.050 | 5,246 (54%) | €28.8k / €60.4k / €124.0k | 2.29% (2.25% – 2.34%) |
+| SMS, high, €0.100 | 5,128 (53%) | €26.6k / €57.6k / €120.8k | 2.19% (2.15% – 2.23%) |
+| paid social, low, €0.500 | 3,147 (33%) | €13.9k / €42.7k / €102.9k | 1.62% (1.58% – 1.66%) |
+| paid social, mid, €1.000 | 1,653 (17%) | €5.1k / €27.7k / €85.4k | 1.05% (1.01% – 1.08%) |
+| paid social, high, €2.000 | 546 (6%) | €0.6k / €10.2k / €55.4k | 0.39% (0.35% – 0.41%) |
+
+## 10. Net of returns (C119, `annual.py returns`; assumed return rates)
+
+No returns in the data. Flat 25 / 35 / 50% of spend, or a per-basket rate rising with items and with repeated product types in the basket (a multi-size stand-in), scaled to a 35% mean.
+
+| returns | 5% list reach of net value at risk | €5 voucher break-even | programme at 10% a year | share of gross / net revenue at 10% |
+|---|---|---|---|---|
+| none | 20.3% | 6.1% | €33.9k | 1.29% / 1.29% |
+| flat 25% | 20.3% | 8.4% | €25.4k | 0.96% / 1.29% |
+| flat 35% | 20.3% | 9.9% | €22.0k | 0.84% / 1.29% |
+| flat 50% | 20.3% | 13.4% | €16.9k | 0.64% / 1.29% |
+| variable, mean 35% | 16.0% | 13.3% | €20.1k | 0.76% / 1.17% |
+
+## 11. What the second-purchase email shows (C116, C120, `secondbasket.py`)
+
+4 first-order articles + 4 other colours of those styles + 4 department best sellers: MAP@12 0.0335 (0.0285 – 0.0357), at least one hit 10.9%; global best sellers 0.0039, CLIP-similar 0.0027. On the premium bases (one sample each) the same mix wins: 0.0282 / 0.0245.
+
+## 12. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 

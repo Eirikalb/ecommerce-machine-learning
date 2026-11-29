@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115)")
+    say("# Retention case: the money in one place (C115; contact costs, returns and email content added in C118–C120)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -192,7 +192,49 @@ def main():
     say("| the same on 6 months: message at 10% / break-even | " + " | ".join(
         f"{eurk(P[n]['six_month']['message10'])} / {pct(P[n]['six_month']['break_even_v10'])}" for n in pn) + " |")
     say("")
-    say("## 9. Figures elsewhere that disagree")
+    CH = json.load(open(os.path.join(C, "annual", "channels_summary.json")))
+    say("## 9. Contact cost per channel (C118, `annual.py channels`; assumed costs)")
+    say("")
+    say("Email €0.002, app push €0, SMS €0.05–0.10, paid social €0.50–2.00 per customer reached; everyone reachable; "
+        "win-back assumed equal at every depth (a ceiling for deep lists). Each 4-weekly wave lists every eligible "
+        "customer whose expected lost value × win-back × 50% exceeds the cost; plus the day-14 nudge where it pays.")
+    say("")
+    say("| channel | list per wave (share of the active) at 10% | margin a year, list + nudge, at 5 / 10 / 20% | share "
+        "of revenue at 10% (min – max) |")
+    say("|---|---|---|---|")
+    for name, cost in (("app push", 0), ("email", 0.002), ("SMS, low", 0.05), ("SMS, high", 0.10),
+                       ("paid social, low", 0.5), ("paid social, mid", 1.0), ("paid social, high", 2.0)):
+        q = CH[f"{name}|10"]
+        say(f"| {name}, €{cost:.3f} | {q['list_per_wave']:,.0f} ({q['list_share_active']:.0%}) | "
+            + " / ".join(eurk(CH[f'{name}|{w}']['total']) for w in (5, 10, 20))
+            + f" | {q['share_rev']:.2%} ({q['share_rev_min']:.2%} – {q['share_rev_max']:.2%}) |")
+    say("")
+    RT = json.load(open(os.path.join(C, "annual", "returns_summary.json")))
+    say("## 10. Net of returns (C119, `annual.py returns`; assumed return rates)")
+    say("")
+    say("No returns in the data. Flat 25 / 35 / 50% of spend, or a per-basket rate rising with items and with repeated "
+        "product types in the basket (a multi-size stand-in), scaled to a 35% mean.")
+    say("")
+    say("| returns | 5% list reach of net value at risk | €5 voucher break-even | programme at 10% a year | share of "
+        "gross / net revenue at 10% |")
+    say("|---|---|---|---|---|")
+    for nm in ("none", "flat 25%", "flat 35%", "flat 50%", "variable, mean 35%"):
+        q = RT[nm]
+        say(f"| {nm} | {q['reach5_gross']:.1%} | {q['break_even_eur5']:.1%} | {eurk(q['combined_10'])} | "
+            f"{q['share_gross_10']:.2%} / {q['share_net_10']:.2%} |")
+    say("")
+    SB = json.load(open(os.path.join(C, "secondbasket", "summary.json")))
+    say("## 11. What the second-purchase email shows (C116, C120, `secondbasket.py`)")
+    say("")
+    best = SB["rankers"]["own + variants + department"]
+    say(f"4 first-order articles + 4 other colours of those styles + 4 department best sellers: MAP@12 "
+        f"{best['map12']:.4f} ({best['map12_min']:.4f} – {best['map12_max']:.4f}), at least one hit {best['hit']:.1%}; "
+        f"global best sellers {SB['rankers']['global best sellers']['map12']:.4f}, CLIP-similar "
+        f"{SB['rankers']['CLIP-similar']['map12']:.4f}. On the premium bases (one sample each) the same mix wins: "
+        + " / ".join(f"{SB['premium'][d]['own + variants + department']['map12']:.4f}"
+                     for d in ("villoid_premium", "villoid_premium2") if d in SB.get("premium", {})) + ".")
+    say("")
+    say("## 12. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "

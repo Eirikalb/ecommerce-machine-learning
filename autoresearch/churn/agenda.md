@@ -812,6 +812,38 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 
   - Premium base on 6 months: a 5-point lift needs 24 weeks of enrolment and reads out after 50 weeks.
 
+## C118–C120: contact cost, returns, email content on a premium base (all in `CASE_NUMBERS.md` §9–11)
+
+- **C118** (`annual.py channels`, `analysis_channels.md`). Assumed costs per contact: push €0, email €0.002, SMS
+  €0.05 / €0.10, paid social €0.50 / €1 / €2. Each 4-weekly wave lists everyone whose expected lost value × w × 50%
+  exceeds the cost; win-back is assumed flat over depth.
+
+  | channel | list per wave (share of active) at 10% | margin a year at 10% (share of revenue) |
+  |---|---|---|
+  | email | 54% | €63.6k (2.41%) |
+  | SMS €0.10 | 53% | €57.6k (2.19%) |
+  | paid social €1 | 17% | €27.7k (1.05%) |
+  | paid social €2 | 6% | €10.2k (0.39%) |
+
+  - Email and push are capped by the 28-day rule, not by cost.
+  - The nudge is worth €1.26 / 2.51 / 5.02 per contact at 5 / 10 / 20%; on the cheap channels the deep list
+    already holds nearly every nudge contact.
+- **C119** (`annual.py returns`, `analysis_returns.md`; assumed rates).
+
+  | returns | €5 voucher break-even | programme at 10% a year |
+  |---|---|---|
+  | none | 6.1% | €33.9k |
+  | flat 25% | 8.4% | €25.4k |
+  | flat 35% | 9.9% | €22.0k |
+  | flat 50% | 13.4% | €16.9k |
+  | variable (basket size and repeated product types, mean 35%) | 13.3% | €20.1k |
+
+  - Under the variable rate, 5% list reach falls from 20.3% to 16.0% (16.4% if ranked on net value); the
+    programme brings 1.17% of net revenue, against 1.29% for any flat rate.
+- **C120** (`secondbasket.py --data villoid_premium / villoid_premium2`). The same content wins on the premium
+  bases: first order + colours + department best sellers, MAP@12 0.028 / 0.025, hit 11.5% / 10.7% (replica
+  0.034 / 10.9%).
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

@@ -256,8 +256,37 @@ def report(out_md=os.path.join(HERE, "analysis_secondbasket.md")):
         "days before (launched later, or not sold recently at this size). A second email a few weeks on, with the "
         "new arrivals, is the way to reach the later launches.")
     say("")
+    P = {d: json.load(open(os.path.join(DIR, f"{d}.json"))) for d in ("villoid_premium", "villoid_premium2")
+         if os.path.exists(os.path.join(DIR, f"{d}.json"))}
+    if len(P) == 2:
+        say("## C120: with a premium-shaped base (C113)")
+        say("")
+        say(f"The same test on the premium replicas (basket ×1.5 / ×2, repeat gap ×1.6 / ×2.5): "
+            f"{P['villoid_premium']['customers']:,} and {P['villoid_premium2']['customers']:,} new customers buy again "
+            "in days 15-70 (fewer return within the window when gaps are longer).")
+        say("")
+        say("| candidates | replica (five samples): MAP@12 / hit | premium | strong premium |")
+        say("|---|---|---|---|")
+        for r in rows:
+            cells = [f"{summ[r]['map12']:.4f} / {summ[r]['hit']:.1%}"]
+            for d in ("villoid_premium", "villoid_premium2"):
+                q = P[d]["rankers"][r]
+                cells.append(f"{q['map12']:.4f} / {q['hit']:.1%}")
+            say(f"| {r} | " + " | ".join(cells) + " |")
+        say("")
+        say("- **The same content wins.** First order + other colours + department best sellers stays on top "
+            f"({P['villoid_premium']['rankers']['own + variants + department']['map12']:.4f} and "
+            f"{P['villoid_premium2']['rankers']['own + variants + department']['map12']:.4f}), and the ranking of the "
+            "others hardly moves. The hit rate holds at about 11% (bigger first baskets give more articles to show), "
+            "while MAP falls a little as the second basket spreads over more articles. Image similarity and "
+            "bought-together stay at the bottom.")
+        say("")
+        summ_p = {d: P[d]["rankers"] for d in P}
+    else:
+        summ_p = {}
+    say("")
     open(out_md, "w").write("\n".join(out) + "\n")
-    json.dump({"customers": n, "rankers": summ,
+    json.dump({"customers": n, "rankers": summ, "premium": summ_p,
                "describe": {d: float(np.mean([r["describe"][d] for r in R])) for d in DESC}},
               open(os.path.join(DIR, "summary.json"), "w"), indent=1)
     print("\n".join(out))
