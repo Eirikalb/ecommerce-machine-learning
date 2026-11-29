@@ -101,7 +101,8 @@ class SeqClient:
     def child_rss_gb(self):
         return self._call("rss")
 
-    def scores(self, cids, aids, cust_row, H, E, chunk=2_000_000):
+    def scores(self, cids, aids, cust_row, H, E, chunk=250_000):
+        # each block gathers (chunk x models*d) float32 twice: 2M rows x 384 was ~3 GB per gather
         out = np.full(len(cids), np.nan, dtype="float32")
         for st in range(0, len(cids), chunk):
             ri = cust_row.reindex(cids[st:st + chunk]).to_numpy()
