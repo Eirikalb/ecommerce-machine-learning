@@ -12,7 +12,7 @@ import torch.nn as nn
 import hm_clip
 
 SEQ_L = 32
-SEQ_D = 128
+SEQ_D = 96
 SEQ_EPOCHS = 3
 SEQ_BASE_DAYS = 365    # history used for the base fit (and as context for the weekly fine-tunes)
 SEQ_BATCH = 1024
