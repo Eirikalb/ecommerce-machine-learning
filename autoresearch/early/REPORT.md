@@ -531,7 +531,13 @@ Model minus counting, points:
   Views act only through post-launch orders. Real front-loaded demand halves their value at 2 weeks and cuts it
   by two-thirds or more at 4 weeks. Drop-ship terms keep all of it. The model's best 2-week pre-buy falls from 90%
   (no views) to 70% (r = 0.7).
-- **Not yet re-run on weekly sales:** small departments (E98, E102).
+- **E112, department size on weekly sales** (`dept_weekly.py`, five samples, flat). For 3–14 / 15–29 / 30+
+  launches:
+  - own weeks, 90 / 90% pre-buy, 2 weeks: +1.3 (0.4–1.8) / +2.3 / +2.9 (2.7–3.2);
+  - own weeks, 100 / 100%, 4 weeks: +1.0 (−0.2 to +1.7) / +1.8 / +2.3;
+  - even weeks, E47 shares: +1.5 / +2.8 / +3.4.
+
+  E102 pooling has not been re-run on weekly sales; at 100% pre-buy there is no reorder to pool.
 - **E110, shape-aware reorder: discarded** (`shape_sim.py --shape-aware`, `shape_sa.md`). The reorder budget is
   split by the Poisson shortfall of the forecast *post-arrival* demand below the stock expected to be left when the
   reorder lands. The pre-arrival share comes from a point-in-time weekly profile: launches whose weeks 2–8 ended

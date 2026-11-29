@@ -293,8 +293,9 @@ The model would be a second opinion that sees more winners earlier, not a replac
 **How stable is the money?** Across five independent Villoid-sized samples of H&M's customers, with real weekly
 demand and each rule at its best pre-buy, the gain is +2.8 points (range 2.7–3.0) with 2-week reorders and +2.2
 (2.2–2.3) with 4-week. With all brands on drop-ship terms it is +5.3 (5.1–5.5). At 4 weeks it is ahead in 34 of the
-35 periods across the samples. It is largest in big departments, about +3.4 points with 30+ launches per period (3.1–3.7, even demand), and
-holds in small ones: +1.6 (1.0–2.0) with fewer than 15.
+35 periods across the samples. It is largest in big departments: +2.9 points (2.7–3.2) with 30+ launches per
+period and a 2-week supplier. It is smaller in small ones: +1.3 (0.4–1.8) with fewer than 15, and about +1 with a
+4-week supplier.
 
 The conservative version (product and customer signals only) is +2.5 (2.4–2.8) and +2.1 (2.0–2.3). Value each
 unit at its margin plus the new customers it brings (the churn study's lookup, 10–26% extra per unit), and the full

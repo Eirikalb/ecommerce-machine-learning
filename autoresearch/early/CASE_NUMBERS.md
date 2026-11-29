@@ -84,13 +84,17 @@ at 0%: full flat own weeks 34/35, conservative flat own weeks 33/35.
 
 ## 4. Small departments (E98, E102), five samples
 
-The full model, flat valuation, even weekly demand, E47 shares, 2-week reorders. Not re-run on own weeks.
+The full model, flat valuation.
 
-| department size (launches per window) | share of demand | gain, five samples | original sample alone |
-|---|---|---|---|
-| 3–14 | 7–8% | +1.6 (1.0–2.0) | +2.0 |
-| 15–29 | 18–19% | +2.8 (2.5–3.2) | +2.5 |
-| 30+ | 73–75% | +3.4 (3.1–3.7) | +3.5 |
+| department size (launches per window) | share of demand | even weeks, E47 shares, 2w | **own weeks, 90/90%, 2w** | **own weeks, 100/100%, 4w** | original sample, even (E98) |
+|---|---|---|---|---|---|
+| 3–14 | 7% | +1.5 (1.0–2.0) | **+1.3 (0.4–1.8)** | **+1.0 (−0.2 to +1.7)** | +2.0 |
+| 15–29 | 19% | +2.8 (2.5–3.2) | +2.3 (2.0–2.8) | +1.8 (1.3–2.3) | +2.5 |
+| 30+ | 74% | +3.4 (3.1–3.7) | +2.9 (2.7–3.2) | +2.3 (2.2–2.5) | +3.5 |
+
+Source: `dept_weekly.py`, `dept_weekly.md` (E112). The even column reproduces `dept_size.py` over the five
+samples (`samples/ds_s1..s4.md`). With a 4-week supplier, small departments gain about +1 point, and one sample
+is slightly negative.
 
 **Pooling small departments' reorders** by product group (E102) adds, in the small departments themselves:
 - +0.44 (0.34–0.50) at 2 weeks (original sample +0.49);
@@ -203,7 +207,7 @@ flatter and far less noisy. The 4-week trap (a 70% pre-buy) costs half the gain 
 | "pre-buy 70–90%" | | 90% at 2 weeks, 100% at 4 weeks (§2) |
 | "plan with about +3 points" | | +2 to +3 (§1) |
 | rollout section: conservative vs full | +2.8 / +2.7 vs +3.3 / +3.0; +2.6 to +5.0 drop-ship | +2.5 / +2.1 vs +2.8 / +2.2; +2.1 to +4.9 (§2, §3) |
-| stability section | +3.1 / +2.9; +3.5 in 30+ and +2.0 in small departments | +2.8 / +2.2; +3.4 (3.1–3.7) and +1.6 (1.0–2.0) (§2, §4) |
+| stability section | +3.1 / +2.9; +3.5 in 30+ and +2.0 in small departments | +2.8 / +2.2; +2.9 (2.7–3.2) and +1.3 (0.4–1.8), own weeks (§2, §4) |
 | lookup valuation | +2.8 / +2.4 instead of +3.3 / +2.8 | +2.6 / +2.1 instead of +2.8 / +2.2 (§2) |
 | small-department pooling | "+2.0 → +2.5" | +0.4 (0.3–0.5) in small departments (§4) |
 | conservative range | +2.6 to +3.3 | +1.9 to +2.8 (§1) |

@@ -305,6 +305,8 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   discarded.
 - E111 views on weekly sales (original sample): none/0.3/0.5/0.7 = 2w +2.9/+3.7/+5.3/+8.8, 4w +2.2/+2.4/+3.1/+4.4,
   all drop-ship +5.5/+7.0/+9.8/+15.5. Views pay only with fast or flexible supply; BRIEF views section rewritten.
+- E112 (dept_weekly.py) department size on weekly sales, 5 samples: 3-14 launches +1.3 (0.4-1.8) 2w / +1.0 (-0.2 to
+  +1.7) 4w; 30+ +2.9 / +2.3.
 - E107 (otb_sim.py) open-to-buy on 5 samples: W=0 department budgets vs last year's shares +2.9 (2.5-3.2), 24/25;
   lookup +3.1; perfect +6.2. Shape-invariant.
 - E106 CASE_NUMBERS.md: every headline figure with five-sample range and source. New five-sample runs: drop-ship
