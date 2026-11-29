@@ -324,7 +324,10 @@ demand and each rule at its best pre-buy, the gain is +2.8 points (range 2.7–3
 
 It is +2.9 points (2.7–3.2) with 30+ launches per period and a 2-week supplier. It is smaller in small departments:
 +1.3 (0.4–1.8) with fewer than 15, and about +1 with a 4-week supplier. Where the gain sits by department, product
-group and price band is in `VILLOID_WORTH.md` §2e (E124).
+group and price band is in `VILLOID_WORTH.md` §2e (E124). The top departments change with the season. Five
+departments picked from earlier seasons carry about half the gain. The top 20% (about 70% of demand) carry
+three-quarters of it, in the test windows and on the August 2020 holdout (E128). A first phase should therefore
+cover the top 20% of departments, not a five-department pilot.
 
 The conservative version (product and customer signals only) is +2.5 (2.4–2.8) and +2.1 (2.0–2.3). Value each
 unit at its margin plus the new customers it brings (the churn study's lookup, 10–26% extra per unit), and the full

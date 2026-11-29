@@ -703,6 +703,30 @@ windows 2–6, `econ_sim.py`, `samples/econ_pre_nohm.md`, `econ_pre.md`). Conser
 **Planning range 2.6–8.1 MNOK a year.** The two models differ by at most 0.3 MNOK. Side by side:
 `VILLOID_WORTH.md` §2f.
 
+**E128, are E124's top departments stable?** (`dept_stab.py`, `dept_stab.md`; `dept_gain.py` re-run on the default
+conservative model, `samples/dept_gain_pre.md`). The pooled top 5 is the same as with E117: Blouse, Dress, Trouser,
+Swimwear and Jersey fancy, 62% of the gain at 4 weeks. Shares are ratios of sums, because the lockdown window
+(Apr–May 2020) has a total gain near zero (0.7 points, −0.3 to 1.6 by sample).
+
+Replica, 4-week supplier (2-week in brackets):
+- each window's own top 5: 89% (77%) of its gain;
+- the top 5 picked on the other 6 windows: **53% (53%)**; picked on earlier windows only: **47% (50%)**;
+- Oct–Nov 2019 is the weak window: the pooled top 5 carry 23%, and 0.6 of that window's top 5 are in them;
+- the top 20% (21 departments, 69–72% of demand): **80% (83%)** picked on other windows, 76% (77%) on earlier
+  windows only.
+
+Aug 2020 holdout, full H&M (63 department names, weeks 2–5, 4 seeds): the gain is 2.8 points (2.4–3.2) at 4 weeks.
+- The replica's top 5 carry 71% (64–78) of it.
+- Full H&M's own 7-window top 5 (Blouse, Dress, Jersey fancy, Knitwear, Swimwear) carry 42% (39–45); its top 20%
+  carry 72% (65–77).
+- 2.2 of the holdout's own top 5 are in the full-H&M 7-window top 5.
+
+The full-H&M windows use the E47-era plan dumps with their `v_both` W=0 column, as E109 did.
+
+**Verdict:** the concentration is real in every season, but which departments carry it rotates (swimwear in the
+winter–spring buy, blouses in summer). A fixed 5-department pilot gets about half the gain, not 60%. The top 20% is
+stable at about three-quarters. A phased rollout should start there (`VILLOID_WORTH.md` §2e).
+
 **Scope share (E118, `scope_share.py`).** Age counts from the article's first sale on full H&M; articles first
 sold before 2018-11-15 count as older stock; sales value stands in for margin. Shares of calendar 2019's sales
 value, replica (five samples) / full H&M:

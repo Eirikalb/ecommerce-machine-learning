@@ -235,6 +235,28 @@ the cost so that it realises Villoid's 47.2% (0.365 at salvage 0.20) gives A +4.
 - upper-body garments carry 45% of the gain, and the cheapest two price fifths 63%;
 - department size does not matter much.
 
+**Is it stable? (E128, `dept_stab.py`, `dept_stab.md`).** The E124 shares pick the departments on the same 7 windows
+they are scored on. Default conservative model, plan right, 4-week supplier (2-week in brackets):
+
+| top departments, picked on | share of the gain, replica (5 samples × 7 windows) | Aug 2020 holdout, full H&M (4 seeds) |
+|---|---|---|
+| the same windows (E124, in-sample), top 5 | 63% (59%) | – |
+| each window's own top 5 (in-sample) | 89% (77%) | 103% (78%) |
+| the other 6 windows, top 5 | **53% (53%)**, by sample 37–68% | – |
+| earlier windows only, top 5 | **47% (50%)**, by sample 32–54% | – |
+| the replica's 7 windows, top 5 | – | **71% (55%)** |
+| full H&M's 7 windows, top 5 | – | **42% (48%)** |
+| other windows / full H&M's 7 windows, top 20% | **80% (83%)** | **72% (75%)** |
+| earlier windows only, top 20% | 76% (77%) | – |
+
+- Every window has a few departments that carry most of its gain. **Which ones changes with the season.** The E124
+  top 5 carry only 23% in Oct–Nov 2019; in that window 0.6 of its own top 5 are in the pooled top 5.
+- Swimwear gives 0–2% of the gain in Jun–Nov 2019, 30% in Dec–Jan and 22% in Jun–Jul 2020. Blouse gives 29% in
+  Jun–Jul 2019 and −4% in Oct–Nov.
+- Dress (top 5 in 23 of 35 sample-windows), Blouse (20), Trouser (19), Jersey fancy (17) and Jersey (17) recur.
+- **The top 20% (21–22 departments, about 70% of demand) carry 72–83% of the gain out of sample**, in each case.
+- The gain itself holds on the holdout: 2.8 points (2.4–3.2) at 4 weeks, 3.6 (3.3–4.0) at 2 weeks, every seed.
+
 Rollout order: `VILLOID_WORTH.md` §2e.
 
 ## 6. Early markdowns of predicted losers (E105), five samples

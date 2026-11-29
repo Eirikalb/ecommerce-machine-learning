@@ -317,6 +317,10 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E127 (econ_sim.py on pre-E117 dumps) calibrated cost 0.365 / 0.20, windows 2-6: conservative A +4.2% / +3.3%,
   3.3 / 2.6 MNOK; B +10.3% / +9.1%, 8.1 / 7.2 MNOK. E117 A +4.6% / +3.7%, B +10.3% / +9.4%. Planning range
   2.6-8.1 MNOK. VILLOID_WORTH 2f side by side; BRIEF, CASE_NUMBERS, MODEL_CARD, REPORT, villoid_pipeline on default.
+- E128 (dept_stab.py; dept_gain.py re-run on pre-E117 conservative: same top 5, 62%): per window own top 5 carry
+  73%+ but the set rotates by season. Top 5 picked on other windows 53%, on earlier windows only 47% (4w; 2w 53 /
+  50); Oct-Nov 2019 23%. Top 20% (21 depts, ~70% of demand) 80% / 76%. Holdout (full H&M, weeks 2-5, 4 seeds, gain
+  2.8 pts): replica top 5 71%, full-H&M 7-window top 5 42%, top 20% 72%. Rollout: start with the top 20%, not 5.
 
 ## E113-E115 (levers combined, photo value at high pre-buy, Villoid worth inputs)
 - E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat

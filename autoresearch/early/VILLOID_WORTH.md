@@ -195,8 +195,28 @@ own weeks, five samples):
   - underwear, nightwear and accessories are about zero;
   - the cheapest two-fifths of each department carry 63% of the gain; the most expensive fifth 2–3%.
 - **By index group:** Ladieswear 77% of the gain (72% of demand); Sport gains the most per unit of demand.
-- **A phased rollout:** start with Ladieswear tops, dresses and trousers and Sport. Leave underwear, nightwear,
-  accessories and the premium end of each range to the buyer.
+
+**Does the top 5 hold from season to season? (E128, `dept_stab.py`, `dept_stab.md`).** Default conservative model,
+4-week supplier:
+- **Only in part.** In every window a few departments carry most of the gain: the window's own top 5 carry 73% or
+  more. But which departments it is changes with the season.
+- **Picked from other seasons, the top 5 carry about half the gain, not 60%:** 53% when picked on the other 6
+  windows, 47% when picked on earlier windows only (the case a rollout is in). Per sample that is 32–68%.
+- **Some seasons have a different top 5:** in Oct–Nov 2019 the E124 top 5 carry 23%. Swimwear gives 0–2% of the gain
+  in Jun–Nov 2019, 30% in Dec–Jan and 22% in Jun–Jul 2020.
+- **On the August 2020 holdout** (full H&M, weeks 2–5, four seeds), the replica's top 5 carry 71% (64–78) of the
+  gain. Full H&M's own 7-window top 5 carry 42% (39–45).
+- **The top 20% is stable:** 21–22 departments, about 70% of demand, carry 76–80% of the gain when picked on other
+  windows and 72% (65–77) on the holdout.
+- **Recurring departments:** Dress, Blouse, Trouser, Jersey fancy and Jersey make a window's top 5 most often (17–23
+  of 35 sample-windows).
+- With a 2-week supplier the replica figures are within 3 points of these. On the holdout the replica's top 5 carry
+  55% at 2 weeks, and the top 20% 75% (`dept_stab.md`).
+
+**A phased rollout:** start with the top 20% of departments by past gain, mostly Ladieswear tops, dresses and
+trousers and Sport. That is about 70% of demand and three-quarters of the gain. A 5-department pilot gets about half
+the gain, and it should be picked by season (swimwear only for the winter–spring buy). Leave underwear, nightwear,
+accessories and the premium end of each range to the buyer.
 
 **Upside: the images study's photo model (E114, E116).** This is the photo model of the images study (`W0_RECIPE.md`
 on `claude/images-v3-f88f7c`: a stronger photo embedding and a photo + text network), with the same rules. It only
