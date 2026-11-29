@@ -308,6 +308,16 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E112 (dept_weekly.py) department size on weekly sales, 5 samples: 3-14 launches +1.3 (0.4-1.8) 2w / +1.0 (-0.2 to
   +1.7) 4w; 30+ +2.9 / +2.3.
 
+## E126-E128 (holdout drop, money on the default model, top-department stability)
+- E126 (holdout_compare.py, emb_coverage.py) Aug 2020 holdout at 4 seeds: E117 0.621, pre-E117 0.658, L/14 photos
+  only 0.667. E117 - pre -0.037 [-0.080, +0.012] (depts), lower at 4/4 seeds; E117 - photos-only -0.046 [-0.087,
+  -0.001]: the photo/text MLP probe loses. Coverage 99.9%, no default vectors (same as windows); no leakage (all
+  probes fitted on pos_tr). Loss in Ladieswear (-0.038), upper body (-0.035), 5 depts -0.050. VETO: IMG_L14 /
+  IMG_MLP default off; money on pre-E117. Photos-only is a 7-window candidate (holdout no longer untouched for it).
+- E127 (econ_sim.py on pre-E117 dumps) calibrated cost 0.365 / 0.20, windows 2-6: conservative A +4.2% / +3.3%,
+  3.3 / 2.6 MNOK; B +10.3% / +9.1%, 8.1 / 7.2 MNOK. E117 A +4.6% / +3.7%, B +10.3% / +9.4%. Planning range
+  2.6-8.1 MNOK. VILLOID_WORTH 2f side by side; BRIEF, CASE_NUMBERS, MODEL_CARD, REPORT, villoid_pipeline on default.
+
 ## E113-E115 (levers combined, photo value at high pre-buy, Villoid worth inputs)
 - E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat
   +5.2 (5.0-5.8) / +4.6 (4.3-5.1), conservative lookup +4.9 / +4.4 (4.2-4.9), 25/25; parts +2.8 and +2.2 / +1.7,

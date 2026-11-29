@@ -26,34 +26,33 @@ switches for the conservative `_nohm` dirs).
 
 ## 1. The figure to plan with (Villoid)
 
-| | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
-|---|---|---|---|
-**Current default model (E117 photo recipe), refreshed in E121:**
+**The model to plan with is the default, the one before E117.** E117 won the 7 windows but lost the untouched
+holdout at every seed (§8c, E126).
 
-| | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
-|---|---|---|---|
-| **Within departments only, department totals right for both rules** | | | |
-| conservative model, lookup valuation, own weeks (floor) | **+2.5 (2.5–2.7)** | **+2.1 (2.0–2.2)** | 90% / 100% |
-| full model, flat valuation, own weeks | +3.0 (2.8–3.1) | +2.5 (2.4–2.6) | 90% / 100% |
-| **Both levers: department budgets by the forecast + model rule, vs counting + last year's shares** | | | |
-| conservative, lookup (floor) | **+4.9 (4.6–5.5)** | **+4.5 (4.1–5.1)** | 90% / 100% |
-| full, flat | +5.2 (4.9–5.8) | +4.7 (4.4–5.2) | 90% / 100% |
-
-Which figure to plan with:
-- **+2.1 to +3.0 points** from the within-department rules, when the department plan is already right;
-- **+4.5 to +5.2 points** for a retailer that today plans departments by last year's shares and buys by counting.
-
-Before E117 these were +1.9 to +2.8 and +4.4 to +5.2. That table follows, and §2–§5b keep the pre-E117 figures
-they were written with.
-
-| pre-E117 model | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
+| default model | 2-week reorders | 4-week reorders | best pre-buy (both rules) |
 |---|---|---|---|
 | **Within departments only, department totals right for both rules (§2)** | | | |
-| conservative model, lookup valuation, own weeks (floor) | +2.3 (2.2–2.6) | +1.9 (1.7–2.2) | 90% / 100% |
+| conservative model, lookup valuation, own weeks (floor) | **+2.3 (2.2–2.6)** | **+1.9 (1.7–2.2)** | 90% / 100% |
 | full model, flat valuation, own weeks | +2.8 (2.7–3.0) | +2.2 (2.2–2.3) | 90% / 100% |
 | **Both levers: department budgets by the forecast + model rule, vs counting + last year's shares (§5b)** | | | |
-| conservative, lookup (floor) | +4.9 (4.6–5.4) | +4.4 (4.2–4.9) | 90% / 100% |
+| conservative, lookup (floor) | **+4.9 (4.6–5.4)** | **+4.4 (4.2–4.9)** | 90% / 100% |
 | full, flat | +5.2 (5.0–5.8) | +4.6 (4.3–5.1) | 90% / 100% |
+
+Which figure to plan with:
+- **+1.9 to +2.8 points** from the within-department rules, when the department plan is already right;
+- **+4.4 to +5.2 points** for a retailer that today plans departments by last year's shares and buys by counting.
+
+In accounts form at Villoid's calibrated unit cost (0.365, outlet 0.20) that is **2.6–8.1 MNOK** a year,
+scope-adjusted (`VILLOID_WORTH.md` §2f).
+
+For comparison only, E117 (not used) gives:
+
+| E117 (not used) | 2-week reorders | 4-week reorders |
+|---|---|---|
+| conservative, lookup, within departments | +2.5 (2.5–2.7) | +2.1 (2.0–2.2) |
+| full, flat, within departments | +3.0 (2.8–3.1) | +2.5 (2.4–2.6) |
+| conservative, lookup, both levers | +4.9 (4.6–5.5) | +4.5 (4.1–5.1) |
+| full, flat, both levers | +5.2 (4.9–5.8) | +4.7 (4.4–5.2) |
 
 Both hold at 2–4-week supplier lead times. With 100% pre-buy at 4 weeks, the model's whole within-department gain
 is pre-launch allocation. At 4 weeks the model is ahead in 35/35 sample-windows
@@ -207,12 +206,21 @@ weeks by the counting retailer's plan:
 - 50/50 last year and forecast: +6.2% / +5.0%;
 - plan right (row A): +5.4% / +4.4%.
 
-So the realistic range was +4.4% to +11.7%, or 3.5–9.2 MNOK scope-adjusted, with the model before E117. With E117
-(E121) it is **+5.0% to +11.7%, or 4.0–9.3 MNOK**. Tables: `VILLOID_WORTH.md` §2b, §2c.
+So the realistic range is **+4.4% to +11.7%, or 3.5–9.2 MNOK** scope-adjusted at cost 0.40, with the default model
+(the one before E117). At Villoid's calibrated cost it is 2.6–8.1 MNOK (§5e). With E117 (E121, not used) it was
++5.0% to +11.7%, or 4.0–9.3 MNOK. Tables: `VILLOID_WORTH.md` §2b, §2c, §2f.
 
 ## 5e. Unit economics (E123) and where the gain sits (E124)
 
-**Unit economics** (`econ_sim.py`; conservative E117, windows 2–6). Moving the unit cost from 0.40 to 0.53, a 47%
+**Unit economics, default model (E127, `samples/econ_pre_nohm.md`).** Conservative model at the calibrated cost
+(0.365, outlet 0.20):
+- plan right (A): +4.2% / +3.3%, or 3.3 / 2.6 MNOK;
+- last year's shares (B): +10.3% / +9.1%, or 8.1 / 7.2 MNOK.
+
+**This is the planning range: 2.6–8.1 MNOK.** At cost 0.40 the same model gives A +4.7% / +3.7% and B +11.7% /
++10.4% on these windows.
+
+**Unit economics, E117 (not used)** (`econ_sim.py`; conservative E117, windows 2–6). Moving the unit cost from 0.40 to 0.53, a 47%
 full-price margin, inflates the ratio:
 - plan right (A): +9.3% / +7.6%;
 - with last year's shares (B): +23.9% / +21.9%.
@@ -321,12 +329,34 @@ All cells are ahead in 25/25 windows. Open-to-buy is smaller on this scope (+1.8
 departments). The images model's photos are worth +0.66 / +0.78 in the combined set-up.
 `samples/combo_img_{full,noimg}.md`, `samples/combo_own30.md`.
 
-## 8c. The new default model with the ported photo recipe (E117), five samples
+## 8c. The ported photo recipe (E117): merged, then switched off after the holdout (E126), five samples
 
 E117 merged the images loop's ViT-L/14 ridge score, PCA dims and photo + text network into `early_train.py`. The
-7-window score is 0.6302 vs 0.6194 over four seeds (E120), and W=0 is 0.559 vs 0.522 (seed 0). On the August 2020
-holdout it scores 0.604 vs 0.649 for the model it replaced (E122). Margin on all 15+ launch departments,
-own weeks, best shares, flat:
+7-window score is 0.6302 vs 0.6194 over four seeds (E120), and W=0 is 0.559 vs 0.522 (seed 0).
+
+**E126, the holdout over four seeds** (`holdout_compare.py`, `holdout_compare.md`):
+
+| model | seeds 0 / 1 / 2 / 3 | mean |
+|---|---|---|
+| E117 | 0.604 / 0.630 / 0.613 / 0.637 | 0.621 |
+| pre-E117 (default) | 0.649 / 0.666 / 0.659 / 0.658 | 0.658 |
+| photos only (ViT-L/14, no network) | 0.671 / 0.664 / 0.674 / 0.660 | 0.667 |
+
+- **E117 − pre-E117: −0.037** [−0.080, +0.012] over departments ([−0.074, +0.012] over articles), lower at all four
+  seeds.
+- **E117 − photos only: −0.046** [−0.087, −0.001].
+- **Photos only − pre-E117: +0.009** [−0.019, +0.038].
+
+What was checked:
+- **Coverage is not the cause:** photo embeddings exist for 99.9% of the holdout launches, as in every window, and
+  none are defaulted (`emb_coverage.md`).
+- **No leakage:** every probe is fitted on training launches only.
+- **Where the loss sits:** Ladieswear upper-body garments. Five departments (Basic 1, Suit jacket, Knitwear,
+  Trouser, Jersey) sum to −0.050.
+
+**Verdict:** the photo + text network does not generalise to the period after the windows; the better photo
+embedding does. E117 is switched off and the money uses the default model (§1). The figures below are kept as the
+record of E117. Margin on all 15+ launch departments, own weeks, best shares, flat:
 
 | | 2 weeks | 4 weeks | ratio (A / B), 2 weeks | 4 weeks |
 |---|---|---|---|---|
@@ -346,16 +376,10 @@ In ratio form (flat):
 - 40% drop-ship +7.3%, all +10.3%;
 - scope-adjusted (core): 4.7 / 4.0 MNOK, 9.3 / 8.5 MNOK, 5.8 MNOK and 8.1 MNOK.
 
-`VILLOID_WORTH.md` now uses these.
+At Villoid's calibrated cost the two models differ by less than 0.4 MNOK (`VILLOID_WORTH.md` §2f).
 
-**Robustness of E117 itself:**
-- **E120, four seeds:** 0.6302 vs 0.6194, +0.0108 (95% interval over windows +0.0015 to +0.0201), ahead in 6/7
-  windows.
-- **E122, the untouched August 2020 holdout:** 0.604 vs 0.649 for the model it replaced (rule of thumb 0.527).
-  That is one small period (72 departments) with a wide interval, but it is lower.
-
-Sources: `samples/shape_l14n.md`, `samples/combo_l14n.md`, `samples/dropship_l14*.md`, `seed_compare_e117.md`. Sources: `samples/shape_l14.md`, `samples/combo_l14.md`,
-`samples/worth_table_e117.md`.
+Sources: `samples/shape_l14*.md`, `samples/combo_l14*.md`, `samples/dropship_l14*.md`, `seed_compare_e117.md`,
+`samples/worth_table.md` (E117) and `samples/worth_table_pre_e117.md` (default).
 
 ## 9. H&M scale (full data, a single run, even weekly demand unless stated)
 
@@ -415,17 +439,20 @@ describe but are not the reconciled ones:
 
 REPORT now points to this file at the top of its money sections.
 
-## 11. Consistency pass (E125)
+## 11. Consistency pass (E125, revised after E126)
 
 All five documents now quote the same three things:
-- **Final model: E117**, a four-seed 7-window mean of **0.6302** (vs 0.6194 for the model it replaced).
-- **Holdout:** the August 2020 holdout at **0.604** (vs 0.649 for the model before E117, and 0.527 for the rule of
-  thumb).
-- **Money:** the E117 money of §1 / `VILLOID_WORTH.md`, with the conservative planning case:
-  - +2.1 to +3.0 points within departments;
-  - +4.5 to +5.2 with both levers;
-  - ratio +5.0% to +11.7%, or 4.0–9.3 MNOK scope-adjusted at cost 0.40, and 2.9–8.1 MNOK at the calibrated cost
-    of 0.365.
+- **Model:** the default, the one before E117. Its 7-window mean is 0.6194 over four seeds. E117 (0.6302) was
+  switched off after E126.
+- **Holdout:** the August 2020 holdout at **0.658** over four seeds (0.649 at seed 0). E117 scored 0.621 and the
+  rule of thumb 0.527.
+- **Money:** the default model's money in §1 / `VILLOID_WORTH.md`, with the conservative planning case:
+  - +1.9 to +2.8 points within departments;
+  - +4.4 to +5.2 with both levers;
+  - ratio +4.4% to +11.7%, or 3.5–9.2 MNOK scope-adjusted at cost 0.40, and **2.6–8.1 MNOK at the calibrated cost
+    of 0.365**.
+
+The E125 pass below first moved everything to E117; E126 moved it back.
 
 | document | changed in E125 |
 |---|---|

@@ -9,9 +9,10 @@ commands: `REPORT.md`; business summary: `BRIEF.md`; reproducibility: REPORT "Re
 ## Inputs
 
 - **Before launch:** product attributes (type, department, section, garment group, colour, pattern); launch month
-  and weekday; launch price and price vs department. Product photo, ported from the images study in E117
-  (OpenCLIP ViT-L/14: an out-of-fold ridge score, 8 PCA dimensions, and a photo + text network score, `img_mlp`,
-  trained on the Mac GPU and cached per window). Description (TF-IDF ridge score, W=0 only); earlier colours of the same style (first-28-day
+  and weekday; launch price and price vs department. Product photo (CLIP ViT-B/32: an out-of-fold ridge score plus 8
+  PCA dimensions). The images study's ViT-L/14 embedding and photo + text network can be switched on (`IMG_L14`,
+  `IMG_MLP`; E117), but are off: they lost the untouched holdout (E126). Description (TF-IDF ridge score, W=0 only);
+  earlier colours of the same style (first-28-day
   sales); the department × launch-month prior.
 - **After 1–3 days, in addition:** units, buyers, revenue, online share, days with sales, launch-day and last-day
   units, buyers who came back on another day, buyers who took 2+, sales vs similar launches of the week; the style
@@ -36,20 +37,25 @@ monthly:** a 2-month-old model loses nothing measurable, a 6-month-old one 0.013
 
 | Test | Model | Rule of thumb (sort by sales so far) |
 |---|---|---|
-| 7 rolling windows, Jun 2019 – Jul 2020 (E117, 4 seeds) | **0.630** (0.624–0.637; before E117 0.619, 0.616–0.622; paired +0.011 [+0.002, +0.020]) | 0.53 |
+| 7 rolling windows, Jun 2019 – Jul 2020 (4 seeds) | **0.619** (0.616–0.622; E117 0.630, not used) | 0.53 |
 | Edge over naive, 7 windows (E18a bootstrap) | +0.086 [+0.061, +0.112] | |
-| Untouched Aug 2020 holdout (4-week outcome; E117, scored once) | **0.604** (before E117: 0.649) | 0.527 (edge +0.077 [−0.050, +0.206]; before E117 +0.122) |
-| Villoid-like replica (online, 2% of customers; five samples) | 0.491 (before E117: 0.469 on the original sample) | 0.376 (edge +0.115, 0.098–0.130) |
-| Before launch (W=0), 7 windows | 0.559 (before E117: 0.522) | – (random 0.33) |
+| Untouched Aug 2020 holdout (4-week outcome; 4 seeds) | **0.658** (0.649–0.666; E117 0.621) | 0.527 (edge +0.122 [−0.004, +0.240] at seed 0) |
+| Villoid-like replica (online, 2% of customers; five samples) | 0.479 (E117 0.491) | 0.376 (edge +0.103, 0.088–0.112) |
+| Before launch (W=0), 7 windows | 0.522 (E117 0.559) | – (random 0.33) |
 
 Day-1 winners caught: 0.26 vs 0.18. P(winner) is reliable up to about 0.3 (Brier score 6–8% better than a
-constant). Calibrated P10–P90 ranges cover 80%. Season P&L at Villoid scale (E117 model, five samples, real weekly
-sales, simulation; `CASE_NUMBERS.md` §1):
-- +2.1 to +3.0 points of gross margin within departments at 2–4-week lead times, conservative to full model;
-- +4.5 to +5.2 with department budgets by the forecast as well.
+constant). Calibrated P10–P90 ranges cover 80%. Season P&L at Villoid scale (five samples, real weekly sales,
+simulation; `CASE_NUMBERS.md` §1):
+- +1.9 to +2.8 points of gross margin within departments at 2–4-week lead times, conservative to full model;
+- +4.4 to +5.2 with department budgets by the forecast as well;
+- in accounts form, 2.6–8.1 MNOK a year at Villoid's calibrated cost (`VILLOID_WORTH.md`).
 
-Pre-buy 90% with a 2-week supplier, 100% with a 4-week one. The holdout drop under E117 (above) is the main caution
-on the current version.
+Pre-buy 90% with a 2-week supplier, 100% with a 4-week one.
+
+**Version note (E117 → E126).** E117 raised the 7-window score by +0.011 over four seeds, but lost the untouched
+holdout at every seed: 0.621 vs 0.658. The loss comes from the photo + text network. E117 is therefore switched
+off. Photos-only (ViT-L/14 without the network) scored 0.667 on the holdout. It has not been tested on the 7
+windows.
 
 ## Where it fails (7 windows, `error_analysis.md`, `fail_slices.md`)
 

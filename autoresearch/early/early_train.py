@@ -35,8 +35,10 @@ USE_HMDEC = True  # E90: keep the features that encode H&M's decisions (earlier 
 STALE_MONTHS = 0  # E84: simulate a model retrained this many months ago (0 = retrained for every window)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
 W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo, earlier colours, seasonal prior)
-IMG_L14 = True    # E117: images loop's photo embedding (OpenCLIP ViT-L/14) for img_score + img_pc0..7, not ViT-B/32
-IMG_MLP = True    # E117: images loop's photo + text network (E10n, a30e8be) as img_mlp, in the W>=1 and W=0 models
+# E117 (both on) won the 7 windows (+0.0108 over 4 seeds) but lost the untouched Aug 2020 holdout in 4/4 seeds
+# (0.621 vs 0.658; the MLP probe vs photos-only -0.046 [-0.087, -0.001], E126). Default back to the pre-E117 model.
+IMG_L14 = False   # E117: images loop's photo embedding (OpenCLIP ViT-L/14) for img_score + img_pc0..7, not ViT-B/32
+IMG_MLP = False   # E117: images loop's photo + text network (E10n, a30e8be) as img_mlp, in the W>=1 and W=0 models
 for _kv in [x for x in os.environ.get("EARLY_FLAGS", "").split(",") if x]:   # E72: switch overrides, e.g. USE_IMG=0
     _k, _v = _kv.split("=")
     globals()[_k] = int(_v) if _k in ("W0_BAG", "STALE_MONTHS") else bool(int(_v))

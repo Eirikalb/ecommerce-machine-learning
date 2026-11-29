@@ -12,14 +12,16 @@ with at least 30 launches in a window. Random picking catches 10% of winners and
 
 ## Headline: 7 rolling launch windows, June 2019 to July 2020
 
-> **Current model (E117, 963b8c9; E125 consistency pass).** E18a-lean plus the images loop's photo recipe.
-> - **7-window score over four seeds: 0.6302** (0.6243 / 0.6336 / 0.6372 / 0.6258), against 0.6194 for the model
->   it replaced (+0.0108 [+0.0015, +0.0201], ahead in 6/7 windows; E120).
-> - **Pre-launch (W=0) units captured:** 0.559.
-> - **Untouched August 2020 holdout: 0.604** vs 0.527 for the rule of thumb. The model before E117 scored 0.649
->   there (E122).
-> - **Villoid replica, five samples:** 0.491 vs 0.376 (+0.115).
-> - **Money:** `CASE_NUMBERS.md` §1 and `VILLOID_WORTH.md`.
+> **Current model (E126: back to the model before E117).** E18a-lean with the E43/E49 pre-launch model and the
+> ViT-B/32 photo features; `IMG_L14` and `IMG_MLP` off.
+> - **7-window score over four seeds: 0.6194** (0.6210 / 0.6219 / 0.6184 / 0.6164).
+> - **Pre-launch (W=0) units captured:** 0.522.
+> - **Untouched August 2020 holdout, four seeds: 0.658** (0.649–0.666) vs 0.527 for the rule of thumb.
+> - **Villoid replica, five samples:** 0.479 vs 0.376 (+0.103).
+> - **Money:** `CASE_NUMBERS.md` §1 and `VILLOID_WORTH.md` §2f: 2.6–8.1 MNOK a year at Villoid's calibrated cost.
+>
+> E117 (the images loop's photo recipe) won the 7 windows by +0.0108 over four seeds (0.6302), but lost the holdout
+> at all four seeds (0.621). The loss is in its photo + text network, so it is switched off (E126 below).
 >
 > The tables below are the record of the model as it stood at E18a, before the later merges.
 
@@ -80,8 +82,8 @@ departments with at least 10 launches are scored (72 departments, 1,195 launches
 | Naive sort | 0.527 | 0.10 / 0.20 / 0.16 |
 | I1 (images) | 0.634 | 0.25 / 0.28 / 0.28 |
 | E18a | 0.633 | 0.24 / 0.29 / 0.27 |
-| Lean model + E43/E49 pre-launch model (E40 / E83; the default until E117) | 0.649 | – |
-| **E117 (current default; E122, seed 0)** | **0.604** | **0.25 / 0.28 / 0.24** |
+| **Lean model + E43/E49 pre-launch model (E40 / E83; the default; four seeds, E126)** | **0.658** (0.649 at seed 0) | – |
+| E117 (switched off after E126; four seeds) | 0.621 (0.604 at seed 0) | 0.25 / 0.28 / 0.24 (seed 0) |
 
 E18a − naive = **+0.106 [−0.019, +0.228]** (department bootstrap). The same models on Jun–Jul 2020 under the same
 4-week outcome: +0.117 [+0.031, +0.205]. The edge carries over to unseen launches at the same size as in-sample,
@@ -609,8 +611,8 @@ loop's dumps of the same sample). Against counting with last year's shares, wind
 In ratio form (model ÷ counting − 1), the images model gives +10.2% / +10.2%, against +9.7% / +8.2% for this
 loop's model (`VILLOID_WORTH.md`).
 
-**E117, the images loop's photo recipe ported (merged).** New switches `IMG_L14` and `IMG_MLP` in `early_train.py`
-(both on by default). The photo embedding is now OpenCLIP ViT-L/14 instead of ViT-B/32, for the out-of-fold ridge
+**E117, the images loop's photo recipe ported (merged, then switched off by E126).** New switches `IMG_L14` and
+`IMG_MLP` in `early_train.py` (both off by default since E126). The photo embedding is now OpenCLIP ViT-L/14 instead of ViT-B/32, for the out-of-fold ridge
 score and the 8 PCA dimensions. The photo + text network (`img_mlp`; a30e8be's `_probe`, MSE head only) is ported
 as `_photo_text_probe()`: [L/14 photo, B/32 text] standardised + a 16-d department code → 256 → 128 → 1, random
 5-fold out-of-fold, bag of 3, MPS, cached per window in `.mlp_cache`. It feeds the W≥1 and the W=0 models. Full
@@ -663,6 +665,43 @@ other way.
 - drop-ship 40% +3.63, all +5.43 (was +3.27 / +4.87);
 - ratios: plan right +5.9% / +5.0%, last year's shares +11.7% / +10.7%;
 - scope-adjusted (core): 4.0–9.3 MNOK across plan baselines and lead times.
+
+**E126, the holdout drop examined** (`holdout_compare.py`, `holdout_compare.md`, `emb_coverage.py`,
+`emb_coverage.md`). Same holdout, scored at four seeds for three models; no choice was made on it before this.
+
+| model | seed 0 / 1 / 2 / 3 | mean | W=0 mean |
+|---|---|---|---|
+| E117 (L/14 photos + photo/text network) | 0.604 / 0.630 / 0.613 / 0.637 | **0.621** | 0.494 |
+| model before E117 | 0.649 / 0.666 / 0.659 / 0.658 | **0.658** | 0.566 |
+| L/14 photos only (`IMG_L14=1, IMG_MLP=0`) | 0.671 / 0.664 / 0.674 / 0.660 | **0.667** | 0.478 |
+
+- **E117 − before: −0.037**; 95% bootstrap over departments [−0.080, +0.012], over articles [−0.074, +0.012].
+  E117 is lower at every seed.
+- **E117 − photos only: −0.046** [−0.087, −0.001] over departments, [−0.064, −0.005] over articles. The photo +
+  text network is what loses. The L/14 photos alone are +0.009 [−0.019, +0.038] over the model before E117.
+- **Not a coverage gap:** 99.9% of August launches have an L/14 photo vector, none is a default or shared vector,
+  the same as in the 7 windows. Text vectors: 100% present; 58% are shared with another colour of the same style,
+  against 50–59% in the windows.
+- **Not leakage:** the ridge, PCA and network are all fitted on the training rows only (launches whose outcome
+  ended before the forecast date). None reaches into or past the holdout.
+- **Where it loses:** Ladieswear, −0.038 of the −0.037; Garment Upper body −0.035. Five departments (Basic 1, Suit
+  jacket, Knitwear, Trouser, Jersey) sum to −0.050; 24 of 72 departments are lower.
+- **Likely reason:** the network is trained on all earlier launches with equal weight, including the spring 2020
+  lockdown launches that the W=0 model down-weights ×0.25. August 2020's Ladieswear upper body is where that
+  mismatch would show. This is a hypothesis, not tested on the holdout (it must not be tuned on).
+
+**Verdict:** the drop is real and comes from the network. `IMG_L14` and `IMG_MLP` are off by default again; the
+money uses the model before E117. The photos-only variant is a candidate for the 7 windows, but the holdout is no
+longer untouched for it, so a win there would need another out-of-sample check.
+
+**E127, the money with the default model at Villoid's calibrated cost** (cost 0.365, outlet 0.20; five samples,
+windows 2–6, `econ_sim.py`, `samples/econ_pre_nohm.md`, `econ_pre.md`). Conservative model, scope-adjusted (core):
+- plan right (A): **+4.2% / +3.3%**, 3.3 / 2.6 MNOK at 2 / 4 weeks (E117: +4.6% / +3.7%, 3.6 / 2.9);
+- last year's shares (B): **+10.3% / +9.1%**, 8.1 / 7.2 MNOK (E117: +10.3% / +9.4%, 8.1 / 7.4);
+- full model: +4.7% / +3.5% (A), +10.8% / +9.6% (B).
+
+**Planning range 2.6–8.1 MNOK a year.** The two models differ by at most 0.3 MNOK. Side by side:
+`VILLOID_WORTH.md` §2f.
 
 **Scope share (E118, `scope_share.py`).** Age counts from the article's first sale on full H&M; articles first
 sold before 2018-11-15 count as older stock; sales value stands in for margin. Shares of calendar 2019's sales

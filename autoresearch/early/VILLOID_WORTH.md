@@ -28,31 +28,32 @@ All rows use each product's real weekly sales and each rule at its best pre-buy 
 new-customer value" column is the churn study's lookup, which adds the future value of the new customers a unit
 brings. That value does not show up in one year's gross margin.
 
-**The model is the current default** (E117: with the images study's photo features), refreshed in E121. The
-figures before E117 are in `samples/worth_table_pre_e117.md`; they were 0.1–0.6 percentage points of the ratio
-lower. Section 4 has the seed spread (E120) and the held-out period (E122).
+**The model is the default, the one before E117.** E117 (the images study's photo features) won the 7 test
+periods but lost the untouched August 2020 period at every seed, so it is not used (E126). Its figures are in
+`samples/worth_table.md` and side by side in §2f; they are 0.1–0.6 percentage points of the ratio higher. These
+tables use unit cost 0.40; **§2f gives the planning figures at Villoid's calibrated cost.**
 
 **Planning case: the conservative model** (product and customer signals only, none of H&M's own decisions)
 
 | scenario | lead time | counting base, % of max | gain, points | **ratio** | ratio incl. new-customer value | check: 244.4 × ratio, MNOK | **scope-adjusted, MNOK: core** | broad scope |
 |---|---|---|---|---|---|---|---|---|
-| A. Today's terms, department totals right; the model buys within departments | 2 weeks | 47.5% (47.2–47.8) | +2.82 (2.73–2.95) | **+5.9% (5.7–6.2)** | +5.2% (5.1–5.4) | 14.5 (14.0–15.2) | **4.7 (4.5–5.0)** | 6.3 (6.0–6.6) |
-| A. same | 4 weeks | 47.4% (47.0–47.7) | +2.37 (2.28–2.47) | **+5.0% (4.8–5.2)** | +4.4% (4.1–4.6) | 12.2 (11.7–12.8) | **4.0 (3.7–4.2)** | 5.3 (5.0–5.6) |
-| B. With open-to-buy: department budgets by the forecast instead of last year's shares, plus model buying | 2 weeks | 42.4% (41.8–43.0) | +4.96 (4.70–5.68) | **+11.7% (11.0–13.5)** | +11.1% (10.3–12.7) | 28.6 (26.8–33.0) | **9.3 (8.6–10.8)** | 12.4 (11.6–14.4) |
-| B. same | 4 weeks | 42.3% (41.7–43.0) | +4.52 (4.17–5.19) | **+10.7% (9.7–12.3)** | +10.2% (9.3–11.6) | 26.1 (23.7–30.1) | **8.5 (7.6–9.8)** | 11.3 (10.3–13.1) |
-| C. 40% of departments on drop-ship terms; the rest 4-week, 100% pre-buy | 4 weeks / drop-ship | 49.4% (49.0–49.9) | +3.63 (3.32–4.01) | **+7.3% (6.7–8.1)** | +6.4% (5.9–7.5) | 18.0 (16.4–19.8) | **5.8 (5.3–6.4)** | 7.8 (7.1–8.6) |
-| D. All departments on drop-ship terms | drop-ship | 52.7% (52.6–53.2) | +5.43 (5.15–5.72) | **+10.3% (9.7–10.9)** | +9.1% (8.5–10.0) | 25.2 (23.6–26.6) | **8.1 (7.6–8.6)** | 10.9 (10.2–11.5) |
+| A. Today's terms, department totals right; the model buys within departments | 2 weeks | 47.5% (47.2–47.8) | +2.54 (2.40–2.77) | **+5.4% (5.1–5.8)** | +4.7% (4.4–5.4) | 13.1 (12.4–14.2) | **4.2 (4.0–4.6)** | 5.7 (5.4–6.2) |
+| A. same | 4 weeks | 47.4% (47.0–47.7) | +2.09 (2.01–2.28) | **+4.4% (4.3–4.8)** | +4.0% (3.5–4.5) | 10.8 (10.4–11.8) | **3.5 (3.4–3.8)** | 4.7 (4.5–5.1) |
+| B. With open-to-buy: department budgets by the forecast instead of last year's shares, plus model buying | 2 weeks | 42.4% (41.8–43.0) | +4.94 (4.61–5.51) | **+11.7% (10.8–13.1)** | +11.1% (10.5–12.3) | 28.5 (26.4–32.0) | **9.2 (8.4–10.4)** | 12.4 (11.3–13.9) |
+| B. same | 4 weeks | 42.3% (41.7–43.0) | +4.39 (4.01–4.98) | **+10.4% (9.4–11.8)** | +10.0% (9.5–11.2) | 25.3 (23.0–28.9) | **8.2 (7.4–9.4)** | 11.0 (9.9–12.6) |
+| C. 40% of departments on drop-ship terms; the rest 4-week, 100% pre-buy | 4 weeks / drop-ship | 49.4% (49.0–49.9) | +3.27 (2.92–3.84) | **+6.6% (5.9–7.8)** | +5.9% (5.1–7.2) | 16.2 (14.4–18.9) | **5.2 (4.7–6.1)** | 7.0 (6.3–8.2) |
+| D. All departments on drop-ship terms | drop-ship | 52.7% (52.6–53.2) | +4.87 (4.64–5.18) | **+9.2% (8.8–9.9)** | +8.2% (7.6–9.2) | 22.6 (21.6–24.1) | **7.3 (7.0–7.7)** | 9.8 (9.4–10.4) |
 
 **Upside: the full model** (adds the launch-wave, online-share and earlier-colour signals)
 
 | scenario | lead time | counting base | gain, points | **ratio** | incl. new-customer value | check: 244.4 × ratio | **scope-adjusted: core** | broad |
 |---|---|---|---|---|---|---|---|---|
-| A | 2 weeks | 47.5% | +2.96 (2.82–3.13) | **+6.2% (6.0–6.6)** | +5.4% (5.2–5.9) | 15.2 (14.6–16.1) | **4.9 (4.7–5.3)** | 6.6 (6.3–7.0) |
-| A | 4 weeks | 47.4% | +2.47 (2.36–2.60) | **+5.2% (4.9–5.5)** | +4.6% (4.2–5.1) | 12.7 (12.1–13.4) | **4.1 (3.9–4.3)** | 5.5 (5.2–5.8) |
-| B | 2 weeks | 42.4% | +5.16 (4.92–5.79) | **+12.2% (11.5–13.7)** | +11.5% (10.8–12.8) | 29.7 (28.1–33.6) | **9.6 (9.0–11.0)** | 12.9 (12.1–14.6) |
-| B | 4 weeks | 42.3% | +4.66 (4.39–5.16) | **+11.0% (10.2–12.2)** | +10.5% (9.8–11.4) | 26.9 (25.0–29.9) | **8.7 (8.0–9.8)** | 11.7 (10.8–13.0) |
-| C | 4 weeks / drop-ship | 49.4% | +3.81 (3.35–4.25) | **+7.7% (6.8–8.6)** | +6.8% (5.9–7.9) | 18.8 (16.5–21.0) | **6.1 (5.4–6.8)** | 8.2 (7.2–9.1) |
-| D | drop-ship | 52.7% | +5.56 (5.24–5.97) | **+10.5% (9.8–11.3)** | +9.4% (8.7–10.0) | 25.8 (24.1–27.7) | **8.3 (7.7–9.1)** | 11.2 (10.4–12.1) |
+| A | 2 weeks | 47.5% | +2.81 (2.68–2.98) | **+5.9% (5.7–6.3)** | +5.2% (4.9–5.8) | 14.5 (13.9–15.4) | **4.7 (4.5–4.9)** | 6.3 (6.0–6.7) |
+| A | 4 weeks | 47.4% | +2.24 (2.16–2.35) | **+4.7% (4.6–5.0)** | +4.2% (3.8–4.7) | 11.5 (11.2–12.1) | **3.7 (3.6–3.9)** | 5.0 (4.9–5.2) |
+| B | 2 weeks | 42.4% | +5.20 (4.96–5.79) | **+12.3% (11.6–13.7)** | +11.6% (10.9–12.9) | 30.0 (28.3–33.6) | **9.7 (9.1–11.0)** | 13.0 (12.2–14.6) |
+| B | 4 weeks | 42.3% | +4.60 (4.25–5.14) | **+10.9% (9.9–12.2)** | +10.5% (9.6–11.5) | 26.6 (24.2–29.9) | **8.6 (7.8–9.7)** | 11.5 (10.5–13.0) |
+| C | 4 weeks / drop-ship | 49.4% | +3.49 (3.06–3.99) | **+7.1% (6.2–8.1)** | +6.2% (5.4–7.5) | 17.3 (15.1–19.7) | **5.6 (4.9–6.3)** | 7.5 (6.6–8.5) |
+| D | drop-ship | 52.7% | +5.27 (5.10–5.53) | **+10.0% (9.6–10.5)** | +8.9% (8.4–9.6) | 24.4 (23.5–25.7) | **7.9 (7.5–8.3)** | 10.6 (10.1–11.1) |
 
 The scope-adjusted figures are 244.4 MNOK × scope share × ratio, with each sample's scope paired with the same
 sample's ratio. The core scope is 32.4% of sales value: new launches in their weeks 2–8, in departments the
@@ -97,31 +98,33 @@ two-month period. On H&M, that is the following share of a year's sales value (`
 ## 2c. Between "plan already right" and "last year's shares" (E119)
 
 How good is the counting retailer's department plan today? The model side always uses forecast budgets. Windows
-2–6, own weeks, flat valuation, conservative model (E117 version):
+2–6, own weeks, flat valuation (cost 0.40), conservative default model:
 
 | counting retailer's department plan | lead time | counting base | **ratio** | **scope-adjusted (core), MNOK** | broad scope, MNOK |
 |---|---|---|---|---|---|
-| last year's shares | 2 weeks | 42.4% (41.8–43.0) | **+11.7% (11.0–13.5)** | **9.3 (8.6–10.8)** | 12.4 (11.6–14.4) |
-| last year's shares | 4 weeks | 42.3% (41.7–43.0) | **+10.7% (9.7–12.3)** | **8.5 (7.6–9.8)** | 11.3 (10.3–13.1) |
-| last year's shares × the department's last-8-week trend | 2 weeks | 41.3% (40.8–41.7) | +14.6% (13.9–16.1) | 11.5 (10.9–12.8) | 15.4 (14.6–17.1) |
-| last year's shares × the department's last-8-week trend | 4 weeks | 41.3% (40.7–41.8) | +13.5% (12.5–14.9) | 10.6 (9.8–11.9) | 14.3 (13.1–15.9) |
-| half last year's shares, half a forecast | 2 weeks | 44.5% (43.9–45.0) | **+6.4% (5.6–7.3)** | **5.0 (4.4–5.8)** | 6.7 (5.9–7.7) |
-| half last year's shares, half a forecast | 4 weeks | 44.4% (43.8–44.8) | **+5.4% (4.4–6.1)** | **4.3 (3.5–4.9)** | 5.7 (4.6–6.5) |
-| plan already right (row A: the retailer keeps its plan, the model buys within departments) | 2 weeks | 47.5% | **+5.9% (5.7–6.2)** | **4.7 (4.5–5.0)** | 6.3 (6.0–6.6) |
-| plan already right | 4 weeks | 47.4% | **+5.0% (4.8–5.2)** | **4.0 (3.7–4.2)** | 5.3 (5.0–5.6) |
+| last year's shares | 2 weeks | 42.4% (41.8–43.0) | **+11.7% (10.8–13.1)** | **9.2 (8.4–10.4)** | 12.4 (11.3–13.9) |
+| last year's shares | 4 weeks | 42.3% (41.7–43.0) | **+10.4% (9.4–11.8)** | **8.2 (7.4–9.4)** | 11.0 (9.9–12.6) |
+| last year's shares × the department's last-8-week trend | 2 weeks | 41.3% (40.8–41.7) | +14.5% (13.6–15.7) | 11.5 (10.6–12.5) | 15.4 (14.3–16.7) |
+| last year's shares × the department's last-8-week trend | 4 weeks | 41.3% (40.7–41.8) | +13.1% (12.0–14.4) | 10.4 (9.3–11.5) | 13.9 (12.6–15.3) |
+| half last year's shares, half a forecast | 2 weeks | 44.6% (44.0–44.9) | **+6.2% (5.5–6.8)** | **4.9 (4.3–5.4)** | 6.6 (5.8–7.2) |
+| half last year's shares, half a forecast | 4 weeks | 44.5% (43.9–44.9) | **+5.0% (4.1–5.5)** | **4.0 (3.2–4.4)** | 5.3 (4.3–5.9) |
+| plan already right (row A: the retailer keeps its plan, the model buys within departments) | 2 weeks | 47.5% | **+5.4% (5.1–5.8)** | **4.2 (4.0–4.6)** | 5.7 (5.4–6.2) |
+| plan already right | 4 weeks | 47.4% | **+4.4% (4.3–4.8)** | **3.5 (3.4–3.8)** | 4.7 (4.5–5.1) |
 
 - **A simple trend correction makes last year's shares worse.** The base falls from 42.4% to 41.3%: at Villoid's
   size, 8 weeks of a department's sales are noisy, and the window includes the lockdown. So "last year's shares"
   is not the low end of what a counting retailer might do.
-- **A retailer already half-way to a forecast-based plan** gains +5.4–6.4%, close to the plan-right case.
-- **The realistic range for the case: +5.0% to +11.7%** of in-scope gross margin, or **4.0–9.3 MNOK** scope-adjusted
-  (core). The full model adds 0.2–0.5 percentage points (`samples/worth_table.md`). Before E117 the range was +4.4%
-  to +11.7%, or 3.5–9.2 MNOK.
+- **A retailer already half-way to a forecast-based plan** gains +5.0–6.2%, close to the plan-right case.
+- **The realistic range for the case: +4.4% to +11.7%** of in-scope gross margin, or **3.5–9.2 MNOK** scope-adjusted
+  (core) at cost 0.40. At Villoid's calibrated cost it is **2.6–8.1 MNOK** (§2f). The full model adds about 0.5
+  percentage points (`samples/worth_table_pre_e117.md`).
 
 ## 2d. Villoid cost structure (E123)
 
 The simulation's unit economics are price 1, unit cost 0.40 and outlet 0.20. What happens to the ratio under
-Villoid's? Conservative model, windows 2–6, own weeks, flat (`econ_sim.py`, `samples/econ_l14n.md`, `econ_l14.md`):
+Villoid's? The table below was run with the E117 conservative model, windows 2–6, own weeks, flat (`econ_sim.py`,
+`samples/econ_l14n.md`, `econ_l14.md`). The default model's version is `samples/econ_pre_nohm.md`, and §2f has
+both side by side. The pattern across costs and salvage is the same for both.
 
 | unit cost | outlet salvage | counting retailer's realised gross margin on revenue (B) | A: ratio, 2 / 4 weeks | A: MNOK (core) | B: ratio, 2 / 4 weeks | B: MNOK (core) |
 |---|---|---|---|---|---|---|
@@ -143,15 +146,41 @@ Villoid's? Conservative model, windows 2–6, own weeks, flat (`econ_sim.py`, `s
   about **0.365 at salvage 0.20** (0.345 at 0.10, 0.385 at 0.30). That is a 63–66% intake margin, normal for
   fashion. The costs are matched in the plan-right world (A). In the last-year's-shares world the same costs
   realise 43–45%.
-- **At the calibrated cost the ratios are a little below the simulation default:** A +4.6% / +3.7%, B +10.3% /
-  +9.4%. Scope-adjusted that is **2.9–8.1 MNOK** (conservative, 2–4-week suppliers, plan-right to last-year's
-  shares), against 3.3–9.3 at cost 0.40.
+- **At the calibrated cost the ratios are a little below the simulation default:** for E117, A +4.6% / +3.7%, B
+  +10.3% / +9.4%, or 2.9–8.1 MNOK scope-adjusted (conservative, 2–4-week suppliers, plan-right to last-year's
+  shares), against 3.3–9.3 at cost 0.40. **For the default model it is 2.6–8.1 MNOK** (§2f).
 - **Salvage matters about as much as cost.** A weaker outlet (0.10) raises every ratio by a third; a stronger one
   (0.30) lowers it by a quarter. The model's gain comes from leftovers it avoids, so the worse leftovers are, the
   more it is worth. **The case page should use Villoid's own outlet recovery rate if known.**
-- **Window note.** Row A here runs on windows 2–6 at department level, to match B. Its 0.40 / 0.20 ratio (+5.2% /
-  +4.2%) is a little below the 7-window §2 figure (+5.9% / +5.0%).
+- **Window note.** Row A here runs on windows 2–6 at department level, to match B. For E117 its 0.40 / 0.20 ratio
+  (+5.2% / +4.2%) is a little below the E117 7-window figure (+5.9% / +5.0%); for the default model it is +4.7% /
+  +3.7% against +5.4% / +4.4%.
 - **The full model** is about 0.3–1.1 percentage points higher in every row (`samples/worth_table.md`).
+
+## 2f. The planning figures: Villoid's calibrated cost, both models side by side (E127)
+
+Unit cost 0.365 and outlet 0.20: the cost at which the counting retailer realises Villoid's 47.2% gross margin
+(§2d). Five samples, windows 2–6, own weeks, flat, scope-adjusted with the core scope (32.4%). The default model is
+the one to plan with; E117 is shown because it was the default until E126.
+
+| model | scenario | lead time | **default model: ratio** | **default: MNOK (core)** | E117: ratio | E117: MNOK |
+|---|---|---|---|---|---|---|
+| conservative | A, plan right | 2 weeks | **+4.2% (3.9–4.6)** | **3.3 (3.1–3.6)** | +4.6% (4.1–5.2) | 3.6 (3.2–4.1) |
+| conservative | A, plan right | 4 weeks | **+3.3% (2.9–3.6)** | **2.6 (2.3–2.8)** | +3.7% (3.1–4.2) | 2.9 (2.4–3.4) |
+| conservative | B, last year's shares | 2 weeks | **+10.3% (9.5–11.5)** | **8.1 (7.4–9.2)** | +10.3% (9.6–11.8) | 8.1 (7.6–9.5) |
+| conservative | B, last year's shares | 4 weeks | **+9.1% (8.3–10.4)** | **7.2 (6.5–8.3)** | +9.4% (8.5–10.8) | 7.4 (6.7–8.6) |
+| full | A, plan right | 2 weeks | +4.7% (4.3–5.1) | 3.7 (3.4–4.0) | +4.9% (4.3–5.5) | 3.9 (3.4–4.4) |
+| full | A, plan right | 4 weeks | +3.5% (3.2–3.8) | 2.8 (2.5–3.0) | +3.9% (3.2–4.4) | 3.1 (2.5–3.4) |
+| full | B, last year's shares | 2 weeks | +10.8% (10.2–12.1) | 8.5 (8.0–9.6) | +10.7% (10.1–12.1) | 8.5 (7.9–9.6) |
+| full | B, last year's shares | 4 weeks | +9.6% (8.7–10.7) | 7.6 (6.8–8.6) | +9.7% (9.0–10.8) | 7.7 (7.1–8.6) |
+
+- **Plan with 2.6–8.1 MNOK a year:** the conservative default model, 2–4-week suppliers, from a department plan
+  that is already right (A) to one built on last year's shares (B). The full model adds 0.2–0.4 MNOK.
+- **The choice of model hardly matters for the money:** E117 adds at most 0.3 MNOK, and nothing in B. The holdout
+  verdict on E117 changes the ranking score, not the business case.
+- **Outlet recovery moves it most.** At salvage 0.10 / 0.30, with the cost recalibrated to the same 47.2%, B is
+  +12.5% / +8.3% for the default model (`samples/econ_pre_nohm.md`). Use Villoid's own recovery rate.
+- **Row A here runs on windows 2–6,** to match B. On all 7 windows at cost 0.40, A is +5.4% / +4.4% (§2).
 
 ## 2e. Where to start (E124)
 
@@ -192,9 +221,11 @@ valuation:
   +10.2% with).
 - **On this narrower scope, open-to-buy adds less** (B +9.7% vs +12.3% with all 15+ departments). Small departments
   are where last year's shares are furthest off.
-- **E117 ported the images study's photo features into this sheet's model** (now the default, used in §2 and
-  §2c). On all 15+ launch departments, the full model's ratios move from +5.9% / +4.7% to +6.2% / +5.2% (A), and the
-  conservative model's from +5.4% / +4.4% to +5.9% / +5.0%. B is about unchanged.
+- **E117 ported the images study's photo features into this sheet's model.** On all 15+ launch departments, the
+  full model's ratios moved from +5.9% / +4.7% to +6.2% / +5.2% (A), and the conservative model's from +5.4% / +4.4%
+  to +5.9% / +5.0%. B was about unchanged. But E117 lost the untouched August 2020 holdout (E126), so it is switched
+  off and §2 uses the model before it. The photos alone, without the photo + text network, held up on the holdout
+  and are the next candidate.
 - The rest of the images study's lead (30+ departments, rows above) lies in other parts of its pre-launch model,
   not yet ported.
 
@@ -225,11 +256,9 @@ Sources: `samples/worth_table.md` (second table), `samples/combo_levels_{img_ful
   - No markdowns. Early markdowns lose margin (E105).
   - Weekly demand is H&M's own weekly sales, which H&M's stock already capped.
 - **Margin basis.** The ratio is on season gross margin before overheads, for the merchandise bought.
-- **Model version and its robustness.** The tables use the E117 model. Over four seeds it beats the model before
-  it by +0.011 on the 7-window ranking score (interval +0.002 to +0.020; E120). On the one untouched later period,
-  August 2020, it scores lower than the model before it: 0.604 vs 0.649, rule of thumb 0.527 (E122). That period is
-  small and noisy, but it is a reason to plan with the conservative rows. The pre-E117 figures are 0.1–0.6
-  percentage points of the ratio lower (`samples/worth_table_pre_e117.md`).
+- **Model version.** The tables use the default model. E117 beat it by +0.011 on the 7-window ranking score over
+  four seeds (E120). But it lost the untouched August 2020 period at every seed: 0.621 vs 0.658, rule of thumb 0.527
+  (E126). So it is not used. Its money is 0–0.3 MNOK higher (§2f).
 
 ## 5. Sources
 

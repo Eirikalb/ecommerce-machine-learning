@@ -80,11 +80,13 @@ pre-buy with a 4-week supplier loses money.
 ## 5. What it is worth (replica, five samples, real weekly sales)
 
 All figures, ranges and sources are in `CASE_NUMBERS.md`:
-- +3.0 points of gross margin with 2-week reorders and +2.5 with 4-week (E117 model);
-- +3.8 with 40% of brands on drop-ship terms, +5.6 with all of them;
-- +5.2 / +4.7 with department budgets by the forecast as well;
-- the conservative floor is +2.5 / +2.1 within departments and +4.5 with both levers.
+- +2.8 points of gross margin with 2-week reorders and +2.2 with 4-week (the default model; E117 is switched off
+  after it lost the August 2020 holdout, E126);
+- +3.5 with 40% of brands on drop-ship terms, +5.3 with all of them;
+- +5.2 / +4.6 with department budgets by the forecast as well;
+- the conservative model gives +2.5 / +2.1 within departments (flat valuation; +2.3 / +1.9 with lookup) and
+  +4.9 / +4.4 with both levers.
 
-Accounts form and the scope-adjusted MNOK are in `VILLOID_WORTH.md`. With a day-1 views feed (simulation, E111, on
-the model before E117), the 2-week figure rises to +3.7 (weak), +5.3 (moderate) or +8.8 (strong signal). With all
+Accounts form and the scope-adjusted MNOK are in `VILLOID_WORTH.md`: 2.6–8.1 MNOK a year at Villoid's calibrated
+cost (§2f). With a day-1 views feed (simulation, E111), the 2-week figure rises to +3.7 (weak), +5.3 (moderate) or +8.8 (strong signal). With all
 brands on drop-ship it reaches +7.0 / +9.8 / +15.5. See `BRIEF.md`.

@@ -36,19 +36,43 @@ Which department plan the counting retailer has today (E119; windows 2-6, own we
 | conservative | 4 weeks | half last year's shares, half the forecast | 44.5% (43.9% to 44.9%) | +5.0% (+4.1% to +5.5%) | 4.0 (3.2 to 4.4) | 5.3 (4.3 to 5.9) |
 | conservative | 4 weeks | the forecast's shares | 45.1% (44.5% to 45.5%) | +3.5% (+2.7% to +3.9%) | 2.8 (2.1 to 3.1) | 3.7 (2.8 to 4.1) |
 
-Departments with 30+ launches per window (the images study's scope), flat valuation:
+Unit economics (E123; windows 2-6, own weeks, flat): ratio and scope-adjusted MNOK (core) by unit cost and outlet salvage:
 
-| model | scenario | lead time | counting base | gain, points | ratio model / counting - 1 | incl. new-customer value | 244.4 MNOK x ratio |
+| model | unit cost | salvage | lead time | A: ratio | A: MNOK | B: ratio | B: MNOK |
 |---|---|---|---|---|---|---|---|
-| this loop's model | A, department totals right | 2 weeks | 48.4% (48.1% to 48.7%) | +2.90 (+2.66 to +3.15) | +6.0% (+5.5% to +6.5%) | +5.4% (+4.9% to +6.1%) | 14.7 (13.4 to 16.0) |
-| this loop's model | A, department totals right | 4 weeks | 48.2% (47.9% to 48.5%) | +2.30 (+2.11 to +2.45) | +4.8% (+4.4% to +5.1%) | +4.5% (+4.0% to +4.9%) | 11.7 (10.7 to 12.4) |
-| this loop's model | B, with open-to-buy | 2 weeks | 44.7% (44.3% to 45.3%) | +4.35 (+3.77 to +4.89) | +9.7% (+8.3% to +11.0%) | +9.7% (+8.6% to +10.5%) | 23.8 (20.4 to 26.8) |
-| this loop's model | B, with open-to-buy | 4 weeks | 44.6% (44.1% to 45.2%) | +3.67 (+3.19 to +4.11) | +8.2% (+7.1% to +9.2%) | +8.4% (+7.6% to +9.0%) | 20.1 (17.3 to 22.6) |
-| images study model, with photos | A, department totals right | 2 weeks | 48.4% (48.1% to 48.7%) | +3.22 (+2.84 to +3.58) | +6.7% (+5.9% to +7.4%) | +6.0% (+5.3% to +6.7%) | 16.3 (14.4 to 18.1) |
-| images study model, with photos | A, department totals right | 4 weeks | 48.2% (47.9% to 48.5%) | +3.20 (+2.88 to +3.52) | +6.6% (+6.0% to +7.3%) | +5.9% (+5.3% to +6.6%) | 16.3 (14.7 to 17.9) |
-| images study model, with photos | B, with open-to-buy | 2 weeks | 44.7% (44.3% to 45.3%) | +4.58 (+4.20 to +5.22) | +10.2% (+9.3% to +11.7%) | +10.1% (+9.5% to +11.2%) | 25.0 (22.7 to 28.6) |
-| images study model, with photos | B, with open-to-buy | 4 weeks | 44.6% (44.1% to 45.2%) | +4.53 (+4.25 to +4.99) | +10.2% (+9.4% to +11.2%) | +10.0% (+9.5% to +10.7%) | 24.8 (23.0 to 27.4) |
-| images study model, no photos | A, department totals right | 2 weeks | 48.4% (48.1% to 48.7%) | +2.25 (+1.87 to +2.65) | +4.6% (+3.9% to +5.5%) | +4.4% (+3.6% to +4.9%) | 11.4 (9.4 to 13.4) |
-| images study model, no photos | A, department totals right | 4 weeks | 48.2% (47.9% to 48.5%) | +2.09 (+1.76 to +2.41) | +4.3% (+3.7% to +5.0%) | +4.1% (+3.4% to +4.6%) | 10.6 (9.0 to 12.2) |
-| images study model, no photos | B, with open-to-buy | 2 weeks | 44.7% (44.3% to 45.3%) | +3.92 (+3.62 to +4.66) | +8.8% (+8.0% to +10.5%) | +8.8% (+8.2% to +10.1%) | 21.4 (19.5 to 25.6) |
-| images study model, no photos | B, with open-to-buy | 4 weeks | 44.6% (44.1% to 45.2%) | +3.75 (+3.42 to +4.41) | +8.4% (+7.6% to +9.9%) | +8.5% (+8.0% to +9.5%) | 20.5 (18.5 to 24.2) |
+| full | 0.400 | 0.20 | 2 weeks | +5.3% (+4.9% to +5.7%) | 4.2 (3.9 to 4.5) | +12.3% (+11.6% to +13.7%) | 9.7 (9.1 to 11.0) |
+| full | 0.400 | 0.20 | 4 weeks | +4.0% (+3.6% to +4.2%) | 3.1 (2.9 to 3.3) | +10.9% (+9.9% to +12.2%) | 8.6 (7.8 to 9.7) |
+| full | 0.400 | 0.10 | 2 weeks | +6.8% (+6.3% to +7.4%) | 5.4 (5.0 to 5.8) | +16.6% (+15.6% to +18.7%) | 13.2 (12.3 to 14.9) |
+| full | 0.400 | 0.10 | 4 weeks | +5.2% (+4.7% to +5.5%) | 4.1 (3.7 to 4.3) | +14.8% (+13.3% to +16.6%) | 11.7 (10.5 to 13.2) |
+| full | 0.400 | 0.30 | 2 weeks | +4.1% (+3.8% to +4.4%) | 3.2 (3.0 to 3.4) | +9.2% (+8.7% to +10.3%) | 7.3 (6.8 to 8.2) |
+| full | 0.400 | 0.30 | 4 weeks | +3.1% (+2.8% to +3.3%) | 2.4 (2.2 to 2.6) | +8.1% (+7.4% to +9.1%) | 6.4 (5.8 to 7.3) |
+| full | 0.530 | 0.10 | 2 weeks | +14.1% (+13.1% to +15.3%) | 11.2 (10.4 to 12.0) | +43.4% (+39.5% to +49.3%) | 34.3 (31.1 to 39.3) |
+| full | 0.530 | 0.10 | 4 weeks | +10.7% (+9.8% to +11.4%) | 8.5 (7.8 to 9.0) | +38.6% (+33.7% to +43.8%) | 30.6 (26.5 to 35.0) |
+| full | 0.530 | 0.20 | 2 weeks | +9.5% (+8.8% to +10.3%) | 7.5 (7.0 to 8.1) | +25.1% (+23.3% to +28.3%) | 19.9 (18.4 to 22.6) |
+| full | 0.530 | 0.20 | 4 weeks | +7.2% (+6.6% to +7.7%) | 5.7 (5.2 to 6.0) | +22.3% (+19.9% to +25.2%) | 17.7 (15.7 to 20.1) |
+| full | 0.530 | 0.30 | 2 weeks | +6.7% (+6.2% to +7.2%) | 5.3 (4.9 to 5.7) | +16.3% (+15.3% to +18.3%) | 12.9 (12.0 to 14.6) |
+| full | 0.530 | 0.30 | 4 weeks | +5.1% (+4.6% to +5.4%) | 4.0 (3.7 to 4.3) | +14.5% (+13.1% to +16.3%) | 11.4 (10.3 to 13.0) |
+| full | 0.345 | 0.10 | 2 weeks | +5.6% (+5.2% to +6.0%) | 4.4 (4.1 to 4.8) | +13.2% (+12.4% to +14.8%) | 10.4 (9.8 to 11.8) |
+| full | 0.345 | 0.10 | 4 weeks | +4.2% (+3.8% to +4.5%) | 3.4 (3.0 to 3.5) | +11.7% (+10.6% to +13.1%) | 9.3 (8.4 to 10.5) |
+| full | 0.365 | 0.20 | 2 weeks | +4.7% (+4.3% to +5.1%) | 3.7 (3.4 to 4.0) | +10.8% (+10.2% to +12.1%) | 8.5 (8.0 to 9.6) |
+| full | 0.365 | 0.20 | 4 weeks | +3.5% (+3.2% to +3.8%) | 2.8 (2.5 to 3.0) | +9.6% (+8.7% to +10.7%) | 7.6 (6.8 to 8.6) |
+| full | 0.385 | 0.30 | 2 weeks | +3.9% (+3.6% to +4.2%) | 3.1 (2.9 to 3.3) | +8.7% (+8.3% to +9.8%) | 6.9 (6.5 to 7.8) |
+| full | 0.385 | 0.30 | 4 weeks | +2.9% (+2.7% to +3.1%) | 2.3 (2.1 to 2.5) | +7.7% (+7.1% to +8.7%) | 6.1 (5.6 to 6.9) |
+| conservative | 0.400 | 0.20 | 2 weeks | +4.7% (+4.4% to +5.2%) | 3.7 (3.4 to 4.1) | +11.7% (+10.8% to +13.1%) | 9.2 (8.4 to 10.4) |
+| conservative | 0.400 | 0.20 | 4 weeks | +3.7% (+3.2% to +4.0%) | 2.9 (2.5 to 3.1) | +10.4% (+9.4% to +11.8%) | 8.2 (7.4 to 9.4) |
+| conservative | 0.400 | 0.10 | 2 weeks | +6.1% (+5.7% to +6.7%) | 4.8 (4.4 to 5.3) | +15.8% (+14.6% to +17.8%) | 12.5 (11.4 to 14.2) |
+| conservative | 0.400 | 0.10 | 4 weeks | +4.8% (+4.2% to +5.2%) | 3.8 (3.3 to 4.1) | +14.1% (+12.7% to +16.1%) | 11.1 (10.0 to 12.8) |
+| conservative | 0.400 | 0.30 | 2 weeks | +3.6% (+3.4% to +4.0%) | 2.9 (2.6 to 3.1) | +8.7% (+8.1% to +9.8%) | 6.9 (6.3 to 7.8) |
+| conservative | 0.400 | 0.30 | 4 weeks | +2.8% (+2.5% to +3.1%) | 2.2 (1.9 to 2.4) | +7.8% (+7.0% to +8.8%) | 6.1 (5.5 to 7.0) |
+| conservative | 0.530 | 0.10 | 2 weeks | +12.7% (+11.7% to +13.9%) | 10.0 (9.2 to 11.0) | +41.2% (+37.2% to +46.9%) | 32.6 (29.1 to 37.5) |
+| conservative | 0.530 | 0.10 | 4 weeks | +9.9% (+8.7% to +10.7%) | 7.8 (6.8 to 8.4) | +36.8% (+32.8% to +42.4%) | 29.1 (25.6 to 33.9) |
+| conservative | 0.530 | 0.20 | 2 weeks | +8.5% (+7.9% to +9.4%) | 6.8 (6.2 to 7.4) | +23.9% (+21.9% to +27.0%) | 18.9 (17.1 to 21.5) |
+| conservative | 0.530 | 0.20 | 4 weeks | +6.6% (+5.9% to +7.2%) | 5.3 (4.6 to 5.7) | +21.3% (+19.1% to +24.4%) | 16.8 (15.0 to 19.4) |
+| conservative | 0.530 | 0.30 | 2 weeks | +6.0% (+5.6% to +6.6%) | 4.8 (4.4 to 5.2) | +15.5% (+14.3% to +17.4%) | 12.3 (11.2 to 13.9) |
+| conservative | 0.530 | 0.30 | 4 weeks | +4.7% (+4.1% to +5.1%) | 3.7 (3.2 to 4.0) | +13.8% (+12.5% to +15.7%) | 10.9 (9.8 to 12.6) |
+| conservative | 0.345 | 0.10 | 2 weeks | +5.0% (+4.7% to +5.5%) | 4.0 (3.7 to 4.3) | +12.5% (+11.6% to +14.1%) | 9.9 (9.1 to 11.2) |
+| conservative | 0.345 | 0.10 | 4 weeks | +3.9% (+3.4% to +4.2%) | 3.1 (2.7 to 3.3) | +11.2% (+10.1% to +12.7%) | 8.8 (7.9 to 10.1) |
+| conservative | 0.365 | 0.20 | 2 weeks | +4.2% (+3.9% to +4.6%) | 3.3 (3.1 to 3.6) | +10.3% (+9.5% to +11.5%) | 8.1 (7.4 to 9.2) |
+| conservative | 0.365 | 0.20 | 4 weeks | +3.3% (+2.9% to +3.6%) | 2.6 (2.3 to 2.8) | +9.1% (+8.3% to +10.4%) | 7.2 (6.5 to 8.3) |
+| conservative | 0.385 | 0.30 | 2 weeks | +3.5% (+3.2% to +3.8%) | 2.8 (2.5 to 3.0) | +8.3% (+7.7% to +9.3%) | 6.6 (6.0 to 7.4) |
+| conservative | 0.385 | 0.30 | 4 weeks | +2.7% (+2.4% to +2.9%) | 2.1 (1.9 to 2.3) | +7.4% (+6.7% to +8.4%) | 5.8 (5.2 to 6.7) |
