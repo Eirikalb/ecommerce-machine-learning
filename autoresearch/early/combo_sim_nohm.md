@@ -13,6 +13,21 @@ Points of margin (% of max) against counting with last year's department shares.
 | lookup | even | 2 weeks | 44.1% (f 80%) | +2.93 (+2.50 to +3.51) (f 80%) | +1.99 (+1.71 to +2.37) (f 80%) | **+5.14 (+4.79 to +5.66)** (f 80%) | +4.92 | -0.22 | 25/25 | +8.15 (+7.81 to +8.68) |
 | lookup | even | 4 weeks | 44.1% (f 80%) | +2.93 (+2.50 to +3.51) (f 80%) | +1.90 (+1.63 to +2.28) (f 80%) | **+5.05 (+4.69 to +5.59)** (f 80%) | +4.83 | -0.22 | 25/25 | +8.05 (+7.67 to +8.61) |
 
+## E119: which department plan the counting retailer uses (own weeks, flat; the model keeps forecast budgets)
+
+| lead time | counting retailer's department plan | counting base, % of max | model gain, points | ratio model / counting - 1 |
+|---|---|---|---|---|
+| 2 weeks | last year's shares | 42.4% (41.8-43.0) | +4.94 (+4.61 to +5.51) | +11.67 (+10.79 to +13.09)% |
+| 2 weeks | last year's shares x recent 8-week trend | 41.3% (40.8-41.7) | +6.01 (+5.66 to +6.45) | +14.54 (+13.56 to +15.67)% |
+| 2 weeks | half last year's shares, half the forecast | 44.6% (44.0-44.9) | +2.77 (+2.46 to +3.03) | +6.23 (+5.48 to +6.78)% |
+| 2 weeks | the model's forecast shares | 45.2% (44.7-45.6) | +2.14 (+1.83 to +2.37) | +4.74 (+4.02 to +5.21)% |
+| 2 weeks | perfect (actual demand) | 48.4% (48.2-48.5) | -1.02 (-1.44 to -0.54) | -2.11 (-2.99 to -1.12)% |
+| 4 weeks | last year's shares | 42.3% (41.7-43.0) | +4.39 (+4.01 to +4.98) | +10.37 (+9.41 to +11.82)% |
+| 4 weeks | last year's shares x recent 8-week trend | 41.3% (40.7-41.8) | +5.42 (+4.98 to +5.92) | +13.14 (+11.95 to +14.39)% |
+| 4 weeks | half last year's shares, half the forecast | 44.5% (43.9-44.9) | +2.22 (+1.85 to +2.47) | +5.00 (+4.14 to +5.55)% |
+| 4 weeks | the model's forecast shares | 45.1% (44.5-45.5) | +1.59 (+1.21 to +1.76) | +3.53 (+2.66 to +3.87)% |
+| 4 weeks | perfect (actual demand) | 48.3% (48.1-48.6) | -1.57 (-1.90 to -1.16) | -3.26 (-3.96 to -2.41)% |
+
 Same, with perfect department totals for both rules (the E108 comparison on these windows): 
 
 - flat, own weeks, 2 weeks: model minus counting +2.28 (+2.13 to +2.50)

@@ -35,6 +35,12 @@ m_med, s_med = LK["margin_per_unit"].median(), LK["new_customer_share_of_unit_ma
 LKi = LK.set_index(["product_group", "price_band"])
 FS = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
 ARMS = [(r, s) for s in ("ly", "fc", "true") for r in ("naive", "model")]
+# E119: practitioner department plans for the counting retailer: last year's shares x the department's recent trend
+# (units in the 8 weeks before the window vs the same 8 weeks a year earlier, +10 smoothing, clipped 0.5-2), and a
+# 50/50 blend of last year's shares and the forecast
+ARMS2 = ARMS + [("naive", "trend"), ("naive", "blend")]
+sys.path.insert(0, HERE)
+from rolling_eval import WINDOWS_  # noqa: E402
 
 
 def split(t, w):
@@ -69,7 +75,10 @@ for si, pair in enumerate(PAIRS):
     art = pd.read_parquet(os.path.join(DATA, "articles.parquet"),
                           columns=["article_id", "product_group_name"]).set_index("article_id")["product_group_name"]
     tx = pd.read_parquet(os.path.join(DATA, "transactions.parquet"), columns=["t_dat", "article_id", "price"])
-    tx["day"] = (pd.to_datetime(tx["t_dat"]) - pd.to_datetime(tx["t_dat"]).min()).dt.days
+    t_min = pd.to_datetime(tx["t_dat"]).min()
+    tx["day"] = (pd.to_datetime(tx["t_dat"]) - t_min).dt.days
+    tx_dep = pd.read_parquet(os.path.join(DATA, "articles.parquet"), columns=["article_id", "department_no"]
+                             ).set_index("article_id")["department_no"].reindex(tx["article_id"]).values
     fd = tx.groupby("article_id")["day"].min()
     tx["aw"] = (tx["day"] - tx["article_id"].map(fd)) // 7
     wkc = (tx[(tx["aw"] >= 1) & (tx["aw"] <= 7)].groupby(["article_id", "aw"]).size().unstack(fill_value=0)
@@ -103,8 +112,16 @@ for si, pair in enumerate(PAIRS):
         fcd = np.array([np.expm1(p0[ix]).sum() for ix in DI])
         act = np.array([y[ix].sum() for ix in DI])
         share = {"ly": ly / ly.sum(), "fc": fcd / fcd.sum(), "true": act / act.sum()}
+        lo_d = (pd.Timestamp(WINDOWS_[w][0]) - t_min).days
+        rec = pd.Series(1.0, index=tx_dep[(tx["day"].values >= lo_d - 56) & (tx["day"].values < lo_d)]
+                        ).groupby(level=0).sum().reindex(deps).fillna(0).values
+        old = pd.Series(1.0, index=tx_dep[(tx["day"].values >= lo_d - 56 - 364) & (tx["day"].values < lo_d - 364)]
+                        ).groupby(level=0).sum().reindex(deps).fillna(0).values
+        trend = np.clip((rec + 10) / (old + 10), 0.5, 2.0)
+        share["trend"] = ly * trend / (ly * trend).sum()
+        share["blend"] = 0.5 * share["ly"] + 0.5 * share["fc"]
         stocks = {}
-        for rule, sh in ARMS:
+        for rule, sh in ARMS2:
             for fv in FS:
                 I, R = np.zeros(len(y)), np.zeros(len(y))
                 for d_, ix in enumerate(DI):
@@ -142,7 +159,7 @@ csv = []
 for val in ("flat", "lookup"):
     for shp in ("own", "even"):
         for L in (2, 4):
-            r = {(rule, sh): best(val, shp, L, rule, sh) for rule, sh in ARMS}
+            r = {(rule, sh): best(val, shp, L, rule, sh) for rule, sh in ARMS2}
             base = r[("naive", "ly")][1]
             otb = r[("naive", "fc")][1] - base
             rr = r[("model", "ly")][1] - base
@@ -157,6 +174,17 @@ for val in ("flat", "lookup"):
                 for smp, v in lv.items():
                     csv.append({"val": val, "shape": shp, "L": L, "rule": rule, "share": sh, "f": fb, "sample": smp,
                                 "pct": v})
+lines += ["", "## E119: which department plan the counting retailer uses (own weeks, flat; the model keeps forecast "
+          "budgets)", "", "| lead time | counting retailer's department plan | counting base, % of max | model gain, "
+          "points | ratio model / counting - 1 |", "|---|---|---|---|---|"]
+for L in (2, 4):
+    mo = best("flat", "own", L, "model", "fc")[1]
+    for sh, lab in (("ly", "last year's shares"), ("trend", "last year's shares x recent 8-week trend"),
+                    ("blend", "half last year's shares, half the forecast"), ("fc", "the model's forecast shares"),
+                    ("true", "perfect (actual demand)")):
+        bse = best("flat", "own", L, "naive", sh)[1]
+        lines.append(f"| {L} weeks | {lab} | {bse.mean():.1f}% ({bse.min():.1f}-{bse.max():.1f}) | "
+                     f"{r_(mo - bse)} | {r_(100 * (mo / bse - 1))}% |")
 lines += ["", "Same, with perfect department totals for both rules (the E108 comparison on these windows): ", ""]
 for val in ("flat", "lookup"):
     for L in (2, 4):

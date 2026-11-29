@@ -596,6 +596,32 @@ loop's dumps of the same sample). Against counting with last year's shares, wind
 In ratio form (model ÷ counting − 1), the images model gives +10.2% / +10.2%, against +9.7% / +8.2% for this
 loop's model (`VILLOID_WORTH.md`).
 
+**Scope share (E118, `scope_share.py`).** Age counts from the article's first sale on full H&M; articles first
+sold before 2018-11-15 count as older stock; sales value stands in for margin. Shares of calendar 2019's sales
+value, replica (five samples) / full H&M:
+- new launches in weeks 2–8, in the simulated departments: **32.4% (32.0–32.7)** / 24.2% (H&M's 30+ threshold);
+- all new launches in weeks 1–8: 43.4% / 41.4%;
+- first 26 weeks: 72.7% / 72.3%;
+- carry-over (26+ weeks or older stock): 27.3% / 27.7%;
+- never-out-of-stock (40+ of 52 weeks): 29.3% / 30.0%.
+
+By index group, the core share is Ladieswear 37%, Divided 27%, Sport 25%, Baby/Children 10% and Menswear 7% of
+each group's sales (replica). Over the last 52 weeks the core is 27.7%. `VILLOID_WORTH.md` now carries
+scope-adjusted figures (244.4 × core × ratio, paired per sample): conservative 3.5–4.2 MNOK with the plan right,
+8.2–9.2 MNOK with last year's shares.
+
+**The counting retailer's department plan (E119, `combo_sim.py`).** The model keeps forecast budgets. The trend
+plan is last year's shares × the last-8-week trend (+10 smoothing, clipped 0.5–2). Conservative model, ratio at 2 / 4
+weeks:
+- last year's shares: +11.7% / +10.4%;
+- trend: +14.5% / +13.1%;
+- 50/50 with the forecast: +6.2% / +5.0%;
+- forecast shares: +4.7% / +3.5%.
+
+The trend makes the counting plan worse (base 41.3% vs 42.4%). At 2% volume, 8 weeks of department sales are
+noisy, and window 2's year-earlier period starts before the log does. A retailer with a perfect plan keeps it, and
+gets row A (+5.4% / +4.4%).
+
 **Reconciled money (E106).** `CASE_NUMBERS.md` lists every headline margin figure with its five-sample range and
 source run. It also lists the BRIEF figures it changed and the REPORT figures above that are single-sample or
 even-demand. Five-sample re-runs added for it, all even demand:

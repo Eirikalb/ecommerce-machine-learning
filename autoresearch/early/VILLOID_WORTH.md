@@ -15,8 +15,9 @@ It uses only the three Villoid figures the case page works from: revenue 518.1 M
 
   > uplift (MNOK) = gross margin in scope (MNOK) × ratio = gross margin in scope × gain ÷ counting base.
 
-  The two forms are the same number. The last column below applies the ratio to all 244.4 MNOK, as a check and an
-  upper bound.
+  The two forms are the same number. The check column below applies the ratio to all 244.4 MNOK, an upper bound.
+  The scope-adjusted columns apply it only to the share of sales the simulation covers (§2b, E118). **Use the
+  scope-adjusted figures.**
 - **Apply the ratio to gross-margin kroner, not to the 47.2% rate.** The model sells more units at full price and
   fewer at the outlet, so revenue moves too. The rate does not simply scale by (1 + ratio).
 
@@ -29,29 +30,88 @@ brings. That value does not show up in one year's gross margin.
 
 **Planning case: the conservative model** (product and customer signals only, none of H&M's own decisions)
 
-| scenario | lead time | counting base, % of max | gain, points | **ratio** | ratio incl. new-customer value | check: 244.4 × ratio, MNOK |
-|---|---|---|---|---|---|---|
-| A. Today's terms, department totals right; the model buys within departments | 2 weeks | 47.5% (47.2–47.8) | +2.54 (2.40–2.77) | **+5.4% (5.1–5.8)** | +4.7% (4.4–5.4) | 13.1 (12.4–14.2) |
-| A. same | 4 weeks | 47.4% (47.0–47.7) | +2.09 (2.01–2.28) | **+4.4% (4.3–4.8)** | +4.0% (3.5–4.5) | 10.8 (10.4–11.8) |
-| B. With open-to-buy: department budgets by the forecast instead of last year's shares, plus model buying | 2 weeks | 42.4% (41.8–43.0) | +4.94 (4.61–5.51) | **+11.7% (10.8–13.1)** | +11.1% (10.5–12.3) | 28.5 (26.4–32.0) |
-| B. same | 4 weeks | 42.3% (41.7–43.0) | +4.39 (4.01–4.98) | **+10.4% (9.4–11.8)** | +10.0% (9.5–11.2) | 25.3 (23.0–28.9) |
-| C. 40% of departments on drop-ship terms; the rest 4-week, 100% pre-buy | 4 weeks / drop-ship | 49.4% (49.0–49.9) | +3.27 (2.92–3.84) | **+6.6% (5.9–7.8)** | +5.9% (5.1–7.2) | 16.2 (14.4–18.9) |
-| D. All departments on drop-ship terms | drop-ship | 52.7% (52.6–53.2) | +4.87 (4.64–5.18) | **+9.2% (8.8–9.9)** | +8.2% (7.6–9.2) | 22.6 (21.6–24.1) |
+| scenario | lead time | counting base, % of max | gain, points | **ratio** | ratio incl. new-customer value | check: 244.4 × ratio, MNOK | **scope-adjusted, MNOK: core** | broad scope |
+|---|---|---|---|---|---|---|---|---|
+| A. Today's terms, department totals right; the model buys within departments | 2 weeks | 47.5% (47.2–47.8) | +2.54 (2.40–2.77) | **+5.4% (5.1–5.8)** | +4.7% (4.4–5.4) | 13.1 (12.4–14.2) | **4.2 (4.0–4.6)** | 5.7 (5.4–6.2) |
+| A. same | 4 weeks | 47.4% (47.0–47.7) | +2.09 (2.01–2.28) | **+4.4% (4.3–4.8)** | +4.0% (3.5–4.5) | 10.8 (10.4–11.8) | **3.5 (3.4–3.8)** | 4.7 (4.5–5.1) |
+| B. With open-to-buy: department budgets by the forecast instead of last year's shares, plus model buying | 2 weeks | 42.4% (41.8–43.0) | +4.94 (4.61–5.51) | **+11.7% (10.8–13.1)** | +11.1% (10.5–12.3) | 28.5 (26.4–32.0) | **9.2 (8.4–10.4)** | 12.4 (11.3–13.9) |
+| B. same | 4 weeks | 42.3% (41.7–43.0) | +4.39 (4.01–4.98) | **+10.4% (9.4–11.8)** | +10.0% (9.5–11.2) | 25.3 (23.0–28.9) | **8.2 (7.4–9.4)** | 11.0 (9.9–12.6) |
+| C. 40% of departments on drop-ship terms; the rest 4-week, 100% pre-buy | 4 weeks / drop-ship | 49.4% (49.0–49.9) | +3.27 (2.92–3.84) | **+6.6% (5.9–7.8)** | +5.9% (5.1–7.2) | 16.2 (14.4–18.9) | **5.2 (4.7–6.1)** | 7.0 (6.3–8.2) |
+| D. All departments on drop-ship terms | drop-ship | 52.7% (52.6–53.2) | +4.87 (4.64–5.18) | **+9.2% (8.8–9.9)** | +8.2% (7.6–9.2) | 22.6 (21.6–24.1) | **7.3 (7.0–7.7)** | 9.8 (9.4–10.4) |
 
 **Upside: the full model** (adds the launch-wave, online-share and earlier-colour signals)
 
-| scenario | lead time | counting base | gain, points | **ratio** | incl. new-customer value | check: 244.4 × ratio |
-|---|---|---|---|---|---|---|
-| A | 2 weeks | 47.5% | +2.81 (2.68–2.98) | **+5.9% (5.7–6.3)** | +5.2% (4.9–5.8) | 14.5 (13.9–15.4) |
-| A | 4 weeks | 47.4% | +2.24 (2.16–2.35) | **+4.7% (4.6–5.0)** | +4.2% (3.8–4.7) | 11.5 (11.2–12.1) |
-| B | 2 weeks | 42.4% | +5.20 (4.96–5.79) | **+12.3% (11.6–13.7)** | +11.6% (10.9–12.9) | 30.0 (28.3–33.6) |
-| B | 4 weeks | 42.3% | +4.60 (4.25–5.14) | **+10.9% (9.9–12.2)** | +10.5% (9.6–11.5) | 26.6 (24.2–29.9) |
-| C | 4 weeks / drop-ship | 49.4% | +3.49 (3.06–3.99) | **+7.1% (6.2–8.1)** | +6.2% (5.4–7.5) | 17.3 (15.1–19.7) |
-| D | drop-ship | 52.7% | +5.27 (5.10–5.53) | **+10.0% (9.6–10.5)** | +8.9% (8.4–9.6) | 24.4 (23.5–25.7) |
+| scenario | lead time | counting base | gain, points | **ratio** | incl. new-customer value | check: 244.4 × ratio | **scope-adjusted: core** | broad |
+|---|---|---|---|---|---|---|---|---|
+| A | 2 weeks | 47.5% | +2.81 (2.68–2.98) | **+5.9% (5.7–6.3)** | +5.2% (4.9–5.8) | 14.5 (13.9–15.4) | **4.7 (4.5–4.9)** | 6.3 (6.0–6.7) |
+| A | 4 weeks | 47.4% | +2.24 (2.16–2.35) | **+4.7% (4.6–5.0)** | +4.2% (3.8–4.7) | 11.5 (11.2–12.1) | **3.7 (3.6–3.9)** | 5.0 (4.9–5.2) |
+| B | 2 weeks | 42.4% | +5.20 (4.96–5.79) | **+12.3% (11.6–13.7)** | +11.6% (10.9–12.9) | 30.0 (28.3–33.6) | **9.7 (9.1–11.0)** | 13.0 (12.2–14.6) |
+| B | 4 weeks | 42.3% | +4.60 (4.25–5.14) | **+10.9% (9.9–12.2)** | +10.5% (9.6–11.5) | 26.6 (24.2–29.9) | **8.6 (7.8–9.7)** | 11.5 (10.5–13.0) |
+| C | 4 weeks / drop-ship | 49.4% | +3.49 (3.06–3.99) | **+7.1% (6.2–8.1)** | +6.2% (5.4–7.5) | 17.3 (15.1–19.7) | **5.6 (4.9–6.3)** | 7.5 (6.6–8.5) |
+| D | drop-ship | 52.7% | +5.27 (5.10–5.53) | **+10.0% (9.6–10.5)** | +8.9% (8.4–9.6) | 24.4 (23.5–25.7) | **7.9 (7.5–8.3)** | 10.6 (10.1–11.1) |
+
+The scope-adjusted figures are 244.4 MNOK × scope share × ratio, with each sample's scope paired with the same
+sample's ratio. The core scope is 32.4% of sales value: new launches in their weeks 2–8, in departments the
+simulation covers. The broad scope is 43.4%: all new launches in their first 8 weeks. See §2b.
 
 Scenario B runs on windows 2–6, the periods with a same-period last year; the rest run on all 7 windows. In C and D,
 the counting rule works under the same supplier terms as the model. So the ratio is the model's own contribution.
 The value of moving brands to drop-ship itself (the counting rule goes from 47.4% to 52.7%) is not included.
+
+## 2b. Which share of sales the ratio applies to (E118)
+
+The simulation prices what happens to new launches in their weeks 2–8, in departments with 15+ launches per
+two-month period. On H&M, that is the following share of a year's sales value (`scope_share.py`, `scope_share.md`):
+
+| share of the year's sales value (calendar 2019) | replica (Villoid-sized), five samples | full H&M |
+|---|---|---|
+| **core: new launches, weeks 2–8, in the simulated departments** | **32.4% (32.0–32.7)** | 24.2% (30+ launch threshold) |
+| broad: all new launches in their first 8 weeks | 43.4% (43.0–43.6) | 41.4% |
+| first season: new launches in their first 26 weeks | 72.7% | 72.3% |
+| carry-over: 26+ weeks old, or older than the log | 27.3% | 27.7% |
+| never-out-of-stock: sold in 40+ of the year's 52 weeks | 29.3% | 30.0% |
+
+- **Method.** Age is counted from the article's first sale on full H&M. Articles first sold in the log's first 8
+  weeks count as older stock.
+- **The last 52 weeks** (Sep 2019 – Sep 2020, with the lockdown) give a core of 27.7% and a broad scope of 42.1%.
+- **By index group (replica, core):**
+  - Ladieswear 37% of its sales, and Ladieswear is 67% of all sales;
+  - Divided 27%; Sport 25%; Baby/Children 10%;
+  - Menswear 7%: its departments are mostly too small, and 43% of its sales are carry-over.
+
+  Per-department shares are in `samples/scope_share_groups.csv`.
+- **Why the core is the right base.** Use the core for the estimate. The broad scope adds week-1 sales and launches
+  in small departments, which the stock rules touch but the simulation does not price.
+- **What stays out.** The first season beyond week 8 and carry-over basics are outside both. The simulation sends
+  leftovers to the outlet after week 8, so it says nothing about them.
+- **Sales value stands in for gross margin.** The log has no costs. New launches mostly sell at full price, so their
+  share of margin is likely a little higher than their share of sales value. The core share is a floor in that
+  sense.
+- **Villoid's own mix may differ.** Its brands, basics share and catalogue depth are not in the H&M log. The case
+  page can swap in Villoid's own share of gross margin from new-season launches if it has one.
+
+## 2c. Between "plan already right" and "last year's shares" (E119)
+
+How good is the counting retailer's department plan today? The model side always uses forecast budgets. Windows
+2–6, own weeks, flat valuation, conservative model:
+
+| counting retailer's department plan | lead time | counting base | **ratio** | scope-adjusted (core), MNOK |
+|---|---|---|---|---|
+| last year's shares | 2 weeks | 42.4% (41.8–43.0) | **+11.7% (10.8–13.1)** | 9.2 (8.4–10.4) |
+| last year's shares | 4 weeks | 42.3% (41.7–43.0) | **+10.4% (9.4–11.8)** | 8.2 (7.4–9.4) |
+| last year's shares × the department's last-8-week trend | 2 weeks | 41.3% (40.8–41.7) | +14.5% (13.6–15.7) | 11.5 (10.6–12.5) |
+| last year's shares × the department's last-8-week trend | 4 weeks | 41.3% (40.7–41.8) | +13.1% (12.0–14.4) | 10.4 (9.3–11.5) |
+| half last year's shares, half a forecast | 2 weeks | 44.6% (44.0–44.9) | **+6.2% (5.5–6.8)** | 4.9 (4.3–5.4) |
+| half last year's shares, half a forecast | 4 weeks | 44.5% (43.9–44.9) | **+5.0% (4.1–5.5)** | 4.0 (3.2–4.4) |
+| plan already right (row A: the retailer keeps its plan, the model buys within departments) | 2 weeks | 47.5% | **+5.4% (5.1–5.8)** | 4.2 (4.0–4.6) |
+| plan already right | 4 weeks | 47.4% | **+4.4% (4.3–4.8)** | 3.5 (3.4–3.8) |
+
+- **A simple trend correction makes last year's shares worse.** The base falls from 42.4% to 41.3%: at Villoid's
+  size, 8 weeks of a department's sales are noisy, and the window includes the lockdown. So "last year's shares"
+  is not the low end of what a counting retailer might do.
+- **A retailer already half-way to a forecast-based plan** gains +5.0–6.2%, close to the plan-right case.
+- **The realistic range for the case: +4.4% to +11.7%** of in-scope gross margin, or **3.5–9.2 MNOK** scope-adjusted
+  (core). The full model adds about 0.5 percentage points throughout (`samples/worth_table.md`).
 
 **Upside: the images study's photo model (E114, E116).** This is the photo model of the images study (`W0_RECIPE.md`
 on `claude/images-v3-f88f7c`: a stronger photo embedding and a photo + text network), with the same rules. It only
@@ -94,11 +154,10 @@ Sources: `samples/worth_table.md` (second table), `samples/combo_levels_{img_ful
 
 ## 4. Assumptions the case page inherits
 
-- **Scope.** The simulation covers new launches in departments with 15 or more launches per two-month period.
-  Departments with 3–14 launches gain less: about +1.3 points at 2 weeks and +1.0 at 4 weeks (E112). Applying a ratio
-  to all 244.4 MNOK assumes all of Villoid's gross margin comes from products bought this way. If part of it comes
-  from continuing lines, services or other income, apply the ratio to the in-scope part only. This sheet does not
-  know that share.
+- **Scope.** The simulation covers new launches in their weeks 2–8, in departments with 15 or more launches per
+  two-month period: 32.4% of a year's sales value on the H&M replica (§2b). Departments with 3–14 launches gain less:
+  about +1.3 points at 2 weeks and +1.0 at 4 weeks (E112). Use the scope-adjusted columns. Swap in Villoid's own
+  share of gross margin from new-season launches if it is known; this sheet takes the share from H&M.
 - **The stand-in.** H&M's public sales log, shrunk to online purchases by 2% of customers (Villoid-sized), in five
   independent samples. It is not Villoid's data. The ranges show sampling spread only, not how different Villoid is.
 - **Simulation economics.**

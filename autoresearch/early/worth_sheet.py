@@ -15,6 +15,14 @@ import pandas as pd
 OUT = sys.argv[1]
 F = dict(a.split("=", 1) for a in sys.argv[2:])
 GM = 244.4   # MNOK, Villoid's 2025 gross margin as given for the case page
+# E118 (optional): per-sample scope shares (scope_share.py, calendar 2019, sales value) for the scope-adjusted column
+SCOPE = {}
+if "scope" in F:
+    _s = pd.read_csv(F["scope"])
+    _s = _s[(_s["year"] == "2019") & _s["data"].str.startswith("replica")]
+    _s["sample"] = _s["data"].str.split().str[-1].astype(int)
+    SCOPE = {k: _s[_s["category"] == c].set_index("sample")["value_share"]
+             for k, c in (("core", "new, weeks 2-8, in sim scope"), ("broad", "new, weeks 1-8"))}
 
 
 def best(df, keys, rule_col="rule"):
@@ -60,18 +68,45 @@ def rg(v, fmt):
     return f"{fmt.format(v.mean())} ({fmt.format(v.min())} to {fmt.format(v.max())})"
 
 
+sc_h = (" | scope-adjusted: 244.4 x core scope x ratio | 244.4 x broad scope x ratio" if SCOPE else "")
 lines = ["| scenario | model | lead time | counting rule, % of max | model, % of max | gain, points | "
-         "ratio model / counting - 1 | same ratio incl. new-customer value (lookup) | 244.4 MNOK x ratio |",
-         "|---|---|---|---|---|---|---|---|---|"]
+         "ratio model / counting - 1 | same ratio incl. new-customer value (lookup) | 244.4 MNOK x ratio" + sc_h + " |",
+         "|---|---|---|---|---|---|---|---|---|" + ("---|---|" if SCOPE else "")]
 for r in [r for r in rows if r["val"] == "flat"]:
     lk = next(x for x in rows if x["val"] == "lookup" and x["scenario"] == r["scenario"] and x["model"] == r["model"]
               and x["lead"] == r["lead"])
     ratio = r["mdl"] / r["naive"] - 1
     ratio_l = lk["mdl"] / lk["naive"] - 1
+    sc_c = (f" | {rg(GM * SCOPE['core'] * ratio, '{:.1f}')} | {rg(GM * SCOPE['broad'] * ratio, '{:.1f}')}"
+            if SCOPE else "")
     lines.append(f"| {r['scenario']} | {r['model']} | {r['lead']} | {rg(r['naive'], '{:.1f}%')} | "
                  f"{rg(r['mdl'], '{:.1f}%')} | {rg(r['mdl'] - r['naive'], '{:+.2f}')} | "
                  f"{rg(100 * ratio, '{:+.1f}%')} | {rg(100 * ratio_l, '{:+.1f}%')} | "
-                 f"{rg(GM * ratio, '{:.1f}')} |")
+                 f"{rg(GM * ratio, '{:.1f}')}{sc_c} |")
+if SCOPE:
+    lines += ["", f"Scope shares (calendar 2019, sales value, replica): core = new launches in weeks 2-8 in the "
+              f"simulated departments {rg(100 * SCOPE['core'], '{:.1f}%')}; broad = all new launches in their first 8 "
+              f"weeks {rg(100 * SCOPE['broad'], '{:.1f}%')}. Each sample's scope is paired with the same sample's ratio."]
+
+# E119: the counting retailer's department plan (the model keeps forecast budgets); per-sample, own weeks, flat
+lines += ["", "Which department plan the counting retailer has today (E119; windows 2-6, own weeks, flat; the model "
+          "uses forecast budgets):", "", "| model | lead time | counting retailer's plan | counting base | "
+          "ratio model / counting - 1 |" + (" scope-adjusted, core | broad |" if SCOPE else ""),
+          "|---|---|---|---|---|" + ("---|---|" if SCOPE else "")]
+for tag, model in (("", "full"), ("_nohm", "conservative")):
+    co = pd.read_csv(F["combo" + tag])
+    co = co[(co["shape"] == "own") & (co["val"] == "flat")]
+    for L in (2, 4):
+        mo = co[(co["L"] == L) & (co["rule"] == "model") & (co["share"] == "fc")].set_index("sample")["pct"]
+        for sh, lab in (("ly", "last year's shares"), ("trend", "last year's shares x 8-week trend"),
+                        ("blend", "half last year's shares, half the forecast"), ("fc", "the forecast's shares")):
+            n = co[(co["L"] == L) & (co["rule"] == "naive") & (co["share"] == sh)].set_index("sample")["pct"]
+            if n.empty:
+                continue
+            ratio = mo / n - 1
+            sc_c = (f" {rg(GM * SCOPE['core'] * ratio, '{:.1f}')} | {rg(GM * SCOPE['broad'] * ratio, '{:.1f}')} |"
+                    if SCOPE else "")
+            lines.append(f"| {model} | {L} weeks | {lab} | {rg(n, '{:.1f}%')} | {rg(100 * ratio, '{:+.1f}%')} |" + sc_c)
 
 # E116 (optional): departments with 30+ launches, this loop's model vs the images study's model with / without photos
 EXTRA = [("this loop's model", "shape_own30", "combo_own30"), ("images study model, with photos", "shape_img",

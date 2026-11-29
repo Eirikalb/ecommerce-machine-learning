@@ -165,6 +165,34 @@ Conservative model, flat valuation:
 - with open-to-buy: +11.7% / +10.4%;
 - 40% / all drop-ship: +6.6% / +9.2%.
 
+## 5d. Scope share and the counting retailer's department plan (E118, E119)
+
+**Scope (E118, `scope_share.py`, `scope_share.md`).** Shares of a year's sales value (calendar 2019), with age from
+the article's first sale on full H&M:
+
+| | replica | full H&M |
+|---|---|---|
+| new launches, weeks 2–8, in the simulated departments (the core scope) | 32.4% (32.0–32.7) | 24.2% |
+| all new launches, first 8 weeks | 43.4% | 41.4% |
+| first 26 weeks | 72.7% | 72.3% |
+| carry-over | 27.3% | 27.7% |
+| never-out-of-stock | 29.3% | 30.0% |
+
+Over the last 52 weeks the core is 27.7%. Scope-adjusted figures (244.4 MNOK × core scope × ratio, paired per
+sample), conservative model:
+- department plan right: 4.2 / 3.5 MNOK (2 / 4 weeks);
+- with open-to-buy: 9.2 / 8.2;
+- 40% / all drop-ship: 5.2 / 7.3.
+
+**Department plan (E119, `combo_sim.py`).** The model keeps forecast budgets. Conservative model, ratios at 2 / 4
+weeks by the counting retailer's plan:
+- last year's shares: +11.7% / +10.4%;
+- last year × 8-week trend: +14.5% / +13.1% (the trend makes the plan worse: base 41.3% vs 42.4%);
+- 50/50 last year and forecast: +6.2% / +5.0%;
+- plan right (row A): +5.4% / +4.4%.
+
+So the realistic range is +4.4% to +11.7%, or 3.5–9.2 MNOK scope-adjusted. Tables: `VILLOID_WORTH.md` §2b, §2c.
+
 ## 6. Early markdowns of predicted losers (E105), five samples
 
 The day-2 bottom 30% of each department is cut by 25% from life week 3. Response from churn C80: e = −1.55, so

@@ -324,7 +324,13 @@ Every figure, its range and its source run are in `CASE_NUMBERS.md`.
 
 **In accounts form (`VILLOID_WORTH.md`)**, the conservative model raises season gross margin on the goods it buys
 by **+4.4% to +5.4%** if the department plan is already right, and **+10.4% to +11.7%** if department budgets
-follow last year's shares today. Which applies depends on how Villoid sets its department budgets.
+follow last year's shares today. A plan already half-way to a forecast gives +5.0% to +6.2% (E119).
+
+Those goods are not all of the business. On H&M, new launches in their weeks 2–8 in the departments the
+simulation covers are **32% of a year's sales value**. Carry-over and never-out-of-stock basics, and the rest of the
+first season, are not priced (E118). Applied to that share of Villoid's 244.4 MNOK gross margin, the model is worth
+about **3.5–9.2 MNOK a year** (conservative model, 2–4-week suppliers, plan-right to last-year's-shares). That is
+4.7–12.4 MNOK if every new launch's first 8 weeks count.
 
 The within-department range was +2.2 to +3.3 under the even-demand assumption of earlier versions. It rises to
 +4.4 to +5.3 with all brands on drop-ship terms. A day-1 views feed (simulated) takes it to +3 to +9 with a 2-week

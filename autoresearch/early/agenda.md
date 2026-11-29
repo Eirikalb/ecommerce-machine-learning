@@ -317,6 +317,11 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   +2.30 -> porting W0_RECIPE worth ~+0.9 at 4 weeks.
 - E116 images model with both levers (30+ depts, windows 2-6): +4.58 / +4.53 vs this loop +4.35 / +3.67, no photos
   +3.92 / +3.75; ratio +10.2% / +10.2% vs +9.7% / +8.2%. Added to VILLOID_WORTH as the upside.
+- E118 (scope_share.py) scope share 2019: replica new launches weeks 2-8 in simulated depts 32.4% (32.0-32.7) of sales
+  value, all new weeks 1-8 43.4%, first season 72.7%, carry-over 27.3%, NOOS 29.3%. Scope-adjusted conservative
+  3.5-4.2 MNOK (plan right) to 8.2-9.2 (last year's shares).
+- E119 counting plan: last year +11.7% / +10.4%, x 8-week trend +14.5% / +13.1% (worse plan), 50/50 forecast +6.2% /
+  +5.0%, plan right +5.4% / +4.4%.
 - E115 VILLOID_WORTH.md (worth_sheet.py): ratio model/counting - 1, conservative flat: today's terms +5.4% / +4.4%,
   with open-to-buy +11.7% / +10.4%, drop-ship 40% +6.6%, all +9.2%; full +5.9% / +4.7%, +12.3% / +10.9%.
 - E107 (otb_sim.py) open-to-buy on 5 samples: W=0 department budgets vs last year's shares +2.9 (2.5-3.2), 24/25;
