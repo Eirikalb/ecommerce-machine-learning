@@ -217,6 +217,11 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B23 + B24 together: 0.040944 vs merged 0.040666 = +0.00028, 3/3 weeks up (+0.0005 / +0.0001 / +0.0002 over
   B21b). One more small step, or a re-run showing it holds, would clear the bar.
 
+## Memory limit from the watchdog (2026-11-29 morning)
+- Until told otherwise: one job at a time, peak RAM under 6 GB **in total** (parent + SASRec worker). B24a is at
+  ~5.6 + 1.3 GB, so it does not fit: the next run must cut ~1 GB first (e.g. RANKER_BAGS 1, or build each bag's
+  frame from the parquet parts instead of holding the full 0.4-negative frame, or SEQ_MODELS 3).
+
 ## State at hand-over (2026-11-29 morning)
 - Merged best: 0.040666 (B21b, bet/b21-custw-3seeds). Loop branch tip: B24a code, 0.040944 (unmerged, see above).
 - The big wins of this session, in order: B14 week-ahead SASRec fine-tune (+0.00085), B6 SASRec (+0.00079),
