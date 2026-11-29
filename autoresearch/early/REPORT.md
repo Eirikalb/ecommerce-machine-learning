@@ -420,6 +420,32 @@ stored embedding (cosine 1.000).
 - **For Villoid:** an image model trained on one retailer's photos must be checked like this before it ranks
   products across brands. Run the same check on every new brand's photo style.
 
+**E22, in the full model.** The window is Oct–Nov 2019. A random half of the launches with a photo (2,306 of 4,586)
+is re-photographed, as if from a new brand. Training launches keep their own photos. Measured: the "new brand's"
+share of each department's predicted top 10%, where the fair value is its share of the true top 10% (46.5%), and how
+well the model ranks inside the brand. Code `style_robust.py mixed|mixed_report`, output `style_mixed.txt`, log
+`results_newbrand.tsv`.
+
+| Photo change (half the launches) | Share of picks: before launch / day 1 / day 2 (fair 46.5%) | Same, with the fix |
+|---|---|---|
+| None (control) | 50% / 50% / 46% | 51% / 50% / 47% |
+| White, beige or dark background | **1–4% / 1–4% / 2–10%** | 40–54% / 40–51% / 39–50% |
+| Colour temperature ±12% (warmer / cooler) | 22–25% / 24–26% / 23–25% | 37–39% / 40% / 36–37% |
+| Low resolution (56 px) | 39% / 34% / 36% | 43% / 43% / 41% |
+| Tighter or looser crop, mirror | 50–53% / 47–52% / 43–48% | – |
+
+- **As shipped, a brand that shoots on another background is shut out**, even after two days of sales. The photo
+  network moves 2.1–3.4 SD and the ridge score 3.9–5.5 SD. Before launch the ranking inside the brand also drops,
+  from 0.54 to 0.39–0.45 units captured. A colour-temperature shift costs half the brand's fair share, and a
+  low-resolution upload a quarter. Crops and mirroring are harmless.
+- **The fix needs two switches.** `PROBE_DROP_WHITE = True` alone (E15c) only brings the brand back to 10–27% of the
+  picks, because the trees also learn the 8 PCA dimensions of the old-stock photos. Adding `E10` / `E10_W0` `pca=0`
+  keeps the re-photographed brand at 37–54% of picks in every variant, close to the control's 51%. On H&M this
+  brand-robust setting is near-neutral: 0.6180 vs 0.6192 on the 7-window score, 5/7 windows down. Pre-launch units
+  captured are 0.559 vs 0.566 and winners caught 0.253 vs 0.255. Recommended for any multi-brand catalogue.
+- Whole-window units captured moves ±0.03 between these runs. That is mostly the photo network's realisation noise
+  (each run retrains it), so the picks share and the inside-brand ranking are the measures to read.
+
 ### What photos are worth in margin, at Villoid's size (E16a–c)
 
 The test runs the current model and the same model with every image feature removed. Removing images means no
