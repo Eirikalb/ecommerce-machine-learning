@@ -45,7 +45,7 @@ WA_LOGQ = False          # logQ correction in the week-ahead loss. Off, sampled 
                          # i.e. scores with popularity^WA_QPOW taken out (B17a: that helped)
 WA_QPOW = 0.75
 WA_CUST_W = True         # week-ahead pair weight 1 / (customer's items that week), like MAP's per-customer average
-WA_DAY_TAU = 7.0         # in-week recency weight exp(-day / tau) on week-ahead pairs, 0 = off
+WA_DAY_TAU = 0.0        # in-week recency weight exp(-day / tau) on week-ahead pairs, 0 = off
 
 
 def _disk_path(seed, origin, day):
@@ -71,8 +71,13 @@ def model_at(tx, article_ids, day, seed):
     prior = [d for (s, d) in _snapshots if s == seed and d <= day and (day - d).days % 7 == 0]
     if prior:
         d = max(prior)
-        m.origin = _snapshots[(seed, d)][3]
-        m.load(_snapshots[(seed, d)])
+        st = _snapshots[(seed, d)]
+        if st[0] == "disk":
+            m.origin = st[1]
+            m.load_disk(d)
+        else:
+            m.origin = st[3]
+            m.load(st)
         while d < day:
             m.step_week(tx, d)
             d = d + pd.Timedelta(days=7)
@@ -137,6 +142,7 @@ class SeqModel:
         torch.manual_seed(seed)
         self.seed = seed
         self.origin = None
+        self._opt_path = None
         self.rng = np.random.default_rng(seed)
         self.model = SASRec(clip_mat).to(DEV)
         self.opt = torch.optim.AdamW(self.model.parameters(), lr=2e-3, weight_decay=1e-4)
@@ -170,6 +176,7 @@ class SeqModel:
         """Next-item training on sequences built from tx_part. With min_target_day only targets on or after that day
         are scored (used by the weekly fine-tune, so older positions are not refit)."""
         t_start = time.monotonic()
+        self._ensure_opt()
         self._set_q(tx_part)
         t = tx_part[["cid", "t_dat", "article_id"]]
         if min_target_day is not None:
@@ -231,6 +238,7 @@ class SeqModel:
         """One epoch: the hidden state after each customer's purchases before t scores every item they bought in
         [t, t + 7) (sampled softmax per (customer, item) pair)."""
         t_start = time.monotonic()
+        self._ensure_opt()
         self._set_q(part[part["t_dat"] >= t - pd.Timedelta(days=28)], WA_QPOW)
         wk = part.loc[part["t_dat"] >= t, ["cid", "article_id"]].drop_duplicates()
         ctx = part[(part["t_dat"] < t) & part["cid"].isin(wk["cid"].unique())]
@@ -292,8 +300,17 @@ class SeqModel:
         self.model.load_state_dict(st[0])
         self.opt.load_state_dict(st[1])
         self.rng.bit_generator.state = st[2]
+        self._opt_path = None
+
+    def _ensure_opt(self):
+        """The AdamW state is only read from disk when training actually runs (inference-only runs skip ~80 MB per
+        model per snapshot)."""
+        if getattr(self, "_opt_path", None):
+            self.opt.load_state_dict(torch.load(self._opt_path, weights_only=False)[1])
+            self._opt_path = None
 
     def save_disk(self, day):
+        self._ensure_opt()
         os.makedirs(DISK_DIR, exist_ok=True)
         p = _disk_path(self.seed, self.origin, day)
         torch.save(self._state()[:3], p + ".tmp")
@@ -313,12 +330,21 @@ class SeqModel:
         p = _disk_path(self.seed, self.origin, day)
         if not os.path.exists(p):
             return False
-        self.load(torch.load(p, weights_only=False))
+        st = torch.load(p, weights_only=False)
+        self.model.load_state_dict(st[0])
+        self.rng.bit_generator.state = st[2]
+        self._opt_path = p                       # optimizer state loaded lazily, see _ensure_opt
+        del st
         print(f"  seq snapshot {day.date()} loaded from disk", flush=True)
         return True
 
     def snapshot(self, day):
-        _snapshots[(self.seed, day)] = self._state()
+        # keep a reference to the disk copy instead of a second in-memory copy of model + optimizer state
+        if os.path.exists(_disk_path(self.seed, self.origin, day)):
+            _snapshots[(self.seed, day)] = ("disk", self.origin)
+        else:
+            self._ensure_opt()
+            _snapshots[(self.seed, day)] = self._state()
         for k in sorted(k for k in _snapshots if k[0] == self.seed)[:-2]:
             del _snapshots[k]
 

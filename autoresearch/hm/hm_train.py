@@ -56,8 +56,15 @@ _part_cache = {}                                           # label week start ->
 def setup(split):
     global tx, art, cust_age, cust_bucket, art_pc
     HS = split.holdout_start
-    tx = split.tx[split.tx["t_dat"] >= HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS + max(112, HIST_DAYS))][
-        ["t_dat", "cid", "article_id", "price", "sales_channel_id"]].reset_index(drop=True)
+    cols = ["t_dat", "cid", "article_id", "price", "sales_channel_id"]
+    keep = split.tx["t_dat"] >= HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS + max(112, HIST_DAYS))
+    if bool(keep.all()) and list(split.tx.columns) == cols:
+        tx = split.tx.reset_index(drop=True)      # the window keeps every row: share the harness's frame, no copy
+    else:
+        tx = split.tx[keep][cols].reset_index(drop=True)
+    del keep
+    if not tx["t_dat"].is_monotonic_increasing:   # week_candidates slices it by date
+        tx = tx.sort_values("t_dat", kind="stable").reset_index(drop=True)
     art = split.articles.set_index("article_id")[["product_type_no", "index_group_no", "garment_group_no",
                                                   "colour_group_code", "department_no"]].astype("int32")
     cust_age = split.customers.set_index("cid")["age"].astype("float32")
@@ -85,7 +92,7 @@ def week_candidates(t0, customers, seqm=None):
     """Candidates + features for customers, for the week starting t0, from transactions strictly before t0.
     seqm must be fitted only on data before t0."""
     t_wc = time.monotonic()
-    past = tx[tx["t_dat"] < t0]
+    past = tx.iloc[:int(np.searchsorted(tx["t_dat"].to_numpy(), np.datetime64(t0), side="left"))]   # sorted: a slice, not a copy
     cset = pd.Index(customers)
 
     # repurchase
