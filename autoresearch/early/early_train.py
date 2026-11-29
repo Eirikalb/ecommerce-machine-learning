@@ -30,6 +30,7 @@ USE_COPUR = False   # E64b (discarded: -0.004..-0.006 on windows 0-2)
 USE_LADDER = False  # E67: price ladder position within product type, last 8 weeks (discarded: +0.000, 4/7 falls)
 #: co-purchase pull from raw baskets (point-in-time)
 USE_BUYERQ = False  # E63 (discarded: -0.004..-0.018 on windows 0-3): quality of early buyers (point-in-time purchase history)
+PRICE_W = False   # E103: price-weighted training (opt-in via EARLY_FLAGS=PRICE_W=1)
 USE_HMDEC = True  # E90: keep the features that encode H&M's decisions (earlier colours, online share, launch count)
 STALE_MONTHS = 0  # E84: simulate a model retrained this many months ago (0 = retrained for every window)
 W0_BAG = 1       # E53: bag of subsampled W=0 models (3 tried: +0.0004, falls 4/7; discarded)
@@ -451,6 +452,10 @@ _age_w = (split.test_start_day - tr["first_day"].values.astype(float)) / 7
 TRW = 0.5 ** (_age_w / WEIGHT_HL) if WEIGHT_HL else np.ones(len(tr))
 _lt = launch.loc[tr.index]
 TRW0 = TRW * np.where(((_lt >= "2020-03-01") & (_lt <= "2020-06-30")).values, LOCK_W, 1.0)   # W=0 model only (E43)
+if PRICE_W:   # E103: weight training launches by first-3-day price vs department median (0.5..3), final bag only
+    _p3 = early_tr[early_tr["age"] < 3].groupby("article_id")["price"].mean().reindex(tr.index)
+    _rel = (_p3 / art_dep.loc[tr.index].map(dept_price).values).clip(0.5, 3).fillna(1.0).values
+    TRW = TRW * _rel
 TRW, TRW0 = TRW / TRW.mean(), TRW0 / TRW0.mean()
 
 preds = {}

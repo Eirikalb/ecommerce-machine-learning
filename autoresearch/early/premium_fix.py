@@ -17,7 +17,8 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 D, OUT = sys.argv[1:3]
-W = [dict(np.load(os.path.join(D, f"win{w}.npz"), allow_pickle=True)) for w in range(7)]
+PAT = sys.argv[3] if len(sys.argv) > 3 else "win{}.npz"   # E103: e.g. pricew_k0_w{}.npz from batch_dump.py
+W = [dict(np.load(os.path.join(D, PAT.format(w)), allow_pickle=True)) for w in range(7)]
 allids = np.unique(np.concatenate([w["ids"] for w in W]))
 pf = pq.ParquetFile(os.path.expanduser("~/.cache/hm/transactions.parquet"))
 st = int(pd.Timestamp(pc.min(pf.read_row_group(0, columns=["t_dat"])["t_dat"]).as_py()).normalize().value // 1000)
