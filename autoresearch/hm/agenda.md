@@ -208,6 +208,25 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   from a small change in one feature's inputs, so B23's +0.00018 is not clearly above noise. Left open at four
   seeds (not merged); the loop continues from B23c's code (the memory fix is needed either way).
 
+## B24 ranker bagging over negative samples (open, with B23: +0.00028 vs merged best, bar 0.0003)
+- B24a two LambdaRank models on disjoint NEG_FRAC 0.2 negative samples (same positives; bag 0 is exactly B23c's
+  sample), scores summed: 0.040944, +0.0001 over B23c with 3/3 weeks up. Unlike B5b (bagging the same rows), this
+  averages over the negative-sampling noise measured in B22a. 1727 s on a contended machine.
+- B24b three bags: killed at 2160 s (another loop was hammering the CPU, week 1 took 1347 s); week 1 0.040842 was
+  the same as two bags. Two it is.
+- B23 + B24 together: 0.040944 vs merged 0.040666 = +0.00028, 3/3 weeks up (+0.0005 / +0.0001 / +0.0002 over
+  B21b). One more small step, or a re-run showing it holds, would clear the bar.
+
+## State at hand-over (2026-11-29 morning)
+- Merged best: 0.040666 (B21b, bet/b21-custw-3seeds). Loop branch tip: B24a code, 0.040944 (unmerged, see above).
+- The big wins of this session, in order: B14 week-ahead SASRec fine-tune (+0.00085), B6 SASRec (+0.00079),
+  B15 week-ahead pretraining (+0.00045), B21 customer-weighted loss + 3 seeds (+0.00041), B17 no-logQ + pool 8000
+  (+0.00041), B10 2 seeds + label-week weights (+0.00040). CLIP helps only as the SASRec item initialisation.
+- Practical: run `seq_warm.py 4 <seed>` for seeds 42..45 after any SASRec change (cache in ~/.cache/hm/seq_snapshots,
+  ~11 min per seed cold, ~6 min if the next-item base is cached); then the full run is ~20 min uncontended.
+- Next ideas: re-run B24a to confirm (or a 3rd bag on a quiet machine); week-ahead objective with in-week recency
+  weights; per-customer-segment ranker features from SASRec confidence; check mode run on B24a (human).
+
 ## Error analysis 2 (B17a, week 2020-08-19; `analysis_0819_b17a.txt`)
 - MAP that week 0.0316 (B6c) -> 0.0341 (+8%), up in every customer segment; the gain is broad, not one segment.
 - Items first sold <= 7 days ago: recall 0.09 -> 0.157, top12 0.036 -> 0.062 (CLIP-initialised SASRec items at
