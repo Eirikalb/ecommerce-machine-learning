@@ -74,6 +74,14 @@ def model_at(tx, article_ids, day, seed):
             m.step_week(tx, d)
             d = d + pd.Timedelta(days=7)
     else:
+        # a cached snapshot for this day from a chain that started up to 8 weeks earlier (e.g. the val chain,
+        # origin 08-05, when a screen only needs the last week): same leak guarantee, it saw only rows before `day`
+        for k in range(1, 9):
+            m.origin = day - pd.Timedelta(days=7 * k)
+            if os.path.exists(_disk_path(seed, m.origin, day)):
+                m.load_disk(day)
+                m.snapshot(day)
+                return m
         m.origin = day
         if not m.load_disk(day):
             if not m.load_base_ar(day):

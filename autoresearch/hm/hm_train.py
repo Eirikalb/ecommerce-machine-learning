@@ -310,6 +310,12 @@ FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_r
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "c_rebuy", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
 
+def _mem(tag):
+    """Peak RSS of this process so far (macOS ru_maxrss is in bytes), to see which stage sets the peak."""
+    import resource
+    print(f"  mem {tag}: peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9:.2f} GB", flush=True)
+
+
 def fit_predict(split):
     global tx
     import lightgbm as lgb   # lazy: the spawned seq worker re-imports this module and must not load libomp twice
@@ -374,6 +380,7 @@ def fit_predict(split):
         print(f"  train week {w}: {len(c):,} rows, pos rate {c['y'].mean():.4f}", flush=True)
         del c, lab
         gc.collect()
+    _mem("train parts built")
     train = pd.concat(train_parts, ignore_index=True).sort_values(["week", "cid"], kind="stable")
     del train_parts
     oldest = HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS)    # later holdouts never use this label week again
@@ -399,12 +406,15 @@ def fit_predict(split):
     gc.collect()
 
     # ---- inference ----
+    _mem("rankers fitted")
     cands, popular = week_candidates(HS, split.target_customers, seqm)
+    _mem("inference candidates")
     if seqm is not None:
         print(f"  seq worker peak rss {seqm.child_rss_gb():.2f} GB", flush=True)
     cands["score"] = np.float32(0)
     for ranker in rankers:
         cands["score"] += ranker.predict(cands[FEATS], num_threads=NUM_THREADS).astype("float32")
+    _mem("predicted")
     cands = cands.sort_values(["cid", "score"], ascending=[True, False])
     top = cands.groupby("cid").head(K)
     lists = top.groupby("cid")["article_id"].apply(list).to_dict()
