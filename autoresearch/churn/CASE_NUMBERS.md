@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115; updated through C132)
+# Retention case: the money in one place (C115; updated through C135)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -221,7 +221,28 @@ Mean absolute error of the active base's 56-day churn rate, in percentage points
 
 A GRU over the last 52 weeks blended in at 0.25: loyal-segment PR-AUC +0.0014, overall -0.0002 on average (lower at 4 of 6 dates). Not kept; the euro figures above do not change.
 
-## 23. Figures elsewhere that disagree
+## 23. A model borrowed from a big retailer (C133, `borrow.py`; cadence (a) + nudge, 35% returns)
+
+Trained on full H&M (stores and online) at each wave date and applied as is to the replica, features from the replica's own log.
+
+| model | PR-AUC | 5% list reach | level error (points) | programme margin a year at 10% | vs own model, mean (per sample) |
+|---|---|---|---|---|---|
+| the replica's own model (C112) | 0.848 | 20.3% | 4.0 | €22.0k |  |
+| BG/NBD on the replica × spend (C127) | 0.835 | 20.3% | 5.0 | €22.1k | €32 (€-120 – €172) |
+| H&M-trained model, as is | 0.855 | 20.8% | 3.6 | €22.2k | €231 (€145 – €393) |
+| H&M-trained, level shifted | 0.855 | 20.8% | 3.3 | €22.3k | €254 (€96 – €449) |
+| 50/50 blend with the own model | 0.854 | 20.8% | 3.6 | €22.2k | €192 (€100 – €246) |
+| BG/NBD fitted on H&M × spend | 0.832 | 20.2% | 7.0 | €22.0k | €-20 (€-221 – €138) |
+
+## 24. Reproduced from a fresh copy (C134, `REPRO_CASE.md`)
+
+The headline numbers of sections 1, 3, 5 and 17 (and H&M's PR-AUC 0.830 and 20.9% reach) re-run from a fresh worktree with an empty cache: all 17 exact, every prediction behind them bit-identical.
+
+## 25. Who the list contacts (C135, `listmix.py`; no money)
+
+Groups whose share of the value list is under half (or over twice) their share of the active base: placeholder code (replica: 1.0% of the list, 2.9% of the base, 1.9% of the value at risk); placeholder code (full H&M: 2.0% of the list, 5.1% of the base, 3.9% of the value at risk); store only (0%) (full H&M: 1.9% of the list, 24.3% of the base, 14.0% of the value at risk); mostly store (< 50%) (full H&M: 2.4% of the list, 8.5% of the base, 7.9% of the value at risk). None is over-contacted by more than 2×.
+
+## 26. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 

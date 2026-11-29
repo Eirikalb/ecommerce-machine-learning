@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115; updated through C132)")
+    say("# Retention case: the money in one place (C115; updated through C135)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -384,7 +384,36 @@ def main():
         f"overall {kq['full|blend 0.25']['d_ap']:+.4f} on average (lower at 4 of 6 dates). Not kept; the euro figures "
         "above do not change.")
     say("")
-    say("## 23. Figures elsewhere that disagree")
+    BW = json.load(open(os.path.join(C, "borrow", "summary.json")))["variants"]
+    say("## 23. A model borrowed from a big retailer (C133, `borrow.py`; cadence (a) + nudge, 35% returns)")
+    say("")
+    say("Trained on full H&M (stores and online) at each wave date and applied as is to the replica, features from "
+        "the replica's own log.")
+    say("")
+    say("| model | PR-AUC | 5% list reach | level error (points) | programme margin a year at 10% | vs own model, mean "
+        "(per sample) |")
+    say("|---|---|---|---|---|---|")
+    for k, nm in (("own", "the replica's own model (C112)"), ("bg_own", "BG/NBD on the replica × spend (C127)"),
+                  ("donor", "H&M-trained model, as is"), ("donor_level", "H&M-trained, level shifted"),
+                  ("blend", "50/50 blend with the own model"), ("bg_donor", "BG/NBD fitted on H&M × spend")):
+        q = BW[k]
+        vs = "" if k == "own" else f"{eur(q['diff10'])} ({eur(q['diff10_min'])} – {eur(q['diff10_max'])})"
+        say(f"| {nm} | {q['ap']:.3f} | {pct(q['reach5'])} | {100 * q['level_mae']:.1f} | {eurk(q['margin_10'])} | {vs} |")
+    say("")
+    say("## 24. Reproduced from a fresh copy (C134, `REPRO_CASE.md`)")
+    say("")
+    say("The headline numbers of sections 1, 3, 5 and 17 (and H&M's PR-AUC 0.830 and 20.9% reach) re-run from a "
+        "fresh worktree with an empty cache: all 17 exact, every prediction behind them bit-identical.")
+    say("")
+    LM = json.load(open(os.path.join(C, "listmix", "flags.json")))
+    say("## 25. Who the list contacts (C135, `listmix.py`; no money)")
+    say("")
+    say("Groups whose share of the value list is under half (or over twice) their share of the active base: "
+        + "; ".join(f"{f['group']} ({'replica' if f['where'] == 'replica' else 'full H&M'}: {pct(f['list'])} of the "
+                    f"list, {pct(f['base'])} of the base, {pct(f['lost'])} of the value at risk)" for f in LM)
+        + ". None is over-contacted by more than 2×.")
+    say("")
+    say("## 26. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "

@@ -86,6 +86,13 @@ BG/NBD per tenure or first-basket band and a 12-month fit reach PR-AUC 0.829–0
 year's money by €60 or less on average at 10%, against an €881 range across samples. Gamma-Gamma spend in place of
 trailing spend loses reach (18.2% against 20.3%).
 
+**A model borrowed from a bigger business** (C133, `borrow.py`, `analysis_borrow.md`). The full model fitted on full
+H&M and applied as is to the replica, with every feature from the replica's own log, ranks its customers better
+than the replica's own model on all five samples (PR-AUC 0.855 against 0.848 at the C112 wave dates; 5% list reach
+20.8% against 20.3%) and misses the level by 3.3 points once shifted to the replica's own churn rate (own model
+4.0). The year's money moves by +€231 at 10% (+1%), inside the samples' range. H&M's BG/NBD parameters do not
+transfer (PR-AUC 0.832, level off by 7 points). The donor is the same retailer, so this is an upper bound.
+
 ## Where it fails
 
 - **Loyal customers who simply stop** (12+ purchase days a year and top-20% spend: 8–9% of the base, churn
@@ -138,6 +145,30 @@ prediction within 3.5 points of the actual rate, usually within 1.5). Who ends u
   production.
 - No protected attributes (gender, ethnicity) are in the data; none can be checked directly.
 
+**Responsible use: who the list contacts** (C135, `listmix.py`, `analysis_listmix.md`; a group is flagged when its
+share of the list is more than twice, or under half, its share of the active base)
+
+| group | Villoid replica, the C112 year's lists (5 samples) | full H&M, the 5% list (6 dates) |
+|---|---|---|
+| age 25–39 | 1.36× | 1.43× |
+| age < 25 / 60+ | 0.57× / 0.61× | 0.52× / 0.64× |
+| first purchase < 13 weeks ago / 52+ weeks ago | 0.52× / 1.27× | 0.55× / 1.10× |
+| postal code shared by 1, 2–5, 6–20, 21+ customers | 1.00–1.12× | 1.03–1.12× |
+| the placeholder postal code (no address) | **0.36×** | **0.40×** |
+| buys only in store / mostly in store | (online only) | **0.08× / 0.28×** |
+| buys only online | (everyone) | 1.40× |
+
+- **No group is over-contacted by more than 2×.** The list leans to 25–39-year-olds and long-standing customers
+  because they hold more of the value at risk (45% and 41% of it on the replica against 38% and 37% of the base).
+- **Under-contacted, beyond what their value explains:** store-only shoppers on H&M (1.9% of the list against 14% of
+  the value at risk) and the placeholder postal code (1% of the list against 1.9% of the value at risk on the
+  replica). New customers,
+  under-25s and over-60s sit just above the 0.5 line.
+- **What to do:** treat the value list as a spend-ranked tool, not a fair share of attention. New customers are
+  covered by the day-14 nudge (C114), not the list; a store-led or youth campaign needs its own list ranked within
+  the group; report the list's make-up each wave (the monitoring table below), and if a campaign must not differ by
+  age, rank without the age feature and compare.
+
 ## Drift, retraining and monitoring
 
 Each date's model was also scored at every later date without refitting (`drift.py`, `analysis_drift.md`; 15
@@ -162,6 +193,9 @@ frozen pairs). Features and their statistics were recomputed at the scoring date
 - **Cadence:** score weekly with fresh features; refit monthly (a fit takes 4–6 minutes) and at once after a
   market shock, checking each refit against the previous model on the latest cohort with a known outcome; set the
   level from the commercial plan every wave. A save-and-reload check gave identical scores (0.8202, 0.8385).
+- **Reproducible bit for bit** (C134, `REPRO_CASE.md`): a fresh copy of the code with an empty cache re-ran the six
+  H&M windows, the five replica samples and all 260 weekly refits of the C112 year; every prediction and every
+  headline number came out identical.
 
 **What to monitor**
 

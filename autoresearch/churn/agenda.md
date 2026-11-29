@@ -947,6 +947,39 @@ reads them for blends, calibration, segments, targeting, value and error analysi
     loyal PR-AUC at 5 of 6 dates (+0.0014) but lowers overall at 4 of 6. Not kept.
   - The loyal stoppers stay at PR-AUC 0.24–0.35 within the segment, as with C16's sequence features.
 
+## C133–C135: a borrowed model, reproducibility, who the list contacts (`CASE_NUMBERS.md` §23–25)
+
+- **C133** (`borrow.py`, `analysis_borrow.md`; the 13 wave dates of the C112 year, five samples, cadence (a) +
+  nudge, 35% returns). The full churn model fitted on full H&M (stores and online, 717k active a date) at each
+  wave date and applied as is to the replica, features from the replica's own log.
+  - PR-AUC 0.855 against the replica's own model's 0.848 (+0.0068, every sample, beyond the own model's 0.0035
+    spread); reach 20.8% against 20.3%; level error 3.6 points raw, 3.3 shifted to the replica's last-cutoff
+    churn, against 4.0.
+  - Money at 10%: +€231 a year (+1%; +€145 to +€393, every sample) against a €968 range across samples. The
+    50/50 blend adds nothing over the borrowed model alone.
+  - BG/NBD with H&M's parameters: PR-AUC 0.832 against the replica's own BG/NBD 0.835, level off by 7.0 points.
+  - An upper bound (same retailer). Take a bigger business's model for ranking if one is on offer; the money and
+    the simple-model advice do not change.
+- **C134** (`repro_case.py`, `REPRO_CASE.md`). A fresh `git worktree add --detach` of ed318ac at
+  `~/.cache/hm/repro_churn/c134-ed318ac`, empty `.cache/`, the main checkout's `.venv`. Re-run steps:
+  - the six full-H&M windows (`run_part.py`);
+  - the five-sample replica sweep;
+  - all 260 weekly C112 refits, then simulate, combined and bgonly.
+  - All 17 headline numbers are exact (PR-AUC 0.829674 and 0.851836, reach 20.87% and 20.48%, €3,738 / €3,741
+    per 1,000, the C112 cadence table, C115's €33.9k / €47.1k, C127's €22.0k / €22.1k), and every stored number
+    behind them is bit-identical (largest difference in any prediction 0). No crash and no order dependency, unlike
+    C89's five mismatches.
+
+- **C135** (`listmix.py`, `analysis_listmix.md`; aggregates only). The value list's make-up against the active base
+  (ratio = share of the list / share of the base; flag beyond 2× either way).
+  - Replica, the C112 year's lists, five samples: 25–39-year-olds 1.36×, customers with 52+ weeks of tenure 1.27×;
+    under-25s 0.57×, over-60s 0.61×, new customers (< 13 weeks) 0.52×; postal-code size 1.00–1.12×; the
+    placeholder code 0.36× (flagged).
+  - Full H&M, the 5% list at six dates: the same pattern, plus store-only shoppers 0.08× (1.9% of the list, 24%
+    of the base, 14% of the value at risk) and mostly-store 0.28× (flagged); online-only 1.40×.
+  - None over-contacted by more than 2×. The skew follows the value at risk except by channel and for the
+    placeholder code. MODEL_CARD gained a responsible-use note.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
