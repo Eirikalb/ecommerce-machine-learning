@@ -136,8 +136,12 @@ valuation:
   +10.2% with).
 - **On this narrower scope, open-to-buy adds less** (B +9.7% vs +12.3% with all 15+ departments). Small departments
   are where last year's shares are furthest off.
-- Using the images study's model would mean porting its pre-launch recipe into the daily pipeline. That has not
-  been done; the main tables above use this sheet's model.
+- **E117 ported the images study's photo features into this sheet's model** (now the default). On all 15+ launch
+  departments, the full model's ratios move from +5.9% / +4.7% to **+6.2% / +5.2%** (A, 2 / 4 weeks) and stay at
+  +12.2% / +11.0% (B). The scope-adjusted figures move from 4.7 / 3.7 to 4.9 / 4.1 MNOK (A) and stay at 9.6 / 8.7 (B).
+  See `samples/worth_table_e117.md`.
+- The rest of the images study's lead lies in other parts of its pre-launch model, not yet ported. The
+  conservative planning rows above are unchanged.
 
 Sources: `samples/worth_table.md` (second table), `samples/combo_levels_{img_full,img_noimg,own30}.csv`,
 `samples/photo_levels_{full,noimg,own30}.csv`.

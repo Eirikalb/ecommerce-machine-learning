@@ -9,8 +9,9 @@ commands: `REPORT.md`; business summary: `BRIEF.md`; reproducibility: REPORT "Re
 ## Inputs
 
 - **Before launch:** product attributes (type, department, section, garment group, colour, pattern); launch month
-  and weekday; launch price and price vs department; product photo (CLIP ViT-B/32: an out-of-fold ridge score
-  plus 8 PCA dimensions); description (TF-IDF ridge score, W=0 only); earlier colours of the same style (first-28-day
+  and weekday; launch price and price vs department. Product photo, ported from the images study in E117
+  (OpenCLIP ViT-L/14: an out-of-fold ridge score, 8 PCA dimensions, and a photo + text network score, `img_mlp`,
+  trained on the Mac GPU and cached per window). Description (TF-IDF ridge score, W=0 only); earlier colours of the same style (first-28-day
   sales); the department × launch-month prior.
 - **After 1–3 days, in addition:** units, buyers, revenue, online share, days with sales, launch-day and last-day
   units, buyers who came back on another day, buyers who took 2+, sales vs similar launches of the week; the style
@@ -35,11 +36,12 @@ monthly:** a 2-month-old model loses nothing measurable, a 6-month-old one 0.013
 
 | Test | Model | Rule of thumb (sort by sales so far) |
 |---|---|---|
-| 7 rolling windows, Jun 2019 – Jul 2020 (4 seeds) | 0.619 (0.616–0.622) | 0.53 |
+| 7 rolling windows, Jun 2019 – Jul 2020 (E117 photo recipe, seeds 0 / 1) | 0.624 / 0.634 (before E117: 0.621 / 0.622) | 0.53 |
+| 7 rolling windows, before E117 (4 seeds) | 0.619 (0.616–0.622) | |
 | Edge over naive, 7 windows (E18a bootstrap) | +0.086 [+0.061, +0.112] | |
 | Untouched Aug 2020 holdout (4-week outcome) | 0.649 | 0.527 (edge +0.122 [−0.004, +0.240]) |
-| Villoid-like replica (online, 2% of customers) | 0.469 | 0.361 |
-| Before launch (W=0), 7 windows | 0.522 | – (random 0.33) |
+| Villoid-like replica (online, 2% of customers; original sample) | 0.486 (before E117: 0.469) | 0.361 |
+| Before launch (W=0), 7 windows | 0.559 (before E117: 0.522) | – (random 0.33) |
 
 Day-1 winners caught: 0.26 vs 0.18. P(winner) is reliable up to about 0.3 (Brier score 6–8% better than a
 constant). Calibrated P10–P90 ranges cover 80%. Season P&L at Villoid scale: +1.9 to +2.8 points of gross margin

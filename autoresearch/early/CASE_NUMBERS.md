@@ -285,6 +285,21 @@ All cells are ahead in 25/25 windows. Open-to-buy is smaller on this scope (+1.8
 departments). The images model's photos are worth +0.66 / +0.78 in the combined set-up.
 `samples/combo_img_{full,noimg}.md`, `samples/combo_own30.md`.
 
+## 8c. The new default model with the ported photo recipe (E117), five samples
+
+E117 merged the images loop's ViT-L/14 ridge score, PCA dims and photo + text network into `early_train.py`. The
+7-window score is 0.6289 vs 0.6215 over two seeds, and W=0 is 0.559 vs 0.522. Margin on all 15+ launch departments,
+own weeks, best shares, flat:
+
+| | 2 weeks | 4 weeks | ratio (A / B), 2 weeks | 4 weeks |
+|---|---|---|---|---|
+| within departments (A) | +2.96 (2.82–3.13), was +2.81 | +2.47 (2.36–2.60), was +2.24 | +6.2% | +5.2% |
+| both levers vs counting + last year (B) | +5.16 (4.92–5.79), was +5.20 | +4.66 (4.39–5.16), was +4.60 | +12.2% | +11.0% |
+
+The port lifts the within-department gain by +0.15 / +0.23 and leaves the combined gain unchanged. The planning
+rows (conservative model) are unchanged. Sources: `samples/shape_l14.md`, `samples/combo_l14.md`,
+`samples/worth_table_e117.md`.
+
 ## 9. H&M scale (full data, a single run, even weekly demand unless stated)
 
 | figure | value | source |

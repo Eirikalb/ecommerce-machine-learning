@@ -596,6 +596,30 @@ loop's dumps of the same sample). Against counting with last year's shares, wind
 In ratio form (model ÷ counting − 1), the images model gives +10.2% / +10.2%, against +9.7% / +8.2% for this
 loop's model (`VILLOID_WORTH.md`).
 
+**E117, the images loop's photo recipe ported (merged).** New switches `IMG_L14` and `IMG_MLP` in `early_train.py`
+(both on by default). The photo embedding is now OpenCLIP ViT-L/14 instead of ViT-B/32, for the out-of-fold ridge
+score and the 8 PCA dimensions. The photo + text network (`img_mlp`; a30e8be's `_probe`, MSE head only) is ported
+as `_photo_text_probe()`: [L/14 photo, B/32 text] standardised + a 16-d department code → 256 → 128 → 1, random
+5-fold out-of-fold, bag of 3, MPS, cached per window in `.mlp_cache`. It feeds the W≥1 and the W=0 models. Full
+H&M, 7 windows:
+- seed 0: **0.6243** vs 0.6210 (+0.0032, falls 3/7);
+- seed 1: **0.6336** vs 0.6219 (+0.0117, falls 1/7);
+- **two-seed mean 0.6289 vs 0.6215 (+0.0075, falls 1/7: window 2019-06, −0.004)**. Merged.
+- W=0 units captured: 0.559 vs 0.522 (seed 0, 5/7 windows up); 0.554 at seed 1.
+- Peak RSS 1.7 GB; 70–190 s per window.
+
+On the replica (original sample) the ranking edge is +0.125 vs +0.108 and W=0 is 0.470 vs 0.449. Money over the
+five samples (plan dumps with `--flags IMG_L14=1,IMG_MLP=1`; own weeks, best shares, flat):
+- within departments: +2.96 (2.82–3.13) at 2 weeks / +2.47 (2.36–2.60) at 4 weeks, vs +2.81 / +2.24;
+- with both levers: +5.16 / +4.66 vs +5.20 / +4.60;
+- on 30+ launch departments: +3.0 / +2.5 vs +2.9 / +2.3.
+
+The images loop's own model gets +3.2 / +3.2 there. So its 4-week money lead (E114) comes mostly from the rest
+of its pre-launch recipe, not from the photo features: a Tweedie bag of 3 on raw units for W=0, the
+channel-normalised launch price, the earlier colours' 28-day sales and the department × month prior. Accounts
+rows with the new default: `samples/worth_table_e117.md` (A +6.2% / +5.2%, B +12.2% / +11.0%). The conservative
+planning rows still use the pre-E117 photo features.
+
 **Scope share (E118, `scope_share.py`).** Age counts from the article's first sale on full H&M; articles first
 sold before 2018-11-15 count as older stock; sales value stands in for margin. Shares of calendar 2019's sales
 value, replica (five samples) / full H&M:

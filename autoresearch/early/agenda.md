@@ -317,6 +317,9 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   +2.30 -> porting W0_RECIPE worth ~+0.9 at 4 weeks.
 - E116 images model with both levers (30+ depts, windows 2-6): +4.58 / +4.53 vs this loop +4.35 / +3.67, no photos
   +3.92 / +3.75; ratio +10.2% / +10.2% vs +9.7% / +8.2%. Added to VILLOID_WORTH as the upside.
+- E117 MERGED (963b8c9): images loop photo recipe ported (IMG_L14 ViT-L/14 ridge+PCA, IMG_MLP photo/text probe).
+  7-window two-seed 0.6289 vs 0.6215 (+0.0075, falls 1/7); W0 0.559 vs 0.522. Replica money: within depts +2.96 /
+  +2.47 (was +2.81 / +2.24), both levers +5.16 / +4.66 (was +5.20 / +4.60). The images loop's 4w lead is its other W0 parts.
 - E118 (scope_share.py) scope share 2019: replica new launches weeks 2-8 in simulated depts 32.4% (32.0-32.7) of sales
   value, all new weeks 1-8 43.4%, first season 72.7%, carry-over 27.3%, NOOS 29.3%. Scope-adjusted conservative
   3.5-4.2 MNOK (plan right) to 8.2-9.2 (last year's shares).

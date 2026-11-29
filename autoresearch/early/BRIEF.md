@@ -74,9 +74,12 @@ product attributes and prices, and a style ID linking colours** matter more than
 run on the five samples, on real weekly sales, in departments with 30+ launches per period. The product photos
 retailers already have are worth **+1.0 points of gross margin with a 2-week supplier and +1.1 with a 4-week one**
 (range 0.8–1.3). That is about a third of the model's whole gain at the 4-week lead, where everything is bought
-before launch. The images study's photo model also beats the one in this brief's figures: +3.2 points against +2.3
-at a 4-week lead. Using it would add about **+0.9 points** with slow suppliers. All figures above use this brief's
-model and are therefore on the cautious side.
+before launch. The images study's model also beats the one in this brief's figures: +3.2 points against +2.3 at a 4-week lead.
+Its photo features are now part of this model (E117). That raised the ranking score (0.621 → 0.629) and the
+pre-launch forecast (0.522 → 0.559) on full H&M. On the Villoid-sized samples it raised the within-department gain
+by only +0.2 to +0.3 points (+3.0 / +2.5), and the gain with both levers not at all. Most of the images study's money
+lead comes from other parts of its pre-launch model, which are not yet ported. The figures above use the model
+before E117 and stay valid within that margin.
 
 **What tracking product views would be worth (simulation).** The model reaches only about 6% of the margin a
 perfect forecast would, because one or two sales say little. Views, add-to-basket and conversion are far richer.
