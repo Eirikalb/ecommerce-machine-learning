@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115; updated through C129)
+# Retention case: the money in one place (C115; updated through C132)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -192,7 +192,36 @@ One wave's net value at risk per 1,000 contacts: highest in 2019-12 (€56.2k), 
 
 New customers still waiting at day 14: those who buy again in days 15–70 spend €159 in the following 12 months against €68 for matched customers not back by day 70 (gap €91, €84 – €99); 22.3% against 50.2% buy nothing in that year. A ceiling, not a nudge effect.
 
-## 20. Figures elsewhere that disagree
+## 20. Stronger classic models in BG/NBD's slot (C130, `lifetime.py`; cadence (a) + nudge, 35% returns)
+
+Kept only if better than BG/NBD on every sample by more than BG/NBD's own range across the samples.
+
+| model × value term | PR-AUC | 5% list reach | programme margin a year at 10% | vs BG/NBD, mean (per sample) | kept |
+|---|---|---|---|---|---|
+| BG/NBD × trailing spend (C127) | 0.835 | 20.3% | €22.1k |  | baseline |
+| Pareto/NBD × trailing spend | 0.840 | 20.3% | €22.0k | €-10 (€-97 – €75) | no |
+| BG/NBD per tenure band | 0.839 | 20.5% | €22.1k | €58 (€-64 – €262) | no |
+| BG/NBD per first-basket band | 0.837 | 20.3% | €22.1k | €12 (€-25 – €31) | no |
+| BG/NBD on the last 12 months | 0.829 | 20.3% | €22.0k | €-19 (€-53 – €23) | no |
+| BG/NBD × Gamma-Gamma spend | 0.835 | 18.2% | €21.2k | €-873 (€-1,043 – €-730) | no |
+
+## 21. The churn level for a budget (C131, `nowcast.py`; full H&M, weekly cutoffs Oct 2019 – Jul 2020)
+
+Mean absolute error of the active base's 56-day churn rate, in percentage points.
+
+| nowcast | every week (41) | the 20 weeks with a year earlier (2020-03-17 .. 2020-07-28) | the six test dates |
+|---|---|---|---|
+| the churn model's mean prediction | | | 3.3 |
+| last observed rate | 4.0 | 5.4 | 3.1 |
+| same weeks last year |  | 2.7 | 2.6 (3 dates) |
+| market signals at T (ridge) | 3.5 | 4.1 | 3.2 |
+| buying in the window's first week | 3.0 | 2.8 | 3.1 |
+
+## 22. A sequence model for loyal stoppers (C132, `seqmodel.py`; full H&M, six dates)
+
+A GRU over the last 52 weeks blended in at 0.25: loyal-segment PR-AUC +0.0014, overall -0.0002 on average (lower at 4 of 6 dates). Not kept; the euro figures above do not change.
+
+## 23. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 

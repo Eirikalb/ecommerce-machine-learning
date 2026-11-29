@@ -2,7 +2,8 @@
 
 *Tested on the H&M public purchase log (Sep 2018 – Sep 2020) as a stand-in for our own data, and on a
 Villoid-sized replica (online only, 2% of the customers). Numbers: `analysis_modelcard.md` (`modelcard.py`),
-`analysis_drift.md` (`drift.py`), `analysis_villoid.md`, `analysis_level.md`, `analysis_loyal_stoppers.md`.*
+`analysis_drift.md` (`drift.py`), `analysis_villoid.md`, `analysis_level.md`, `analysis_loyal_stoppers.md`,
+`analysis_bgonly.md`, `analysis_lifetime.md`, `analysis_nowcast.md`, `analysis_seqmodel.md`.*
 
 ## What the models do
 
@@ -68,7 +69,9 @@ seed gives 0.82944 (first 0.82967).
 **Calibration.** Within a date the probabilities are close to the diagonal (ECE in the table). The date's overall
 level is not: the mean prediction misses the actual rate by 3.3 points on average (−4.0 to +6.5). Shifting the
 probabilities to the right level (one logit shift; ranking unchanged) cuts the ECE from 0.033 to 0.010 and the error
-of the expected lost value from 7.6% to 1.7% (`level.py`). Take the level from the commercial plan.
+of the expected lost value from 7.6% to 1.7% (`level.py`). Take the level from the commercial plan or from the same
+weeks last year: that missed by 2.7 points over the 20 weeks of 2020 where a year earlier exists, against 5.4 for the
+last observed rate (C131, `nowcast.py`). Revise it after the window's first week and carry a ±3–4-point band.
 
 **Value models.** The log-spend model ranks 56-day spend at Spearman 0.48; the money (Tweedie) model's total is
 within −19% to +22% of actual spend per date, and its top 10% holds 36–41% of the spend.
@@ -77,19 +80,28 @@ within −19% to +22% of actual spend per date, and its top 10% holds 36–41% o
 date, every interval above 0); BG/NBD alone 0.837. The value-ranked 5% list reaches 20.5% of the value at risk with
 the model, 20.5% with BG/NBD, 19.9% with RFM.
 
+**The simple implementation.** BG/NBD × trailing spend, refitted monthly, earns the same year of retention money as
+the full model on five replica samples (+0.2%, C127). Stronger classic models do not replace it (C130): Pareto/NBD,
+BG/NBD per tenure or first-basket band and a 12-month fit reach PR-AUC 0.829–0.840 against 0.835, but move the
+year's money by €60 or less on average at 10%, against an €881 range across samples. Gamma-Gamma spend in place of
+trailing spend loses reach (18.2% against 20.3%).
+
 ## Where it fails
 
 - **Loyal customers who simply stop** (12+ purchase days a year and top-20% spend: 8–9% of the base, churn
   12–21%). Within this segment PR-AUC is only 0.24–0.35 (ROC-AUC 0.67–0.70): their last months look like
   stayers'. Shrinking baskets, lower prices, channel switches, lengthening gaps and narrowing departments add
-  nothing (`analysis_loyal_stoppers.md`). This is the most valuable miss: those who reach the value-ranked list
+  nothing (`analysis_loyal_stoppers.md`). So does a GRU over each customer's last 52 weeks (C132): alone it ranks
+  below the gradient-boosted model at all six dates; blended in, it lifts the segment's PR-AUC by about 0.001 and
+  lowers the overall PR-AUC at four of six. This is the most valuable miss: those who reach the value-ranked list
   get there through their spend, not through a churn signal.
 - **Single-purchase newcomers** (23% of the base, churn 86%): ROC-AUC about 0.65 within the group. The model can
   rank them only weakly; a second-purchase programme matters more than the score.
 - **The churn level.** Within a date the probabilities are well calibrated, but the date's overall level misses by
   3.3 points on average, 4.0 at the COVID onset and 6.5 at the June 2020 reopening. Purchase history cannot
   predict those shifts: a level forecast from recent activity missed the onset by 8 points (`analysis_level.md`).
-  Ranking is unaffected; budgets are not.
+  Market signals known at T barely beat the last observed rate (3.5 against 4.0 points every week), and buying in
+  the window's first week brings it to 3.0 (C131). Ranking is unaffected; budgets are not.
 - **The placeholder postal code** (one code with 120k customers, 3–7% of the base, churn 81–93%): a registration
   route without an address. Its postal statistics are neutralised; the customers are scored from their purchases.
 - **Purchase data only.** At PR-AUC about 0.83 the model has run out of signal in purchases; returns, browsing,

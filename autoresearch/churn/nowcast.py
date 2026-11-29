@@ -181,6 +181,11 @@ def main():
         "window, and carry a ±3–4-point band; nothing known at T foresaw the 2020 closures or the reopening.")
     say("")
     summ["best_pre_window"], summ["best_in_window"] = bp, bi
+    summ["lastyear_weeks"] = len(ly)
+    summ["lastyear_span"] = [cp.date(ly[0]), cp.date(ly[-1])]
+    for nm in pred:
+        summ[f"{nm}_lyweeks"] = mae(nm, ly)[0]
+    summ["weeks"] = len(weeks)
     open(x.out, "w").write("\n".join(out) + "\n")
     os.makedirs(os.path.join(HERE, ".cache", "nowcast"), exist_ok=True)
     json.dump(summ, open(os.path.join(HERE, ".cache", "nowcast", "summary.json"), "w"), indent=1)

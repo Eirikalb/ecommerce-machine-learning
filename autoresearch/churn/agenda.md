@@ -922,6 +922,31 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   - That is a ceiling of about €91 (€59 net of returns) beyond the nudge's 56-day value.
 - Memo: the simple model, the even rhythm and the C129 ceiling added; PAGE_FIGURES rows 27–29.
 
+## C130–C132: back to research (`CASE_NUMBERS.md` §20–22; all three in `results_bets.tsv`)
+
+- **C130** (`lifetime.py`, `analysis_lifetime.md`; the C112 year on five samples, cadence (a), nudge, 35% returns).
+  Stronger classic models in BG/NBD's slot. Keep rule: beat BG/NBD on every sample by more than its own range
+  across samples (€881 at 10%).
+  - PR-AUC: BG/NBD 0.835, Pareto/NBD 0.840 (better at every date), BG/NBD per tenure band 0.839, per
+    first-basket band 0.837, 12-month fit 0.829.
+  - Money at 10% against BG/NBD: €−10, €+58, €+12, €−19 a year on average. Gamma-Gamma spend in place of trailing
+    spend loses reach (18.2% against 20.3%, €−873).
+  - None kept: the list's money is set by trailing spend, not by how lapsing is modelled.
+- **C131** (`nowcast.py`, `analysis_nowcast.md`; full H&M, 41 weekly cutoffs Oct 2019 – Jul 2020). Level error in
+  points.
+  - Before the window: persistence 4.0, a market ridge (fresh share, momentum, online share, weeks since a sale)
+    3.5, with sales against a year earlier 7.9. At the six test dates the raw model misses by 3.3, the market
+    nowcast by 3.2.
+  - In the window: buying in the first 7 days alone 3.0; with the market signals 3.5; ratio methods 6–8.
+  - Same weeks last year: 2.7 over the 20 weeks of 2020 where it exists (persistence 5.4 on those weeks).
+  - For a budget: last year's level, revised after the first week, with a ±3–4-point band.
+- **C132** (`seqmodel.py`, `analysis_seqmodel.md`). A GRU (hidden 32, MPS) over 52 weeks × 6 signals, as a score
+  next to the gradient-boosted model, with logit blends at 0.25 and 0.5.
+  - Screen, 2 dates × 2 seeds: the 0.25 blend lifts loyal PR-AUC by 0.004 and overall by 0.0006 (passes).
+  - Full H&M, 6 dates: the GRU alone is below the GBM everywhere (overall −0.009 to −0.020). The 0.25 blend lifts
+    loyal PR-AUC at 5 of 6 dates (+0.0014) but lowers overall at 4 of 6. Not kept.
+  - The loyal stoppers stay at PR-AUC 0.24–0.35 within the segment, as with C16's sequence features.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

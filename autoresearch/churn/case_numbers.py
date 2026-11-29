@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115; updated through C129)")
+    say("# Retention case: the money in one place (C115; updated through C132)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -346,7 +346,45 @@ def main():
         f"70 (gap {eur(ES['gap'])}, {eur(ES['gap_min'])} – {eur(ES['gap_max'])}); {pct(ES['early_none12'])} against "
         f"{pct(ES['not_yet_none12_matched'])} buy nothing in that year. A ceiling, not a nudge effect.")
     say("")
-    say("## 20. Figures elsewhere that disagree")
+    LT = json.load(open(os.path.join(C, "lifetime", "summary.json")))
+    say("## 20. Stronger classic models in BG/NBD's slot (C130, `lifetime.py`; cadence (a) + nudge, 35% returns)")
+    say("")
+    say("Kept only if better than BG/NBD on every sample by more than BG/NBD's own range across the samples.")
+    say("")
+    say("| model × value term | PR-AUC | 5% list reach | programme margin a year at 10% | vs BG/NBD, mean (per sample) | kept |")
+    say("|---|---|---|---|---|---|")
+    for k, nm in (("bg", "BG/NBD × trailing spend (C127)"), ("pnbd", "Pareto/NBD × trailing spend"),
+                  ("bg_tenure", "BG/NBD per tenure band"), ("bg_basket", "BG/NBD per first-basket band"),
+                  ("bg_12m", "BG/NBD on the last 12 months"), ("bg_gg", "BG/NBD × Gamma-Gamma spend")):
+        q = LT[k]
+        vs = "" if k == "bg" else f"{eur(q['diff10'])} ({eur(q['diff10_min'])} – {eur(q['diff10_max'])})"
+        say(f"| {nm} | {q['ap']:.3f} | {pct(q['reach5'])} | {eurk(q['margin_10'])} | {vs} | "
+            f"{'baseline' if k == 'bg' else ('yes' if q['kept'] else 'no')} |")
+    say("")
+    NC = json.load(open(os.path.join(C, "nowcast", "summary.json")))
+    say("## 21. The churn level for a budget (C131, `nowcast.py`; full H&M, weekly cutoffs Oct 2019 – Jul 2020)")
+    say("")
+    say("Mean absolute error of the active base's 56-day churn rate, in percentage points.")
+    say("")
+    say(f"| nowcast | every week ({NC['weeks']}) | the {NC['lastyear_weeks']} weeks with a year earlier "
+        f"({NC['lastyear_span'][0]} .. {NC['lastyear_span'][1]}) | the six test dates |")
+    say("|---|---|---|---|")
+    say(f"| the churn model's mean prediction | | | {NC['raw_model_test']:.1f} |")
+    for nm, lab in (("persistence", "last observed rate"), ("same as last year", "same weeks last year"),
+                    ("market", "market signals at T (ridge)"), ("first 7 days alone", "buying in the window's first week")):
+        t = NC[f"{nm}_test"]
+        say(f"| {lab} | {'' if nm == 'same as last year' else format(NC[f'{nm}_weekly'], '.1f')} | "
+            f"{NC[f'{nm}_lyweeks']:.1f} | {t:.1f}{' (3 dates)' if nm == 'same as last year' else ''} |")
+    say("")
+    SQ = json.load(open(os.path.join(C, "seqmodel", "summary.json")))
+    kq = SQ["keep"]
+    say("## 22. A sequence model for loyal stoppers (C132, `seqmodel.py`; full H&M, six dates)")
+    say("")
+    say(f"A GRU over the last 52 weeks blended in at 0.25: loyal-segment PR-AUC {kq['full|blend 0.25']['d_loyal']:+.4f}, "
+        f"overall {kq['full|blend 0.25']['d_ap']:+.4f} on average (lower at 4 of 6 dates). Not kept; the euro figures "
+        "above do not change.")
+    say("")
+    say("## 23. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "
