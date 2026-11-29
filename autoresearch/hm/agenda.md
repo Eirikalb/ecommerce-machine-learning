@@ -177,6 +177,11 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B19b seq_logp = seq score minus the customer's logsumexp over the 8000 pool (calibrated log-probability):
   0.040203 (-0.00005). seq_rel already gives the ranker what it needs from the scores.
 
+## B20 ranker side
+- B20a objective rank_xendcg: 0.039517 (-0.0007). LambdaRank stays.
+- B20b 8 fixed CLIP PCA components as item features: 0.040229 (tie). Not SASRec item-vector PCA: its basis would
+  change from week to week (SVD sign flips, fine-tune drift), so training and inference features wouldn't match.
+
 ## Error analysis 2 (B17a, week 2020-08-19; `analysis_0819_b17a.txt`)
 - MAP that week 0.0316 (B6c) -> 0.0341 (+8%), up in every customer segment; the gain is broad, not one segment.
 - Items first sold <= 7 days ago: recall 0.09 -> 0.157, top12 0.036 -> 0.062 (CLIP-initialised SASRec items at
