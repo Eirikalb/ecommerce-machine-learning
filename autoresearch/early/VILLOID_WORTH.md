@@ -187,7 +187,8 @@ the one to plan with; E117 is shown because it was the default until E126.
 Departments ranked by their share of the conservative model's gain (`dept_gain.py`, `dept_gain.md`; plan right,
 own weeks, five samples):
 - **Top departments:** the top 5 (Blouse, Swimwear, Dress, Jersey fancy, Trouser) carry about **60–64% of the gain**
-  on a third of the demand. The top 20% (24 of 122) carry 93–98% on 73% of demand.
+  on a third of the demand. The top 20% (24 of 122) carry 93–98% on 73% of demand. Both are picked on the same
+  windows they are scored on; picked from other seasons they carry about 50% and 75–80% (E128 below).
 - **Departments that lose:** 35–41 departments lose on average, together 9–16% of demand. Start without them.
 - **Size does not decide it:** the gain is +2.2 to +2.8 points in every size bucket.
 - **Product group and price do:**

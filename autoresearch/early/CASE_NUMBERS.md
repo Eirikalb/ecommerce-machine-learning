@@ -231,7 +231,8 @@ the cost so that it realises Villoid's 47.2% (0.365 at salvage 0.20) gives A +4.
 +8.7% at 0.30. Table: `VILLOID_WORTH.md` §2d.
 
 **Where the gain sits** (`dept_gain.py`, `dept_gain.md`):
-- the top 5 departments carry 60–64% of the gain on 33% of demand, the top 20% carry 93–98% on 73%;
+- the top 5 departments carry 60–64% of the gain on 33% of demand, the top 20% carry 93–98% on 73% (in-sample; see
+  E128 below);
 - upper-body garments carry 45% of the gain, and the cheapest two price fifths 63%;
 - department size does not matter much.
 
