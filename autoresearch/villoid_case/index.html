@@ -1,0 +1,1366 @@
+<title>Villoid early winners</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of numbered chapters, each a claim + an interactive exhibit; a buyer's line-sheet feel (tags, mono figures). */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --ink: #141c26;
+  --ink2: #4a5360;
+  --muted: #7d858f;
+  --grid: #e2e5e8;
+  --axis: #c3c8cd;
+  --line: rgba(20,28,38,0.10);
+  --model: #2a78d6;
+  --model-soft: #dbe8f8;
+  --naive: #eb6834;
+  --naive-soft: #fbe3d8;
+  --good: #006300;
+  --tag: #eef1ee;
+  --f-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1317; --surface: #161b21; --ink: #eef1f3; --ink2: #b8c0c8; --muted: #8a929b;
+    --grid: #252c33; --axis: #3a424a; --line: rgba(255,255,255,0.10);
+    --model: #3987e5; --model-soft: #1b2c42; --naive: #d95926; --naive-soft: #3a2219;
+    --good: #0ca30c; --tag: #1d242b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1317; --surface: #161b21; --ink: #eef1f3; --ink2: #b8c0c8; --muted: #8a929b;
+  --grid: #252c33; --axis: #3a424a; --line: rgba(255,255,255,0.10);
+  --model: #3987e5; --model-soft: #1b2c42; --naive: #d95926; --naive-soft: #3a2219;
+  --good: #0ca30c; --tag: #1d242b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 860px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+.prose { max-width: 66ch; color: var(--ink2); display: grid; gap: 12px; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.model { color: var(--model); } .naive { color: var(--naive); }
+
+/* Hero */
+.hero { padding-block: 56px 28px; display: grid; gap: 20px; }
+.hero h1 { font-size: clamp(36px, 6.4vw, 64px); line-height: 1.02; font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--model); }
+.hero .lede { font-size: 19px; color: var(--ink2); max-width: 60ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: 12px; background: var(--tag); border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; color: var(--ink2); }
+
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-block: 8px 0; }
+.fact { background: var(--surface); padding: 18px 18px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.fact .big { font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1.05; }
+.fact .what { font-size: 14px; color: var(--ink2); }
+@media (max-width: 640px) { .facts { grid-template-columns: 1fr; } }
+
+/* Chapters */
+.chapter { padding-block: 48px 8px; border-top: 1px solid var(--line); margin-top: 40px; display: grid; gap: 18px; }
+.chapter > header { display: grid; gap: 8px; }
+.chapter h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; font-weight: 700; }
+.chapter h3 { font-size: 19px; font-weight: 700; }
+
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; display: grid; gap: 12px; position: relative; min-width: 0; }
+figcaption { font-size: 13.5px; color: var(--muted); max-width: 70ch; }
+.fig-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; justify-content: space-between; }
+.fig-title { font-family: var(--f-display); font-weight: 700; font-size: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.sw.dot { width: 10px; height: 10px; border-radius: 50%; }
+.sw.dash { height: 0; border-top: 2px dashed var(--muted); background: none; }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+svg .lbl { fill: var(--ink2); }
+svg .lbl-ink { fill: var(--ink); font-weight: 500; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .s-model { stroke: var(--model); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .s-naive { stroke: var(--naive); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .d-model { fill: var(--model); stroke: var(--surface); stroke-width: 2; }
+svg .d-naive { fill: var(--naive); stroke: var(--surface); stroke-width: 2; }
+svg .b-model { fill: var(--model); }
+svg .b-naive { fill: var(--naive); }
+svg .b-muted { fill: var(--axis); }
+svg .ref { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 4 4; fill: none; }
+svg .hl { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+svg .cross { stroke: var(--axis); stroke-width: 1; }
+svg .band { fill: var(--tag); }
+
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; max-width: 240px; z-index: 5; transform: translate(-50%, calc(-100% - 12px)); white-space: nowrap; }
+.tip b { font-weight: 600; }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+.ctl { display: grid; gap: 6px; min-width: 0; }
+.ctl > label, .ctl > .lab { font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink2); padding: 7px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, input:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+input[type="range"] { width: 220px; max-width: 100%; accent-color: var(--model); }
+input[type="number"] { font: inherit; font-family: var(--f-mono); font-size: 15px; width: 120px; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 6px; background: var(--bg); color: var(--ink); }
+
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ro { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.ro .k { font-size: 12.5px; color: var(--muted); }
+.ro .v { font-family: var(--f-display); font-weight: 700; font-size: 24px; }
+.ro.win { background: var(--model-soft); border-color: transparent; }
+@media (max-width: 560px) { .readout { grid-template-columns: 1fr; } }
+
+/* Calculator */
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+@media (max-width: 720px) { .calc { grid-template-columns: 1fr; } }
+.calc .inputs { display: grid; gap: 16px; align-content: start; }
+.calc .out { background: var(--ink); color: var(--bg); border-radius: 10px; padding: 20px; display: grid; gap: 14px; align-content: start; }
+.calc .out .eyebrow { color: color-mix(in srgb, var(--bg) 65%, transparent); }
+.calc .out .hero-num { font-family: var(--f-display); font-weight: 800; font-size: clamp(40px, 7vw, 58px); line-height: 1; }
+.calc .out .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; border-top: 1px solid color-mix(in srgb, var(--bg) 18%, transparent); padding-top: 8px; }
+.calc .out .row span:last-child { font-family: var(--f-mono); }
+.note { font-size: 13px; color: var(--muted); }
+.calc .out .note { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+
+.diagram { overflow-x: auto; }
+.diagram svg { min-width: 740px; width: 100%; height: auto; display: block; }
+.diagram svg text { font-family: var(--f-body); font-size: 13px; fill: var(--ink2); }
+.diagram svg .t-head { font-family: var(--f-display); font-weight: 700; font-size: 14px; fill: var(--ink); }
+.diagram svg .t-lane { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); letter-spacing: 0.06em; }
+.diagram svg .t-arrow { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+.diagram svg .box { fill: var(--bg); stroke: var(--axis); stroke-width: 1; }
+.diagram svg .box-model { fill: var(--model-soft); stroke: var(--model); stroke-width: 1.5; }
+.diagram svg .arr { stroke: var(--ink2); stroke-width: 1.5; fill: none; }
+.diagram svg .arrhead { fill: var(--ink2); }
+
+.qgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .qgrid { grid-template-columns: 1fr; } }
+.q { display: grid; gap: 8px; align-content: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; color: var(--ink); text-decoration: none; min-width: 0; }
+.q:hover { border-color: var(--model); }
+.q:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+.q strong { font-family: var(--f-display); font-size: 18px; line-height: 1.25; font-weight: 700; }
+.q .qmeta { font-size: 13.5px; color: var(--muted); }
+.q .qans { font-size: 14.5px; color: var(--ink); border-top: 1px solid var(--line); padding-top: 8px; }
+.q .qans::before { content: "Answer → "; color: var(--model); font-weight: 600; }
+.intro h3 { margin-top: 6px; }
+.diagram svg text[text-anchor] { }
+ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; color: var(--ink2); max-width: 66ch; }
+ol.steps strong, ul.list strong { color: var(--ink); }
+ul.list { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink2); max-width: 66ch; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 500; }
+td.num { white-space: nowrap; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+details summary { cursor: pointer; font-size: 14px; color: var(--ink2); }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ro .v, .calc .out .hero-num { transition: color .2s; }
+}
+
+:root { --ds-hm: #6250d6; --ds-vl: #1baf7a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ds-hm: #9085e9; --ds-vl: #199e70; } }
+:root[data-theme="dark"] { --ds-hm: #9085e9; --ds-vl: #199e70; }
+.abstract { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; max-width: 78ch; }
+.abstract p { color: var(--ink2); font-size: 15.5px; }
+.abstract strong { color: var(--ink); font-weight: 600; }
+.formula { font-family: var(--f-mono); font-size: 13.5px; line-height: 1.7; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; overflow-x: auto; color: var(--ink); }
+.formula .fl { display: inline-block; min-width: 132px; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; }
+.formula.small { font-size: 12.5px; }
+.formula sub { font-size: 0.75em; }
+.tcap { caption-side: top; text-align: left; font-family: var(--f-display); font-weight: 700; font-size: 15px; padding-bottom: 8px; color: var(--ink); }
+td.num, th.num { text-align: right; }
+tr.missing td { color: var(--muted); font-style: italic; }
+tr.hl-row td { background: var(--model-soft); }
+tr.tot td { font-weight: 600; border-top: 1px solid var(--axis); }
+table.toy { font-size: 13px; }
+table.toy td, table.toy th { padding: 5px 8px; }
+h4 { font-family: var(--f-display); font-size: 15px; margin: 4px 0 0; }
+svg .s-hm { stroke: var(--ds-hm); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-vl { stroke: var(--ds-vl); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-hm { fill: var(--ds-hm); stroke: var(--surface); stroke-width: 2; }
+svg .d-vl { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 2; }
+svg .b-soft { fill: var(--model-soft); stroke: var(--model); stroke-width: 1; }
+.chapter > h3 { margin-top: 6px; }
+
+:root { --g1: #184f95; --g2: #3987e5; --g3: #86b6ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g1: #b7d3f6; --g2: #5598e7; --g3: #256abf; } }
+:root[data-theme="dark"] { --g1: #b7d3f6; --g2: #5598e7; --g3: #256abf; }
+svg .s-g1 { stroke: var(--g1); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-g2 { stroke: var(--g2); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-g3 { stroke: var(--g3); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-g1 { fill: var(--g1); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-g2 { fill: var(--g2); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-g3 { fill: var(--g3); stroke: var(--surface); stroke-width: 1.5; }
+svg .b-g1 { fill: var(--g1); }
+svg .b-g3 { fill: var(--g3); }
+tr.grp td { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 14px; }
+figure > .legend { margin-top: -4px; }
+
+svg .s-on { stroke: var(--ds-hm); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-st { stroke: var(--ds-vl); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-on { fill: var(--ds-hm); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
+</style>
+
+<div class="wrap">
+
+<section class="hero" aria-labelledby="h-hero">
+  <div class="tags"><span class="tag">Villoid Labs</span><span class="tag">Case 1 of 3 · Buying</span><span class="tag">Backtest on 31.8M H&amp;M purchases</span><span class="tag">As of 29 Nov 2026</span></div>
+  <h1 id="h-hero">Can Villoid know what will sell <em>before the season tells it?</em></h1>
+  <p class="lede">A fashion e-tailer wins or loses most of its margin in buying: which new products to stock deeply, what to reorder and what to let go. This case asks how early the best sellers can be spotted, and what that is worth in kroner. Retention and personal recommendations are separate cases.</p>
+  <div class="abstract">
+    <div class="eyebrow">Abstract</div>
+    <p>We ask whether a product's first one to three days of sales, read together with its photo, description and price, can tell which launches will be its department's best sellers, and what that is worth in margin. On two years of H&amp;M sales and on a Villoid-sized copy of them (online only, 2% of customers), a gradient-boosted model finds <strong>62% of best sellers' future sales</strong> after 1–3 days against 53% for counting sales (<strong>47% against 36%</strong> at Villoid's size). Its day-1 call matches what counting reaches on day 5. In a product-by-product season simulation that follows each launch's real week-by-week sales under Villoid-like supplier terms, this is worth <strong>+2.2 to +2.8 points of gross margin</strong> when the model buys within departments, and +4.6 to +5.2 when it also sets the department budgets. On Villoid's 2025 accounts that is <strong>2.6 to 8.1 MNOK a year</strong> with a cautious version of the model, counting only the new launches the simulation covers (about a third of sales) and calibrated to Villoid's 47.2% gross margin. Drop-ship terms raise the within-department gain to +5.3 points. The binding constraint is information, not modelling: a simulated product-views signal of moderate quality lifts the gain from +2.9 to +5.3 points with 2-week suppliers. It is research, not yet a system: §11 sets out what running it would take. Part of the early signal reflects H&amp;M's own reaction to early sales, through store rollout and on-site push, so the causal value needs an experiment to confirm.</p>
+  </div>
+</section>
+
+<section class="chapter" id="problem" aria-labelledby="h1">
+  <header><div class="eyebrow">§1 · The problem</div><h2 id="h1">Every new product is a bet placed before anyone has bought it.</h2></header>
+  <div class="prose">
+    <p>Villoid spent <strong>274 MNOK on goods in 2025</strong>, 53% of its 518 MNOK revenue. Most of that stock is committed before a product goes on sale. Buy too deep in a product nobody wants and it ends at the outlet; buy too shallow in a hit and the sales are lost. A buyer can correct course with reorders, but only once sales show which products are winning, and the first days bring very few sales.</p>
+    <p>So the research question has two halves. <strong>Prediction:</strong> how early, and how well, can the best sellers be told apart from the rest? <strong>Decision:</strong> if stock follows that prediction, how much margin does it add once real constraints are in the way: stock bought ahead, suppliers that take weeks to deliver, and leftovers that sell at a loss?</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 1 · The life of a new product, and where a forecast can change a decision</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 900 212" role="img" aria-label="Stock is bought before launch using a pre-launch forecast; after 1 to 3 days of sales an early forecast sets the reorder, which arrives 2 to 4 weeks later; the outcome scored is units sold in weeks 2 to 8.">
+        <line x1="30" y1="110" x2="880" y2="110" class="arr"/>
+        <rect x="400" y="104" width="480" height="12" rx="3" style="fill:var(--naive-soft)"/>
+        <rect x="236" y="104" width="124" height="12" rx="3" style="fill:var(--model-soft)"/>
+        <circle cx="80" cy="110" r="7" style="fill:var(--ink)"/>
+        <text class="t-head" x="80" y="60" text-anchor="middle">Buy most stock</text><text x="80" y="80" text-anchor="middle">weeks ahead</text>
+        <circle cx="230" cy="110" r="7" style="fill:var(--ink)"/>
+        <text class="t-head" x="226" y="60" text-anchor="end">Launch</text><text x="226" y="80" text-anchor="end">day 0</text>
+        <text class="t-head" x="262" y="60">First sales, days 1–3</text><text x="262" y="80">median 2 units</text>
+        <circle cx="560" cy="110" r="7" style="fill:var(--ink)"/>
+        <text class="t-head" x="560" y="60" text-anchor="middle">Reorder arrives</text><text x="560" y="80" text-anchor="middle">2–4 weeks later</text>
+        <line x1="80" y1="118" x2="80" y2="142" class="arr"/>
+        <text class="t-head" x="80" y="160" text-anchor="middle" style="fill:var(--model)">Pre-launch forecast</text><text x="80" y="180" text-anchor="middle">sets how much to buy</text>
+        <line x1="330" y1="118" x2="330" y2="142" class="arr"/>
+        <text class="t-head" x="330" y="160" text-anchor="middle" style="fill:var(--model)">Early forecast</text><text x="330" y="180" text-anchor="middle">sets the reorder on day 2</text>
+        <text class="t-head" x="640" y="160" text-anchor="middle">Weeks 2–8: what it really sells</text><text x="640" y="180" text-anchor="middle">median 31 units at H&amp;M</text><text x="640" y="198" text-anchor="middle">top 10% of its department = best seller</text>
+      </svg>
+    </div>
+    <figcaption>Not to scale. Median units are for H&amp;M launches from June 2019 to July 2020.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="data" aria-labelledby="h2">
+  <header><div class="eyebrow">§2 · Data</div><h2 id="h2">What a best seller looks like in two years of H&amp;M sales, and how early it shows.</h2></header>
+  <div class="prose">
+    <p>Villoid's own data was not available, so the study uses H&amp;M's public sales log. Everything in this section is computed from it.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 1 · What the data holds, and what it lacks</caption>
+      <thead><tr><th>Table</th><th class="num">Rows</th><th>What each row holds</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td>Purchases</td><td class="num">31,788,324</td><td>Date, customer, product, price, channel (store or online). Sep 2018 – Sep 2020.</td><td>Launch dates, early sales, the outcome</td></tr>
+        <tr><td>Products</td><td class="num">105,542</td><td>25 attributes: product type, department, colour, pattern, section, a style code linking colours, name, free-text description</td><td>Pre-launch features, departments</td></tr>
+        <tr><td>Product photos</td><td class="num">105,100</td><td>One packshot or model photo per product</td><td>Image embeddings (CLIP)</td></tr>
+        <tr><td>Customers</td><td class="num">1,371,980</td><td>Age, club status, newsletter flags, postal code</td><td>Who the early buyers are</td></tr>
+        <tr class="missing"><td>Not available</td><td class="num">–</td><td>Product views, add-to-basket, stock per size, sell-outs, returns, marketing placement, catalogue launch dates</td><td>Launch date is taken as the first sale</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p><strong>The unit of analysis</strong> is a launch: a product's first sale between June 2019 and July 2020, with eight weeks of follow-up. That gives <strong>37,295 launches in 226 departments</strong>. Within each department we split them by weeks 2–8 units into <strong>best sellers</strong> (top 10%, 3,623 launches), the <strong>middle</strong> (10–50%, 14,972) and the <strong>bottom half</strong> (18,700).</p>
+  </div>
+
+  <h3>2.1 How unequal launches are</h3>
+  <div class="two">
+    <figure>
+      <div class="fig-head"><div class="fig-title">Figure 2 · Share of a department's units sold by its top launches</div>
+        <div class="legend"><span><i class="sw" style="background:var(--ds-hm)"></i>H&amp;M</span><span><i class="sw dash"></i>Equal sales</span></div></div>
+      <svg class="chart" id="c-lorenz" viewBox="0 0 400 300" role="img" aria-label="The top 10% of a department's launches sell 32% of its units, and the top half 83%."></svg>
+      <figcaption>Launches sorted by weeks 2–8 units within each department, pooled over departments.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption class="tcap">Table 2 · Units sold in weeks 2–8, per launch</caption>
+        <tbody>
+          <tr><td>Bottom quarter (25th percentile)</td><td class="num">6</td></tr>
+          <tr><td><strong>Median launch</strong></td><td class="num"><strong>31</strong></td></tr>
+          <tr><td>75th percentile</td><td class="num">138</td></tr>
+          <tr><td>90th percentile</td><td class="num">362</td></tr>
+          <tr><td>99th percentile</td><td class="num">1,193</td></tr>
+          <tr><td>Mean</td><td class="num">127</td></tr>
+          <tr><td>Launches selling nothing in weeks 2–8</td><td class="num">6%</td></tr>
+          <tr class="hl-row"><td>Median best seller</td><td class="num">169</td></tr>
+          <tr><td>Median middle launch</td><td class="num">65</td></tr>
+          <tr><td>Median bottom-half launch</td><td class="num">12</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="prose">
+    <p>The median best seller sells <strong>169 units</strong> in weeks 2–8, against 65 for a middle launch and 12 for the bottom half: a fourteen-fold spread inside the same department. The top 10% of launches sell 32% of a department's units and the top half 83%. The mean is four times the median, so a few products carry the season. That is what makes early spotting valuable: stock placed on the top tenth sells, stock spread evenly mostly does not.</p>
+  </div>
+
+  <h3>2.2 Best sellers build; flops fade</h3>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 3 · Units sold per week after launch, by outcome</div>
+      <div class="seg" role="group" aria-label="Scale" id="life-mode"><button type="button" data-m="abs" aria-pressed="true">Units a week</button><button type="button" data-m="share" aria-pressed="false">Share of its own 16 weeks</button></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>Best sellers (top 10%)</span><span><i class="sw" style="background:var(--g2)"></i>Middle (10–50%)</span><span><i class="sw" style="background:var(--g3)"></i>Bottom half</span></div>
+    <svg class="chart" id="c-life" viewBox="0 0 800 270" role="img" aria-label="Best sellers climb from 45 units in week 1 to 70 in week 3 and fade slowly; the bottom half sells most in week 1, fades, and picks up again around weeks 9 to 12."></svg>
+    <figcaption>Mean per launch, for the 33,134 launches with at least 16 weeks of follow-up. Week 1 = the first seven days after the first sale. The shaded band is the outcome we predict.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>So no, one curve does not describe every launch. <strong>Best sellers build:</strong> 45 units in week 1, 70 by week 3, then a slow fade; 10.7% of their first 16 weeks' units come in week 3 alone. <strong>The bottom half does the opposite:</strong> its biggest week is the first, it fades to about 5 units a week, then picks up again in weeks 9–12, most likely clearance once prices are cut. The middle stays nearly flat. A launch's first week says little; the slope of its first two weeks says much more.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 4 · The first two weeks, day by day</div>
+      <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>Best sellers</span><span><i class="sw" style="background:var(--g2)"></i>Middle</span><span><i class="sw" style="background:var(--g3)"></i>Bottom half</span></div></div>
+    <svg class="chart" id="c-daily" viewBox="0 0 800 260" role="img" aria-label="On day 1 best sellers sell 6.3 units against 2.2 for the bottom half; by day 14 it is 10.1 against 1.1."></svg>
+    <figcaption>Mean units per launch per day. Day 1 is the launch day. The dip on day 2 is the same in every group.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>On day 1 a best seller sells about three times as much as a bottom-half launch (6.3 against 2.2 units). By day 14 it sells nine times as much (10.1 against 1.1). On average the groups separate within days. For a single launch, though, the count is mostly noise:</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 5 · Chance of becoming a best seller, by units sold in the first 3 days</div></div>
+    <svg class="chart" id="c-signal" viewBox="0 0 800 290" role="img" aria-label="The chance rises from 5.9% for launches with 1 early sale to 21.8% for those with 20 or more, but half of all launches sold only one or two units."></svg>
+    <figcaption>Every launch has at least one sale on day 1, because a launch is dated by its first sale. Grey labels under the bars give the share of launches in each group.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>Half of all launches sold one or two units in their first three days, and from there the chance of becoming a best seller is only 6–8%. Within a department, the rank correlation between first-3-day units and weeks 2–8 units is <strong>0.28</strong>. <strong>21% of best sellers</strong> sold at most one unit in their first three days, the same as most flops. Counting sales cannot tell them apart; anything that does must come from the product itself and from who bought it.</p>
+  </div>
+
+  <h3>2.3 What a best seller looks like</h3>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 3 · Profile of a launch, by outcome</caption>
+      <thead><tr><th></th><th class="num">Best sellers</th><th class="num">Middle</th><th class="num">Bottom half</th></tr></thead>
+      <tbody>
+        <tr><td>Launches</td><td class="num">3,623</td><td class="num">14,972</td><td class="num">18,700</td></tr>
+        <tr><td>Median units, weeks 2–8</td><td class="num">169</td><td class="num">65</td><td class="num">12</td></tr>
+        <tr><td>Median units, first 3 days</td><td class="num">5</td><td class="num">3</td><td class="num">2</td></tr>
+        <tr class="hl-row"><td>Mean units a day, day 1 → day 14</td><td class="num">6.3 → 10.1</td><td class="num">3.4 → 3.8</td><td class="num">2.2 → 1.1</td></tr>
+        <tr class="hl-row"><td>Some early buyer came back or bought several (days 1–3)</td><td class="num">43%</td><td class="num">34%</td><td class="num">27%</td></tr>
+        <tr><td>Colours of the style launched within two weeks</td><td class="num">2.1</td><td class="num">1.9</td><td class="num">1.7</td></tr>
+        <tr><td>Share of units sold online (first 8 weeks)</td><td class="num">71%</td><td class="num">74%</td><td class="num">82%</td></tr>
+        <tr><td>Median age of buyers</td><td class="num">32</td><td class="num">33</td><td class="num">34</td></tr>
+        <tr><td>Weeks 2–8 units sold ≥10% below the launch price</td><td class="num">26%</td><td class="num">24%</td><td class="num">23%</td></tr>
+        <tr><td>Solid colour (no pattern)</td><td class="num">49%</td><td class="num">48%</td><td class="num">48%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 6 · Share of launches that become best sellers, by one attribute at a time</div>
+      <div class="seg" role="group" aria-label="Attribute" id="feat"><button type="button" data-f="price" aria-pressed="true">Price vs department</button><button type="button" data-f="colours" aria-pressed="false">Colours of the style</button><button type="button" data-f="online" aria-pressed="false">Sold online</button><button type="button" data-f="colour" aria-pressed="false">Colour</button><button type="button" data-f="pattern" aria-pressed="false">Pattern</button><button type="button" data-f="month" aria-pressed="false">Launch month</button></div></div>
+    <svg class="chart" id="c-feat" viewBox="0 0 800 290" role="img" aria-label="Best-seller rate by attribute; the dashed line is the 9.7% average."></svg>
+    <figcaption id="cap-feat">Price is the launch's median price in its first eight weeks divided by its department's median launch price. The dashed line is the average, 9.7%.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>What stands out.</strong> Cheaper than the department's typical price: 12% become best sellers, against 5% for launches at more than 1.6 times it. Styles launched in three or more colours at once: 15–16%, twice the rate of a single colour (7.7%). Launches that sell in stores as well as online: 17–19%, against 6% for those sold almost only online. Black (1.4 times the average) and checks (1.6 times) over-index; light pink and stripes under-index. Launches in August to October do best.</p>
+    <p><strong>A caution.</strong> These are associations, not causes. Many reflect H&amp;M's own buying: a style launched in five colours, or sent to every store, is one the buyers already believed in and stocked deeply. For Villoid, the equivalents are how many colourways a brand offers, and how widely a product is placed on the site. The model uses such signals; §8 shows why tracking placement matters.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 4 · Real launches from one department: Kids Girl Jersey Fancy (752 launches, 75 best sellers)</caption>
+      <thead><tr><th>Launch</th><th>Type, colour, pattern</th><th class="num">Price vs dept</th><th class="num">Colours</th><th class="num">Online</th><th class="num">Units, first 3 days</th><th class="num">Units, weeks 2–8</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="7">Best sellers</td></tr>
+        <tr><td>Mia l/s</td><td>T-shirt, beige, all-over pattern</td><td class="num">0.50</td><td class="num">4</td><td class="num">26%</td><td class="num">8</td><td class="num"><strong>91</strong></td></tr>
+        <tr><td>Rainbow dress</td><td>Dress, beige, all-over pattern</td><td class="num">0.75</td><td class="num">4</td><td class="num">31%</td><td class="num">3</td><td class="num"><strong>75</strong></td></tr>
+        <tr><td>Luna s/s dress</td><td>Dress, pink, all-over pattern</td><td class="num">1.00</td><td class="num">3</td><td class="num">71%</td><td class="num">12</td><td class="num"><strong>64</strong></td></tr>
+        <tr class="hl-row"><td>Mia L/S Tee</td><td>Top, white, placement print</td><td class="num">0.20</td><td class="num">3</td><td class="num">25%</td><td class="num">1</td><td class="num"><strong>62</strong></td></tr>
+        <tr class="grp"><td colspan="7">Middle of the department</td></tr>
+        <tr><td>Cuba skirt</td><td>Skirt, dark blue, all-over pattern</td><td class="num">1.25</td><td class="num">1</td><td class="num">100%</td><td class="num">1</td><td class="num">4</td></tr>
+        <tr><td>Diana Sweater</td><td>Sweater, light grey, all-over pattern</td><td class="num">1.24</td><td class="num">2</td><td class="num">17%</td><td class="num">1</td><td class="num">4</td></tr>
+        <tr class="grp"><td colspan="7">Sold nothing in weeks 2–8</td></tr>
+        <tr class="hl-row"><td>Alice tanktop</td><td>Vest top, off-white, all-over pattern</td><td class="num">0.40</td><td class="num">3</td><td class="num">100%</td><td class="num">3</td><td class="num">0</td></tr>
+        <tr><td>Alice tanktop</td><td>Vest top, light pink, all-over pattern</td><td class="num">0.45</td><td class="num">3</td><td class="num">100%</td><td class="num">3</td><td class="num">0</td></tr>
+        <tr><td>Meadow trs</td><td>Trousers, yellow, all-over pattern</td><td class="num">1.00</td><td class="num">1</td><td class="num">100%</td><td class="num">1</td><td class="num">0</td></tr>
+        <tr><td>Eva SET</td><td>Garment set, light pink, placement print</td><td class="num">1.63</td><td class="num">2</td><td class="num">100%</td><td class="num">1</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>The highlighted rows are the problem in miniature. <strong>Mia L/S Tee</strong> sold one unit in its first three days and 62 afterwards; <strong>Alice tanktop</strong> sold three and then nothing. Counting ranks the flop above the best seller. Both are cheap and come in three colours, so price and range breadth do not separate them. Where they sold does: three quarters of the tee's units went through stores, while the tank top sold only online, most likely because it was never stocked in stores. Same department, same price band, opposite outcomes.</p>
+  </div>
+
+  <h3>2.4 Whose signal is it?</h3>
+  <div class="prose">
+    <p>The climb in Figure 3 is not only customers discovering a product. H&amp;M reacts too. Splitting the same curves by channel shows where the extra sales come from.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 7 · Units per launch per week, online and in stores</div>
+      <div class="seg" role="group" aria-label="Outcome group" id="chan-grp"><button type="button" data-g="best" aria-pressed="true">Best sellers</button><button type="button" data-g="middle" aria-pressed="false">Middle</button><button type="button" data-g="bottom" aria-pressed="false">Bottom half</button></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--ds-hm)"></i>Online</span><span><i class="sw" style="background:var(--ds-vl)"></i>Stores</span></div>
+    <svg class="chart" id="c-chan" viewBox="0 0 800 260" role="img" aria-label="Best sellers grow from week 1 to week 3 both online, from 38 to 57 units a week, and in stores, from 7 to 13; the bottom half falls online and stays flat in stores."></svg>
+    <figcaption>Mean per launch, the 33,134 launches with 16 weeks of follow-up. Note the scale changes between groups.</figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 5 · Share of launches with at least one store sale</caption>
+      <thead><tr><th></th><th class="num">Week 1</th><th class="num">Weeks 2–3</th><th class="num">Change</th></tr></thead>
+      <tbody>
+        <tr class="hl-row"><td>Best sellers</td><td class="num">44%</td><td class="num">62%</td><td class="num">+17 points</td></tr>
+        <tr><td>Middle</td><td class="num">35%</td><td class="num">44%</td><td class="num">+9 points</td></tr>
+        <tr><td>Bottom half</td><td class="num">21%</td><td class="num">21%</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p><strong>Two reactions show up.</strong> <em>Store rollout:</em> best sellers reach more stores after week 1, while the bottom half never does. <em>Online push:</em> best sellers' online sales also rise by half from week 1 to week 3 (38 to 57 units a week), which store rollout cannot explain. That fits on-site placement: "new in" lists sorted by popularity, homepage slots, recommendations.</p>
+    <p><strong>What the data cannot separate:</strong> rollout planned before launch from rollout in reaction to sales; merchandisers from algorithms; and either from customers telling each other. That needs placement and stock data, which the data does not have.</p>
+    <p><strong>What it means for this study.</strong></p>
+    <ol class="steps">
+      <li>The outcome is sales <em>under H&amp;M's own policy</em>. Some of what the model learns, such as how many colours launched together and early store presence, encodes H&amp;M's own confidence. To that extent it predicts the merchandiser as well as the customer.</li>
+      <li>Early sales look more predictive than they would on their own, because H&amp;M amplifies early winners.</li>
+      <li>The season simulation (§5) treats realised sales as fixed demand, so it partly credits the model for agreeing with H&amp;M. The money figures use the online-only Villoid-sized copy, which removes store rollout but not on-site placement.</li>
+      <li>Only an experiment measures the causal value: model-led reorders in randomly chosen departments, against the buyers' own calls (§11).</li>
+    </ol>
+    <h4>Putting numbers on it</h4>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 6 · The model's edge over counting, with H&amp;M's reaction removed in different ways</caption>
+      <thead><tr><th>Test</th><th class="num">Edge (units captured)</th><th class="num">Periods ahead</th></tr></thead>
+      <tbody>
+        <tr><td>All channels (the main result)</td><td class="num">+0.089</td><td class="num">7 of 7</td></tr>
+        <tr class="hl-row"><td>Outcome counted on online sales only, so store rollout is out</td><td class="num">+0.085</td><td class="num">7 of 7</td></tr>
+        <tr><td>Excluding launches later rolled out to stores (15% of launches, 28% of best sellers)</td><td class="num">+0.108</td><td class="num"></td></tr>
+        <tr class="hl-row"><td>Without features that encode H&amp;M's own decisions (colour waves, early online share, earlier colours, launch count)</td><td class="num">+0.075</td><td class="num">7 of 7</td></tr>
+        <tr><td>Only launches already in stores by day 3 (28% of launches)</td><td class="num">+0.029</td><td class="num">6 of 7</td></tr>
+        <tr><td>Only launches sold online-only in days 1–3</td><td class="num">+0.098</td><td class="num">7 of 7</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p><strong>The edge is not mainly a forecast of H&amp;M's rollout.</strong> It barely moves when store sales are taken out of the outcome, and it grows when rolled-out launches are excluded. About 84% of it survives without the features that encode H&amp;M's own decisions. Rollout itself is fairly predictable from day-1 data (AUC 0.75), but that is not where the edge comes from. Where H&amp;M had already put a launch in stores by day 3, the edge shrinks to +0.029: the retailer's own early commitment already carries most of the signal. On-site placement remains untested, because it is not in the data.</p>
+    <p><strong>In margin at Villoid's size,</strong> dropping the features that encode H&amp;M's own decisions takes the gain from +2.8 to +2.5 points with 2-week suppliers, and from +2.2 to +2.1 with 4-week ones (real weekly sales, five samples). That conservative figure is the one to plan on (§9).</p>
+  </div>
+</section>
+
+<section class="chapter" id="method" aria-labelledby="h3">
+  <header><div class="eyebrow">§3 · Method</div><h2 id="h3">Predict each launch's weeks 2–8 sales, rank within its department, and score the ranking.</h2></header>
+  <h3>3.1 Definitions</h3>
+  <div class="formula">
+    <div><span class="fl">Outcome</span> y<sub>i</sub> = units of launch i sold on days 7–55 after its first sale (weeks 2–8)</div>
+    <div><span class="fl">Best sellers</span> T<sub>d</sub> = the k<sub>d</sub> launches with the largest y in department d, &nbsp;k<sub>d</sub> = max(1, ⌊0.1 · n<sub>d</sub>⌋)</div>
+    <div><span class="fl">A ranking</span> P<sub>d</sub> = the k<sub>d</sub> launches a method scores highest after W days of sales</div>
+    <div><span class="fl">Score</span> units captured = Σ<sub>d</sub> Σ<sub>i∈P<sub>d</sub></sub> y<sub>i</sub> &nbsp;÷&nbsp; Σ<sub>d</sub> Σ<sub>i∈T<sub>d</sub></sub> y<sub>i</sub>, averaged over W = 1, 2, 3 days and 7 periods</div>
+  </div>
+  <div class="prose">
+    <p>The score asks: of the units the true best sellers will sell, what share sits in the products the method flagged? It rewards finding the biggest winners, not just any winner. A random pick scores about 0.32 at H&amp;M. Best sellers are defined <strong>within each department</strong>, because "dresses outsell socks" is something a buyer already knows; a model that only learned that would look good on the whole assortment and be useless.</p>
+  </div>
+  <h3>3.2 The baseline: count sales so far</h3>
+  <div class="formula">
+    <div><span class="fl">Count rule</span> score<sub>i</sub> = units of launch i sold in its first W days; rank within the department</div>
+  </div>
+  <div class="prose">
+    <p>This is what a buyer does with a sales report, and it is a strong baseline at volume. At Villoid's size it breaks down: 72% of launches have exactly one sale in their first three days, so most of the ranking is ties, broken in an arbitrary fixed order.</p>
+  </div>
+  <h3>3.3 The model</h3>
+  <div class="prose">
+    <p>Two gradient-boosted tree models (LightGBM) predict log(1 + y). One runs before launch with no sales; the other after 1–3 days. Both are trained only on launches whose eight weeks had finished before the test period opened, and they rank within the department exactly like the baseline.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 8 · What each forecast reads, and which decision it feeds</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 960 340" role="img" aria-label="Two stages: a pre-launch forecast from photo, text, price and earlier colours sets pre-buy and budgets; after 1 to 3 days of sales an early forecast sets reorders, colour splits and stop-lists.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
+        <text class="t-lane" x="20" y="22">BEFORE LAUNCH · NO SALES YET</text>
+        <rect class="box" x="20" y="34" width="250" height="118" rx="8"/>
+        <text class="t-head" x="36" y="58">What the product is</text>
+        <text x="36" y="82">Product photo (CLIP)</text><text x="36" y="102">Name and description</text><text x="36" y="122">Price vs the department</text><text x="36" y="142">How earlier colours sold</text>
+        <rect class="box-model" x="340" y="54" width="220" height="78" rx="8"/>
+        <text class="t-head" x="356" y="82">Pre-launch forecast</text>
+        <text x="356" y="104">units in weeks 2–8</text><text x="356" y="122">with a low–high range</text>
+        <rect class="box" x="640" y="34" width="300" height="118" rx="8"/>
+        <text class="t-head" x="656" y="58">Decide before launch</text>
+        <text x="656" y="82">How much to pre-buy</text><text x="656" y="102">Budget per department</text><text x="656" y="122">Which looks to back</text>
+        <line class="arr" x1="270" y1="93" x2="336" y2="93" marker-end="url(#ah)"/>
+        <line class="arr" x1="560" y1="93" x2="636" y2="93" marker-end="url(#ah)"/>
+        <text class="t-arrow" x="574" y="84">range</text>
+        <text class="t-lane" x="20" y="200">AFTER 1–3 DAYS OF SALES</text>
+        <rect class="box" x="20" y="212" width="250" height="100" rx="8"/>
+        <text class="t-head" x="36" y="236">How it started selling</text>
+        <text x="36" y="260">Units on days 1–3</text><text x="36" y="280">Share bought online</text><text x="36" y="300">Repeat and multi-unit buyers</text>
+        <rect class="box-model" x="340" y="222" width="220" height="80" rx="8"/>
+        <text class="t-head" x="356" y="250">Early forecast</text>
+        <text x="356" y="272">rank within department</text><text x="356" y="290">plus a low–high range</text>
+        <rect class="box" x="640" y="212" width="300" height="100" rx="8"/>
+        <text class="t-head" x="656" y="236">Decide on day 2</text>
+        <text x="656" y="260">Reorder winners</text><text x="656" y="280">Split stock across colours</text><text x="656" y="300">Stop reorders on likely flops</text>
+        <line class="arr" x1="270" y1="262" x2="336" y2="262" marker-end="url(#ah)"/>
+        <line class="arr" x1="560" y1="262" x2="636" y2="262" marker-end="url(#ah)"/>
+        <text class="t-arrow" x="568" y="253">rank, range</text>
+        <line class="arr" x1="450" y1="132" x2="450" y2="218" marker-end="url(#ah)"/>
+        <text class="t-arrow" x="460" y="180">pre-launch forecast</text><text class="t-arrow" x="460" y="194">feeds the early one</text>
+      </svg>
+    </div>
+    <figcaption>Photos enter as CLIP embeddings: a ridge-regression score plus 8 principal components. By share of the day-1 explanation (SHAP): photo about 22%, share bought online 12%, sales against similar launches 7%, price against the department 7%, colour 6%.</figcaption>
+  </figure>
+  <h3>3.4 Evaluation</h3>
+  <div class="prose">
+    <p><strong>Rolling backtest.</strong> Seven two-month launch periods from June 2019 to July 2020. For each, the models are trained on earlier launches only, then scored on that period's launches; departments need at least 30 launches in a period (15 at Villoid's size). An eighth period, August 2020, was held back and scored once at the end.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Worked example · scoring one department of six launches (illustrative numbers)</div></div>
+    <div class="table-wrap" id="toy-inputs"></div>
+    <div class="formula small">
+      <div>k = max(1, ⌊0.1 × 6⌋) = 1, so one best seller: <strong>A</strong>, with 21 units in weeks 2–8.</div>
+      <div><span class="naive">Count rule</span> after 2 days flags <strong>B</strong> (2 units) → units captured = 14 ÷ 21 = <strong>67%</strong></div>
+      <div><span class="model">Model</span> after 2 days flags <strong>A</strong> (forecast 11) → units captured = 21 ÷ 21 = <strong>100%</strong></div>
+    </div>
+    <figcaption>The same six launches are used for the margin working in §5. The real score pools thousands of launches over hundreds of departments.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="results" aria-labelledby="h4">
+  <header><div class="eyebrow">§4 · Results: ranking</div><h2 id="h4">One day of sales, read well, tells a buyer what five days of counting does.</h2></header>
+  <figure id="fig-race">
+    <div class="fig-head">
+      <div class="fig-title">Figure 9 · Share of best sellers' future sales found, by days of sales (H&amp;M)</div>
+      <div class="legend"><span><i class="sw" style="background:var(--naive)"></i>Count sales so far</span><span><i class="sw dot" style="background:var(--model)"></i>Model</span></div>
+    </div>
+    <svg class="chart" id="c-race" viewBox="0 0 800 300" role="img" aria-label="The model's call after one day of sales matches what counting sales reaches after about five days."></svg>
+    <figcaption>Mean over the 7 periods. From day 8 on, the counting line overlaps the weeks it is scored on, so it looks better than it is. Median time saved: 4.5 days.</figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 7 · Main results (units captured unless stated)</caption>
+      <thead><tr><th></th><th class="num">Count sales</th><th class="num">Model</th><th class="num">Gain</th><th>How sure</th></tr></thead>
+      <tbody>
+        <tr><td>H&amp;M, mean of days 1–3</td><td class="num">0.53</td><td class="num">0.62</td><td class="num">+0.09</td><td>4 seeds 0.616–0.622</td></tr>
+        <tr><td>H&amp;M, before any sale</td><td class="num">–</td><td class="num">0.52</td><td class="num"></td><td>random ≈ 0.32</td></tr>
+        <tr><td>H&amp;M, best sellers flagged after day 1 (of 10)</td><td class="num">1.8</td><td class="num">2.6</td><td class="num">+0.8</td><td>pooled 7 periods</td></tr>
+        <tr><td>H&amp;M, untouched holdout (Aug 2020, 5-week outcome)</td><td class="num">0.53</td><td class="num">0.65</td><td class="num">+0.12</td><td>one short period, scored once</td></tr>
+        <tr class="hl-row"><td><strong>Villoid size, mean of days 1–3</strong></td><td class="num">0.36</td><td class="num">0.47</td><td class="num"><strong>+0.11</strong></td><td>ahead in 7 of 7 periods</td></tr>
+        <tr><td>Villoid size, before any sale</td><td class="num">–</td><td class="num">0.45</td><td class="num"></td><td></td></tr>
+        <tr><td>Villoid size, best sellers flagged after day 1 (of 10)</td><td class="num">1.2</td><td class="num">1.8</td><td class="num">+0.6</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>The model's confidence is meaningful. Sort each department's launches into ten groups by the day-1 score: the top group becomes a best seller one time in four, the bottom group one time in fifty.</p>
+  </div>
+  <figure id="fig-cal">
+    <div class="fig-head">
+      <div class="fig-title">Figure 10 · How often a launch becomes a best seller, by the model's day-1 score (H&amp;M)</div>
+      <div class="legend"><span><i class="sw" style="background:var(--model);height:10px;width:10px;border-radius:2px"></i>Best-seller rate</span><span><i class="sw dash"></i>Chance (10%)</span></div>
+    </div>
+    <svg class="chart" id="c-cal" viewBox="0 0 800 260" role="img" aria-label="Best-seller rate rises from 1.8% in the lowest-scored tenth to 25.1% in the highest."></svg>
+    <figcaption>Pooled over the 7 periods, about 23,000 launches. Tenths are formed within each department.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>What mattered.</strong> Removing one input group at a time at Villoid's size: product photos cost the most (−1.1 points of units captured, −1.5 before launch), then the department's history and season, price, and earlier colours of the style. In margin, photos are worth about +1 point of the best achievable gross margin at Villoid's size (+1.0 with 2-week suppliers and +1.1 with 4-week suppliers, on real weekly sales across five samples), and +1.2 to +1.5 points at H&amp;M's volume; half of it comes from upper-body garments. Early-sales refinements that help at H&amp;M's volume (repeat buyers, pooling a style's colours) add nothing at one sale per product.</p>
+  </div>
+</section>
+
+<section class="chapter" id="margin" aria-labelledby="h5">
+  <header><div class="eyebrow">§5 · From ranking to margin</div><h2 id="h5">At Villoid's size, the model is worth +2 to +3 points of gross margin within departments, and about +5 when it also sets department budgets.</h2></header>
+  <div class="prose">
+    <p>A better ranking only earns money if it moves stock. So we simulate a whole season, product by product, once with the counting rule and once with the model, and compare the gross margin. Here is the full working.</p>
+  </div>
+  <h3>5.1 The season, step by step</h3>
+  <ol class="steps">
+    <li><strong>Department budget.</strong> Each department buys exactly its total weeks 2–8 demand, V = Σ<sub>i</sub> y<sub>i</sub>. Both rules get the same V, so only <em>which</em> products get the stock, and <em>when</em>, differs.</li>
+    <li><strong>Before launch, buy a share f of V.</strong> <span class="naive">Count rule:</span> split equally, f·V ÷ n per launch (nothing is known yet). <span class="model">Model:</span> split by the pre-launch forecast F0, f·V · F0<sub>i</sub> ÷ ΣF0.</li>
+    <li><strong>On day 2, reorder the rest, (1 − f)·V.</strong> <span class="naive">Count rule:</span> split by units sold in days 1–2, s<sub>i</sub> ÷ Σs. <span class="model">Model:</span> give each launch a target, the 60th percentile of a Poisson count with mean λ<sub>i</sub> = V · F2<sub>i</sub> ÷ ΣF2 (the day-2 forecast scaled to the department), then split the reorder by each launch's shortfall, max(target<sub>i</sub> − pre-buy<sub>i</sub>, 0).</li>
+    <li><strong>Sell for seven weeks.</strong> Demand arrives as each launch's own weekly sales in weeks 2–8. These are front-loaded: on average 21% of the seven weeks' units sell in week 2 and 10% in week 8. Each week a launch sells min(stock, weekly demand); demand without stock is lost, not carried over. The reorder arrives after L weeks, so the first L weeks sell from the pre-buy alone.</li>
+    <li><strong>Close the season.</strong> Whatever is left goes to an outlet. There are no markdowns.</li>
+  </ol>
+  <div class="formula">
+    <div><span class="fl">Prices</span> sell at 1.00, cost 0.40, outlet 0.20 (as shares of the selling price)</div>
+    <div><span class="fl">Gross margin</span> GM = Σ sold × 1.00 + Σ left over × 0.20 − Σ bought × 0.40</div>
+    <div><span class="fl">Best achievable</span> GM* = Σ y × (1.00 − 0.40): every unit of demand sold at full price, nothing left over</div>
+    <div><span class="fl">Reported</span> score = GM ÷ GM*; the gain is the difference between the two rules, in points</div>
+  </div>
+  <div class="prose">
+    <p>The target sits slightly above the expected count because the two mistakes cost differently: a lost sale gives up 0.60 of margin, a leftover loses 0.20. The 60th percentile and the Poisson shape matter at small volume, where a product sells one or two units and stock comes in whole units; at Villoid's size the Poisson rule beats a smooth range in 7 of 7 periods (+0.5 to +0.6 points). One caveat: demand y is H&amp;M's realised sales, which already include its reaction to early sales (§2.4). The simulation cannot say what a flop would have sold had it been pushed.</p>
+  </div>
+
+  <h3>5.2 Worked example</h3>
+  <figure id="fig-toy">
+    <div class="fig-head"><div class="fig-title">The six launches from §3, through one season (illustrative numbers)</div></div>
+    <div class="controls">
+      <div class="ctl"><span class="lab" id="lab-toyl">Supplier lead time</span>
+        <div class="seg" role="group" aria-labelledby="lab-toyl"><button type="button" id="toy-l2" aria-pressed="true">2 weeks</button><button type="button" id="toy-l4" aria-pressed="false">4 weeks</button></div></div>
+      <div class="ctl"><label for="toy-f">Bought before launch: <span id="toy-f-v" class="mono">90%</span></label>
+        <input type="range" id="toy-f" min="0" max="4" step="1" value="3" aria-valuetext="90%"></div>
+    </div>
+    <h4 class="naive">Count rule</h4>
+    <div class="table-wrap" id="toy-naive"></div>
+    <div class="formula small" id="toy-naive-f"></div>
+    <h4 class="model">Model</h4>
+    <div class="table-wrap" id="toy-model"></div>
+    <div class="formula small" id="toy-model-f"></div>
+    <div class="readout">
+      <div class="ro"><span class="k">Count rule, share of best</span><span class="v naive" id="toy-ro-n">–</span></div>
+      <div class="ro"><span class="k">Model, share of best</span><span class="v model" id="toy-ro-m">–</span></div>
+      <div class="ro win"><span class="k">Gain, points</span><span class="v" id="toy-ro-g">–</span></div>
+    </div>
+    <figcaption>Department demand V = 49 units, so GM* = 49 × 0.60 = 29.4. Watch where the counting rule's reorder goes: launch E sold one unit early and gets a reorder, but nobody wants it afterwards. Six launches exaggerate the gain; the real departments below are larger and noisier. To keep the arithmetic simple, the example spreads demand evenly over the seven weeks; the simulation below uses each launch's real weekly sales.</figcaption>
+  </figure>
+
+  <h3>5.3 On every launch at Villoid's size</h3>
+  <figure id="fig-prebuy">
+    <div class="controls">
+      <div class="ctl"><span class="lab" id="lab-lead">Supplier lead time</span>
+        <div class="seg" role="group" aria-labelledby="lab-lead"><button type="button" id="lead2" aria-pressed="true">2 weeks</button><button type="button" id="lead4" aria-pressed="false">4 weeks</button></div></div>
+      <div class="ctl"><label for="prebuy">Bought before launch: <span id="prebuy-v" class="mono">90%</span></label>
+        <input type="range" id="prebuy" min="0" max="5" step="1" value="4" aria-valuetext="90%"></div>
+    </div>
+    <svg class="chart" id="c-prebuy" viewBox="0 0 800 280" role="img" aria-label="Gross margin by share bought before launch, for counting sales and for the model."></svg>
+    <div class="readout">
+      <div class="ro"><span class="k">Count sales so far</span><span class="v naive" id="ro-naive">47.5%</span></div>
+      <div class="ro"><span class="k">Model</span><span class="v model" id="ro-model">50.3%</span></div>
+      <div class="ro win"><span class="k">Gain, points of gross margin</span><span class="v" id="ro-gain">+2.8</span></div>
+    </div>
+    <figcaption id="cap-prebuy">Figure 11 · Mean of 7 periods and five Villoid-sized samples, with each launch's real weekly sales. At each rule's best pre-buy share the gain is <strong>+2.8 points</strong> (2.7–3.0) with 2-week suppliers, both rules at 90% (model 50.3%, counting 47.5%), and <strong>+2.2</strong> (2.2–2.3) with 4-week suppliers, both at 100%: nothing is reordered, so the whole gain is the pre-launch split. Sales are front-loaded, so a reorder that lands in week 3 or week 5 misses much of the demand; buy nearly everything ahead. An earlier version of this simulation spread demand evenly over the weeks and showed +3.3 / +3.0 at a 70% pre-buy; with 4-week suppliers that pre-buy now loses 1.2 points against counting at 90%.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Why so little.</strong> One or two sales say little about a product, so the model closes only a small part of the gap to a perfect forecast. Whole-unit stock costs nothing; the gap is information (§8). <strong>The budget split matters as much:</strong> splitting a season's budget across departments by the pre-launch forecast, instead of last year's shares, adds +2.9 points (2.5–3.2 across five samples, ahead in 24 of 25 periods). The two levers add up: together they are worth <strong>+5.2 points</strong> (5.0–5.8) with 2-week suppliers and +4.6 (4.3–5.1) with 4-week ones, against counting with last year's shares.</p>
+  </div>
+</section>
+
+<section class="chapter" id="terms" aria-labelledby="h6">
+  <header><div class="eyebrow">§6 · Supplier terms</div><h2 id="h6">Drop-ship and consignment terms more than double what the forecast is worth.</h2></header>
+  <div class="prose">
+    <p>Villoid sells other brands' products. Where a brand drop-ships or consigns, nothing is bought ahead: f = 0, stock is placed on day 2, it arrives for week 2, and leftovers go back to the brand at 0.32 (0.8 of cost) instead of the outlet's 0.20. The other departments buy everything ahead, their best share with 4-week suppliers. The margin formula is otherwise the same.</p>
+  </div>
+  <figure id="fig-terms">
+    <div class="controls">
+      <div class="ctl"><label for="ds">Departments on drop-ship terms: <span id="ds-v" class="mono">40%</span></label>
+        <input type="range" id="ds" min="0" max="4" step="1" value="2" aria-valuetext="40%"></div>
+    </div>
+    <svg class="chart" id="c-terms" viewBox="0 0 800 270" role="img" aria-label="As the share of drop-ship departments rises from 0% to 100%, the gain over counting sales grows from 2.2 to 5.3 points."></svg>
+    <div class="readout">
+      <div class="ro"><span class="k">Count sales so far</span><span class="v naive" id="ro-ds-n">49.4%</span></div>
+      <div class="ro"><span class="k">Model</span><span class="v model" id="ro-ds-m">52.9%</span></div>
+      <div class="ro win"><span class="k">Gain, points of gross margin</span><span class="v" id="ro-ds-g">+3.5</span></div>
+    </div>
+    <figcaption>Figure 12 · Five Villoid-sized samples, real weekly sales; the model is ahead in 35 of 35 sample-periods at every mix (34 of 35 with no drop-ship). Supplier terms are assumed, not measured. At H&amp;M's full volume, with an earlier reorder rule, the same mix ran from +4.1 to +14.0 points.</figcaption>
+  </figure>
+  <details>
+    <summary>The much larger "+11 points" figure, and early markdowns (full H&amp;M volume)</summary>
+    <div class="prose" style="margin-top:10px">
+      <p>If all stock is placed after two days with no delay, the model gains +11.3 points at H&amp;M's volume (57.6% against 46.3%), ahead in all 7 periods. Changing one assumption at a time keeps it between +8.4 and +12.8; with everything against it at once it falls to +1.8. Early markdowns do not pay: at the elasticity measured in the data (about −1.06), a 33% markdown keeps revenue flat while using stock an outlet would buy. A separate test by department found the same, even when markdowns were limited to the most price-sensitive departments. On the Villoid-sized copy, cutting the model's predicted bottom 30% by 25% from week 3 loses 2.2 points (counting's bottom 30%: 3.3), and no such cut beat leaving prices alone in any of 35 sample-periods. Use the early-loser signal to stop reorders, not to mark down.</p>
+    </div>
+    <svg class="chart" id="c-periods" viewBox="0 0 800 250" role="img" aria-label="Season gross margin by launch period: model rules ahead of counting rules in all seven periods."></svg>
+  </details>
+</section>
+
+<section class="chapter" id="robust" aria-labelledby="h7">
+  <header><div class="eyebrow">§7 · Robustness</div><h2 id="h7">The edge survives at a fiftieth of H&amp;M's volume, but each brand has to be learned.</h2></header>
+  <div class="two">
+    <figure>
+      <div class="fig-head"><div class="fig-title">Figure 13 · Score with fewer customers</div>
+        <div class="legend"><span><i class="sw" style="background:var(--naive)"></i>Count</span><span><i class="sw" style="background:var(--model)"></i>Model</span></div></div>
+      <svg class="chart" id="c-scale" viewBox="0 0 400 260" role="img" aria-label="With 2% of customers the model still leads counting sales by about 0.10."></svg>
+      <figcaption>Customers kept at random, all channels; the model leads by about +0.10 at every size. Online only at 2% (the Villoid-sized copy): +0.108.</figcaption>
+    </figure>
+    <figure>
+      <div class="fig-head"><div class="fig-title">Figure 14 · A brand the model has never sold</div>
+        <div class="seg" role="group" aria-label="Brand" id="brand"><button type="button" data-b="0" aria-pressed="true">Ladieswear</button><button type="button" data-b="1" aria-pressed="false">Divided</button><button type="button" data-b="2" aria-pressed="false">Menswear</button></div></div>
+      <svg class="chart" id="c-brand" viewBox="0 0 400 260" role="img" aria-label="The model starts at or below counting sales for a new brand and overtakes it after about 12 weeks of that brand's history."></svg>
+      <figcaption>An H&amp;M index group held out as a "new brand". With 12 weeks of its history the model beats counting (Menswear needs 26), and after 26 weeks it closes about half the gap to a known brand. Before launch, photo, text and price alone recover about half the value of the brand's own history.</figcaption>
+    </figure>
+  </div>
+  <ul class="list">
+    <li><strong>Seeds:</strong> four random seeds give 0.616 to 0.622; the mean is 0.619.</li>
+    <li><strong>Untouched holdout:</strong> launches from 1–18 August 2020 were held back and scored only at the end: 0.658 for the model (mean of four seeds) against 0.527 for counting. A later upgrade, a photo-and-text network, scored higher on the seven periods (0.630) but lower on the holdout at every seed (0.621), so it is not used anywhere on this page.</li>
+    <li><strong>Lockdowns:</strong> spring 2020 launches showed no edge over counting. Training on them barely changes the day-1 model but makes the pre-launch forecast worse, so the pre-launch model gives them a quarter of the weight.</li>
+    <li><strong>Retraining:</strong> a model left untouched for two months loses 0.003 of score, for six months 0.013. Retrain monthly, and at least every two months.</li>
+  </ul>
+</section>
+
+<section class="chapter" id="views" aria-labelledby="h8">
+  <header><div class="eyebrow">§8 · The value of better data</div><h2 id="h8">Tracking product views from day one would be worth more than any further modelling, if stock can still react.</h2></header>
+  <div class="prose">
+    <p>The model reaches only about 6% of the margin a perfect forecast would, because one or two sales carry little information. Views, add-to-basket and conversion are far richer. To price data Villoid does not yet have, we simulated a day-1 "views" signal of varying quality: a noisy copy of each launch's true demand, with correlation r to it. We added it to the model on the Villoid-sized copy and re-ran the season.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 15 · Margin gain over counting sales, by quality of a day-1 views signal (simulated)</div>
+      <div class="legend"><span><i class="sw" style="background:var(--model);height:10px;width:10px;border-radius:2px"></i>2-week suppliers</span><span><i class="sw" style="background:var(--model-soft);border:1px solid var(--model);height:10px;width:10px;border-radius:2px"></i>4-week suppliers</span></div></div>
+    <svg class="chart" id="c-views" viewBox="0 0 800 280" role="img" aria-label="With 2-week suppliers the margin gain rises from 2.9 points without views to 5.3 with a moderate views signal and 8.8 with a strong one; with 4-week suppliers from 2.2 to 3.1 and 4.4."></svg>
+    <figcaption>Simulated on one Villoid-sized sample with real weekly sales: the signal is built from the true outcome plus noise. Views arrive after launch, so they pay only where stock can still react: a moderate signal adds +2.4 points with 2-week suppliers, +0.9 with 4-week ones, and +4.3 with every brand on drop-ship (+9.8 in total). The ranking edge grows from +0.11 to +0.17, +0.23 and +0.34.</figcaption>
+  </figure>
+  <div class="two">
+    <div class="table-wrap">
+      <table>
+        <caption class="tcap">Table 8 · Views distorted by where products are placed (r = 0.5, demand spread evenly)</caption>
+        <thead><tr><th>Placement effect in the views</th><th class="num">Gain, 2-week</th><th class="num">Kept</th></tr></thead>
+        <tbody>
+          <tr><td>None (clean signal)</td><td class="num">+7.7</td><td class="num">100%</td></tr>
+          <tr><td>Random placement, moderate</td><td class="num">+7.3</td><td class="num">95%</td></tr>
+          <tr><td>Random placement, heavy</td><td class="num">+6.5</td><td class="num">84%</td></tr>
+          <tr><td>Placement follows the model's own picks</td><td class="num">+7.9</td><td class="num">≈100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Real views partly reflect where a product was shown, not only how much people want it. Even heavy random placement keeps 84% of the gain, and placement the model can predict is netted out. The lesson: <strong>log placement alongside views</strong>, so it can be corrected for.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="worth" aria-labelledby="h9">
+  <header><div class="eyebrow">§9 · What it is worth to Villoid</div><h2 id="h9">On 2025 accounts, about 2.6 to 8.1 MNOK a year, depending on how Villoid plans its departments today.</h2></header>
+  <div class="prose">
+    <p>Villoid's 2025 income statement: revenue 518.1 MNOK, cost of goods 273.7 MNOK, so gross margin 244.4 MNOK (47.2%), and EBIT 47.6 MNOK. Three steps turn the simulation into kroner.</p>
+  </div>
+  <ol class="steps">
+    <li><strong>Scope.</strong> The simulation prices new launches in their weeks 2–8, in departments with 15 or more launches a period. On the Villoid-sized copy that is <strong>32.4%</strong> of a year's sales (32.0–32.7% across samples). Carry-over basics and the rest of the season are outside it.</li>
+    <li><strong>Cost.</strong> The unit cost is set so that the counting retailer realises Villoid's 47.2% gross margin on revenue: 0.365 of the selling price, with leftovers sold at 0.20.</li>
+    <li><strong>Ratio.</strong> The model's season margin ÷ the counting rule's − 1, applied to the gross-margin kroner in scope. Which ratio applies depends on how Villoid sets department budgets today. If its plan is already right, only the buying within departments changes. If it plans from last year's shares, the department split improves too.</li>
+  </ol>
+  <div class="formula">
+    <div><span class="fl">Extra margin</span> = gross margin × share in scope × ratio</div>
+    <div><span class="fl">Plan right, 4 wk</span> = 244.4 MNOK × 32.4% × 3.3% = <strong>2.6 MNOK</strong></div>
+    <div><span class="fl">Plan right, 2 wk</span> = 244.4 MNOK × 32.4% × 4.2% = <strong>3.3 MNOK</strong></div>
+    <div><span class="fl">Last year, 2 wk</span> = 244.4 MNOK × 32.4% × 10.3% = <strong>8.1 MNOK</strong></div>
+    <div><span class="fl"></span>cautious model: product and customer signals only, none of H&amp;M's own decisions (§2.4)</div>
+  </div>
+  <figure>
+    <div class="calc">
+      <div class="inputs">
+        <div class="ctl"><label for="in-rev">Revenue, MNOK</label><input type="number" id="in-rev" value="518.1" min="0" step="10"></div>
+        <div class="ctl"><label for="in-gm">Gross margin, %</label><input type="number" id="in-gm" value="47.17" min="0" max="100" step="0.01"></div>
+        <div class="ctl"><label for="in-share">Share of gross margin in scope: <span id="share-v" class="mono">32%</span></label><input type="range" id="in-share" min="10" max="100" step="1" value="32" aria-valuetext="32%"></div>
+        <div class="ctl"><span class="lab" id="lab-plan">Department budgets today</span>
+          <div class="seg" role="group" aria-labelledby="lab-plan" id="w-plan"><button type="button" data-v="A" aria-pressed="true">Plan already right</button><button type="button" data-v="B" aria-pressed="false">Last year's shares</button></div></div>
+        <div class="ctl"><span class="lab" id="lab-wlead">Supplier lead time</span>
+          <div class="seg" role="group" aria-labelledby="lab-wlead" id="w-lead"><button type="button" data-v="2" aria-pressed="false">2 weeks</button><button type="button" data-v="4" aria-pressed="true">4 weeks</button></div></div>
+        <div class="ctl"><span class="lab" id="lab-wmodel">Model</span>
+          <div class="seg" role="group" aria-labelledby="lab-wmodel" id="w-model"><button type="button" data-v="c" aria-pressed="true">Cautious</button><button type="button" data-v="f" aria-pressed="false">Full</button></div></div>
+        <p class="note">The share in scope comes from H&amp;M's sales mix. Replace it with Villoid's own share of gross margin from new-season launches if known.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <div class="eyebrow">Extra gross margin a year</div>
+        <div class="hero-num" id="out-nok">2.6 MNOK</div>
+        <div class="row"><span>Ratio on the margin in scope</span><span id="out-rel">+3.3%</span></div>
+        <div class="row"><span>Range across five samples</span><span id="out-range">2.3–2.9 MNOK</span></div>
+        <div class="row"><span>Share of 2025 EBIT (47.6 MNOK)</span><span id="out-ebit">5%</span></div>
+        <div class="row"><span>Margin in scope</span><span id="out-scope">79.2 MNOK</span></div>
+        <div class="row"><span>Working</span><span id="out-formula"></span></div>
+        <p class="note">Before overheads; a gross-margin gain flows almost fully to EBIT. Outlet recovery moves it most: at 0.10 instead of 0.20, the last-year's-shares ratio with 2-week suppliers rises from +10.3% to +12.5%; at 0.30 it falls to +8.3%.</p>
+      </div>
+    </div>
+  </figure>
+  <div class="prose">
+    <p><strong>Why this is lower than the first version of this page, which said about 15 MNOK.</strong> Three corrections. Demand now follows each launch's real weekly sales, which are front-loaded, so late reorders miss more. The ratio applies only to the third of sales the simulation covers, not to all gross margin. And the cost is calibrated to Villoid's realised margin. The full model, which also uses signals that encode H&amp;M's own decisions, adds 0.2–0.4 MNOK.</p>
+    <p><strong>Where to start.</strong> The departments that gain most change with the season. Picked from past seasons, the top fifth of departments (mostly ladies' tops, dresses, trousers and sport) carry about three quarters of the gain on about 70% of demand. A five-department pilot gets about half. Underwear, nightwear, accessories and the most expensive fifth of each range gain about nothing; leave them to the buyer.</p>
+  </div>
+</section>
+
+<section class="chapter" id="research" aria-labelledby="h10">
+  <header><div class="eyebrow">§10 · How the research ran</div><h2 id="h10">About 290 experiments, each kept only if it beat the last best on the same seven periods.</h2></header>
+  <div class="prose">
+    <p>Two AI research loops, one on sales signals and one on product images, ran overnight in the style of Karpathy's autoresearch: change one thing, run the fixed test, keep the change only if it cleared a set bar without falling in more than two of seven periods. Most ideas failed, which is the point: what survived is unlikely to be luck. Rejected ideas include analog forecasting, text embeddings, trend-setter customers, buyer-quality signals, a neural network, a rank target, pooling across departments and bigger image models.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 16 · Experiments on the final test, in order</div>
+      <div class="legend"><span><i class="sw dot" style="background:var(--model)"></i>Kept</span><span><i class="sw dot" style="background:var(--axis)"></i>Rejected</span><span><i class="sw" style="background:var(--ink)"></i>Best so far</span></div></div>
+    <svg class="chart" id="c-runs" viewBox="0 0 800 260" role="img" aria-label="Score rose from 0.592 to 0.621 over about 90 experiments, with product images the largest single step."></svg>
+    <figcaption>Score = units captured, mean of days 1–3, 7 periods, H&amp;M. The largest single step, at run 40, added product images.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="ops" aria-labelledby="h-ops">
+  <header><div class="eyebrow">§11 · From research to operations</div><h2 id="h-ops">This is research, not a system: what it would take to run it at Villoid.</h2></header>
+  <div class="prose">
+    <p>The study establishes three things. There is a signal beyond counting sales, carried mostly by the product itself. Its value depends on supplier terms and on data that are business choices. And the prize is plausibly a few points of gross margin. It does not give an operating number, and nobody should run stock on it as it stands.</p>
+    <p>A retailer like H&amp;M decides with far more than this study had. It sees views and conversion per product by the hour, stock by size and store, landed cost and returns, and marketing spend and ROAS per product and channel. It knows the lifetime value of the customers each product brings in. And its decisions are joint: which products get stock <em>and</em> which get traffic, as §2.4 shows. Our simulation moves only stock, with demand held fixed.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 9 · What the study had, against what operating it needs</caption>
+      <thead><tr><th>Area</th><th>In this study</th><th>Needed to operate</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Demand signal</strong></td><td>Purchases only; one or two per product in the first days</td><td>Views, basket adds and conversion per impression, by hour</td><td>Worth +0.8 to +5.9 points in simulation with 2-week suppliers, less with slower ones (§8)</td></tr>
+        <tr><td><strong>Traffic and placement</strong></td><td>Not observed; H&amp;M's own push sits inside the outcome</td><td>Logged placement, site search and sort order, email and paid-media exposure per product</td><td>Separates demand from push (§2.4); without it the model learns the merchandiser</td></tr>
+        <tr><td><strong>Marketing economics</strong></td><td>None</td><td>Spend, ROAS and contribution per product and channel; bids in the ad auctions</td><td>Decides which winners to push and how hard, not just how much to stock</td></tr>
+        <tr><td><strong>Customer value</strong></td><td>Not linked</td><td>Predicted lifetime value of the customers each product acquires and keeps (the retention case)</td><td>A product that brings in high-value new customers can justify a thinner margin</td></tr>
+        <tr><td><strong>Unit economics</strong></td><td>Price 1, cost 0.40, outlet 0.20 for every product</td><td>Landed cost, freight, payment and fulfilment cost, return rate and return cost per product</td><td>A "best seller" with heavy returns can lose money</td></tr>
+        <tr><td><strong>Stock</strong></td><td>Not observed; a sell-out looks like weak demand</td><td>Stock by size and location, stock on order, sell-out dates</td><td>Removes the censoring of demand by stock</td></tr>
+        <tr><td><strong>Supplier terms</strong></td><td>Assumed 2- or 4-week lead times; drop-ship as a scenario</td><td>Per-brand lead times, minimum orders, reorder windows, return rights</td><td>Sets the size of the prize (§6)</td></tr>
+        <tr><td><strong>Decision</strong></td><td>One reorder on day 2 within a fixed department budget</td><td>A daily optimiser over stock and traffic, within open-to-buy, minimums, lead times, size curves and ad budget</td><td>Real decisions are joint and constrained</td></tr>
+        <tr><td><strong>Validation</strong></td><td>Backtest on a stand-in retailer</td><td>Randomised holdout departments, measured in contribution margin</td><td>The only causal answer</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 17 · The operating loop: from data to a daily decision on stock and traffic</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 980 420" role="img" aria-label="Data on products, demand, stock, marketing and customers feeds three models: a demand forecast, the response to push, and the value per unit. A daily optimiser turns these into buy, traffic and stop decisions within budgets; outcomes and placement are logged and randomised holdouts measure the lift.">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
+        <text class="t-lane" x="20" y="24">DATA</text><text class="t-lane" x="290" y="24">MODELS</text><text class="t-lane" x="540" y="24">DECISION</text><text class="t-lane" x="770" y="24">ACTIONS, DAILY</text>
+        <rect class="box" x="20" y="36" width="210" height="50" rx="8"/><text class="t-head" x="34" y="57">Product</text><text x="34" y="76">photo, attributes, costs</text>
+        <rect class="box" x="20" y="94" width="210" height="50" rx="8"/><text class="t-head" x="34" y="115">Demand signals</text><text x="34" y="134">views, basket adds, sales</text>
+        <rect class="box" x="20" y="152" width="210" height="50" rx="8"/><text class="t-head" x="34" y="173">Stock and supply</text><text x="34" y="192">sizes, lead times, minimums</text>
+        <rect class="box" x="20" y="210" width="210" height="50" rx="8"/><text class="t-head" x="34" y="231">Marketing</text><text x="34" y="250">spend, ROAS, placement</text>
+        <rect class="box" x="20" y="268" width="210" height="50" rx="8"/><text class="t-head" x="34" y="289">Customers</text><text x="34" y="308">buyers' lifetime value</text>
+        <rect class="box-model" x="290" y="46" width="200" height="72" rx="8"/><text class="t-head" x="304" y="70">Demand forecast</text><text x="304" y="90">units, with a range</text><text x="304" y="108">before launch, then daily</text>
+        <rect class="box-model" x="290" y="140" width="200" height="72" rx="8"/><text class="t-head" x="304" y="164">Response to push</text><text x="304" y="184">extra units per krone</text><text x="304" y="202">of ads or site slots</text>
+        <rect class="box-model" x="290" y="234" width="200" height="72" rx="8"/><text class="t-head" x="304" y="258">Value per unit</text><text x="304" y="278">margin after returns</text><text x="304" y="296">plus buyers' lifetime value</text>
+        <rect class="box" x="540" y="100" width="190" height="126" rx="8" style="stroke:var(--ink);stroke-width:1.5"/><text class="t-head" x="556" y="126">Daily optimiser</text><text x="556" y="148">maximise expected</text><text x="556" y="166">contribution, within</text><text x="556" y="184">budget, minimums,</text><text x="556" y="202">lead times, ad spend</text>
+        <rect class="box" x="770" y="60" width="190" height="52" rx="8"/><text class="t-head" x="784" y="82">Buy and reorder</text><text x="784" y="100">depth per product, size</text>
+        <rect class="box" x="770" y="138" width="190" height="52" rx="8"/><text class="t-head" x="784" y="160">Traffic and ads</text><text x="784" y="178">slots, sort order, bids</text>
+        <rect class="box" x="770" y="216" width="190" height="52" rx="8"/><text class="t-head" x="784" y="238">Stop and clear</text><text x="784" y="256">no reorder, clearance plan</text>
+        <line class="arr" x1="230" y1="177" x2="286" y2="177" marker-end="url(#ah2)"/><text class="t-arrow" x="238" y="168">features</text>
+        <line class="arr" x1="490" y1="163" x2="536" y2="163" marker-end="url(#ah2)"/>
+        <line class="arr" x1="730" y1="150" x2="766" y2="86" marker-end="url(#ah2)"/>
+        <line class="arr" x1="730" y1="163" x2="766" y2="164" marker-end="url(#ah2)"/>
+        <line class="arr" x1="730" y1="176" x2="766" y2="242" marker-end="url(#ah2)"/>
+        <path class="arr" d="M865,268 V370 H125 V326" marker-end="url(#ah2)"/>
+        <text class="t-arrow" x="495" y="362" text-anchor="middle">outcomes and placement are logged · randomised holdouts measure the lift · models retrain monthly</text>
+      </svg>
+    </div>
+    <figcaption>This study built a simple version of the first model only, from purchase data. The response-to-push model needs logged placement and ad exposure; the value model needs costs, returns and the retention case's lifetime value; the optimiser needs supplier constraints.</figcaption>
+  </figure>
+  <h3>A way to get there</h3>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 18 · Four phases, each ending in a go/no-go gate</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 980 200" role="img" aria-label="Four phases over about fifteen months: instrument, shadow, controlled test, joint optimiser, with a gate after each of the first three.">
+        <rect x="20" y="50" width="226" height="34" rx="6" style="fill:var(--tag);stroke:var(--axis)"/><text class="t-head" x="34" y="72">Instrument · months 0–3</text>
+        <rect x="254" y="50" width="226" height="34" rx="6" style="fill:var(--tag);stroke:var(--axis)"/><text class="t-head" x="268" y="72">Shadow · months 3–6</text>
+        <rect x="488" y="50" width="226" height="34" rx="6" style="fill:var(--model-soft);stroke:var(--model)"/><text class="t-head" x="502" y="72">Controlled test · months 6–9</text>
+        <rect x="722" y="50" width="238" height="34" rx="6" style="fill:var(--model-soft);stroke:var(--model)"/><text class="t-head" x="736" y="72">Joint optimiser · months 9–15</text>
+        <path d="M250,34 l8,8 l-8,8 l-8,-8 z" style="fill:var(--ink)"/><text class="t-arrow" x="250" y="26" text-anchor="middle">G1</text>
+        <path d="M484,34 l8,8 l-8,8 l-8,-8 z" style="fill:var(--ink)"/><text class="t-arrow" x="484" y="26" text-anchor="middle">G2</text>
+        <path d="M718,34 l8,8 l-8,8 l-8,-8 z" style="fill:var(--ink)"/><text class="t-arrow" x="718" y="26" text-anchor="middle">G3</text>
+        <text x="34" y="110">Log views, basket adds</text><text x="34" y="128">and placement per product;</text><text x="34" y="146">join stock, costs, returns</text>
+        <text x="268" y="110">Forecasts run daily;</text><text x="268" y="128">buyers see the sheet and</text><text x="268" y="146">their calls are logged</text>
+        <text x="502" y="110">Model-led reorders and</text><text x="502" y="128">traffic in a random half</text><text x="502" y="146">of departments</text>
+        <text x="736" y="110">Add ads, placement and</text><text x="736" y="128">lifetime value; automate</text><text x="736" y="146">within buyer guardrails</text>
+      </svg>
+    </div>
+    <figcaption>Timings assume the data already exists in Villoid's systems and only needs joining; logging views and placement from scratch adds a season.</figcaption>
+  </figure>
+  <ul class="list">
+    <li><strong>G1, data:</strong> a daily product table with views, stock, cost and placement for at least 95% of launches.</li>
+    <li><strong>G2, shadow:</strong> on launches held out from training, the model's day-2 calls beat the buyers' own calls on units captured.</li>
+    <li><strong>G3, test:</strong> after one season, contribution margin in model-led departments beats the others, with a confidence interval above zero.</li>
+  </ul>
+  <div class="prose">
+    <p><strong>Running it:</strong> retrain monthly (§7); monitor forecast error, calibration and input drift weekly; keep buyers able to override and log every override; and keep a randomised holdout running permanently, so the lift is measured, not assumed.</p>
+  </div>
+</section>
+
+<section class="chapter" id="next" aria-labelledby="h11">
+  <header><div class="eyebrow">§12 · Limitations</div><h2 id="h11">What this study cannot tell you.</h2></header>
+  <div class="prose">
+    <ul class="list">
+      <li><strong>H&amp;M is not Villoid.</strong> H&amp;M designs its own range; Villoid curates other brands. The edge held at small volume but is untested on Villoid's data.</li>
+      <li><strong>Demand is measured as sales.</strong> Without stock data, a product that sold out early looks weak, and the outcome is capped by H&amp;M's own buying.</li>
+      <li><strong>Launch = first sale.</strong> True launch dates were not available.</li>
+      <li><strong>The season simulation is stylised:</strong> even weekly demand, no markdowns, no sizes, a perfect department budget. Prices, outlet value and supplier terms are assumed.</li>
+      <li><strong>New brands</strong> need about 12 weeks of history before the model beats counting.</li>
+      <li><strong>Whose signal:</strong> part of the outcome reflects H&amp;M's own reaction to early sales (§2.4). The edge survives removing store rollout (+0.085) and H&amp;M-decision features (84% kept), but on-site placement cannot be tested. Only an experiment measures the causal value.</li>
+      <li><strong>Expensive products:</strong> in the priciest fifth of a department the model does worse than counting (0.13 against 0.29 units captured on day 3). Leave those to the buyer's judgment.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div>Data: H&amp;M Personalized Fashion Recommendations (Kaggle, public): 31.8M purchases, 1.37M customers, 105k products with photos, Sep 2018 – Sep 2020. Every model is trained only on data from before each test date.</div>
+  <div>Villoid figures: 2025 income statement, provided by the author. Reports and reproduce commands: <span class="mono">BRIEF.md</span>, <span class="mono">REPORT.md</span> and <span class="mono">villoid_pipeline.md</span> on branch <span class="mono">claude/early-v3-ca58e3</span>; image work on <span class="mono">claude/images-v3-f88f7c</span>. Retention and recommendations are covered in separate cases.</div>
+</footer>
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const txt = (parent, x, y, s, attrs = {}) => { const t = el("text", Object.assign({ x, y }, attrs), parent); t.textContent = s; return t; };
+  const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+  const pct = v => v.toFixed(1) + "%";
+  const sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+
+  function tipFor(svg) {
+    const fig = svg.closest("figure") || svg.parentElement;
+    let t = fig.querySelector(":scope > .tip");
+    if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; fig.appendChild(t); }
+    return {
+      show(html, sx, sy) {
+        const r = svg.getBoundingClientRect(), fr = fig.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+        const px = r.left - fr.left + sx / vb.width * r.width, py = r.top - fr.top + sy / vb.height * r.height;
+        t.innerHTML = html; t.hidden = false;
+        const half = t.offsetWidth / 2, lo = half + 4, hi = fig.clientWidth - half - 4;
+        t.style.left = Math.max(lo, Math.min(hi, px)) + "px"; t.style.top = py + "px";
+      },
+      hide() { t.hidden = true; }
+    };
+  }
+  function yAxis(g, ys, ticks, x0, x1, fmt) {
+    ticks.forEach(v => { el("line", { x1: x0, x2: x1, y1: ys(v), y2: ys(v), class: "grid" }, g); txt(g, x0 - 8, ys(v) + 4, fmt(v), { "text-anchor": "end" }); });
+  }
+  function hoverZones(svg, g, xs, n, y0, y1, onEnter, onLeave) {
+    const step = n > 1 ? (xs(1) - xs(0)) : 40;
+    for (let i = 0; i < n; i++) {
+      const r = el("rect", { x: xs(i) - step / 2, y: y0, width: step, height: y1 - y0, fill: "transparent", tabindex: 0 }, g);
+      r.addEventListener("mouseenter", () => onEnter(i)); r.addEventListener("focus", () => onEnter(i));
+      r.addEventListener("mouseleave", onLeave); r.addEventListener("blur", onLeave);
+    }
+  }
+
+  /* Hero race chart */
+  const naiveDays = [0.494,0.542,0.559,0.574,0.590,0.597,0.613,0.639,0.662,0.686,0.694,0.708,0.728,0.752];
+  const modelDays = [0.595,0.626,0.634];
+  (function race() {
+    const svg = document.getElementById("c-race"), W = 800, H = 300, m = { l: 52, r: 24, t: 16, b: 40 };
+    const xs = lin(0.5, 14.2, m.l, W - m.r), ys = lin(0.45, 0.78, H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    el("rect", { x: xs(7.5), y: m.t, width: xs(14) - xs(7.5), height: H - m.b - m.t, class: "band" }, g);
+    txt(g, xs(14) - 6, H - m.b - 10, "counting overlaps the scored weeks", { "text-anchor": "end" });
+    yAxis(g, ys, [0.5, 0.6, 0.7], m.l, W - m.r, v => Math.round(v * 100) + "%");
+    for (let d = 1; d <= 14; d++) txt(g, xs(d), H - m.b + 18, d, { "text-anchor": "middle" });
+    txt(g, (m.l + W - m.r) / 2, H - 4, "days of sales", { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    el("polyline", { points: naiveDays.map((v, i) => xs(i + 1) + "," + ys(v)).join(" "), class: "s-naive" }, g);
+    el("path", { d: `M${xs(1)},${ys(0.595)} L${xs(5.15)},${ys(0.595)}`, class: "hl" }, g);
+    el("line", { x1: xs(5.15), x2: xs(5.15), y1: ys(0.595), y2: H - m.b, class: "hl" }, g);
+    txt(g, xs(5.15) + 8, H - m.b - 10, "day-1 call ≈ day 5 of counting", { class: "lbl-ink" });
+    const md = modelDays.map((v, i) => el("circle", { cx: xs(i + 1), cy: ys(v), r: 6, class: "d-model" }, g));
+    txt(g, xs(3) + 12, ys(0.634) + 4, "model, days 1–3", { class: "lbl" });
+    txt(g, xs(14) - 4, ys(0.752) - 10, "counting sales", { "text-anchor": "end", class: "lbl" });
+    const cross = el("line", { class: "cross", y1: m.t, y2: H - m.b }, g); cross.style.display = "none";
+    hoverZones(svg, g, i => xs(i + 1), 14, m.t, H - m.b, i => {
+      cross.style.display = ""; cross.setAttribute("x1", xs(i + 1)); cross.setAttribute("x2", xs(i + 1));
+      let h = `<b>Day ${i + 1}</b><br>Counting: ${(naiveDays[i] * 100).toFixed(1)}%`;
+      if (i < 3) h += `<br>Model: ${(modelDays[i] * 100).toFixed(1)}%`;
+      tip.show(h, xs(i + 1), ys(i < 3 ? modelDays[i] : naiveDays[i]));
+    }, () => { cross.style.display = "none"; tip.hide(); });
+    md.forEach(c => g.appendChild(c));
+  })();
+
+  /* Calibration */
+  (function cal() {
+    const rates = [0.018,0.028,0.037,0.047,0.060,0.077,0.109,0.111,0.151,0.251];
+    const svg = document.getElementById("c-cal"), W = 800, H = 260, m = { l: 52, r: 16, t: 14, b: 44 };
+    const g = el("g", {}, svg), tip = tipFor(svg), band = (W - m.l - m.r) / 10, ys = lin(0, 0.28, H - m.b, m.t);
+    yAxis(g, ys, [0, 0.1, 0.2], m.l, W - m.r, v => Math.round(v * 100) + "%");
+    rates.forEach((v, i) => {
+      const x = m.l + i * band + 8, w = band - 16, y = ys(v), h = (H - m.b) - y;
+      const b = el("path", { d: `M${x},${H - m.b} V${y + 4} q0,-4 4,-4 H${x + w - 4} q4,0 4,4 V${H - m.b} Z`, class: i === 9 ? "b-model" : "b-muted", tabindex: 0 }, g);
+      if (i === 9) txt(g, x + w / 2, y - 8, "25%", { "text-anchor": "middle", class: "lbl-ink" });
+      if (i === 0) txt(g, x + w / 2, y - 8, "1.8%", { "text-anchor": "middle", class: "lbl" });
+      txt(g, x + w / 2, H - m.b + 18, i === 0 ? "lowest" : i === 9 ? "highest" : String(i + 1), { "text-anchor": "middle" });
+      const on = () => tip.show(`<b>Tenth ${i + 1} of 10</b><br>Becomes a best seller: ${(v * 100).toFixed(1)}%`, x + w / 2, y);
+      b.addEventListener("mouseenter", on); b.addEventListener("focus", on);
+      b.addEventListener("mouseleave", tip.hide); b.addEventListener("blur", tip.hide);
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: ys(0.1), y2: ys(0.1), class: "ref" }, g);
+    txt(g, m.l + 4, ys(0.1) - 6, "chance", { class: "lbl" });
+    txt(g, (m.l + W - m.r) / 2, H - 6, "tenth of the department by the model's day-1 score", { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+  })();
+
+  /* Two-line chart helper over categorical x */
+  function pairChart(svg, cfg) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height, m = cfg.m;
+    const n = cfg.x.length, xs = lin(0, n - 1, m.l + cfg.pad, W - m.r - cfg.pad), ys = lin(cfg.y[0], cfg.y[1], H - m.b, m.t);
+    const g = el("g", {}, svg), tip = tipFor(svg);
+    yAxis(g, ys, cfg.ticks, m.l, W - m.r, cfg.fmt);
+    cfg.x.forEach((lab, i) => txt(g, xs(i), H - m.b + 18, lab, { "text-anchor": "middle" }));
+    if (cfg.xlabel) txt(g, (m.l + W - m.r) / 2, H - 4, cfg.xlabel, { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    if (cfg.ref != null) { el("line", { x1: m.l, x2: W - m.r, y1: ys(cfg.ref), y2: ys(cfg.ref), class: "ref" }, g); txt(g, W - m.r - 4, ys(cfg.ref) - 6, cfg.refLabel, { "text-anchor": "end", class: "lbl" }); }
+    if (cfg.sel != null) el("line", { x1: xs(cfg.sel), x2: xs(cfg.sel), y1: m.t, y2: H - m.b, class: "cross" }, g);
+    if (cfg.naive) el("polyline", { points: cfg.naive.map((v, i) => xs(i) + "," + ys(v)).join(" "), class: "s-naive" }, g);
+    el("polyline", { points: cfg.model.map((v, i) => xs(i) + "," + ys(v)).join(" "), class: "s-model" }, g);
+    if (cfg.naive) cfg.naive.forEach((v, i) => el("circle", { cx: xs(i), cy: ys(v), r: i === cfg.sel ? 7 : 4.5, class: "d-naive" }, g));
+    cfg.model.forEach((v, i) => el("circle", { cx: xs(i), cy: ys(v), r: i === cfg.sel ? 7 : 4.5, class: "d-model" }, g));
+    if (cfg.sel != null && cfg.naive) {
+      const a = cfg.model[cfg.sel], b = cfg.naive[cfg.sel];
+      txt(g, xs(cfg.sel) + 10, (ys(a) + ys(b)) / 2 + 4, cfg.gapFmt(a - b), { class: "lbl-ink" });
+    }
+    hoverZones(svg, g, xs, n, m.t, H - m.b, i => tip.show(cfg.tipFmt(i), xs(i), ys(Math.max(cfg.model[i], cfg.naive ? cfg.naive[i] : -1e9))), tip.hide);
+  }
+
+  /* Chapter 2: pre-buy simulator */
+  const F = ["50%", "60%", "70%", "80%", "90%", "100%"];
+  const E47 = {
+    2: { n: [44.2,45.7,46.7,47.3,47.5,47.4], m: [47.2,48.5,49.4,50.1,50.3,49.6] },
+    4: { n: [36.6,40.4,43.3,45.4,46.7,47.4], m: [39.1,42.7,45.5,47.7,49.2,49.6] }
+  };
+  let lead = 2;
+  const pre = document.getElementById("prebuy");
+  function drawPrebuy() {
+    const i = +pre.value, d = E47[lead];
+    document.getElementById("prebuy-v").textContent = F[i]; pre.setAttribute("aria-valuetext", F[i]);
+    document.getElementById("ro-naive").textContent = pct(d.n[i]);
+    document.getElementById("ro-model").textContent = pct(d.m[i]);
+    document.getElementById("ro-gain").textContent = sgn(d.m[i] - d.n[i]);
+    pairChart(document.getElementById("c-prebuy"), {
+      m: { l: 52, r: 20, t: 14, b: 40 }, pad: 30, x: F.map(f => f === "100%" ? "100% (no reorder)" : f), y: [35, 55], ticks: [40, 45, 50], fmt: v => v + "%",
+      xlabel: "share of stock bought before launch", naive: d.n, model: d.m, sel: i,
+      gapFmt: v => sgn(v) + " pts",
+      tipFmt: k => `<b>${F[k]} bought before launch, ${lead}-week supplier</b><br>Counting: ${pct(d.n[k])}<br>Model: ${pct(d.m[k])}`
+    });
+  }
+  pre.addEventListener("input", drawPrebuy);
+  [["lead2", 2], ["lead4", 4]].forEach(([id, v]) => document.getElementById(id).addEventListener("click", () => {
+    lead = v; document.getElementById("lead2").setAttribute("aria-pressed", v === 2); document.getElementById("lead4").setAttribute("aria-pressed", v === 4); drawPrebuy();
+  }));
+  drawPrebuy();
+
+  /* Chapter 3: drop-ship mix */
+  const DS = ["0%", "20%", "40%", "60%", "100%"];
+  const E52 = { n: [47.4,48.3,49.4,50.5,52.7], m: [49.6,51.2,52.9,54.9,58.0], g: [2.2,2.9,3.5,4.4,5.3] };
+  const ds = document.getElementById("ds");
+  function drawTerms() {
+    const i = +ds.value;
+    document.getElementById("ds-v").textContent = DS[i]; ds.setAttribute("aria-valuetext", DS[i]);
+    document.getElementById("ro-ds-n").textContent = pct(E52.n[i]);
+    document.getElementById("ro-ds-m").textContent = pct(E52.m[i]);
+    document.getElementById("ro-ds-g").textContent = sgn(E52.g[i]);
+    pairChart(document.getElementById("c-terms"), {
+      m: { l: 52, r: 20, t: 14, b: 40 }, pad: 30, x: DS, y: [44, 60], ticks: [45, 50, 55], fmt: v => v + "%",
+      xlabel: "departments on drop-ship or consignment terms", naive: E52.n, model: E52.m, sel: i,
+      gapFmt: () => sgn(E52.g[i]) + " pts",
+      tipFmt: k => `<b>${DS[k]} of departments on drop-ship</b><br>Counting: ${pct(E52.n[k])}<br>Model: ${pct(E52.m[k])}<br>Gain: ${sgn(E52.g[k])} points`
+    });
+  }
+  ds.addEventListener("input", drawTerms);
+  drawTerms();
+
+  /* Season P&L by period (in details) */
+  pairChart(document.getElementById("c-periods"), {
+    m: { l: 52, r: 20, t: 14, b: 40 }, pad: 30, x: ["Jun–Jul 19", "Aug–Sep 19", "Oct–Nov 19", "Dec–Jan 20", "Feb–Mar 20", "Apr–May 20", "Jun–Jul 20"],
+    y: [35, 65], ticks: [40, 50, 60], fmt: v => v + "%", xlabel: "launch period · all stock placed after 2 days",
+    naive: [42,45,49,53,49,44,43], model: [60,52,53,61,56,61,61],
+    tipFmt: k => `<b>Period ${k + 1}</b><br>Counting rules: ${[42,45,49,53,49,44,43][k]}%<br>Model rules: ${[60,52,53,61,56,61,61][k]}%`
+  });
+
+  /* Chapter 4: calculator (VILLOID_WORTH §2f: calibrated cost 0.365, outlet 0.20, five samples) */
+  const RATIO = {
+    c: { A: { 2: [4.2, 3.9, 4.6], 4: [3.3, 2.9, 3.6] }, B: { 2: [10.3, 9.5, 11.5], 4: [9.1, 8.3, 10.4] } },
+    f: { A: { 2: [4.7, 4.3, 5.1], 4: [3.5, 3.2, 3.8] }, B: { 2: [10.8, 10.2, 12.1], 4: [9.6, 8.7, 10.7] } }
+  };
+  const rev = document.getElementById("in-rev"), gm = document.getElementById("in-gm"), share = document.getElementById("in-share");
+  const W9 = { plan: "A", lead: 4, model: "c" };
+  function calc() {
+    const R = Math.max(0, +rev.value || 0), G = Math.max(0, Math.min(100, +gm.value || 0)) / 100, S = +share.value / 100;
+    document.getElementById("share-v").textContent = share.value + "%"; share.setAttribute("aria-valuetext", share.value + "%");
+    const [r, lo, hi] = RATIO[W9.model][W9.plan][W9.lead], scope = R * G * S, add = scope * r / 100;
+    document.getElementById("out-nok").textContent = add.toFixed(1) + " MNOK";
+    document.getElementById("out-rel").textContent = "+" + r.toFixed(1) + "%";
+    document.getElementById("out-range").textContent = (scope * lo / 100).toFixed(1) + "–" + (scope * hi / 100).toFixed(1) + " MNOK";
+    document.getElementById("out-ebit").textContent = Math.round(add / 47.6 * 100) + "%";
+    document.getElementById("out-scope").textContent = scope.toFixed(1) + " MNOK";
+    document.getElementById("out-formula").textContent = R.toFixed(1) + " × " + (G * 100).toFixed(1) + "% × " + share.value + "% × " + r.toFixed(1) + "%";
+  }
+  [rev, gm, share].forEach(x => x.addEventListener("input", calc));
+  [["w-plan", "plan", v => v], ["w-lead", "lead", v => +v], ["w-model", "model", v => v]].forEach(([id, key, cv]) => {
+    const bs = document.querySelectorAll("#" + id + " button");
+    bs.forEach(btn => btn.addEventListener("click", () => { bs.forEach(o => o.setAttribute("aria-pressed", o === btn)); W9[key] = cv(btn.dataset.v); calc(); }));
+  });
+  calc();
+
+  /* Chapter 5: scale + brand */
+  pairChart(document.getElementById("c-scale"), {
+    m: { l: 44, r: 14, t: 14, b: 40 }, pad: 22, x: ["2%", "5%", "20%", "100%"], y: [0.35, 0.65], ticks: [0.4, 0.5, 0.6], fmt: v => Math.round(v * 100) + "%",
+    xlabel: "share of H&M's customers kept", naive: [0.400,0.451,0.492,0.532], model: [0.505,0.547,0.593,0.618],
+    tipFmt: k => { const n = [0.400,0.451,0.492,0.532][k], mm = [0.505,0.547,0.593,0.618][k]; return `<b>${["2%","5%","20%","100%"][k]} of customers</b><br>Counting: ${(n*100).toFixed(1)}%<br>Model: ${(mm*100).toFixed(1)}%<br>Edge: +${((mm-n)*100).toFixed(1)} points`; }
+  });
+  const BR = [
+    { name: "Ladieswear", n: 0.523, m: [0.569,0.576,0.608,0.619,0.658] },
+    { name: "Divided", n: 0.464, m: [0.506,0.508,0.537,0.532,0.557] },
+    { name: "Menswear", n: 0.552, m: [0.500,0.522,0.544,0.591,0.682] }
+  ];
+  const K = ["never sold", "4 wk", "12 wk", "26 wk", "known"];
+  function drawBrand(b) {
+    const d = BR[b];
+    pairChart(document.getElementById("c-brand"), {
+      m: { l: 44, r: 14, t: 14, b: 40 }, pad: 22, x: K, y: [0.42, 0.72], ticks: [0.5, 0.6, 0.7], fmt: v => Math.round(v * 100) + "%",
+      xlabel: "history of this brand the model has seen", model: d.m, ref: d.n, refLabel: "counting sales",
+      tipFmt: k => `<b>${d.name}, ${K[k]}</b><br>Model: ${(d.m[k]*100).toFixed(1)}%<br>Counting: ${(d.n*100).toFixed(1)}%`
+    });
+  }
+  document.querySelectorAll("#brand button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#brand button").forEach(o => o.setAttribute("aria-pressed", o === btn)); drawBrand(+btn.dataset.b);
+  }));
+  drawBrand(0);
+
+
+  /* §2 Figure 2: concentration (Lorenz), H&M */
+  (function lorenz() {
+    const X = [0, 1, 5, 10, 20, 30, 50, 75, 100];
+    const HM = [0, 5.55, 19.18, 31.69, 50.12, 63.73, 82.56, 95.59, 100];
+    const svg = document.getElementById("c-lorenz"), W = 400, H = 300, m = { l: 44, r: 14, t: 12, b: 40 };
+    const xs = lin(0, 100, m.l, W - m.r), ys = lin(0, 100, H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    yAxis(g, ys, [0, 25, 50, 75, 100], m.l, W - m.r, v => v + "%");
+    [0, 25, 50, 75, 100].forEach(v => txt(g, xs(v), H - m.b + 16, v + "%", { "text-anchor": "middle" }));
+    txt(g, (m.l + W - m.r) / 2, H - 4, "share of launches, best first", { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    el("line", { x1: xs(0), y1: ys(0), x2: xs(100), y2: ys(100), class: "ref" }, g);
+    el("polyline", { points: X.map((x, i) => xs(x) + "," + ys(HM[i])).join(" "), class: "s-hm" }, g);
+    X.forEach((x, i) => {
+      if (!i) return;
+      const d = el("circle", { cx: xs(x), cy: ys(HM[i]), r: x === 10 || x === 50 ? 6 : 4, class: "d-hm", tabindex: 0 }, g);
+      const on = () => tip.show(`Top ${x}% of launches sell ${HM[i].toFixed(0)}% of units`, xs(x), ys(HM[i]));
+      d.addEventListener("mouseenter", on); d.addEventListener("focus", on); d.addEventListener("mouseleave", tip.hide); d.addEventListener("blur", tip.hide);
+    });
+    txt(g, xs(10) + 10, ys(31.7) + 16, "top 10% → 32%", { class: "lbl-ink" });
+    txt(g, xs(50) + 10, ys(82.6) + 16, "top half → 83%", { class: "lbl-ink" });
+  })();
+
+  /* Multi-line helper for the outcome groups */
+  function groupLines(svg, cfg) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height, m = cfg.m, n = cfg.series[0].v.length;
+    const xs = lin(0.5, n + 0.5, m.l, W - m.r), ys = lin(cfg.y[0], cfg.y[1], H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    if (cfg.band) {
+      el("rect", { x: xs(cfg.band[0] - 0.5), y: m.t, width: xs(cfg.band[1] + 0.5) - xs(cfg.band[0] - 0.5), height: H - m.b - m.t, class: "band" }, g);
+      txt(g, (xs(cfg.band[0] - 0.5) + xs(cfg.band[1] + 0.5)) / 2, m.t + 14, cfg.bandLabel, { "text-anchor": "middle", class: "lbl-ink" });
+    }
+    yAxis(g, ys, cfg.ticks, m.l, W - m.r, cfg.fmt);
+    for (let i = 1; i <= n; i++) txt(g, xs(i), H - m.b + 16, i, { "text-anchor": "middle" });
+    txt(g, (m.l + W - m.r) / 2, H - 4, cfg.xlabel, { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    cfg.series.forEach(s => {
+      el("polyline", { points: s.v.map((v, i) => xs(i + 1) + "," + ys(v)).join(" "), class: "s-" + s.c }, g);
+      s.v.forEach((v, i) => el("circle", { cx: xs(i + 1), cy: ys(v), r: 3.5, class: "d-" + s.c }, g));
+      if (s.label) txt(g, xs(n) + 6, ys(s.v[n - 1]) + 4, s.label, { class: "lbl" });
+    });
+    const cross = el("line", { class: "cross", y1: m.t, y2: H - m.b }, g); cross.style.display = "none";
+    hoverZones(svg, g, i => xs(i + 1), n, m.t, H - m.b, i => {
+      cross.style.display = ""; cross.setAttribute("x1", xs(i + 1)); cross.setAttribute("x2", xs(i + 1));
+      tip.show(`<b>${cfg.xname} ${i + 1}</b><br>` + cfg.series.map(s => `${s.name}: ${cfg.tipFmt(s.v[i])}`).join("<br>"), xs(i + 1), ys(cfg.series[0].v[i]));
+    }, () => { cross.style.display = "none"; tip.hide(); });
+  }
+  const LIFE = {
+    abs: { best: [45.14, 67.05, 70.24, 65.03, 58.65, 53.51, 49.76, 46.25, 37.13, 31.95, 28.2, 26.18, 22.9, 19.51, 17.49, 14.96],
+           mid: [24.37, 27.07, 26.23, 23.67, 22.31, 20.95, 20.44, 20.11, 18.47, 17.02, 16.31, 14.84, 13.78, 12.36, 11.51, 10.71],
+           low: [11.24, 7.94, 6.94, 6.1, 5.72, 5.45, 5.45, 5.8, 7.09, 7.61, 7.97, 8.06, 7.69, 7.46, 7.34, 6.81] },
+    share: { best: [6.9, 10.25, 10.74, 9.94, 8.97, 8.18, 7.61, 7.07, 5.68, 4.89, 4.31, 4.0, 3.5, 2.98, 2.67, 2.29],
+             mid: [8.12, 9.02, 8.74, 7.89, 7.43, 6.98, 6.81, 6.7, 6.15, 5.67, 5.43, 4.94, 4.59, 4.12, 3.84, 3.57],
+             low: [9.81, 6.93, 6.05, 5.32, 4.99, 4.75, 4.75, 5.06, 6.18, 6.64, 6.95, 7.03, 6.7, 6.51, 6.4, 5.94] }
+  };
+  function drawLife(mode) {
+    const d = LIFE[mode], abs = mode === "abs";
+    groupLines(document.getElementById("c-life"), {
+      m: { l: 52, r: 16, t: 18, b: 40 }, y: abs ? [0, 80] : [0, 12], ticks: abs ? [0, 20, 40, 60, 80] : [0, 4, 8, 12],
+      fmt: v => abs ? v : v + "%", xlabel: "week after launch", xname: "Week", band: [2, 8], bandLabel: "weeks 2–8: the outcome",
+      tipFmt: v => abs ? v.toFixed(1) + " units" : v.toFixed(1) + "%",
+      series: [{ name: "Best sellers", c: "g1", v: d.best }, { name: "Middle", c: "g2", v: d.mid }, { name: "Bottom half", c: "g3", v: d.low }]
+    });
+  }
+  document.querySelectorAll("#life-mode button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#life-mode button").forEach(o => o.setAttribute("aria-pressed", o === btn)); drawLife(btn.dataset.m);
+  }));
+  drawLife("abs");
+  groupLines(document.getElementById("c-daily"), {
+    m: { l: 52, r: 90, t: 14, b: 40 }, y: [0, 11], ticks: [0, 5, 10], fmt: v => v, xlabel: "day after launch (day 1 = launch day)", xname: "Day",
+    tipFmt: v => v.toFixed(1) + " units",
+    series: [{ name: "Best sellers", c: "g1", v: [6.28, 4.62, 5.68, 6.25, 6.55, 7.61, 8.41, 9.19, 9.13, 9.45, 9.6, 9.16, 9.99, 10.11], label: "best sellers" },
+             { name: "Middle", c: "g2", v: [3.35, 2.96, 3.57, 3.73, 3.73, 3.92, 4.11, 4.16, 4.11, 4.01, 3.98, 3.8, 3.86, 3.81], label: "middle" },
+             { name: "Bottom half", c: "g3", v: [2.15, 1.71, 1.94, 1.95, 1.73, 1.64, 1.57, 1.38, 1.28, 1.23, 1.15, 1.08, 1.05, 1.06], label: "bottom half" }]
+  });
+
+  /* §2 Figure 5: chance of becoming a best seller by first-3-day units (H&M) */
+  (function signal() {
+    const P = [5.93, 7.97, 8.51, 11.24, 15.4, 21.83], S = [34.1, 16.8, 16.1, 15.4, 9.5, 8.3], N = [12704, 6247, 5992, 5731, 3533, 3088];
+    const BK = ["1", "2", "3–4", "5–9", "10–19", "20+"];
+    const svg = document.getElementById("c-signal"), W = 800, H = 290, m = { l: 52, r: 16, t: 18, b: 64 };
+    const g = el("g", {}, svg), tip = tipFor(svg), band = (W - m.l - m.r) / BK.length, ys = lin(0, 26, H - m.b, m.t);
+    yAxis(g, ys, [0, 10, 20], m.l, W - m.r, v => v + "%");
+    P.forEach((v, i) => {
+      const x = m.l + i * band + 18, w = band - 36, y = ys(v);
+      const b = el("path", { d: `M${x},${H - m.b} V${y + 4} q0,-4 4,-4 H${x + w - 4} q4,0 4,4 V${H - m.b} Z`, class: "b-g1", tabindex: 0 }, g);
+      txt(g, x + w / 2, y - 7, v.toFixed(1) + "%", { "text-anchor": "middle", class: "lbl-ink" });
+      txt(g, x + w / 2, H - m.b + 18, BK[i] + (i === 0 ? " unit" : " units"), { "text-anchor": "middle", class: "lbl" });
+      txt(g, x + w / 2, H - m.b + 34, S[i] + "% of launches", { "text-anchor": "middle" });
+      const on = () => tip.show(`<b>${BK[i]} unit${i ? "s" : ""} in the first 3 days</b><br>${N[i].toLocaleString("en")} launches (${S[i]}%)<br>Became a best seller: ${v.toFixed(1)}%`, x + w / 2, y);
+      b.addEventListener("mouseenter", on); b.addEventListener("focus", on); b.addEventListener("mouseleave", tip.hide); b.addEventListener("blur", tip.hide);
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: ys(10), y2: ys(10), class: "ref" }, g);
+    txt(g, m.l + 4, ys(10) - 6, "chance: 10%", { class: "lbl" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    txt(g, (m.l + W - m.r) / 2, H - 6, "units sold in the first 3 days", { "text-anchor": "middle" });
+  })();
+
+  /* §2 Figure 6: best-seller rate by attribute */
+  const FEAT = {
+    price: { lab: ["< 0.6×", "0.6–0.8", "0.8–0.95", "0.95–1.05", "1.05–1.25", "1.25–1.6", "> 1.6×"], p: [11.94, 12.19, 10.18, 10.14, 8.95, 8.39, 5.0], n: [3812, 7061, 3743, 8238, 3854, 6387, 4200],
+             x: "launch price ÷ department's median launch price", cap: "Price is the launch's median price in its first eight weeks divided by its department's median launch price." },
+    colours: { lab: ["1 colour", "2", "3–4", "5+"], p: [7.65, 10.12, 14.69, 15.87], n: [19375, 11058, 5759, 1103],
+               x: "colours of the same style launched within two weeks", cap: "Counts the launch itself plus other colours of the same style (H&M product code) first sold within 14 days of it." },
+    online: { lab: ["≤ 40%", "40–60%", "60–80%", "80–90%", "> 90%"], p: [10.81, 17.36, 19.38, 16.92, 6.31], n: [6144, 3277, 3416, 1744, 22714],
+              x: "share of the launch's units sold online, first 8 weeks", cap: "Measured over the first eight weeks, so partly an outcome; launches sold almost only online are mostly not stocked in stores." },
+    colour: { lab: ["Black", "Dark blue", "White", "Light pink", "Light beige", "Grey", "Beige", "Off-white", "Khaki", "Blue", "Light blue", "Red"], p: [13.7, 7.9, 9.0, 7.4, 11.4, 8.1, 9.0, 8.2, 10.2, 7.9, 8.7, 12.4], n: [7483, 3687, 3174, 2236, 1493, 1391, 1260, 1214, 1070, 1066, 1028, 882],
+              x: "colour group (the 12 most common, most common first)", cap: "The 12 most common colour groups, most common first." },
+    pattern: { lab: ["Solid", "All-over pattern", "Melange", "Denim", "Stripe", "Front print", "Placement print", "Check"], p: [10.0, 9.8, 9.5, 9.4, 7.3, 9.2, 8.3, 15.3], n: [17805, 6480, 1866, 1785, 1392, 1124, 937, 818],
+               x: "pattern (most common first)", cap: "The 8 most common pattern types, most common first." },
+    month: { lab: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], p: [7.97, 5.96, 8.64, 6.96, 8.58, 9.99, 10.43, 14.84, 11.33, 12.8, 10.65, 7.32], n: [2898, 2802, 3183, 3231, 2309, 4476, 4802, 3228, 3364, 2579, 1963, 2460],
+             x: "month of launch", cap: "In this section best sellers are ranked within department over the whole year, so seasonal demand shows through: launches in August to October sold into the autumn peak." }
+  };
+  function drawFeat(k) {
+    const d = FEAT[k], svg = document.getElementById("c-feat"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const W = 800, H = 290, m = { l: 52, r: 16, t: 18, b: 64 }, nb = d.p.length;
+    const g = el("g", {}, svg), tip = tipFor(svg), band = (W - m.l - m.r) / nb, ys = lin(0, 22, H - m.b, m.t), pad = Math.min(18, band * 0.18);
+    yAxis(g, ys, [0, 10, 20], m.l, W - m.r, v => v + "%");
+    d.p.forEach((v, i) => {
+      const x = m.l + i * band + pad, w = band - 2 * pad, y = ys(v), above = v >= 9.71;
+      const b = el("path", { d: `M${x},${H - m.b} V${y + 3} q0,-3 3,-3 H${x + w - 3} q3,0 3,3 V${H - m.b} Z`, class: above ? "b-g1" : "b-g3", tabindex: 0 }, g);
+      txt(g, x + w / 2, y - 6, v.toFixed(1) + "%", { "text-anchor": "middle", class: above ? "lbl-ink" : "lbl" });
+      txt(g, x + w / 2, H - m.b + 18, d.lab[i], { "text-anchor": "middle", class: "lbl" });
+      const on = () => tip.show(`<b>${d.lab[i]}</b><br>${d.n[i].toLocaleString("en")} launches<br>Became a best seller: ${v.toFixed(1)}% (${(v / 9.71).toFixed(2)}× average)`, x + w / 2, y);
+      b.addEventListener("mouseenter", on); b.addEventListener("focus", on); b.addEventListener("mouseleave", tip.hide); b.addEventListener("blur", tip.hide);
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: ys(9.71), y2: ys(9.71), class: "ref" }, g);
+    txt(g, W - m.r - 4, ys(9.71) + 14, "average 9.7%", { "text-anchor": "end", class: "lbl" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    txt(g, (m.l + W - m.r) / 2, H - 10, d.x, { "text-anchor": "middle" });
+    document.getElementById("cap-feat").textContent = d.cap + " The dashed line is the average, 9.7%. Darker bars are above it.";
+  }
+  document.querySelectorAll("#feat button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#feat button").forEach(o => o.setAttribute("aria-pressed", o === btn)); drawFeat(btn.dataset.f);
+  }));
+  drawFeat("price");
+
+
+  /* §2.4: online vs store by outcome group */
+  const CHAN = {
+    best: { on: [37.9, 56.2, 57.2, 51.0, 44.9, 40.6, 37.2, 34.6, 27.0, 22.5, 19.2, 18.0, 15.5, 13.0, 11.5, 9.5], st: [7.3, 10.9, 13.0, 14.0, 13.7, 12.9, 12.5, 11.7, 10.1, 9.4, 9.0, 8.2, 7.4, 6.5, 6.0, 5.5], y: [0, 60], t: [0, 20, 40, 60] },
+    middle: { on: [21.1, 22.5, 21.0, 18.0, 16.7, 15.4, 15.0, 14.7, 13.2, 12.1, 11.6, 10.2, 9.3, 8.2, 7.5, 7.0], st: [3.3, 4.5, 5.2, 5.6, 5.7, 5.5, 5.4, 5.4, 5.2, 4.9, 4.7, 4.7, 4.4, 4.2, 4.0, 3.7], y: [0, 25], t: [0, 10, 20] },
+    bottom: { on: [10.1, 6.6, 5.6, 4.8, 4.4, 4.2, 4.2, 4.5, 5.5, 5.8, 6.0, 6.0, 5.7, 5.4, 5.3, 4.8], st: [1.2, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.6, 1.8, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0], y: [0, 12], t: [0, 4, 8, 12] }
+  };
+  function drawChan(k) {
+    const d = CHAN[k];
+    groupLines(document.getElementById("c-chan"), {
+      m: { l: 52, r: 16, t: 18, b: 40 }, y: d.y, ticks: d.t, fmt: v => v, xlabel: "week after launch", xname: "Week",
+      band: [2, 8], bandLabel: "weeks 2–8", tipFmt: v => v.toFixed(1) + " units",
+      series: [{ name: "Online", c: "on", v: d.on }, { name: "Stores", c: "st", v: d.st }]
+    });
+  }
+  document.querySelectorAll("#chan-grp button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#chan-grp button").forEach(o => o.setAttribute("aria-pressed", o === btn)); drawChan(btn.dataset.g);
+  }));
+  drawChan("best");
+
+  /* §3 / §5 worked example: six launches */
+  const TOY = { nm: ["A", "B", "C", "D", "E", "F"], y: [21, 14, 7, 7, 0, 0], s2: [1, 2, 0, 1, 1, 0], f0: [7, 9, 8, 8, 8, 7], f2: [11, 10, 8, 8, 7, 6] };
+  const sum = a => a.reduce((p, q) => p + q, 0);
+  const f1 = v => (Math.abs(v) < 0.05 ? "0" : v.toFixed(1));
+  function splitW(total, w) { const s = sum(w.map(v => Math.max(0, v))); return s > 0 ? w.map(v => total * Math.max(0, v) / s) : w.map(() => total / w.length); }
+  function poisPPF(q, lam) { let k = 0, p = Math.exp(-lam), c = p; while (c < q - 1e-12 && k < 2000) { k++; p *= lam / k; c += p; } return k; }
+  function toySim(rule, f, L) {
+    const y = TOY.y, V = sum(y), n = y.length;
+    const I = splitW(f * V, rule === "naive" ? y.map(() => 1) : TOY.f0);
+    let R, tgt = null, sh = null;
+    if (rule === "naive") R = splitW((1 - f) * V, TOY.s2);
+    else {
+      tgt = splitW(V, TOY.f2).map(l => poisPPF(0.6, Math.max(l, 1e-6)));
+      sh = tgt.map((t, i) => Math.max(t - I[i], 0));
+      R = splitW((1 - f) * V, sum(sh) > 0 ? sh : TOY.f2);
+    }
+    const rem = I.slice(), sold = new Array(n).fill(0);
+    for (let wk = 1; wk <= 7; wk++) {
+      if (wk === 1 + L) for (let i = 0; i < n; i++) rem[i] += R[i];
+      for (let i = 0; i < n; i++) { const s = Math.min(rem[i], y[i] / 7); sold[i] += s; rem[i] -= s; }
+    }
+    const lost = y.map((v, i) => v - sold[i]);
+    const bought = sum(I) + sum(R), gm = sum(sold) + 0.2 * sum(rem) - 0.4 * bought, best = 0.6 * V;
+    return { I, R, tgt, sh, sold, lost, left: rem, bought, gm, best, score: 100 * gm / best };
+  }
+  (function toyInputs() {
+    const rows = TOY.nm.map((nm, i) => `<tr><td><strong>${nm}</strong></td><td class="num">${TOY.f0[i]}</td><td class="num">${TOY.s2[i]}</td><td class="num">${TOY.f2[i]}</td><td class="num">${TOY.y[i]}</td></tr>`).join("");
+    document.getElementById("toy-inputs").innerHTML = `<table class="toy"><thead><tr><th>Launch</th><th class="num">Pre-launch forecast F0</th><th class="num">Units sold, days 1–2</th><th class="num">Day-2 forecast F2</th><th class="num">True demand, weeks 2–8 (y)</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total</td><td class="num">${sum(TOY.f0)}</td><td class="num">${sum(TOY.s2)}</td><td class="num">${sum(TOY.f2)}</td><td class="num">${sum(TOY.y)}</td></tr></tbody></table>`;
+  })();
+  const TF = [0.3, 0.5, 0.7, 0.9, 1.0];
+  let toyL = 2;
+  const toyF = document.getElementById("toy-f");
+  function toyTable(r, rule) {
+    const head = rule === "naive"
+      ? `<th>Launch</th><th class="num">Pre-buy</th><th class="num">Reorder</th><th class="num">Sold</th><th class="num">Lost sales</th><th class="num">Left over</th>`
+      : `<th>Launch</th><th class="num">Pre-buy</th><th class="num">Target (P60)</th><th class="num">Shortfall</th><th class="num">Reorder</th><th class="num">Sold</th><th class="num">Lost sales</th><th class="num">Left over</th>`;
+    const rows = TOY.nm.map((nm, i) => rule === "naive"
+      ? `<tr><td><strong>${nm}</strong></td><td class="num">${f1(r.I[i])}</td><td class="num">${f1(r.R[i])}</td><td class="num">${f1(r.sold[i])}</td><td class="num">${f1(r.lost[i])}</td><td class="num">${f1(r.left[i])}</td></tr>`
+      : `<tr><td><strong>${nm}</strong></td><td class="num">${f1(r.I[i])}</td><td class="num">${r.tgt[i]}</td><td class="num">${f1(r.sh[i])}</td><td class="num">${f1(r.R[i])}</td><td class="num">${f1(r.sold[i])}</td><td class="num">${f1(r.lost[i])}</td><td class="num">${f1(r.left[i])}</td></tr>`).join("");
+    const tot = rule === "naive"
+      ? `<tr class="tot"><td>Total</td><td class="num">${f1(sum(r.I))}</td><td class="num">${f1(sum(r.R))}</td><td class="num">${f1(sum(r.sold))}</td><td class="num">${f1(sum(r.lost))}</td><td class="num">${f1(sum(r.left))}</td></tr>`
+      : `<tr class="tot"><td>Total</td><td class="num">${f1(sum(r.I))}</td><td class="num">${sum(r.tgt)}</td><td class="num">${f1(sum(r.sh))}</td><td class="num">${f1(sum(r.R))}</td><td class="num">${f1(sum(r.sold))}</td><td class="num">${f1(sum(r.lost))}</td><td class="num">${f1(sum(r.left))}</td></tr>`;
+    return `<table class="toy"><thead><tr>${head}</tr></thead><tbody>${rows}${tot}</tbody></table>`;
+  }
+  function toyFormula(r) {
+    return `<div>GM = ${f1(sum(r.sold))} sold × 1.00 + ${f1(sum(r.left))} left over × 0.20 − ${f1(r.bought)} bought × 0.40 = <strong>${r.gm.toFixed(2)}</strong></div>` +
+      `<div>Score = ${r.gm.toFixed(2)} ÷ ${r.best.toFixed(1)} = <strong>${r.score.toFixed(1)}%</strong> of the best achievable</div>`;
+  }
+  function drawToy() {
+    const f = TF[+toyF.value];
+    document.getElementById("toy-f-v").textContent = Math.round(f * 100) + "%"; toyF.setAttribute("aria-valuetext", Math.round(f * 100) + "%");
+    const a = toySim("naive", f, toyL), b = toySim("model", f, toyL);
+    document.getElementById("toy-naive").innerHTML = toyTable(a, "naive");
+    document.getElementById("toy-model").innerHTML = toyTable(b, "model");
+    document.getElementById("toy-naive-f").innerHTML = `<div>Pre-buy = ${Math.round(f * 100)}% × 49 ÷ 6 each; reorder = ${Math.round((1 - f) * 100)}% × 49 split by days 1–2 sales (1, 2, 0, 1, 1, 0 of 5); arrives in week ${toyL + 1}.</div>` + toyFormula(a);
+    document.getElementById("toy-model-f").innerHTML = `<div>Pre-buy = ${Math.round(f * 100)}% × 49 split by F0; target = Poisson 60th percentile of λ = 49 × F2 ÷ 50; reorder = ${Math.round((1 - f) * 100)}% × 49 split by shortfall; arrives in week ${toyL + 1}.</div>` + toyFormula(b);
+    document.getElementById("toy-ro-n").textContent = pct(a.score);
+    document.getElementById("toy-ro-m").textContent = pct(b.score);
+    document.getElementById("toy-ro-g").textContent = sgn(b.score - a.score);
+  }
+  toyF.addEventListener("input", drawToy);
+  [["toy-l2", 2], ["toy-l4", 4]].forEach(([id, v]) => document.getElementById(id).addEventListener("click", () => {
+    toyL = v; document.getElementById("toy-l2").setAttribute("aria-pressed", v === 2); document.getElementById("toy-l4").setAttribute("aria-pressed", v === 4); drawToy();
+  }));
+  drawToy();
+
+  /* §8 Figure 12: value of a views signal */
+  (function views() {
+    const C = ["No views data", "Weak (r = 0.3)", "Moderate (r = 0.5)", "Strong (r = 0.7)"];
+    const A = [2.9, 3.7, 5.3, 8.8], B = [2.2, 2.4, 3.1, 4.4];
+    const svg = document.getElementById("c-views"), W = 800, H = 280, m = { l: 52, r: 16, t: 18, b: 44 };
+    const g = el("g", {}, svg), tip = tipFor(svg), band = (W - m.l - m.r) / C.length, ys = lin(0, 10, H - m.b, m.t);
+    yAxis(g, ys, [0, 5, 10], m.l, W - m.r, v => "+" + v);
+    C.forEach((lab, i) => {
+      const x0 = m.l + i * band + 24, w = (band - 48 - 6) / 2;
+      [[A[i], "b-model", "2-week suppliers"], [B[i], "b-soft", "4-week suppliers"]].forEach(([v, cls, nm], j) => {
+        const x = x0 + j * (w + 6), y = ys(v);
+        const b = el("path", { d: `M${x},${H - m.b} V${y + 4} q0,-4 4,-4 H${x + w - 4} q4,0 4,4 V${H - m.b} Z`, class: cls, tabindex: 0 }, g);
+        txt(g, x + w / 2, y - 7, "+" + v.toFixed(1), { "text-anchor": "middle", class: j ? "lbl" : "lbl-ink" });
+        const on = () => tip.show(`<b>${lab}</b><br>${nm}: +${v.toFixed(1)} points`, x + w / 2, y);
+        b.addEventListener("mouseenter", on); b.addEventListener("focus", on); b.addEventListener("mouseleave", tip.hide); b.addEventListener("blur", tip.hide);
+      });
+      txt(g, m.l + i * band + band / 2, H - m.b + 18, lab, { "text-anchor": "middle", class: "lbl" });
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    txt(g, 14, m.t + 4, "points", {});
+  })();
+
+  /* §10: experiments */
+  (function runs() {
+    const R = [[1,0.59232,"base"],[3,0.59009,"x"],[4,0.58328,"x"],[5,0.59644,"x"],[7,0.58521,"x"],[9,0.59399,"x"],[10,0.59022,"x"],[11,0.58918,"x"],[12,0.58645,"x"],[13,0.59171,"x"],[14,0.59083,"x"],[15,0.57312,"x"],[16,0.58465,"x"],[17,0.59052,"x"],[18,0.59376,"keep"],[19,0.59485,"keep"],[20,0.59148,"x"],[22,0.59538,"x"],[23,0.57785,"x"],[24,0.59164,"x"],[25,0.59905,"keep"],[27,0.60174,"x"],[28,0.59559,"x"],[29,0.59537,"x"],[30,0.5971,"x"],[36,0.59887,"x"],[37,0.5968,"x"],[38,0.60199,"keep"],[40,0.6126,"keep"],[42,0.60911,"x"],[43,0.6117,"x"],[44,0.61616,"x"],[45,0.61238,"x"],[46,0.61311,"x"],[47,0.61195,"x"],[48,0.61471,"x"],[49,0.6097,"x"],[54,0.61816,"keep"],[61,0.61456,"x"],[63,0.61456,"x"],[70,0.61343,"x"],[71,0.61311,"x"],[74,0.59964,"x"],[76,0.61629,"x"],[84,0.62105,"keep"],[90,0.62105,"x"],[91,0.62105,"x"]];
+    const svg = document.getElementById("c-runs"), W = 800, H = 260, m = { l: 52, r: 20, t: 14, b: 40 };
+    const xs = lin(0, 92, m.l, W - m.r), ys = lin(0.57, 0.625, H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    yAxis(g, ys, [0.58, 0.60, 0.62], m.l, W - m.r, v => (v * 100).toFixed(0) + "%");
+    [1, 20, 40, 60, 80].forEach(v => txt(g, xs(v), H - m.b + 18, v, { "text-anchor": "middle" }));
+    txt(g, (m.l + W - m.r) / 2, H - 4, "experiment number", { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    let best = R[0][1], pts = [[R[0][0], best]];
+    R.forEach(([i, v, s]) => { if (s === "keep" && v > best) { pts.push([i, best]); best = v; pts.push([i, best]); } });
+    pts.push([92, best]);
+    el("polyline", { points: pts.map(([i, v]) => xs(i) + "," + ys(v)).join(" "), fill: "none", stroke: "currentColor", "stroke-width": 2, style: "color:var(--ink)" }, g);
+    R.forEach(([i, v, s]) => {
+      const kept = s === "keep" || s === "base";
+      const c = el("circle", { cx: xs(i), cy: ys(v), r: kept ? 6 : 4.5, class: kept ? "d-model" : "", tabindex: 0 }, g);
+      if (!kept) { c.setAttribute("fill", "var(--axis)"); c.setAttribute("stroke", "var(--surface)"); c.setAttribute("stroke-width", "1.5"); }
+      const on = () => tip.show(`<b>Experiment ${i}</b><br>${(v * 100).toFixed(2)}% · ${kept ? "kept" : "rejected"}`, xs(i), ys(v));
+      c.addEventListener("mouseenter", on); c.addEventListener("focus", on); c.addEventListener("mouseleave", tip.hide); c.addEventListener("blur", tip.hide);
+    });
+    txt(g, xs(40) - 10, ys(0.608), "product images", { class: "lbl-ink", "text-anchor": "end" });
+  })();
+})();
+</script>

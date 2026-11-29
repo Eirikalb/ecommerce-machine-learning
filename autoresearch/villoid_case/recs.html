@@ -1,0 +1,588 @@
+<title>H&amp;M recommender case</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of numbered chapters, each a claim + an interactive exhibit; a buyer's line-sheet feel (tags, mono figures). */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --ink: #141c26;
+  --ink2: #4a5360;
+  --muted: #7d858f;
+  --grid: #e2e5e8;
+  --axis: #c3c8cd;
+  --line: rgba(20,28,38,0.10);
+  --model: #2a78d6;
+  --model-soft: #dbe8f8;
+  --naive: #eb6834;
+  --naive-soft: #fbe3d8;
+  --good: #006300;
+  --tag: #eef1ee;
+  --f-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1317; --surface: #161b21; --ink: #eef1f3; --ink2: #b8c0c8; --muted: #8a929b;
+    --grid: #252c33; --axis: #3a424a; --line: rgba(255,255,255,0.10);
+    --model: #3987e5; --model-soft: #1b2c42; --naive: #d95926; --naive-soft: #3a2219;
+    --good: #0ca30c; --tag: #1d242b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1317; --surface: #161b21; --ink: #eef1f3; --ink2: #b8c0c8; --muted: #8a929b;
+  --grid: #252c33; --axis: #3a424a; --line: rgba(255,255,255,0.10);
+  --model: #3987e5; --model-soft: #1b2c42; --naive: #d95926; --naive-soft: #3a2219;
+  --good: #0ca30c; --tag: #1d242b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 860px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+.prose { max-width: 66ch; color: var(--ink2); display: grid; gap: 12px; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.model { color: var(--model); } .naive { color: var(--naive); }
+
+/* Hero */
+.hero { padding-block: 56px 28px; display: grid; gap: 20px; }
+.hero h1 { font-size: clamp(36px, 6.4vw, 64px); line-height: 1.02; font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--model); }
+.hero .lede { font-size: 19px; color: var(--ink2); max-width: 60ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: 12px; background: var(--tag); border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; color: var(--ink2); }
+
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-block: 8px 0; }
+.fact { background: var(--surface); padding: 18px 18px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.fact .big { font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1.05; }
+.fact .what { font-size: 14px; color: var(--ink2); }
+@media (max-width: 640px) { .facts { grid-template-columns: 1fr; } }
+
+/* Chapters */
+.chapter { padding-block: 48px 8px; border-top: 1px solid var(--line); margin-top: 40px; display: grid; gap: 18px; }
+.chapter > header { display: grid; gap: 8px; }
+.chapter h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; font-weight: 700; }
+.chapter h3 { font-size: 19px; font-weight: 700; }
+
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; display: grid; gap: 12px; position: relative; min-width: 0; }
+figcaption { font-size: 13.5px; color: var(--muted); max-width: 70ch; }
+.fig-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; justify-content: space-between; }
+.fig-title { font-family: var(--f-display); font-weight: 700; font-size: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.sw.dot { width: 10px; height: 10px; border-radius: 50%; }
+.sw.dash { height: 0; border-top: 2px dashed var(--muted); background: none; }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+svg .lbl { fill: var(--ink2); }
+svg .lbl-ink { fill: var(--ink); font-weight: 500; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .s-model { stroke: var(--model); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .s-naive { stroke: var(--naive); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .d-model { fill: var(--model); stroke: var(--surface); stroke-width: 2; }
+svg .d-naive { fill: var(--naive); stroke: var(--surface); stroke-width: 2; }
+svg .b-model { fill: var(--model); }
+svg .b-naive { fill: var(--naive); }
+svg .b-muted { fill: var(--axis); }
+svg .ref { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 4 4; fill: none; }
+svg .hl { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+svg .cross { stroke: var(--axis); stroke-width: 1; }
+svg .band { fill: var(--tag); }
+
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; max-width: 240px; z-index: 5; transform: translate(-50%, calc(-100% - 12px)); white-space: nowrap; }
+.tip b { font-weight: 600; }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+.ctl { display: grid; gap: 6px; min-width: 0; }
+.ctl > label, .ctl > .lab { font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink2); padding: 7px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, input:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+input[type="range"] { width: 220px; max-width: 100%; accent-color: var(--model); }
+input[type="number"] { font: inherit; font-family: var(--f-mono); font-size: 15px; width: 120px; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 6px; background: var(--bg); color: var(--ink); }
+
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ro { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.ro .k { font-size: 12.5px; color: var(--muted); }
+.ro .v { font-family: var(--f-display); font-weight: 700; font-size: 24px; }
+.ro.win { background: var(--model-soft); border-color: transparent; }
+@media (max-width: 560px) { .readout { grid-template-columns: 1fr; } }
+
+/* Calculator */
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+@media (max-width: 720px) { .calc { grid-template-columns: 1fr; } }
+.calc .inputs { display: grid; gap: 16px; align-content: start; }
+.calc .out { background: var(--ink); color: var(--bg); border-radius: 10px; padding: 20px; display: grid; gap: 14px; align-content: start; }
+.calc .out .eyebrow { color: color-mix(in srgb, var(--bg) 65%, transparent); }
+.calc .out .hero-num { font-family: var(--f-display); font-weight: 800; font-size: clamp(40px, 7vw, 58px); line-height: 1; }
+.calc .out .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; border-top: 1px solid color-mix(in srgb, var(--bg) 18%, transparent); padding-top: 8px; }
+.calc .out .row span:last-child { font-family: var(--f-mono); }
+.note { font-size: 13px; color: var(--muted); }
+.calc .out .note { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+
+.diagram { overflow-x: auto; }
+.diagram svg { min-width: 740px; width: 100%; height: auto; display: block; }
+.diagram svg text { font-family: var(--f-body); font-size: 13px; fill: var(--ink2); }
+.diagram svg .t-head { font-family: var(--f-display); font-weight: 700; font-size: 14px; fill: var(--ink); }
+.diagram svg .t-lane { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); letter-spacing: 0.06em; }
+.diagram svg .t-arrow { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+.diagram svg .box { fill: var(--bg); stroke: var(--axis); stroke-width: 1; }
+.diagram svg .box-model { fill: var(--model-soft); stroke: var(--model); stroke-width: 1.5; }
+.diagram svg .arr { stroke: var(--ink2); stroke-width: 1.5; fill: none; }
+.diagram svg .arrhead { fill: var(--ink2); }
+
+.qgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .qgrid { grid-template-columns: 1fr; } }
+.q { display: grid; gap: 8px; align-content: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; color: var(--ink); text-decoration: none; min-width: 0; }
+.q:hover { border-color: var(--model); }
+.q:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+.q strong { font-family: var(--f-display); font-size: 18px; line-height: 1.25; font-weight: 700; }
+.q .qmeta { font-size: 13.5px; color: var(--muted); }
+.q .qans { font-size: 14.5px; color: var(--ink); border-top: 1px solid var(--line); padding-top: 8px; }
+.q .qans::before { content: "Answer → "; color: var(--model); font-weight: 600; }
+.intro h3 { margin-top: 6px; }
+.diagram svg text[text-anchor] { }
+ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; color: var(--ink2); max-width: 66ch; }
+ol.steps strong, ul.list strong { color: var(--ink); }
+ul.list { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink2); max-width: 66ch; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 500; }
+td.num { white-space: nowrap; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+details summary { cursor: pointer; font-size: 14px; color: var(--ink2); }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ro .v, .calc .out .hero-num { transition: color .2s; }
+}
+
+:root { --ds-hm: #6250d6; --ds-vl: #1baf7a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ds-hm: #9085e9; --ds-vl: #199e70; } }
+:root[data-theme="dark"] { --ds-hm: #9085e9; --ds-vl: #199e70; }
+.abstract { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; max-width: 78ch; }
+.abstract p { color: var(--ink2); font-size: 15.5px; }
+.abstract strong { color: var(--ink); font-weight: 600; }
+.formula { font-family: var(--f-mono); font-size: 13.5px; line-height: 1.7; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; overflow-x: auto; color: var(--ink); }
+.formula .fl { display: inline-block; min-width: 132px; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; }
+.formula.small { font-size: 12.5px; }
+.formula sub { font-size: 0.75em; }
+.tcap { caption-side: top; text-align: left; font-family: var(--f-display); font-weight: 700; font-size: 15px; padding-bottom: 8px; color: var(--ink); }
+td.num, th.num { text-align: right; }
+tr.missing td { color: var(--muted); font-style: italic; }
+tr.hl-row td { background: var(--model-soft); }
+tr.tot td { font-weight: 600; border-top: 1px solid var(--axis); }
+table.toy { font-size: 13px; }
+table.toy td, table.toy th { padding: 5px 8px; }
+h4 { font-family: var(--f-display); font-size: 15px; margin: 4px 0 0; }
+svg .s-hm { stroke: var(--ds-hm); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-vl { stroke: var(--ds-vl); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-hm { fill: var(--ds-hm); stroke: var(--surface); stroke-width: 2; }
+svg .d-vl { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 2; }
+svg .b-soft { fill: var(--model-soft); stroke: var(--model); stroke-width: 1; }
+.chapter > h3 { margin-top: 6px; }
+
+:root { --g1: #184f95; --g2: #3987e5; --g3: #86b6ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g1: #b7d3f6; --g2: #5598e7; --g3: #256abf; } }
+:root[data-theme="dark"] { --g1: #b7d3f6; --g2: #5598e7; --g3: #256abf; }
+svg .s-g1 { stroke: var(--g1); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-g2 { stroke: var(--g2); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-g3 { stroke: var(--g3); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-g1 { fill: var(--g1); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-g2 { fill: var(--g2); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-g3 { fill: var(--g3); stroke: var(--surface); stroke-width: 1.5; }
+svg .b-g1 { fill: var(--g1); }
+svg .b-g3 { fill: var(--g3); }
+tr.grp td { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 14px; }
+figure > .legend { margin-top: -4px; }
+
+svg .s-on { stroke: var(--ds-hm); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-st { stroke: var(--ds-vl); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-on { fill: var(--ds-hm); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
+
+svg .b-g2 { fill: var(--g2); }
+.slots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 560px) { .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.slot { font: inherit; font-family: var(--f-mono); font-size: 14px; padding: 10px 0; border: 1px solid var(--axis); border-radius: 6px; background: var(--bg); color: var(--ink2); cursor: pointer; }
+.slot[aria-pressed="true"] { background: var(--model); border-color: var(--model); color: #fff; font-weight: 600; }
+.slot:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+#fig-map .fig-head .ctl { display: flex; align-items: center; gap: 10px; }
+</style>
+
+<div class="wrap">
+
+<section class="hero" aria-labelledby="h-hero">
+  <div class="tags"><span class="tag">Villoid Labs</span><span class="tag">Case 3 of 3 · Technical</span><span class="tag">H&amp;M Kaggle task, 3 test weeks</span><span class="tag">As of 29 Nov 2026</span></div>
+  <h1 id="h-hero">From 0.007 to 0.040: <em>building a fashion recommender</em>, step by step</h1>
+  <p class="lede">A technical case study. For every customer, pick the 12 products they will buy next week. We start from the simplest possible answer, climb one tested step at a time, and explain what each step taught. This is a demonstration of method, not a business case.</p>
+  <div class="abstract">
+    <div class="eyebrow">Abstract</div>
+    <p>On H&amp;M's public sales log, recommending last week's 12 best sellers to everyone scores a MAP@12 of <strong>0.007</strong>. Putting each customer's own recent purchases first lifts that to 0.025, and the original notebook's baseline reaches 0.026. A two-stage system, which gathers about 200 candidates per customer from eight sources and ranks them with LightGBM, reached <strong>0.036</strong> after a first autoresearch phase. A second phase added a sequence model of each customer's purchases, trained on exactly the task it is used for, and reached <strong>0.040</strong>, ahead in each of the three test weeks. On the notebook's own test week that is 0.041 against 0.027. The largest steps came from using all purchase history, from modelling purchases as a sequence, and from matching the training objective to the task. More candidates, bigger models and ensembles did not help.</p>
+  </div>
+</section>
+
+<section class="chapter" id="task" aria-labelledby="h1">
+  <header><div class="eyebrow">§1 · The task and the score</div><h2 id="h1">Twelve guesses per customer out of 100,000 products, scored by how high the right ones sit.</h2></header>
+  <div class="prose">
+    <p>For each customer who buys something in the test week, the system lists 12 products. MAP@12 (mean average precision at 12) gives credit for every listed product the customer actually bought, and more credit the higher it sits. A customer who buys a product in position 1 and nothing else scores 1; nobody found scores 0. The score is the mean over all customers who bought that week.</p>
+  </div>
+  <div class="formula">
+    <div><span class="fl">Average precision</span> AP = (1 ÷ min(m, 12)) · Σ<sub>k = 1…12</sub> P(k) · hit(k)</div>
+    <div><span class="fl">where</span> m = products the customer bought; hit(k) = 1 if position k was bought; P(k) = hits in the first k ÷ k</div>
+    <div><span class="fl">MAP@12</span> = mean of AP over every customer who bought in the week</div>
+  </div>
+  <figure id="fig-map">
+    <div class="fig-head"><div class="fig-title">Try it: one customer's list of 12</div>
+      <div class="ctl"><span class="lab" id="lab-m">Products the customer bought</span>
+        <div class="seg" role="group" aria-labelledby="lab-m" id="map-m"><button type="button" data-m="1" aria-pressed="false">1</button><button type="button" data-m="2" aria-pressed="true">2</button><button type="button" data-m="3" aria-pressed="false">3</button><button type="button" data-m="4" aria-pressed="false">4</button></div></div></div>
+    <div class="slots" id="map-slots" role="group" aria-label="Click positions in the list that the customer bought"></div>
+    <div class="formula small" id="map-out"></div>
+    <figcaption>Click positions to mark them as bought. A typical H&amp;M customer buys two or three products in a week, from a catalogue of about 100,000, many of them new that week, so even good systems score in the low hundredths.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>What 0.04 means in practice.</strong> With the simplest list, last week's best sellers, 6.4% of buying customers find at least one thing they buy, and 2.3% of all purchases are in someone's list. Adding the customer's own recent purchases raises that to 10.6% and 4.1%. At the 0.038 stage of the final system, 5.6% of the week's purchases were in the customer's 12.</p>
+  </div>
+</section>
+
+<section class="chapter" id="setup" aria-labelledby="h2">
+  <header><div class="eyebrow">§2 · Data and test</div><h2 id="h2">Three test weeks, each predicted only from what came before it.</h2></header>
+  <div class="prose">
+    <p>The data is H&amp;M's public log: 31.8 million purchases by 1.37 million customers of 105,000 products, with product attributes, descriptions and photos, from September 2018 to September 2020. Each of three test weeks (starting 2 September, 9 September and 16 September 2020) is predicted using only purchases before it, then scored on the 70,000–75,000 customers who bought that week. The final score is the mean of the three weeks.</p>
+    <p><strong>A fixed harness.</strong> The scoring code, the split and a time and memory budget were frozen. An AI research loop could change only the prediction code, and kept a change only if the three-week mean rose by at least 0.0003 (0.00025 later) with no week collapsing. Every attempt, kept or not, was logged.</p>
+    <p><strong>Some purchases are out of reach.</strong> 3.8% of next week's purchases are products that had never sold before, so no history-based system can find them. 3.9% are repeat purchases of something the customer already bought, which are the easiest to find.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ladder" aria-labelledby="h3">
+  <header><div class="eyebrow">§3 · The ladder</div><h2 id="h3">Each rung, from a random guess to the final system, on the same three weeks.</h2></header>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 1 · MAP@12, mean of three test weeks</div></div>
+    <svg class="chart" id="c-ladder" viewBox="0 0 800 330" role="img" aria-label="Random 0.0002, best sellers 0.0074, by age band 0.0087, own purchases then popular 0.0246, notebook baseline 0.0256, two-stage ranker 0.0360, final system 0.0401."></svg>
+    <figcaption>The first five rungs are simple rules scored with the same harness. The last two are the systems built by the research loop.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>The biggest single jump is the cheapest: putting a customer's own recent purchases first, which more than triples the best-seller list. Fashion customers rebuy, and buy close variants of what they just bought. Everything after that is harder won: the next 0.015 took a two-stage system and about 110 experiments.</p>
+  </div>
+</section>
+
+<section class="chapter" id="steps" aria-labelledby="h4">
+  <header><div class="eyebrow">§4 · Step by step</div><h2 id="h4">What each kept change was worth.</h2></header>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 2 · The kept steps, as a bridge</div>
+      <div class="seg" role="group" aria-label="Phase" id="phase"><button type="button" data-p="1" aria-pressed="true">Phase 1: one week</button><button type="button" data-p="2" aria-pressed="false">Phase 2: three weeks</button></div></div>
+    <svg class="chart" id="c-bridge" viewBox="0 0 800 320" role="img" aria-label="Phase 1 took the notebook baseline from 0.027 to 0.037 on one week; phase 2 took the system from 0.036 to 0.040 on three weeks."></svg>
+    <figcaption id="cap-bridge"></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 1 · The steps that mattered, and why</caption>
+      <thead><tr><th>Step</th><th class="num">Gain</th><th>What changed</th><th>Why it worked</th></tr></thead>
+      <tbody>
+        <tr><td>Two-stage ranker</td><td class="num">+0.002</td><td>Gather candidates by rules, then rank them with LightGBM LambdaRank on customer, product and pair features</td><td>Rules find plausible items; a learned ranker orders them per customer</td></tr>
+        <tr class="hl-row"><td>All purchase history</td><td class="num">+0.004</td><td>Look back two years instead of six weeks, for rebuys, pairs and features</td><td>Fashion habits are long: people rebuy basics and seasonal items a year apart</td></tr>
+        <tr><td>Bought-together and style variants</td><td class="num">+0.002</td><td>Five partner items per purchase; other colours of the same style</td><td>The most efficient source per candidate is "same style, other colour"</td></tr>
+        <tr><td>Decayed popularity and affinity</td><td class="num">+0.001</td><td>Time-weighted best sellers; each customer's share of spend by type, department, colour</td><td>Popularity fades in days; tastes are stable</td></tr>
+        <tr class="hl-row"><td>Sequence model (SASRec)</td><td class="num">+0.0008</td><td>A small transformer reads each customer's last 32 purchases; its score becomes a feature and a candidate source</td><td>Order matters: what you just bought predicts what comes next</td></tr>
+        <tr class="hl-row"><td>Week-ahead training</td><td class="num">+0.0012</td><td>Fine-tune the sequence model to score next week's basket, exactly as it is used, not the next single item</td><td>Train on the task you are scored on; items bought earlier in a week are not visible at prediction time</td></tr>
+        <tr><td>Popularity-free sequence scores</td><td class="num">+0.0002</td><td>Drop the log-popularity correction in the week-ahead loss</td><td>Other features carry popularity; a score free of it adds more</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="chapter" id="system" aria-labelledby="h5">
+  <header><div class="eyebrow">§5 · How the final system works</div><h2 id="h5">Eight candidate sources, about 215 candidates per customer, one ranker.</h2></header>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 3 · The pipeline, run once per test week</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 980 380" role="img" aria-label="Eight candidate sources feed about 215 candidates per customer; features are computed for each customer-product pair, including the sequence model's score; a LightGBM LambdaRank ranker picks the top 12.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
+        <text class="t-lane" x="20" y="22">1 · CANDIDATE SOURCES</text><text class="t-lane" x="330" y="22">2 · FEATURES</text><text class="t-lane" x="620" y="22">3 · RANK</text><text class="t-lane" x="840" y="22">4 · OUTPUT</text>
+        <rect class="box" x="20" y="34" width="240" height="300" rx="8"/>
+        <text x="36" y="60">Own past purchases</text><text x="36" y="92">Bought together (5 partners)</text><text x="36" y="124">Other colours of the style</text><text x="36" y="156">Popular last week</text><text x="36" y="188">Popular in the age band</text><text x="36" y="220">Trending (this week vs last 4)</text><text x="36" y="252">Item embeddings (co-purchase)</text>
+        <text class="t-head" x="36" y="284" style="fill:var(--model)">Sequence model (SASRec)</text><text x="36" y="302">2 seeds · item vector =</text><text x="36" y="320">learned + photo (CLIP)</text>
+        <rect class="box" x="330" y="74" width="220" height="220" rx="8"/>
+        <text class="t-head" x="346" y="100">Per customer × product</text>
+        <text x="346" y="126">days since bought, rebuy rate</text><text x="346" y="150">popularity, trend, decay</text><text x="346" y="174">price vs usual, discount</text><text x="346" y="198">online share, age fit</text><text x="346" y="222">taste: type, colour, dept</text><text x="346" y="246">embedding similarity</text><text x="346" y="270" style="fill:var(--model)">sequence score (37% of gain)</text>
+        <rect class="box-model" x="620" y="124" width="170" height="120" rx="8"/>
+        <text class="t-head" x="636" y="150">LightGBM</text><text x="636" y="172">LambdaRank</text><text x="636" y="194">trained on 4 earlier</text><text x="636" y="212">weeks, recent weighted</text><text x="636" y="230">more (0.75 per week)</text>
+        <rect class="box" x="840" y="154" width="120" height="60" rx="8"/><text class="t-head" x="856" y="180">Top 12</text><text x="856" y="200">per customer</text>
+        <line class="arr" x1="260" y1="184" x2="326" y2="184" marker-end="url(#ah)"/><text class="t-arrow" x="266" y="174">~215 per</text><text class="t-arrow" x="266" y="204">customer</text>
+        <line class="arr" x1="550" y1="184" x2="616" y2="184" marker-end="url(#ah)"/>
+        <line class="arr" x1="790" y1="184" x2="836" y2="184" marker-end="url(#ah)"/>
+      </svg>
+    </div>
+    <figcaption>The sequence model runs in its own process (PyTorch on the laptop's GPU) and is fine-tuned week by week, so it never sees the week it predicts. Candidate recall, the share of next week's purchases among the ~215 candidates, is 22%.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="explain" aria-labelledby="h6">
+  <header><div class="eyebrow">§6 · Explainability</div><h2 id="h6">Where the score comes from, and where it is lost.</h2></header>
+  <h3>6.1 Which source finds what</h3>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 2 · Candidate sources (week of 19 Aug 2020, the 0.038 stage)</caption>
+      <thead><tr><th>Source</th><th class="num">Finds (recall)</th><th class="num">Finds only here</th><th class="num">Bought items it puts in the top 12</th></tr></thead>
+      <tbody>
+        <tr><td>Bought together</td><td class="num">8.3%</td><td class="num">3.1%</td><td class="num">3.2%</td></tr>
+        <tr class="hl-row"><td>Sequence model</td><td class="num">6.4%</td><td class="num">2.6%</td><td class="num">3.1%</td></tr>
+        <tr><td>Popular last week</td><td class="num">4.4%</td><td class="num">0.8%</td><td class="num">1.2%</td></tr>
+        <tr><td>Other colours of the style</td><td class="num">4.3%</td><td class="num">0.4%</td><td class="num">2.9%</td></tr>
+        <tr><td>Own past purchases</td><td class="num">3.9%</td><td class="num">0.7%</td><td class="num">2.6%</td></tr>
+        <tr><td>Popular in the age band</td><td class="num">3.7%</td><td class="num">0.5%</td><td class="num">1.2%</td></tr>
+        <tr><td>Trending</td><td class="num">2.2%</td><td class="num">1.0%</td><td class="num">0.2%</td></tr>
+        <tr><td>Item embeddings</td><td class="num">1.2%</td><td class="num">0.4%</td><td class="num">0.6%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>Bought-together pairs and the sequence model find the most that nothing else finds. Low-recall sources still earn their place: removing them lowered the score three separate times, because the ranker uses them as context even when they rarely win.</p>
+  </div>
+  <h3>6.2 Who is easy to recommend for</h3>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 4 · MAP@12 by days since the customer's last purchase</div></div>
+    <svg class="chart" id="c-recency" viewBox="0 0 800 280" role="img" aria-label="Customers who bought in the last 7 days score 0.081 and supply 47% of the total; those with no purchase in a year score 0.0075."></svg>
+    <figcaption>Week of 19 Aug 2020, scored with the system as it stood at the 0.038 stage (0.032 on that week). Grey labels give each group's share of the total score. Customers who bought in the last 7 days supply 47% of it.</figcaption>
+  </figure>
+  <h3>6.3 The bottleneck is ranking, not finding</h3>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 5 · Where the ranker places the bought items it was given</div></div>
+    <svg class="chart" id="c-rank" viewBox="0 0 800 250" role="img" aria-label="Of bought items among the candidates, 30% are ranked in the top 12, 43% in the top 24, 61% in the top 50, 81% in the top 100."></svg>
+    <figcaption>Cumulative share of bought items that were among the candidates, by the rank they were given. Only those in the top 12 score.</figcaption>
+  </figure>
+  <div class="prose">
+    <p>Of the bought items the candidate stage found, 70% were ranked below position 12. Better ranking, not more candidates, is where the remaining score sits. Three experiments that raised recall all lowered MAP. Two products are especially hard: items first sold in the last week are found only 9% of the time, and items never sold before cannot be found at all.</p>
+  </div>
+</section>
+
+<section class="chapter" id="lessons" aria-labelledby="h7">
+  <header><div class="eyebrow">§7 · What did not work</div><h2 id="h7">Most ideas failed, and the failures are as informative as the wins.</h2></header>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 3 · Rejected ideas</caption>
+      <thead><tr><th>Idea</th><th class="num">Effect</th><th>Lesson</th></tr></thead>
+      <tbody>
+        <tr><td>More candidates (sequence, popular, pruning variants)</td><td class="num">−0.0001 to −0.0003</td><td>Recall up, MAP down, three times: context beats coverage</td></tr>
+        <tr><td>Bigger ranker (500 trees, more leaves)</td><td class="num">tie</td><td>Capacity is not the limit; features are</td></tr>
+        <tr><td>Ensembles: ranker + classifier, seed bags</td><td class="num">−0.0003 to tie</td><td>Twice the run time for nothing</td></tr>
+        <tr><td>Raw photo similarity (CLIP) as a source and feature</td><td class="num">tie</td><td>Photos help only inside the sequence model's item vectors</td></tr>
+        <tr><td>Six label weeks instead of four</td><td class="num">−0.0003</td><td>Old weeks add volume but look unlike the target week; weight them down instead</td></tr>
+        <tr><td>Longer context, more epochs for the sequence model</td><td class="num">−0.0003</td><td>Its own training loss improved while MAP fell: the loss is not a usable screen</td></tr>
+        <tr><td>Three sequence-model seeds instead of two</td><td class="num">tie</td><td>Two is enough</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="chapter" id="notebook" aria-labelledby="h8">
+  <header><div class="eyebrow">§8 · Back to the original notebook</div><h2 id="h8">The notebook's own next steps were the right ones; the details were not obvious.</h2></header>
+  <div class="prose">
+    <p>The project started with an exploration notebook that built three baselines and wrote down what to try next. Here is what the loop found for each of its claims.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 4 · The notebook's claims, tested</caption>
+      <thead><tr><th>The notebook said</th><th>What the loop found</th></tr></thead>
+      <tbody>
+        <tr><td>"Last week's best sellers plus a customer's own recent purchases is a strong benchmark." (0.0261 on the last week)</td><td><strong>Confirmed.</strong> It is the biggest cheap step (0.0074 to 0.0246 on three weeks). Looking back two years instead of six weeks was then the biggest modelled step.</td></tr>
+        <tr><td>"Customers with no recent activity get generic lists." (0.043 with recent history against 0.008 without)</td><td><strong>Confirmed and sharpened.</strong> Customers who bought in the last 7 days score 0.081 and supply 47% of the score; no purchase in a year, 0.0075.</td></tr>
+        <tr><td>Next step 1: "a two-stage ranker, about 100 candidates per customer, LightGBM." (how top Kaggle entries were built)</td><td><strong>Built.</strong> It took one week from 0.027 to 0.037. About 200 candidates per customer beat pruning toward 100; adding more did not help.</td></tr>
+        <tr><td>Next step 2: "content embeddings for new articles, so brand-new products get neighbours from day one."</td><td><strong>Partly.</strong> Photo embeddings as a direct similarity added nothing. Fed into the sequence model's item vectors, they helped. New items are still the weak spot (9% found).</td></tr>
+        <tr><td>"This scores prediction, not uplift. Only a live A/B test measures what a ranker is worth."</td><td><strong>Still true.</strong> Nothing here measures whether a recommended product would have been bought anyway.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="chapter" id="context" aria-labelledby="h9">
+  <header><div class="eyebrow">§9 · Context and caveats</div><h2 id="h9">A strong result on our own test, not a leaderboard claim.</h2></header>
+  <ul class="list">
+    <li><strong>Against Kaggle:</strong> the winning competition entries scored about 0.037 on the competition's hidden week (23–29 September 2020). Our 0.040 is on three earlier weeks scored by our own harness, so the numbers are not directly comparable.</li>
+    <li><strong>Hardware:</strong> everything ran on one laptop (16 GB of memory) within a 20-minute budget per full run, which ruled out the very large candidate sets and model ensembles the top teams used.</li>
+    <li><strong>Prediction, not uplift:</strong> a recommender that lists what a customer would have bought anyway scores well and earns nothing. Only an A/B test on revenue per visitor measures value.</li>
+    <li><strong>Purchases only:</strong> no clicks, views or basket adds. With them, a retailer could rank on what customers looked at today, which matters most for customers who are browsing but have not bought recently.</li>
+    <li><strong>For a retailer:</strong> the value sits with active customers (order confirmations, post-purchase email, return visits within a week). New arrivals are the gap; the early-winner case's pre-launch forecast is a natural way to seed them.</li>
+  </ul>
+</section>
+
+<footer>
+  <div>Data: H&amp;M Personalized Fashion Recommendations (Kaggle, public), Sep 2018 – Sep 2020. Code, experiment log and notes: <span class="mono">autoresearch/hm/</span> on branch <span class="mono">claude/hm-v3-558fb6</span> (<span class="mono">results.tsv</span>, <span class="mono">results_v2.tsv</span>, <span class="mono">agenda.md</span>). Baselines on three weeks were scored with the same harness.</div>
+</footer>
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const txt = (parent, x, y, s, attrs = {}) => { const t = el("text", Object.assign({ x, y }, attrs), parent); t.textContent = s; return t; };
+  const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+  const pct = v => v.toFixed(1) + "%";
+  const sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+
+  function tipFor(svg) {
+    const fig = svg.closest("figure") || svg.parentElement;
+    let t = fig.querySelector(":scope > .tip");
+    if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; fig.appendChild(t); }
+    return {
+      show(html, sx, sy) {
+        const r = svg.getBoundingClientRect(), fr = fig.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+        const px = r.left - fr.left + sx / vb.width * r.width, py = r.top - fr.top + sy / vb.height * r.height;
+        t.innerHTML = html; t.hidden = false;
+        const half = t.offsetWidth / 2, lo = half + 4, hi = fig.clientWidth - half - 4;
+        t.style.left = Math.max(lo, Math.min(hi, px)) + "px"; t.style.top = py + "px";
+      },
+      hide() { t.hidden = true; }
+    };
+  }
+  function yAxis(g, ys, ticks, x0, x1, fmt) {
+    ticks.forEach(v => { el("line", { x1: x0, x2: x1, y1: ys(v), y2: ys(v), class: "grid" }, g); txt(g, x0 - 8, ys(v) + 4, fmt(v), { "text-anchor": "end" }); });
+  }
+  function hoverZones(svg, g, xs, n, y0, y1, onEnter, onLeave) {
+    const step = n > 1 ? (xs(1) - xs(0)) : 40;
+    for (let i = 0; i < n; i++) {
+      const r = el("rect", { x: xs(i) - step / 2, y: y0, width: step, height: y1 - y0, fill: "transparent", tabindex: 0 }, g);
+      r.addEventListener("mouseenter", () => onEnter(i)); r.addEventListener("focus", () => onEnter(i));
+      r.addEventListener("mouseleave", onLeave); r.addEventListener("blur", onLeave);
+    }
+  }
+
+
+  /* §1 MAP@12 explainer */
+  (function mapExplainer() {
+    const box = document.getElementById("map-slots"), out = document.getElementById("map-out");
+    let m = 2, hits = new Set([2, 7]);
+    for (let k = 1; k <= 12; k++) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "slot"; b.dataset.k = k; b.textContent = k;
+      b.addEventListener("click", () => {
+        if (hits.has(k)) hits.delete(k); else if (hits.size < m) hits.add(k); else { const first = [...hits].sort((a, c) => a - c)[0]; hits.delete(first); hits.add(k); }
+        render();
+      });
+      box.appendChild(b);
+    }
+    function render() {
+      box.querySelectorAll(".slot").forEach(b => { const on = hits.has(+b.dataset.k); b.setAttribute("aria-pressed", on); });
+      const ks = [...hits].sort((a, c) => a - c);
+      let terms = [], sum = 0;
+      ks.forEach((k, i) => { const p = (i + 1) / k; sum += p; terms.push(`${i + 1}/${k}`); });
+      const ap = sum / Math.min(m, 12);
+      out.innerHTML = `<div>Bought ${m} product${m > 1 ? "s" : ""}; found at position${ks.length === 1 ? "" : "s"} ${ks.length ? ks.join(", ") : "none"}</div>` +
+        `<div>AP = (${terms.length ? terms.join(" + ") : "0"}) ÷ ${Math.min(m, 12)} = <strong>${ap.toFixed(3)}</strong></div>`;
+    }
+    document.querySelectorAll("#map-m button").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#map-m button").forEach(o => o.setAttribute("aria-pressed", o === btn));
+      m = +btn.dataset.m; while (hits.size > m) { const last = [...hits].sort((a, c) => c - a)[0]; hits.delete(last); } render();
+    }));
+    render();
+  })();
+
+  /* §3 Figure 1: the ladder */
+  (function ladder() {
+    const R = [["Random 12 of last week's items", 0.00016, 0], ["Same 12 best sellers for everyone", 0.00736, 0], ["Best sellers in the customer's age band", 0.00874, 0],
+      ["Own recent purchases, then best sellers", 0.02459, 0], ["Notebook baseline (+ bought together)", 0.02562, 0], ["Two-stage ranker, after phase 1", 0.036045, 1], ["Final system, after phase 2", 0.040097, 2]];
+    const svg = document.getElementById("c-ladder"), W = 800, m = { l: 270, r: 70, t: 10 }, bh = 30, gap = 12;
+    const g = el("g", {}, svg), tip = tipFor(svg), xs = lin(0, 0.042, m.l, W - m.r), H = m.t + R.length * (bh + gap);
+    [0, 0.01, 0.02, 0.03, 0.04].forEach(v => { el("line", { x1: xs(v), x2: xs(v), y1: m.t - 4, y2: H - gap + 4, class: "grid" }, g); txt(g, xs(v), H + 10, v.toFixed(2), { "text-anchor": "middle" }); });
+    R.forEach(([lab, v, kind], i) => {
+      const y = m.t + i * (bh + gap), w = Math.max(2, xs(v) - xs(0));
+      txt(g, m.l - 10, y + bh / 2 + 4, lab, { "text-anchor": "end", class: kind ? "lbl-ink" : "lbl" });
+      const b = el("path", { d: `M${xs(0)},${y} H${xs(0) + w - 4} q4,0 4,4 V${y + bh - 4} q0,4 -4,4 H${xs(0)} Z`, class: kind === 2 ? "b-model" : kind === 1 ? "b-g2" : "b-muted", tabindex: 0 }, g);
+      txt(g, xs(0) + w + 8, y + bh / 2 + 4, v < 0.001 ? v.toFixed(4) : v.toFixed(4), { class: kind ? "lbl-ink" : "lbl" });
+      const on = () => tip.show(`<b>${lab}</b><br>MAP@12 ${v.toFixed(5)}`, xs(0) + w, y);
+      b.addEventListener("mouseenter", on); b.addEventListener("focus", on); b.addEventListener("mouseleave", tip.hide); b.addEventListener("blur", tip.hide);
+    });
+    el("line", { x1: xs(0), x2: xs(0), y1: m.t - 4, y2: H - gap + 4, class: "axis" }, g);
+  })();
+
+  /* §4 Figure 2: bridge with phase toggle */
+  const PH = {
+    1: { y: [0.026, 0.0375], ticks: [0.027, 0.030, 0.033, 0.036], cap: "Phase 1 was scored on one week (16 Sep 2020), each step the mean of three random seeds. It starts from the notebook baseline and ends at 0.037.",
+         s: [["Notebook baseline", 0.027051], ["Two-stage ranker", 0.029379], ["4 label weeks, more popular", 0.029834], ["All purchase history", 0.033440], ["Features, 5 partners", 0.034540], ["Negative sampling, age-band popular", 0.034830], ["Style variants", 0.035834], ["Decayed popularity", 0.036465], ["Category and colour taste", 0.037146]] },
+    2: { y: [0.0355, 0.0405], ticks: [0.036, 0.037, 0.038, 0.039, 0.040], cap: "Phase 2 re-scored the phase-1 system on all three weeks (0.036) and went on to 0.040. Every kept step raised at least two of the three weeks.",
+         s: [["Phase 1 system", 0.036045], ["More candidate sources", 0.036402], ["Item embeddings", 0.036875], ["Behaviour features", 0.037362], ["Sequence model", 0.038149], ["Two seeds, recent weeks weighted", 0.038553], ["A year of sequences", 0.038705], ["Week-ahead training", 0.039400], ["More week-ahead training", 0.039851], ["Popularity-free scores", 0.040097]] }
+  };
+  function drawBridge(p) {
+    const d = PH[p], svg = document.getElementById("c-bridge"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const W = 800, H = 320, m = { l: 56, r: 12, t: 22, b: 70 }, n = d.s.length;
+    const g = el("g", {}, svg), tip = tipFor(svg), ys = lin(d.y[0], d.y[1], H - m.b, m.t), band = (W - m.l - m.r) / n;
+    yAxis(g, ys, d.ticks, m.l, W - m.r, v => v.toFixed(3));
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    d.s.forEach(([lab, v], i) => {
+      const x = m.l + i * band + 8, w = band - 16, first = i === 0, prev = first ? d.y[0] : d.s[i - 1][1];
+      const top = ys(v), bot = ys(prev);
+      const r = el("rect", { x, y: Math.min(top, bot), width: w, height: Math.max(2, Math.abs(bot - top)), rx: 3, class: first ? "b-muted" : "b-model", tabindex: 0 }, g);
+      if (!first) r.setAttribute("opacity", i === n - 1 ? "1" : "0.6");
+      if (i < n - 1) el("line", { x1: x + w, x2: x + band, y1: ys(v), y2: ys(v), class: "ref" }, g);
+      txt(g, x + w / 2, top - 6, first ? v.toFixed(4) : "+" + (v - prev).toFixed(4), { "text-anchor": "middle", class: first ? "lbl-ink" : "lbl" });
+      const words = lab.split(" "), lines = []; let cur = "";
+      words.forEach(wd => { if ((cur + " " + wd).trim().length > 11) { if (cur) lines.push(cur); cur = wd; } else cur = (cur + " " + wd).trim(); }); if (cur) lines.push(cur);
+      lines.slice(0, 4).forEach((ln, k) => txt(g, x + w / 2, H - m.b + 16 + k * 12, ln, { "text-anchor": "middle" }));
+      const on = () => tip.show(`<b>${lab}</b><br>MAP@12 ${v.toFixed(5)}${first ? "" : " (+" + (v - prev).toFixed(5) + ")"}`, x + w / 2, top);
+      r.addEventListener("mouseenter", on); r.addEventListener("focus", on); r.addEventListener("mouseleave", tip.hide); r.addEventListener("blur", tip.hide);
+    });
+    const last = d.s[n - 1][1];
+    txt(g, W - m.r - 4, ys(last) - 22, "= " + last.toFixed(4), { "text-anchor": "end", class: "lbl-ink" });
+    document.getElementById("cap-bridge").textContent = d.cap + " The first bar is the starting level; the axis does not start at zero.";
+  }
+  document.querySelectorAll("#phase button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#phase button").forEach(o => o.setAttribute("aria-pressed", o === btn)); drawBridge(btn.dataset.p);
+  }));
+  drawBridge("1");
+
+  /* §6 Figure 4: by recency */
+  (function recency() {
+    const L = ["≤ 7 days", "8–14", "15–28", "29–56", "57–112", "113–365", "> 1 year or new"], V = [0.0812, 0.0326, 0.0244, 0.0189, 0.0197, 0.0183, 0.0075], S = [46.8, 11.2, 13.0, 11.5, 8.4, 6.9, 2.3];
+    const svg = document.getElementById("c-recency"), W = 800, H = 280, m = { l: 56, r: 16, t: 18, b: 62 };
+    const g = el("g", {}, svg), tip = tipFor(svg), band = (W - m.l - m.r) / L.length, ys = lin(0, 0.09, H - m.b, m.t);
+    yAxis(g, ys, [0, 0.03, 0.06, 0.09], m.l, W - m.r, v => v.toFixed(2));
+    V.forEach((v, i) => {
+      const x = m.l + i * band + 16, w = band - 32, y = ys(v);
+      const b = el("path", { d: `M${x},${H - m.b} V${y + 4} q0,-4 4,-4 H${x + w - 4} q4,0 4,4 V${H - m.b} Z`, class: i === 0 ? "b-model" : "b-g3", tabindex: 0 }, g);
+      txt(g, x + w / 2, y - 7, v.toFixed(3), { "text-anchor": "middle", class: i === 0 ? "lbl-ink" : "lbl" });
+      txt(g, x + w / 2, H - m.b + 18, L[i], { "text-anchor": "middle", class: "lbl" });
+      txt(g, x + w / 2, H - m.b + 34, S[i] + "% of score", { "text-anchor": "middle" });
+      const on = () => tip.show(`<b>Last purchase ${L[i]}</b><br>MAP@12 ${v}<br>${S[i]}% of the total score`, x + w / 2, y);
+      b.addEventListener("mouseenter", on); b.addEventListener("focus", on); b.addEventListener("mouseleave", tip.hide); b.addEventListener("blur", tip.hide);
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    txt(g, (m.l + W - m.r) / 2, H - 6, "days since the customer's last purchase", { "text-anchor": "middle" });
+  })();
+
+  /* §6 Figure 5: rank of found items */
+  (function rank() {
+    const K = [12, 24, 50, 100, 150], V = [29.6, 42.5, 60.8, 80.9, 90.9];
+    const svg = document.getElementById("c-rank"), W = 800, H = 250, m = { l: 56, r: 24, t: 16, b: 40 };
+    const xs = lin(0, 160, m.l, W - m.r), ys = lin(0, 100, H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    el("rect", { x: xs(0), y: m.t, width: xs(12) - xs(0), height: H - m.b - m.t, class: "band" }, g);
+    txt(g, xs(12) + 6, m.t + 14, "only the top 12 score", { class: "lbl-ink" });
+    yAxis(g, ys, [0, 25, 50, 75, 100], m.l, W - m.r, v => v + "%");
+    [0, 12, 24, 50, 100, 150].forEach(v => txt(g, xs(v), H - m.b + 16, v, { "text-anchor": "middle" }));
+    txt(g, (m.l + W - m.r) / 2, H - 4, "rank given by the ranker", { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    el("polyline", { points: [[0, 0], ...K.map((k, i) => [k, V[i]])].map(([k, v]) => xs(k) + "," + ys(v)).join(" "), class: "s-model" }, g);
+    K.forEach((k, i) => {
+      const c = el("circle", { cx: xs(k), cy: ys(V[i]), r: k === 12 ? 6 : 4.5, class: "d-model", tabindex: 0 }, g);
+      txt(g, xs(k) + 8, ys(V[i]) + 14, V[i] + "%", { class: k === 12 ? "lbl-ink" : "lbl" });
+      const on = () => tip.show(`${V[i]}% of found items ranked in the top ${k}`, xs(k), ys(V[i]));
+      c.addEventListener("mouseenter", on); c.addEventListener("focus", on); c.addEventListener("mouseleave", tip.hide); c.addEventListener("blur", tip.hide);
+    });
+  })();
+
+})();
+</script>
