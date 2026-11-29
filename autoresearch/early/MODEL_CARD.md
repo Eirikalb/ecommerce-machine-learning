@@ -42,8 +42,9 @@ monthly:** a 2-month-old model loses nothing measurable, a 6-month-old one 0.013
 | Before launch (W=0), 7 windows | 0.522 | – (random 0.33) |
 
 Day-1 winners caught: 0.26 vs 0.18. P(winner) is reliable up to about 0.3 (Brier score 6–8% better than a
-constant). Calibrated P10–P90 ranges cover 80%. Season P&L at Villoid scale: +3.0 to +3.3 points of gross margin
-(simulation, `BRIEF.md`).
+constant). Calibrated P10–P90 ranges cover 80%. Season P&L at Villoid scale: +1.9 to +2.8 points of gross margin
+at 2–4-week lead times. That is five samples on real weekly sales, conservative to full model; simulation,
+`CASE_NUMBERS.md`. Pre-buy 90% with a 2-week supplier, 100% with a 4-week one.
 
 ## Where it fails (7 windows, `error_analysis.md`, `fail_slices.md`)
 

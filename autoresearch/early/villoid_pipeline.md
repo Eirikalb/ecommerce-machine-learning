@@ -66,11 +66,23 @@ $PY $E/plan_sim.py <pdumps> $E/villoid_plan_sim.md
 $PY $E/plan_sim2.py <pdumps> $E/villoid_plan_sim2.md
 ```
 
-These give the best pre-buy share for your supplier lead time (70% with 2-week reorders, 90% with 4-week), the
-open-to-buy split across departments, and the drop-ship mix (E47–E52, Poisson reorders by default).
+These give the open-to-buy split across departments and the drop-ship mix (E47–E52, Poisson reorders by
+default). They spread demand evenly over weeks 2–8. For the pre-buy share, use the real-weekly-sales check
+instead:
 
-## 5. What it is worth (replica, 7 periods)
+```bash
+$PY $E/shape_sim.py $E/shape_sim.md <pdumps>:<data dir>
+```
 
-+3.3 points of gross margin with 2-week reorders, +3.0 with 4-week, +4.0 with 40% of brands on drop-ship terms.
-With a day-1 views feed, that rises to +4.7 (weak), +7.7 (moderate) or +13.0 (strong signal) in simulation (E78).
-See `BRIEF.md`.
+On the replica that gives **90% pre-buy with 2-week reorders and 100% (no reorder) with 4-week** (E108). A 70%
+pre-buy with a 4-week supplier loses money.
+
+## 5. What it is worth (replica, five samples, real weekly sales)
+
+All figures, ranges and sources are in `CASE_NUMBERS.md`:
+- +2.8 points of gross margin with 2-week reorders and +2.2 with 4-week;
+- +3.5 with 40% of brands on drop-ship terms, +5.3 with all of them;
+- the conservative floor is +2.3 / +1.9.
+
+With a day-1 views feed (simulation, E111), the 2-week figure rises to +3.7 (weak), +5.3 (moderate) or +8.8
+(strong signal). With all brands on drop-ship it reaches +7.0 / +9.8 / +15.5. See `BRIEF.md`.
