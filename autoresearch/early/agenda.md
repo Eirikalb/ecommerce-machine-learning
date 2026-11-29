@@ -291,6 +291,15 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   training discarded (-0.003 overall, premium slice +0.003). E104 conservative value-weighted range +2.6 (2.4-2.9) /
   +2.2 (2.0-2.5) over 5 samples.
 
+## E105-E108 (markdowns, demand shape, open-to-buy, reconciled money)
+- E105 (markdown_sim.py) early 25% cut from life week 3 of the day-2 bottom 30%, e -1.55: model flags -2.2 points,
+  counting flags -3.3, model minus counting +1.1 (35/35). Every rank-based cut loses; true bottom 30% +0.2; cutting
+  exactly where it pays +1.1 (overstock, not rank). e -1.06: no cut pays. H&M cuts 11% of launches by week 8.
+- E105b real weekly shape: same verdict (-2.1 vs -3.2); day-14 sell-through rule -3.9.
+- E108 (shape_sim.py) demand shape: replica sales fall from 21% of weeks 2-8 units in week 2 to 10% in week 8. With
+  each launch's own weekly sales, the E47 70% pre-buy is wrong: best pre-buy 90% (2w) / 100% (4w); gain at best shares
+  +2.8 (2.7-3.0) / +2.2 (2.2-2.3) flat, +2.6 / +2.1 lookup, vs +3.3 / +2.8 even. At 70% the 4-week gain is -1.2.
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.

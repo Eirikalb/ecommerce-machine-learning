@@ -31,8 +31,15 @@ this scale (+0.5 to +0.6 points).*
 
 At this size the model's edge in *ranking* products is as large as at H&M (+11 points), but it is worth less in
 the season P&L: about 60% of the H&M gain. With one or two sales per product there is little for a late reorder
-to aim at. Pre-buy 70–90% and let the model do most of its work **before launch** (the pre-launch forecast alone
-captures 45%). The more brands sell on flexible terms, the more the model is worth.
+to aim at. Pre-buy 90% or more and let the model do most of its work **before launch** (the pre-launch forecast
+alone captures 45%). The more brands sell on flexible terms, the more the model is worth.
+
+**Real weekly demand (E108).** The margin rows above spread each product's weeks 2–8 demand evenly. Real sales
+are front-loaded: on the replica, week 2 brings 21% of the seven weeks' units and week 8 only 10%, and at one or two
+units a product they jump from week to week. Re-run on each product's own weekly sales, a late reorder arrives after
+much of the demand has gone. The best pre-buy rises to **90% with a 2-week supplier and 100% (no reorder) with a
+4-week one**, and the gain is **+2.8 points (2.7–3.0 over five samples) and +2.2 (2.2–2.3)** instead of +3.3 / +2.8.
+Keep a 70% pre-buy with a 4-week supplier and the model *loses* 1.2 points. Size the pre-buy for the lead time.
 
 **What changes at Villoid's scale.** The model ranks new products just as well at a fiftieth of H&M's online
 volume, about 11 points ahead of the rule of thumb. But with one or two sales per product, much less of that
@@ -164,7 +171,17 @@ of the model's worst 20%. Gross margin as a share of the best possible:
 markdowns do not pay. H&M's own markdowns show demand rising about as much as price falls (elasticity ≈ −1), so
 a 33% markdown keeps revenue roughly flat while using up stock that would otherwise fetch 0.20 at the outlet.
 Spotting losers early works: 40% of the model's bottom-20% flags are bottom-20%, against 31% for sales so far. But
-that is better used to stop reorders than to cut prices. Splitting a style's stock across its colours goes the
+that is better used to stop reorders than to cut prices.
+
+*Re-checked at Villoid size (E105, five samples)* with the churn study's markdown response, which is stronger
+(elasticity −1.55: a 25% cut lifts demand 1.56×). Cutting the model's bottom 30% by 25% from week 3 still costs
+**2.2 points** of gross margin, ahead of nothing in 0 of 35 periods. Cutting the rule of thumb's bottom 30% costs 3.3.
+The model's picks lose less because they hold fewer real sellers. A cut raises weekly revenue only 17% (0.75 ×
+1.56) and uses 56% more stock. So it pays only where stock would otherwise go to the outlet, and is a pure loss on
+every unit that would have sold at full price. Even cutting the true bottom 30% adds only +0.2. Cutting exactly the
+overstocked products would add +1.1, but neither the model nor a week-2 sell-through rule finds them (−0.2 and −3.9).
+H&M itself first cuts only 11% of these launches by week 8. **Use the early-loser signal to stop reorders, not to
+mark down.** Splitting a style's stock across its colours goes the
 same way: the model's split sells 86% of demand, an even split 84%, and a split by each colour's first sales only 80%.
 
 **How sure is the +11 points?** Change one assumption at a time and the gap stays between +8 and +13:
@@ -264,10 +281,14 @@ because that lookup puts more value on pricier products, where the model is weak
 The most conservative combination: product and customer signals only, each unit valued at margin plus
 new-customer value, 70% pre-buy, five samples. It gives **+2.6 points (2.4–2.9) with 2-week reorders and +2.2
 (2.0–2.5) with 4-week**, ahead in every period of every sample. Pooling the reorders of small departments with their
-siblings adds about half a point in those departments (+2.0 → +2.5), but almost nothing overall.
+siblings adds about half a point in those departments (+2.0 → +2.5), but almost nothing overall. With each
+product's own weekly sales instead of an even spread, and each rule at its best pre-buy (90% / 100%), the same
+combination gives **+2.3 (2.2–2.6) and +1.9 (1.7–2.2)**.
 
-**Conservative range for Villoid:** +2.6 to +3.3 points of gross margin at 2–4-week supplier lead times. That is
-up to +5 with all brands on drop-ship terms, and +5 to +13 with a day-1 views feed (simulated). Two things can't be separated from
+**Conservative range for Villoid:** +1.9 to +2.8 points of gross margin at 2–4-week supplier lead times, with real
+weekly demand (+2.2 to +3.3 if demand were even). All figures are in `CASE_NUMBERS.md`. That is up to +5 with all
+brands on drop-ship terms (even demand; not yet re-run on weekly sales), and +5 to +13 with a day-1 views feed
+(simulated). Two things can't be separated from
 purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already
 exclude store rollout. Logging placement and stock is what would close the remaining gap.
 
@@ -284,7 +305,9 @@ exclude store rollout. Logging placement and stock is what would close the remai
 Training on the lockdown months does not hurt the early-sales calls, but it makes the before-launch forecast worse
 (it learns a "normal" that wasn't). Exclude such periods from pre-launch planning models.
 Tested on H&M, not on our data. Spring 2020 lockdown launches showed no edge. Demand is measured as sales, which
-H&M's own stock already capped. Sizes and lead times are not modelled; markdowns only in the simple P&L above.
+H&M's own stock already capped. Sizes are not modelled; markdowns only in the simple P&Ls above (E37, E105).
+Most margin figures spread demand evenly over weeks 2–8; real, front-loaded weekly sales lower the Villoid gain by
+about half a point and call for a higher pre-buy (E108).
 
 ## Appendix: why it flags what it flags (Jun–Jul 2020 launches, after 1 day of sales)
 

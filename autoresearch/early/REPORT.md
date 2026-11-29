@@ -428,6 +428,82 @@ purchases alone (full H&M, current default, seed 0, 7 windows):
 - **For Villoid:** the replica (and all its money figures) is online-only, so store rollout is already out. On-site
   placement is still in it, which is why `BRIEF.md` asks for placement to be logged with views (E80).
 
+## Early markdowns and the weekly demand shape (E105, E108; `markdown_sim.md`, `markdown_sim_weekly.md`, `shape_sim.md`, `shape_sim_nohm.md`)
+
+**Setup (E105).** Villoid replica, five samples × 7 windows. In each department, the 30% of launches with the lowest
+day-2 forecast (model) or day-2 units (counting, random tie-break) are cut by 25% from life week 3 (day 14) until
+week 8. The response comes from churn C80: elasticity −1.55, from 8,195 first markdowns on this replica (pooled
+difference in differences, median depth 25%), so the cut lifts demand ×1.56. The notebook's −1.06 is a
+sensitivity. Other assumptions:
+- Weeks 2–8 units are full-price demand, capped by stock.
+- The extra demand is new; it does not cannibalise other launches.
+- Stock follows the E47 rules with 2-week reorders and does not react to the cut.
+- Price 1, cost 0.40, outlet 0.20, or the C111 lookup valuation.
+
+The dumps hold forecasts up to day 3, so "day 7" is not tested.
+
+**Results, model stock rule, flat valuation, versus no early markdown (points of margin, % of max):**
+
+| who is cut | e −1.55 | e −1.06 | 33% cut | cut from week 5 |
+|---|---|---|---|---|
+| model bottom 30%, day 2 | −2.19 (−2.23 to −2.15) | −2.50 | −3.08 | −0.74 |
+| counting bottom 30%, day 2 | −3.32 (−3.46 to −3.22) | −3.93 | −4.75 | −1.17 |
+| model minus counting | +1.13 (+1.03 to +1.31), 35/35 | +1.44 | +1.67 | +0.43 |
+| true bottom 30% | +0.21 | −0.33 | +0.21 | +0.16 |
+| cut exactly where it pays (bound) | +1.14 | 0.00 | +1.10 | +0.92 |
+
+- **No rank-based early cut pays.** None beat "no early markdown" in any of 35 windows, under either stock rule
+  or either valuation (lookup: model −1.88 vs counting −2.68), and with each launch's own weekly sales (E105b:
+  −2.14 vs −3.16).
+- **Why.** A 25% cut at e −1.55 lifts weekly revenue per unit of demand by 17% (0.75 × 1.56) and draws 56% more
+  stock. When stock is spare, that converts 0.20-outlet units into 0.75 sales, for a net +0.06 per unit of
+  demand. Every unit that would have sold at full price loses 0.25.
+- **Who gets cut.** The model's bottom 30% still holds 19% of full-price margin; counting's holds 27%.
+- **The gain is in overstock, not rank.** The bound (+1.1) sits in overstocked launches (14% of margin). None of
+  the tested rules finds them:
+  - the model's stock-above-1.5×-forecast rule: −0.18;
+  - a day-14 sell-through rule (stock on hand > 1.5× the weeks 3–8 demand projected from week-2 sales): −3.86;
+  - the same, half sell-through and half model forecast: −2.95.
+- **At e −1.06 no product gains from a cut at all.**
+- **H&M's own timing.** H&M's first cut (weekly mean paid price ≤ 90% of the first-two-week median, two weeks
+  running) reaches 11% of scored launches by life week 8 and 22% by week 26, median week 8. The true bottom 30% is
+  cut least (3% by week 8), partly because a cut needs sales to be seen. Within weeks 2–8, "no early markdown"
+  matches H&M's usual timing for about 9 in 10 launches.
+
+The early-loser signal is worth more in reorders than in prices, as at H&M scale (E37).
+
+**Weekly demand shape (E108).** Every margin figure from E47 to E104 spreads weeks 2–8 demand evenly. On the
+replica, each week's share of the seven weeks' units is 21 / 17 / 15 / 13 / 12 / 11 / 10% (life weeks 2–8). At
+one or two units per launch, it also jumps from week to week. Three shapes were tested, each with a re-searched
+pre-buy share (naive 80–100%, model 50–100%):
+- even;
+- the department's pooled weekly profile (decay only);
+- each launch's own weekly sales (decay plus noise).
+
+Model minus counting, points:
+
+| model | valuation | shape | 2 weeks, E47 shares | 2 weeks, best shares | 4 weeks, E47 shares | 4 weeks, best shares |
+|---|---|---|---|---|---|---|
+| full | flat | even | +3.3 (3.1–3.4) | +3.1 (2.9–3.3) | +2.8 (2.6–3.0) | +3.0 (2.9–3.2) |
+| full | flat | dept profile | +3.2 | +3.1 | +1.7 | +2.9 (90% / 90%) |
+| full | flat | own weeks | +2.0 | **+2.8 (2.7–3.0)** (90% / 90%) | −1.2 | **+2.2 (2.2–2.3)** (100% / 100%) |
+| full | lookup | own weeks | +1.7 | **+2.6 (2.4–2.8)** | −1.4 | **+2.1 (1.9–2.3)** |
+| conservative (E90) | flat | own weeks | +1.6 | **+2.5 (2.4–2.8)** | −1.6 | **+2.1 (2.0–2.3)** |
+| conservative (E90) | lookup | own weeks | +1.4 | **+2.3 (2.2–2.6)** | −1.7 | **+1.9 (1.7–2.2)** |
+
+- **At 2 weeks, the noise costs, not the decay.** The department profile alone leaves the 2-week gain at
+  +3.1–3.2. Launch-level noise takes it to +2.8.
+- **At 4 weeks, the decay costs.** Most of the demand has passed before a week-6 reorder lands. The best model
+  rule then buys everything up front by the W=0 forecast (100% pre-buy), and all of its +2.2 comes from pre-launch
+  allocation.
+- **The E47 share is wrong under real shapes.** The 70% pre-buy recommendation is right only for even demand.
+  With real weekly sales it should be 90% (2 weeks) or 100% (4 weeks). At 70% with a 4-week supplier, the model
+  loses 1.2–1.7 points.
+- **Re-checked from the shares above.** At 70% pre-buy under even demand, shape_sim reproduces E104 exactly:
+  conservative lookup +2.6 (2.4–2.9) / +2.2 (2.0–2.5). The full model's lookup figure over five samples is
+  +2.9 / +2.5; E100's +2.8 / +2.4 was the original sample alone.
+- **Not yet re-run on weekly sales:** drop-ship mixes (E52), small departments (E98, E102), views (E78).
+
 ## How to reproduce every headline number
 
 All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python`,
@@ -455,6 +531,8 @@ All commands run from any folder; `PY=/Users/eirikalb/git/ecommerce-machine-lear
 | Buyer's daily sheet (E59) | `$PY $E/buyer_sheet.py 2020-06-20 $E/sheets/buyer_sheet_2020-06-20.csv --calib <dumps>` |
 | Drop-ship mix, buy-depth cap, reorder gate (E52–E55) | `$PY $E/plan_sim2.py <pdumps> $E/plan_sim2.md` |
 | Pre-buy share, pre-buy rule, W=0 variants, open-to-buy (E47–E50) | `$PY $E/plan_dump.py 0,1,2,3,4,5,6 <pdumps>` (repeat to resume); `$PY $E/plan_sim.py <pdumps> $E/plan_sim.md` |
+| Early markdown of predicted losers (E105, E105b) | `$PY $E/markdown_sim.py $E/markdown_sim.md [--weekly] <pdumps>:<replica dir> ...` (five replica samples) |
+| Weekly demand shape and pre-buy share (E108) | `$PY $E/shape_sim.py $E/shape_sim.md <pdumps>:<replica dir> ...` (`_nohm` dumps for the E90 model) |
 
 The buyer tables, P&L and ranges in this report were computed on E18a's seed-0 dumps (with the text score). The
 current default (`early_train.py`: E18a without the text score, plus the E43 pre-launch model) gives the same W=1–3
