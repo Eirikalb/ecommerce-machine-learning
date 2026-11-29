@@ -717,6 +717,39 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - **C111:** `PRODUCT_CUSTOMER_LINK.md`, `product_value_per_unit.csv` (product group × price band), `CASE_OUTLINE.md`
   section 13, and `case_data.json` key `c108_c110`.
 
+## C112–C114: annualised lists, a premium base, second-purchase timing (results also in `results_bets.tsv`)
+
+- **C113** (`premium.py`, `analysis_premium.md`). Two premium replicas drawn from H&M's 1.1M online customers
+  (22,252 customers, online purchases only), weighted by basket and by the median gap between purchase days; the
+  share of one-purchase-day customers held at 37.6%.
+
+  | | replica | premium (basket ×1.5, gap ×1.6) | strong (×2, ×2.5) |
+  |---|---|---|---|
+  | mean basket / purchase days in 2 years / median repeat gap | €49 / 5.0 / 56 d | €68 / 3.9 / 104 d | €84 / 2.8 / 194 d |
+  | 56-day churn | 67.7% | 73.6% | 82.0% |
+  | 5% list reach, model / BG/NBD × spend | 20.5% / 20.5% | 20.9% / 20.9% | 21.5% / 21.4% |
+  | value at risk per 1,000 contacts / message at 10% | €74.8k / €3.7k | €100.5k / €5.0k | €120.7k / €6.0k |
+  | voucher break-even, €5 / 10% of basket | 6.0% / 5.9% (€4.91) | 3.3% / 4.7% (€6.85) | 1.9% / 3.4% (€8.42) |
+  | segment break-evens, 10% voucher | 22–40% | 20–41% | 12–41% |
+
+  - The ranking does not move, and BG/NBD × spend still equals the model.
+  - Money per contact rises with the basket; voucher break-evens fall.
+  - One-off customers grow from 17% to 34% of the active base, loyal from 23% to 7%.
+  - With 104–194-day gaps, the 56-day window mostly measures the normal gap; a premium base probably needs a
+    longer horizon (not tested).
+- **C114** (`nudge.py`, `analysis_nudge.md`, five replica samples and full H&M). New customers waiting at day k:
+
+  | day | 7 | 14 | 28 | 42 | 56 | 70 | 84 |
+  |---|---|---|---|---|---|---|---|
+  | P(buy in next 56 days) | 20.5% | 18.8% | 17.3% | 16.3% | 15.2% | 14.1% | 13.1% |
+  | value at risk per contact | €92 | €97 | €99 | €99 | €100 | €97 | €94 |
+
+  - The curve is a plateau from day 14 to day 70 (within 3%, inside the sample spread); full H&M is the same shape
+    at €81–84.
+  - Day 14 reaches the most value in total: 8,466 contacts a year, €822k at risk, €41k message margin at 10%.
+  - A €5 voucher breaks even at a 2.1% (day 14) to 1.6% (day 70) win-back, against 6.0% on the churn list, if a
+    won-back new customer is worth as much as an unprompted returner.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

@@ -194,17 +194,92 @@ def simulate(samples):
     return old
 
 
+def report(out_md=os.path.join(HERE, "analysis_annual.md")):
+    S = json.load(open(os.path.join(HERE, ".cache", "annual", "simulate.json")))
+    samples = sorted(S, key=int)
+    out = []
+
+    def say(s=""):
+        print(s, flush=True)
+        out.append(s)
+
+    def agg(key, f):
+        v = [S[s][key][f] for s in samples]
+        return float(np.mean(v)), float(min(v)), float(max(v))
+
+    rev = float(np.mean([S[s]["revenue_year_eur"] for s in samples]))
+    say("# C112: a year of retention waves, counted without double counting (Villoid replica)")
+    say()
+    say(f"52 weekly dates, {T0} .. 2020-07-28 (the last year whose 56-day outcomes are all in the data); the churn "
+        "model refitted at every date on data before it (retention_pipeline.py's model). Each wave ranks the active "
+        "base by expected lost value, suppresses anyone listed in either arm within the cap, takes the budget and "
+        "holds out a persistent 10% (sha256 hash). Value at risk of a contacted customer = trailing-180-day spend / "
+        "180 per day over the wave's 56 days, if they bought nothing in them (economics.py). **Naive** adds the waves; "
+        "**without overlap** counts each customer-day once (a later wave adds only the days no earlier counted window "
+        "of the same customer covered); **fresh lists** is what multiplying an isolated, uncapped wave's figure by the "
+        f"number of waves gives. Samples: {', '.join(samples)} (C104 replicas); means, min - max in brackets. "
+        f"Replica online revenue over the year: EUR {rev:,.0f} (mean of the samples).")
+    say()
+    say("| | " + " | ".join(LABEL[k] for k in CADENCES) + " |")
+    say("|" + "---|" * (len(CADENCES) + 1))
+
+    def row(name, f, fmt):
+        cells = []
+        for k in CADENCES:
+            m, lo, hi = agg(k, f)
+            cells.append(fmt(m, lo, hi))
+        say(f"| {name} | " + " | ".join(cells) + " |")
+
+    n0 = lambda m, lo, hi: f"{m:,.0f} ({lo:,.0f} - {hi:,.0f})"          # noqa: E731
+    pc = lambda m, lo, hi: f"{m:.1%} ({lo:.1%} - {hi:.1%})"            # noqa: E731
+    eu = lambda m, lo, hi: f"EUR {m:,.0f} ({lo:,.0f} - {hi:,.0f})"     # noqa: E731
+    row("waves in the year", "waves", lambda m, lo, hi: f"{m:.0f}")
+    row("contacts a year (treated)", "contacts_year", n0)
+    row("distinct customers contacted", "distinct_contacted", n0)
+    row("contacts per distinct customer", "contacts_per_distinct", lambda m, lo, hi: f"{m:.2f}")
+    row("listed in the previous wave too", "back_to_back", pc)
+    row("listings within 56 days of the same customer's previous one", "relisted_within_56d", pc)
+    row("value at risk a year, naive", "risk_naive_eur_year", eu)
+    row("value at risk a year, without overlap", "risk_nooverlap_eur_year", eu)
+    row("overlap removed", "overlap_share", pc)
+    row("value at risk a year, fresh lists x waves", "risk_fresh_lists_eur_year", eu)
+    row("value at risk per 1,000 contacts, without overlap", "risk_per_1000_nooverlap_eur", eu)
+    row("... an isolated, uncapped wave", "risk_per_1000_fresh_eur", eu)
+    for wb in WINBACK:
+        row(f"message margin a year at {wb:.0%} win-back", f"margin_{int(wb * 100)}", eu)
+        row("... share of annual online revenue", f"margin_{int(wb * 100)}_share_rev",
+            lambda m, lo, hi: f"{m:.2%} ({lo:.2%} - {hi:.2%})")
+    say()
+    a = {f: agg("a", f)[0] for f in ("contacts_year", "margin_10", "risk_per_1000_nooverlap_eur",
+                                     "risk_per_1000_fresh_eur", "margin_10_share_rev")}
+    a0 = {f: agg("a0", f)[0] for f in ("overlap_share", "risk_nooverlap_eur_year", "risk_naive_eur_year")}
+    claim = a["contacts_year"] / 1000 * 3738
+    say(f"**The \"~7,000 contacts a year x EUR 3.7k per 1,000\" figure.** Cadence (a) sends {a['contacts_year']:,.0f} "
+        f"contacts a year; at EUR 3.7k per 1,000 that would be EUR {claim:,.0f}. Counted without overlap, the year "
+        f"brings EUR {a['margin_10']:,.0f} at a 10% win-back ({a['margin_10_share_rev']:.2%} of online revenue): "
+        f"EUR {a['risk_per_1000_nooverlap_eur'] * 0.10 * MARGIN:,.0f} per 1,000 contacts, against EUR "
+        f"{a['risk_per_1000_fresh_eur'] * 0.10 * MARGIN:,.0f} for an isolated wave. The 28-day cap already removes "
+        "the double counting (a customer can come back only after 8 weeks, when the previous window has ended); what "
+        "it costs is depth: every other wave has to go further down the ranking. Without the cap (a0), "
+        f"{a0['overlap_share']:.0%} of the naive sum is the same customer-days counted twice.")
+    say()
+    open(out_md, "w").write("\n".join(out) + "\n")
+    print(f"wrote {out_md}")
+
+
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("cmd", choices=["score", "simulate"])
+    a.add_argument("cmd", choices=["score", "simulate", "report"])
     a.add_argument("rest", nargs="*", type=int)
     a.add_argument("--samples", nargs="*", type=int, default=[0, 1, 2, 3, 4])
     x = a.parse_args()
     cp._watchdog(585)
     if x.cmd == "score":
         score(*x.rest)
-    else:
+    elif x.cmd == "simulate":
         simulate(x.samples)
+    else:
+        report()
 
 
 if __name__ == "__main__":
