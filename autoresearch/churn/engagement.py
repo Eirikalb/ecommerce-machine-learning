@@ -128,8 +128,14 @@ def main():
     a.add_argument("cmd", choices=["run", "report"])
     a.add_argument("rs", nargs="*", type=float)
     a.add_argument("--out", default="")
+    a.add_argument("--sample", type=int, default=0, help="C105: replica sample ~/.cache/hm_villoid_s<n>")
     x = a.parse_args()
     cp._watchdog(585)
+    if x.sample:
+        global DIR
+        cp.DATA = os.path.expanduser(f"~/.cache/hm_villoid_s{x.sample}")
+        cp.CACHE = os.path.join(HERE, ".cache", f"villoid_s{x.sample}")
+        DIR = os.path.join(HERE, ".cache", f"engage_s{x.sample}")
     if x.cmd == "run":
         run(x.rs)
     else:

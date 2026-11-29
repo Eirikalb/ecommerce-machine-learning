@@ -28,8 +28,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import churn_prepare as cp  # noqa: E402
 
-cp.DATA = os.path.expanduser("~/.cache/hm_villoid")
-cp.CACHE = os.path.join(HERE, ".cache", "villoid")
 from case_data import save  # noqa: E402
 
 EUR, MARGIN, MEAN_TAU, SIG = 409.0, 0.5, 0.03, 0.5
@@ -82,13 +80,18 @@ def learn(q, v, tau, n, rng):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--out", default="")
+    a.add_argument("--sample", type=int, default=0, help="C105: replica sample ~/.cache/hm_villoid_s<n>")
     x = a.parse_args()
     cp._watchdog(585)
+    suf = "" if x.sample == 0 else f"_s{x.sample}"
+    cp.DATA = os.path.expanduser(f"~/.cache/hm_villoid{suf}")
+    cp.CACHE = os.path.join(HERE, ".cache", f"villoid{suf}")
+    tag = f"villoid{suf}"
     tx = cp._load("full")
     acc = {}
     for d in cp.TEST_DATES:
         T = cp.day(d)
-        z = np.load(os.path.join(HERE, ".cache", "dumps", f"villoid_full_{d}_s0.npz"))
+        z = np.load(os.path.join(HERE, ".cache", "dumps", f"{tag}_full_{d}_s0.npz"))
         ids, q = z["ids"], np.clip(z["p_final"].astype(np.float64), 1e-4, 1 - 1e-4)
         v = cp.trailing_spend(tx, T, ids).astype(np.float64) * EUR * cp.HORIZON / cp.LOOKBACK
         k = int(np.ceil(0.10 * len(ids)))
@@ -135,7 +138,11 @@ def main():
             + (f"The quadratic uplift model closes half of that gap after {reach[0]} waves ({4 * reach[0]} weeks)."
                if reach else "Within 64 waves no uplift model closes half of that gap." if gap > 0 else
                "Here risk targeting is already as good as any model on risk and value.") + "\n")
-    save("c102", res)
+    if x.sample == 0:
+        save("c102", res)
+    else:
+        import json
+        json.dump(res, open(os.path.join(HERE, ".cache", f"uplift{suf}.json"), "w"))
     if x.out:
         open(x.out, "w").write("\n".join(OUT) + "\n")
 

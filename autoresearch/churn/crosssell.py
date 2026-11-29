@@ -44,10 +44,18 @@ def say(s=""):
     OUT.append(s)
 
 
+SAMPLE = [0]                         # C105: alternative replicas ~/.cache/hm_villoid_s<n> (0 = the original)
+
+
+def sfx(data):
+    return data + ("" if SAMPLE[0] == 0 else f"_s{SAMPLE[0]}")
+
+
 def setup(data):
     if data == "villoid":
-        cp.DATA = os.path.expanduser("~/.cache/hm_villoid")
-        cp.CACHE = os.path.join(HERE, ".cache", "villoid")
+        s = "" if SAMPLE[0] == 0 else f"_s{SAMPLE[0]}"
+        cp.DATA = os.path.expanduser(f"~/.cache/hm_villoid{s}")
+        cp.CACHE = os.path.join(HERE, ".cache", f"villoid{s}")
     tx = cp._load("full")
     art = cp._articles().sort_values("article_id").reset_index(drop=True)
     return tx, art, art.article_id.values.astype(np.int64)
@@ -236,7 +244,7 @@ def build(data, T):
          "age_b": np.log1p(np.maximum(T - first[b], 0)), "dept_rank": np.where(dept[a] == dept[b], rank_in_dept[b], 999),
          "n_a": np.log1p(n_a[a]), "pop7_a": pop7[a], "age_a": np.log1p(np.maximum(T - first[a], 0))}
     X = np.column_stack([np.asarray(F[k], np.float64) for k in FEATS]).astype(np.float32)
-    out = os.path.join(HERE, ".cache", f"cs_{data}_{cp.date(T)}.npz")
+    out = os.path.join(HERE, ".cache", f"cs_{sfx(data)}_{cp.date(T)}.npz")
     np.savez_compressed(out, X=X, g=g, b=b.astype(np.int32), l_any=np.concatenate(L_any), l2=np.concatenate(L2),
                         l2c=np.concatenate(L2c), meta=meta)
     print(f"  {len(g):,} candidate rows -> {out}, {time.time() - t0:.0f}s; recall of the candidate set: second item "
@@ -244,7 +252,7 @@ def build(data, T):
 
 
 def load(data, T):
-    z = np.load(os.path.join(HERE, ".cache", f"cs_{data}_{T}.npz"))
+    z = np.load(os.path.join(HERE, ".cache", f"cs_{sfx(data)}_{T}.npz"))
     return {k: z[k] for k in z.files}
 
 
@@ -305,6 +313,8 @@ def upside(data, p5, hit_blend, hit_dept):
         f"power), {2 * n_aov / n_orders:.1f} years of these orders. A test on the slot's own add-to-cart rate is cheap: "
         f"blend at 2% against best sellers at {0.02 * r:.2%} needs {n_two_prop(0.02, 0.02 * r):,.0f} slot views per "
         "arm.\n")
+    return {"orders_per_year": n_orders, "mean_order_eur": float(mean_v), "slot_price_eur": price,
+            "margin_per_year_2pct": 0.5 * 0.02 * price * n_orders, "margin_per_year_5pct": 0.5 * 0.05 * price * n_orders}
 
 
 def report(data, train, test, out):
@@ -400,7 +410,13 @@ def report(data, train, test, out):
     p5 = np.concatenate(price_top5)
     best = res[("blend (LightGBM ranker)", 5)]["anyc"] / n_ctl
     base = res[("department best sellers", 5)]["anyc"] / n_ctl
-    upside(data, p5, best, base)
+    up = upside(data, p5, best, base)
+    import json
+    json.dump({"hit5_second_blend": res[("blend (LightGBM ranker)", 5)]["2"] / n_tot,
+               "hit5_second_dept": res[("department best sellers", 5)]["2"] / n_tot,
+               "hit5_second_copurchase": res[("co-purchase count", 5)]["2"] / n_tot,
+               "hit5_ctl_blend": best, "hit5_ctl_dept": base, "test_baskets": n_tot, **up},
+              open(os.path.join(HERE, ".cache", f"cs_{sfx(data)}_summary.json"), "w"))
     if out:
         open(out, "w").write("\n".join(OUT) + "\n")
 
@@ -413,7 +429,9 @@ def main():
     a.add_argument("--train", default="")
     a.add_argument("--test", default="")
     a.add_argument("--out", default="")
+    a.add_argument("--sample", type=int, default=0, help="replica sample (C105): ~/.cache/hm_villoid_s<n>")
     x = a.parse_args()
+    SAMPLE[0] = x.sample
     if x.build:
         cp._watchdog(585)
         for d in x.build:

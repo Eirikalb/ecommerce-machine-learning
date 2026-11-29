@@ -8,6 +8,12 @@ brackets), tables in `analysis_case_c92.md`, `_c93.md`, `_c94.md`; model numbers
 (`analysis_bidding.md`, `analysis_measure.md`); reproduce with `case_data.py c92|c93|c94`, `bidding.py`,
 `measure.py`, `retention_pipeline.py` and the `BRIEF.md` commands.*
 
+*How much each euro figure depends on the sample: the replica is one 2% customer sample. The headline replica
+figures were recomputed on five disjoint 2% samples (`make_replicas.py`, `replica_sweep.py`,
+`analysis_replica_sweep.md`, [c105]); the range across them follows each figure as "five samples: …", and figures
+not re-run say "one sample". Most money figures move 3–8% from the lowest sample to the highest; payback moves by
+up to a month, the simulated engagement gain by 28%.*
+
 ## 1. The question
 
 **Claim:** Which customers will stop buying, which of them are worth keeping, and what does it pay to do about it,
@@ -20,11 +26,13 @@ at a retailer of Villoid's size?
 ## 2. A few customers carry the business [c92.concentration, c92.purchase_days]
 
 - **The top 10% of customers bring 46% of 12-month revenue; the top 1% 11%, top 20% 64%, top half 89%** (Gini
-  0.61, 993k customers). The replica is the same shape: top 10% 47%, Gini 0.62. *Figure: Lorenz curve.*
+  0.61, 993k customers). The replica is the same shape: top 10% 47% (five samples: 46.8–48.5%), Gini 0.62.
+  *Figure: Lorenz curve.*
 - **A third buy once a year:** 34% of the year's customers have one purchase day and bring 8% of revenue; the 8%
   with 12+ purchase days bring 33%. Median 2 purchase days, mean 4.4. *Figure: bars, share of customers vs share
   of revenue by purchase days.*
 - **In euros (replica):** mean €164 a year online, median €73; the top 10% average €778 [c92.money_replica].
+  Five samples: mean €161–166, median €72–74, top 10% €755–802.
 
 ## 3. How often people come back [c92.gaps, c92.return_curve, c92.churn]
 
@@ -56,6 +64,7 @@ Profiles at 2019-09-24 (pre-COVID, 182 days of follow-up):
 | tenure (median days) | 352 | 288 | 157 |
 | newsletter "regularly" | 44% | 40% | 31% |
 | 12-month spend, replica | €1,075 | €111 | €112 |
+| five samples | €1,059–1,120 | €111–117 | €107–112 |
 
 - **Valuable customers buy often, broadly and online,** and started with big, full-price first orders (11 items,
   17% all-markdown, vs 4 items and 30% for lapsers). Age barely differs (median 31–33); department mix is the same
@@ -75,7 +84,8 @@ Profiles at 2019-09-24 (pre-COVID, 182 days of follow-up):
   peak visible in both.*
 - The overlap is large: 69% of lapsers made no purchase in the last 8 weeks, but so did 56% of matched retained
   customers (top 20%: 52% vs 38%). Silence is a weak alarm on its own, which is why ranking by expected lost value
-  beats silence triggers (REPORT, "When to contact": €10.2k vs €5.5k of value reached per 1,000 active).
+  beats silence triggers (REPORT, "When to contact": €10.2k vs €5.5k of value reached per 1,000 active; full
+  H&M at a €40 basket, not a replica figure).
 - Contrast with the early-winner case: there, the first days' sales shape a product's season clearly; here the
   shape before a lapse is a gentle fade that most stayers share.
 
@@ -84,10 +94,12 @@ Profiles at 2019-09-24 (pre-COVID, 182 days of follow-up):
 - PR-AUC 0.830 against 0.770 for an RFM regression, ahead on all six dates (intervals ±0.001); the levers were a
   2005 lifetime model as an input, postal-code neighbours, attributes, what people buy.
 - **Rank by expected lost value:** a 5% list reaches 21% of the value at risk (P(churn) alone 3.5%, random 5%);
-  replica 20.5% vs 2.6%. At Villoid's size BG/NBD × spend gives the same list.
-- **Money (replica):** per 1,000 contacts a message earns +€3.7k at a 10% win-back; a €5 voucher breaks even at a
-  6.0% win-back on the value list, never on a whole segment (break-even 23–41%). A wave is 544 contacts; 1,118 per
-  arm detect a 10% win-back.
+  replica 20.5% vs 2.6% (five samples: 20.3–20.6%; the model's PR-AUC 0.849–0.852, its lead over RFM +0.036 to
+  +0.042). At Villoid's size BG/NBD × spend gives the same list.
+- **Money (replica):** per 1,000 contacts a message earns +€3.7k at a 10% win-back (five samples: +€3.68k to
+  +€3.80k); a €5 voucher breaks even at a 6.0% win-back on the value list (five samples: 5.9–6.2%), never on a
+  whole segment (break-even 23–41%; five samples: 23–41%, each segment within ±3 points). A wave is 544 contacts;
+  1,118 per arm detect a 10% win-back.
 - Drift: a model left unrefitted for 40 weeks loses 0.002 PR-AUC; a lockdown costs 2–3× that.
 
 ## 7. Whose signal is it? [c94]
@@ -139,9 +151,9 @@ needs much more. For each area: what the study had, what is needed, and why it m
 |---|---|---|---|
 | **Email and app engagement** | a newsletter flag and a club status, both a Sep-2020 snapshot | opens, clicks, app sessions, unsubscribes and bounces per customer and send, point in time | engagement is the earliest warning before purchases stop (the purchase-only model tops out at PR-AUC 0.83; the loyal customers who stop are nearly invisible, 0.24–0.35); an unsubscribe ends the channel whatever the score says |
 | **Consent and contact caps** | nothing; the pipeline assumes everyone reachable (37% hold the newsletter flag) | consent per channel and purpose, its date, global suppressions, a frequency cap across all campaigns, not just retention | without consent the list is not contactable. A cap shared with other campaigns changes who is left: in the demo a 28-day cap alone cut the list's share of the value at risk from 21% to 10% in three weeks |
-| **Campaign and incentive cost** | assumed: messages free, a €5 voucher redeemed by everyone who buys | cost per send by channel (email, SMS, app push, paid social retargeting), voucher face value, redemption and stacking rules | break-even win-back rates hinge on these: 6.0% for a €5 voucher on the value list at Villoid size, 23–41% on whole segments. The cost per contact sets how deep the list should go: a contact pays only while expected lost value × win-back × margin exceeds it (the demo's list ran from €74 to €36 of expected lost value per customer across three waves) |
+| **Campaign and incentive cost** | assumed: messages free, a €5 voucher redeemed by everyone who buys | cost per send by channel (email, SMS, app push, paid social retargeting), voucher face value, redemption and stacking rules | break-even win-back rates hinge on these: 6.0% for a €5 voucher on the value list at Villoid size (five samples: 5.9–6.2%), 23–41% on whole segments (five samples: 23–41%). The cost per contact sets how deep the list should go: a contact pays only while expected lost value × win-back × margin exceeds it (the demo's list ran from €74 to €36 of expected lost value per customer across three waves; one sample only) |
 | **Uplift (treatment and control history)** | none: no one in the data was knowingly contacted or held out | every past send with its arm (treated or holdout), offer and channel; then uplift models (who responds *because* of the contact) | the model ranks who will lapse, not who can be won back. Without holdout history every euro figure rests on an assumed 5–10% win-back; the newsletter gap (+3.6 points at equal frequency) cannot be split into intent and H&M's own emails |
-| **ROAS and acquisition cost by channel** | none; acquisition cost assumed at 100 / 200 / 400 NOK | CPC, CPA, conversions and spend by channel, campaign and audience; attribution windows | sets where between 1.2× and 1.6× value-based bidding lands (auction dynamics, `BIDDING_SPEC.md`) and the payback month |
+| **ROAS and acquisition cost by channel** | none; acquisition cost assumed at 100 / 200 / 400 NOK | CPC, CPA, conversions and spend by channel, campaign and audience; attribution windows | sets where between 1.2× and 1.6× value-based bidding lands (auction dynamics, `BIDDING_SPEC.md`; five samples: 1.26–1.29× with diminishing returns, 1.51–1.63× at constant cost) and the payback month |
 | **Returns and refunds** | none; value = gross spend | returns per order line, refunds, exchange behaviour | fashion e-commerce return rates are high: a customer's net value and the conversion value to bid on can be much lower than gross spend, and serial returners would rank as valuable |
 | **Service contacts** | none | complaints, delivery failures, contact reasons, satisfaction scores | a bad delivery or an unresolved complaint is a likely direct cause of lapse that no purchase pattern shows, and a reason to call, not email |
 | **CRM integration and feedback loop** | CSV lists from a script (`retention_pipeline.py`) | the scores and lists pushed to the CRM or the email tool, the contact log written back, readouts 56 days later joined automatically | without the loop the holdout can't be read, the model trains on outcomes its own campaigns changed, and nobody notices when the list drifts |
@@ -166,11 +178,14 @@ service contacts and the CRM loop. The research has none of them; operating need
 **Value-based bidding (C98, `BIDDING_SPEC.md`).** Send a calibrated expected 6-month value per first-order band
 (20 bands at H&M, about 10 at Villoid, refreshed monthly), times margin and minus expected returns. Send it at
 day 0 and restate it at day 7 if the platform allows: the first week adds +0.07 to +0.10 per krone at constant
-cost (H&M 1.44× → 1.51×, replica 1.58× → 1.68×), +0.03 with diminishing returns. The calibration table caps
-noise by itself; a further 95th-percentile cap costs value. At Villoid's size the order-value table is as good as
-the lifetime model (1.60× vs 1.63×). Payback at a 400 NOK CAC: month 4–6 with flat bids, month 1 with value bids
-at constant cost, month 2–4 once value bidding raises CPCs (CAC +4–6%). Diminishing returns hold the real gain
-to 1.13–1.29×; test it with a geo split scored on 6-month value per krone, not on first-order ROAS.
+cost (H&M 1.44× → 1.51×, replica 1.58× → 1.68×; five samples: 1.51–1.63× → 1.59–1.71×), +0.03 with
+diminishing returns (five samples: 1.26–1.29× at day 7). The calibration table caps noise by itself; a further
+95th-percentile cap costs value. At Villoid's size the order-value table is as good as the lifetime model (1.60×
+vs 1.63×; one sample). Payback at a 400 NOK CAC: month 4–6 with flat bids, month 1 with value bids at constant
+cost, month 2–4 once value bidding raises CPCs (CAC +4–6%). Five samples move the flat-bid payback by up to a
+month: the 2019 Q1 cohort pays back in month 2–3 (12-month margin 867–930 NOK), Q3 in month 4–6 (593–668 NOK);
+the value-bid months were not re-run. Diminishing returns hold the real gain to 1.13–1.29×; test it with a geo
+split scored on 6-month value per krone, not on first-order ROAS.
 
 **Measurement (C99, `MEASUREMENT_PLAN.md`).** A 2-point lift per segment takes 17–82 weeks with a 50/50 split
 and one to four years with a 10% holdout; on the weekly value list, 32 weeks (50/50) or 88 weeks (10% holdout).
@@ -180,7 +195,7 @@ programme's total effect; measure the return rate, not spend; a monthly report o
 level, pooled lift with intervals, money with its interval, running experiments and arm balance.
 
 **Bottom line.** The research gives the ranking (value-ranked lists reach 21% of the value at risk with 5% of the
-customers) and the arithmetic of when contacting pays. Operating it needs consent, costs, a contact log and,
+customers, 20.3–20.6% across five samples) and the arithmetic of when contacting pays. Operating it needs consent, costs, a contact log and,
 above all, holdout history. At Villoid's size that history accumulates slowly, so the first year's job is to
 collect it, with big 50/50 tests, a standing holdout and every contact logged.
 
@@ -201,6 +216,10 @@ days, added to the churn model, which is then refitted on all six dates.
 | moderate (r = 0.4) | 0.904 | 23.3% / 36.0% | +€2.1k / +€4.3k / +€8.5k | 3.9% |
 | strong (r = 0.6) | 0.949 | 26.6% / 40.4% | +€2.4k / +€4.9k / +€9.7k | 2.2% |
 
+Five samples: today's row 0.849–0.852, 20.3–20.6% / 32.4–33.0%, +€3.68k to +€3.80k at 10%, 5.9–6.2%. The
+moderate signal adds +0.049 to +0.053 PR-AUC and +€411 to +€552 per 1,000 at 10%, with break-even at 3.8–4.2%.
+The weak and strong rows are one sample.
+
 - **Engagement sharpens who will lapse far more than whose lapse costs money.** PR-AUC rises by up to 0.10, but
   the value list's reach only from 20.5% to 26.6%: the value ranking is dominated by spend, which engagement does
   not change.
@@ -208,8 +227,9 @@ days, added to the churn model, which is then refitted on all six dates.
   €5 voucher breaks even at a 3.9% win-back (moderate signal) or 2.2% (strong) instead of 6.0%. Engagement data is
   what would make vouchers worth testing.
 - In money, at the value list's size (544 contacts per 4-week wave, about 7,000 a year): a moderate signal adds
-  about €3.5k of margin a year in messages at a 10% win-back, a strong one about €8k. Small, but collecting the
-  data costs little: email platforms usually log opens and clicks already.
+  about €3.5k of margin a year in messages at a 10% win-back (five samples: €2.9k–3.9k), a strong one about €8k
+  (one sample). Small, but collecting the data costs little: email platforms usually log opens and clicks
+  already.
 
 **Uplift targeting (C102, `uplift.py`, `analysis_uplift.md`, [c102]).** Simulated message effects averaging +3
 points of 56-day return probability, in three plausible shapes. *Mid-risk*: the undecided move most, sure
@@ -225,12 +245,15 @@ per 1,000 contacts of a 10% list:
 | the best any model on risk and value could do | €2,421 (89%) | €1,363 (87%) | €2,173 (89%) |
 | true uplift (oracle) | €2,717 | €1,572 | €2,441 |
 
+Five samples: today's list €2,095–2,180 (mid-risk) and €1,929–2,025 (sleeping dogs); the best model on risk and
+value beats it by €304–339 and €194–221. The risk shape and the other rows are one sample.
+
 - **Ranking by P(churn) alone is the costly mistake.** It is worse than random under every shape: the surest
   churners are cheap and rarely respond. Ranking by expected lost value already reaches 77–87% of the oracle.
 - **Risk-and-value targeting leaves €0–326 per 1,000 contacts** against the best an uplift model could learn from
   risk and value (€0 when effects grow with risk). At about 14,000 contacts a year (10% list, every 4 weeks) that
-  is up to €4.6k of margin a year. The rest of the oracle gap (€209–296 per 1,000) is responsiveness no purchase
-  data explains.
+  is up to €4.6k of margin a year (five samples: €4.3k–4.7k). The rest of the oracle gap (€209–296 per 1,000) is
+  responsiveness no purchase data explains.
 - **Learning it takes randomised history.** With the whole base randomised 50/50 every 4 weeks, an uplift model
   that assumes the right shape (quadratic in risk) beats today's list after one wave in the mid-risk case and
   closes half the gap after four waves (16 weeks) in the sleeping-dogs case. A flexible model (30 cells) needs
@@ -241,5 +264,5 @@ per 1,000 contacts of a 10% list:
 
 **Reading the two together.** For Villoid, engagement data is the cheaper and surer gain. It is usually
 logged by the email platform already, sharpens risk at once, and is what makes incentives pay. Uplift modelling is worth less
-at this size (up to €4.6k a year) and needs a randomised design far larger than the standing holdout. Build it
+at this size (up to €4.6k a year, €4.3k–4.7k across five samples) and needs a randomised design far larger than the standing holdout. Build it
 later, from the 50/50 experiments the measurement plan already calls for.

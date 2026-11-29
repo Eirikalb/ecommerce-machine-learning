@@ -636,6 +636,46 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   (sleeping dogs).
 - **C103** `CASE_OUTLINE.md` §12 "What better data and methods would add".
 
+## C104–C107: how much the Villoid figures depend on the 2% sample
+
+- **C104** `make_replicas.py <out dir> <salt>`: the same multiplicative hash as `make_villoid_replica.py`
+  (h = cid × 2654435761 mod 2^32), online purchases only; salt s keeps the s-th 2% slice of hash space, so the five
+  samples are disjoint. Salt 0 rebuilt the original replica byte for byte (445,417 transactions).
+
+  | sample | path | transactions | customers |
+  |---|---|---|---|
+  | 0 (the replica used so far) | `~/.cache/hm_villoid` | 445,417 | 22,252 |
+  | 1 | `~/.cache/hm_villoid_s1` | 440,994 | 22,188 |
+  | 2 | `~/.cache/hm_villoid_s2` | 454,489 | 22,118 |
+  | 3 | `~/.cache/hm_villoid_s3` | 453,227 | 22,200 |
+  | 4 | `~/.cache/hm_villoid_s4` | 449,365 | 22,155 |
+
+- **C106, for the early-winner loop:** the four extra replicas are ready at the paths above, same folder layout
+  as `~/.cache/hm_villoid` (`transactions.parquet` filtered, `articles.parquet` and `customers.parquet` copied).
+  Its margin figures (E69, E75 villoid_eval / plan_sim) can be re-run with `--data ~/.cache/hm_villoid_s<n>`; this
+  loop has not run that code.
+- **C105** `replica_sweep.py run <salt>` (one sample per call, ~4 min, results in `.cache/replica_sweep/`) and
+  `replica_sweep.py report` (`analysis_replica_sweep.md`, case_data [c105]). The churn model is refitted on each
+  sample; `crosssell.py`, `engagement.py` and `uplift.py` take `--sample <n>`. Mean (min – max) over the five:
+  - model PR-AUC 0.851 (0.849–0.852), RFM 0.813 (0.810–0.816), lead +0.038 (+0.036 to +0.042);
+  - 5% / 10% lists reach 20.4% (20.3–20.6%) / 32.8% (32.4–33.0%) of the value at risk;
+  - a message at a 10% win-back earns €3,741 (€3,684–3,795) per 1,000 contacts; the €5 voucher breaks even at
+    6.1% (5.9–6.2%); segment break-evens 23–41% on every sample, each segment within 1–6 points;
+  - 12-month spend: mean €164 (161–166), median €73 (72–74), top 10% €781 (755–802), top-10% share 47.5%
+    (46.8–48.5%);
+  - payback at 400 NOK: 2019 Q1 cohort month 2–3 (margin 867–930 NOK), Q3 month 4–6 (593–668 NOK);
+  - bidding lift day 0 1.57× (1.51–1.63), day 7 1.65× (1.59–1.71), with diminishing returns 1.28× (1.26–1.29);
+  - simulated engagement (r = 0.4): +0.051 PR-AUC (+0.049 to +0.053), +€507 (+€411 to +€552) per 1,000,
+    break-even 4.0% (3.8–4.2%);
+  - simulated uplift, gap from today's list to the best risk-and-value model: mid-risk €317 (304–339), sleeping
+    dogs €206 (194–221) per 1,000;
+  - cross-sell slot: second item in the top 5, blend 9.3% (9.1–9.6%) vs department best sellers 2.8%
+    (2.5–3.1%); margin a year €6.3k (6.0–6.5k) at 2%, €15.6k (15.0–16.3k) at 5%.
+  Conclusion: the replica's money figures move 3–8% between samples, the rankings and the conclusions not at all.
+  The least stable: payback (±1 month), the engagement gain (28%), the department-best-seller hit rate (21%).
+- **C107** `CASE_OUTLINE.md`: a "five samples: …" range after each replica money figure, "one sample" where a
+  figure was not re-run, and a note in the header.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
