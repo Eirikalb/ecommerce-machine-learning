@@ -67,6 +67,26 @@ def stock(rule, f, y, G, p0, p2, n2):
     return I, R
 
 
+SA = "--shape-aware" in sys.argv   # E110
+
+
+def stock_sa(f, y, G, p0, p2, prof, arrive, cr=0.6):
+    """E110: a reorder only serves the demand after it lands. pre = share of weeks 2-8 demand before arrival, from
+    launches whose weeks 2-8 ended before this window opened (point in time). Stock left at arrival = pre-buy minus
+    the forecast pre-arrival demand; the reorder budget is split by the Poisson (CR 0.6) shortfall of the forecast
+    post-arrival demand below that."""
+    pre = prof[:arrive - 1].sum()
+    I, R = np.zeros(len(y)), np.zeros(len(y))
+    for ix in G:
+        V = y[ix].sum()
+        I[ix] = split(f * V, np.expm1(p0[ix]))
+        fc = split(V, np.exp(p2[ix]))
+        left = np.maximum(I[ix] - fc * pre, 0)
+        sh = np.maximum(poisson.ppf(cr, np.maximum(fc * (1 - pre), 1e-6)) - left, 0)
+        R[ix] = split((1 - f) * V, sh if sh.sum() > 0 else np.exp(p2[ix]))
+    return I, R
+
+
 def season(Dw, I, R, arrive, P, nc):
     rem, val = I.copy(), np.zeros(len(I))
     for wk in range(1, 8):
@@ -115,13 +135,23 @@ for si, (D, DATA) in enumerate(PAIRS):
         shapes = {"even": np.repeat(y[:, None] / 7, 7, axis=1), "dept": dep, "own": own}
         stocks = {("naive", fv): stock("naive", fv, y, G, p0, p2, n2) for fv in FN}
         stocks.update({("model", fv): stock("model", fv, y, G, p0, p2, n2) for fv in FM})
+        if SA:
+            cut = fd.reindex(ids).min()
+            done = wkc.index[np.asarray(wkc.index.map(fd)) + 56 <= cut]
+            pp = wkc.loc[done].sum(axis=0).values.astype(float)
+            pit = pp / pp.sum() if pp.sum() > 0 else np.ones(7) / 7
+            for L in (2, 4):
+                stocks.update({(f"model_sa{L}", fv): stock_sa(fv, y, G, p0, p2, pit, 1 + L) for fv in FM})
         for val in ("flat", "lookup"):
             P, nc = (np.ones(len(y)), np.zeros(len(y))) if val == "flat" else (m / 0.6, m * s)
             mx = ((0.6 * P + nc) * y).sum()
             for sh, Dw in shapes.items():
                 for L in (2, 4):
                     for (rule, fv), (I, R) in stocks.items():
-                        rows.append({"sample": si, "window": w, "val": val, "shape": sh, "L": L, "rule": rule, "f": fv,
+                        if rule.startswith("model_sa") and rule != f"model_sa{L}":
+                            continue
+                        rows.append({"sample": si, "window": w, "val": val, "shape": sh, "L": L,
+                                     "rule": "model_sa" if rule.startswith("model_sa") else rule, "f": fv,
                                      "pct": 100 * season(Dw, I, R, 1 + L, P, nc) / mx})
 T = pd.DataFrame(rows)
 A = T.groupby(["val", "shape", "L", "rule", "f", "sample"])["pct"].mean()
@@ -151,5 +181,24 @@ lines += ["", "Model margin by pre-buy share (flat, 2-week reorders), mean of sa
           "| shape | " + " | ".join(f"{fv:.0%}" for fv in FM) + " |", "|---|" + "---|" * len(FM)]
 for sh in ("even", "dept", "own"):
     lines.append(f"| {sh} | " + " | ".join(f"{A.loc[('flat', sh, 2, 'model', fv)].mean():.1f}%" for fv in FM) + " |")
+if SA:
+    Wn = T.groupby(["val", "shape", "L", "rule", "f", "sample", "window"])["pct"].mean()
+    lines += ["", "## E110: shape-aware reorder (post-arrival shortfall, point-in-time weekly profile)", "",
+              "Each rule at its best pre-buy share (chosen on the mean over samples). Windows: shape-aware ahead of the "
+              "E47 model rule at their best shares, out of all sample-windows.", "",
+              "| valuation | shape | lead time | model gain | shape-aware gain | best share (model / shape-aware) | "
+              "shape-aware minus model | windows |", "|---|---|---|---|---|---|---|---|"]
+    for val in ("flat", "lookup"):
+        for sh in ("even", "dept", "own"):
+            for L in (2, 4):
+                nb = max(FN, key=lambda fv: A.loc[(val, sh, L, "naive", fv)].mean())
+                mb = max(FM, key=lambda fv: A.loc[(val, sh, L, "model", fv)].mean())
+                sb = max(FM, key=lambda fv: A.loc[(val, sh, L, "model_sa", fv)].mean())
+                base = A.loc[(val, sh, L, "naive", nb)]
+                gm, gs = A.loc[(val, sh, L, "model", mb)] - base, A.loc[(val, sh, L, "model_sa", sb)] - base
+                wd = Wn.loc[(val, sh, L, "model_sa", sb)] - Wn.loc[(val, sh, L, "model", mb)]
+                lines.append(f"| {val} | {sh} | {L} weeks | {r_(gm)} | {r_(gs)} | {mb:.0%} / {sb:.0%} | "
+                             f"{(gs - gm).mean():+.2f} ({(gs - gm).min():+.2f} to {(gs - gm).max():+.2f}) | "
+                             f"{int((wd > 0).sum())}/{len(wd)} |")
 open(OUT, "w").write("\n".join(lines) + "\n")
 print("\n".join(lines))

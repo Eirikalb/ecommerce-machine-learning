@@ -520,6 +520,12 @@ Model minus counting, points:
   0 / 40 / 100% drop-ship: +2.2 / +3.5 / +5.3. The all-drop-ship case does not depend on the shape. All cells and
   the conservative model are in `CASE_NUMBERS.md`.
 - **Not yet re-run on weekly sales:** small departments (E98, E102), views (E78).
+- **E110, shape-aware reorder: discarded** (`shape_sim.py --shape-aware`, `shape_sa.md`). The reorder budget is
+  split by the Poisson shortfall of the forecast *post-arrival* demand below the stock expected to be left when the
+  reorder lands. The pre-arrival share comes from a point-in-time weekly profile: launches whose weeks 2–8 ended
+  before the window opened. On own weeks at 2 weeks it gives −0.01 (−0.04 to +0.01), ahead in 14/35 windows. At 4
+  weeks it is identical, because both rules buy 100% up front. Under even or department-profile demand it is
+  −0.08 to −0.15. The loss from real weekly sales is information and timing, not how the reorder is split.
 
 **Open-to-buy on five samples (E107, `otb_sim.py`).** This is E50 on the replica: windows 2–6, everything bought
 before launch, split within each department by the W=0 forecast. Because nothing is reordered, the weekly shape

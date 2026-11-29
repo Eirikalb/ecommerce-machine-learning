@@ -301,6 +301,8 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   +2.8 (2.7-3.0) / +2.2 (2.2-2.3) flat, +2.6 / +2.1 lookup, vs +3.3 / +2.8 even. At 70% the 4-week gain is -1.2.
   Conservative + lookup + own weeks: +2.3 (2.2-2.6) / +1.9 (1.7-2.2), the new floor.
 - E109 full H&M on its own weekly sales (17% -> 12%), current W=0 + Poisson: +4.9 / +4.4 (even +5.2 / +4.8).
+- E110 shape-aware reorder (post-arrival shortfall, point-in-time profile): own weeks 2w -0.01 (14/35), 4w same;
+  discarded.
 - E107 (otb_sim.py) open-to-buy on 5 samples: W=0 department budgets vs last year's shares +2.9 (2.5-3.2), 24/25;
   lookup +3.1; perfect +6.2. Shape-invariant.
 - E106 CASE_NUMBERS.md: every headline figure with five-sample range and source. New five-sample runs: drop-ship
