@@ -181,6 +181,16 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B20a objective rank_xendcg: 0.039517 (-0.0007). LambdaRank stays.
 - B20b 8 fixed CLIP PCA components as item features: 0.040229 (tie). Not SASRec item-vector PCA: its basis would
   change from week to week (SVD sign flips, fine-tune drift), so training and inference features wouldn't match.
+- B20c NEG_FRAC 0.35: 0.040265 (tie), slower.
+
+## B21 MAP-weighted week-ahead loss + 3 seeds — merged, full 0.040666 (+0.00041 over B17d), 1902 s (bet/b21-custw-3seeds)
+- B21a weight each week-ahead (customer, item) pair by 1 / (customer's items that week), so every customer counts
+  once, as in MAP: 0.040362 (+0.0001; weeks -0.0001 / +0.0004 / +0.0000). The unweighted OOS loss got worse
+  (6.848 vs 6.800), as it must: it is dominated by the heavy buyers this down-weights. Not a valid screen here.
+- B21b three seeds instead of two: 0.040666, 3/3 weeks up over B17d (+0.00025 / +0.0007 / +0.00028). With the
+  next-item models (B10b) a third seed tied; the week-ahead models are noisier, so averaging pays now.
+- Cost: 1902 s wall on a contended machine (weeks ~600 s vs ~450 s quiet), over the 1800 s soft budget but under
+  the 2160 s kill; SASRec training (~5 min per seed, cached) is outside it. Worker 1.30 GB + parent 5.0 GB.
 
 ## Error analysis 2 (B17a, week 2020-08-19; `analysis_0819_b17a.txt`)
 - MAP that week 0.0316 (B6c) -> 0.0341 (+8%), up in every customer segment; the gain is broad, not one segment.
