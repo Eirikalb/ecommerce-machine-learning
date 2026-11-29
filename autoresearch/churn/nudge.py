@@ -212,6 +212,121 @@ def power_report(out_md=os.path.join(HERE, "analysis_nudge_power.md")):
     print(f"wrote {out_md}")
 
 
+def early(data):
+    """C129 (association only): new customers still waiting at day 14; 'early' = second purchase in days 15-70,
+    'not yet' = no purchase by day 70. Outcomes over the 12 months after day 70 (days 71-435): spend and no purchase
+    at all. Matched on first-basket spend fifth x items (1, 2, 3-4, 5+) x first-purchase month; the 'not yet' group is
+    reweighted to the early group's strata."""
+    setup(data)
+    tx = cp._load("full")
+    last = int(tx.day.max())
+    key = tx.cid.astype(np.int64) * KM + tx.day
+    o = np.argsort(key, kind="stable")
+    ks = key[o]
+    st = np.concatenate([[0], np.flatnonzero(np.diff(ks)) + 1])
+    ek = ks[st]
+    es = np.add.reduceat(tx.price[o].astype(np.float64), st)
+    ei = np.diff(np.append(st, len(ks)))
+    ec, ed = ek // KM, ek % KM
+    cs = np.concatenate([[0.0], np.cumsum(es)])
+    i0 = np.flatnonzero(np.searchsorted(ek, ec * KM, side="left") == np.arange(len(ek)))
+    c, f = ec[i0], ed[i0]
+    nx = np.minimum(i0 + 1, len(ek) - 1)
+    second = np.where((i0 + 1 < len(ek)) & (ec[nx] == c), ed[nx], 1 << 20)
+    m = (f >= BURN) & (second > f + 14) & (f + 435 <= last)
+    c, f, second, fb, fi = c[m], f[m], second[m], es[i0][m], ei[i0][m]
+    a = np.searchsorted(ek, c * KM + f + 70, side="right")
+    b = np.searchsorted(ek, c * KM + f + 435, side="right")
+    v12 = (cs[b] - cs[a]) * EUR
+    none12 = (b - a) == 0
+    early_ = second <= f + 70
+    q = np.quantile(fb, [0.2, 0.4, 0.6, 0.8])
+    sb = np.searchsorted(q, fb)
+    ib = np.select([fi == 1, fi == 2, fi <= 4], [0, 1, 2], 3)
+    mo = np.array([int(cp.date(int(x))[5:7]) for x in f])
+    strata = sb * 100 + ib * 20 + mo
+    res = {"data": data, "customers": int(len(f)), "early": int(early_.sum()), "not_yet": int((~early_).sum()),
+           "cohort": [cp.date(int(f.min())), cp.date(int(f.max()))]}
+    for nm, sel in (("early", early_), ("not_yet", ~early_)):
+        res[f"{nm}_value12_raw"] = float(v12[sel].mean())
+        res[f"{nm}_none12_raw"] = float(none12[sel].mean())
+    # reweight 'not yet' to the early group's strata
+    se = np.bincount(np.unique(strata, return_inverse=True)[1][early_], minlength=len(np.unique(strata)))
+    u, inv = np.unique(strata, return_inverse=True)
+    ne = np.bincount(inv[early_], minlength=len(u)).astype(float)
+    nn = np.bincount(inv[~early_], minlength=len(u)).astype(float)
+    ok = (ne > 0) & (nn > 0)
+    wv = np.where(ok, ne / np.maximum(nn, 1), 0)[inv]
+    e_ok = early_ & ok[inv]
+    n_ok = ~early_ & ok[inv]
+    res["matched_share_of_early"] = float(e_ok.sum() / max(early_.sum(), 1))
+    res["early_value12"] = float(v12[e_ok].mean())
+    res["not_yet_value12_matched"] = float((v12[n_ok] * wv[n_ok]).sum() / wv[n_ok].sum())
+    res["early_none12"] = float(none12[e_ok].mean())
+    res["not_yet_none12_matched"] = float((none12[n_ok] * wv[n_ok]).sum() / wv[n_ok].sum())
+    del se
+    os.makedirs(DIR, exist_ok=True)
+    json.dump(res, open(os.path.join(DIR, f"early_{data}.json"), "w"), indent=1)
+    print(json.dumps(res))
+
+
+def early_report(out_md=os.path.join(HERE, "analysis_early_second.md")):
+    R = {d: json.load(open(os.path.join(DIR, f"early_{d}.json"))) for d in
+         ("villoid", "villoid_s1", "villoid_s2", "villoid_s3", "villoid_s4", "hm")
+         if os.path.exists(os.path.join(DIR, f"early_{d}.json"))}
+    reps = [d for d in R if d.startswith("villoid")]
+    out = []
+    say = out.append
+    g = lambda f: np.array([R[d][f] for d in reps])   # noqa: E731
+    say("# C129: does an early second purchase go with a better customer? (association only)")
+    say("")
+    say("**This cannot show what a nudge causes.** Customers who come back early differ from those who do not in "
+        "ways purchase data does not record. It bounds how much a nudged second purchase might be worth beyond the "
+        "56 days the programme counts: the true effect of converting a customer is somewhere between zero and the "
+        "matched gap below.")
+    say("")
+    say(f"New customers still waiting at day 14 (first purchase {R[reps[0]]['cohort'][0]} .. {R[reps[0]]['cohort'][1]}, "
+        f"{int(g('customers').sum()):,} over five replica samples). Early = second purchase in days 15–70 "
+        f"({g('early').sum() / g('customers').sum():.0%}); not yet = no purchase by day 70. Outcomes over the 12 months "
+        "after day 70 (days 71–435), so the early second purchase itself is not counted. Matched on first-basket "
+        "spend fifth × items × first-purchase month (the not-yet group reweighted to the early group's mix; "
+        f"{g('matched_share_of_early').mean():.0%} of early customers have a match).")
+    say("")
+    say("| | early second purchase | not yet by day 70, raw | not yet, matched | gap, matched |")
+    say("|---|---|---|---|---|")
+    ev, nv, nr = g("early_value12"), g("not_yet_value12_matched"), g("not_yet_value12_raw")
+    en, nn, nnr = g("early_none12"), g("not_yet_none12_matched"), g("not_yet_none12_raw")
+    say(f"| spend in the 12 months after day 70 (replica) | €{ev.mean():.0f} | €{nr.mean():.0f} | €{nv.mean():.0f} | "
+        f"€{(ev - nv).mean():+.0f} (€{(ev - nv).min():+.0f} – €{(ev - nv).max():+.0f}) |")
+    say(f"| no purchase in those 12 months | {en.mean():.0%} | {nnr.mean():.0%} | {nn.mean():.0%} | "
+        f"{(en - nn).mean() * 100:+.0f} points |")
+    if "hm" in R:
+        h = R["hm"]
+        say(f"| full H&M (stores + online): spend / no purchase | €{h['early_value12']:.0f} / {h['early_none12']:.0%} | "
+            f"€{h['not_yet_value12_raw']:.0f} / {h['not_yet_none12_raw']:.0%} | €{h['not_yet_value12_matched']:.0f} / "
+            f"{h['not_yet_none12_matched']:.0%} | €{h['early_value12'] - h['not_yet_value12_matched']:+.0f} / "
+            f"{(h['early_none12'] - h['not_yet_none12_matched']) * 100:+.0f} points |")
+    say("")
+    gap = float((ev - nv).mean())
+    say(f"- **Early returners keep buying.** Over the following year they spend €{ev.mean():.0f} against "
+        f"€{nv.mean():.0f} for comparable customers who had not come back by day 70, and "
+        f"{(nn - en).mean() * 100:.0f} points fewer of them stop buying altogether.")
+    say(f"- **The bound for the nudge:** the programme values a won-back new customer at €60 (56 days) or €116 (6 "
+        f"months) (CASE_NUMBERS §4). If a nudged second purchase carried the whole matched gap, it would be worth "
+        f"up to about €{gap:.0f} more over the next year (€{gap * (1 - 0.35):.0f} net of 35% returns). Treat that as a "
+        "ceiling, not a forecast: part of the gap is who these customers were before any email.")
+    say("- **How to learn the truth:** the 50/50 nudge test (CASE_NUMBERS §14) can follow both arms for 12 months; "
+        "their difference in later spend is the causal answer this table cannot give.")
+    say("")
+    open(out_md, "w").write("\n".join(out) + "\n")
+    json.dump({"early_value12": float(ev.mean()), "not_yet_value12_matched": float(nv.mean()), "gap": gap,
+               "gap_min": float((ev - nv).min()), "gap_max": float((ev - nv).max()),
+               "early_none12": float(en.mean()), "not_yet_none12_matched": float(nn.mean()),
+               "hm": R.get("hm")}, open(os.path.join(DIR, "early_summary.json"), "w"), indent=1)
+    print("\n".join(out))
+    print(f"wrote {out_md}")
+
+
 def report(out_md=os.path.join(HERE, "analysis_nudge.md")):
     R = {d: json.load(open(os.path.join(DIR, f"{d}.json"))) for d in
          ("villoid", "villoid_s1", "villoid_s2", "villoid_s3", "villoid_s4", "hm")
@@ -276,7 +391,7 @@ def report(out_md=os.path.join(HERE, "analysis_nudge.md")):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("cmd", choices=["run", "report", "power", "power_report"])
+    a.add_argument("cmd", choices=["run", "report", "power", "power_report", "early", "early_report"])
     a.add_argument("--data", default="villoid")
     x = a.parse_args()
     cp._watchdog(585)
@@ -286,6 +401,10 @@ def main():
         power(x.data)
     elif x.cmd == "power_report":
         power_report()
+    elif x.cmd == "early":
+        early(x.data)
+    elif x.cmd == "early_report":
+        early_report()
     else:
         report()
 
