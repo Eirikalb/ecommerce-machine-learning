@@ -312,6 +312,8 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat
   +5.2 (5.0-5.8) / +4.6 (4.3-5.1), conservative lookup +4.9 / +4.4 (4.2-4.9), 25/25; parts +2.8 and +2.2 / +1.7,
   combined exceeds the sum by 0.13-0.22 (additive).
+- E115 VILLOID_WORTH.md (worth_sheet.py): ratio model/counting - 1, conservative flat: today's terms +5.4% / +4.4%,
+  with open-to-buy +11.7% / +10.4%, drop-ship 40% +6.6%, all +9.2%; full +5.9% / +4.7%, +12.3% / +10.9%.
 - E107 (otb_sim.py) open-to-buy on 5 samples: W=0 department budgets vs last year's shares +2.9 (2.5-3.2), 24/25;
   lookup +3.1; perfect +6.2. Shape-invariant.
 - E106 CASE_NUMBERS.md: every headline figure with five-sample range and source. New five-sample runs: drop-ship

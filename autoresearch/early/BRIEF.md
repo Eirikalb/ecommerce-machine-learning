@@ -314,6 +314,10 @@ buying within departments. It is **+4.4 to +5.2** if the season's department bud
 shares to the forecast (E113). The two levers add up: the combination is slightly more than the sum of its parts.
 Every figure, its range and its source run are in `CASE_NUMBERS.md`.
 
+**In accounts form (`VILLOID_WORTH.md`)**, the conservative model raises season gross margin on the goods it buys
+by **+4.4% to +5.4%** if the department plan is already right, and **+10.4% to +11.7%** if department budgets
+follow last year's shares today. Which applies depends on how Villoid sets its department budgets.
+
 The within-department range was +2.2 to +3.3 under the even-demand assumption of earlier versions. It rises to
 +4.4 to +5.3 with all brands on drop-ship terms. A day-1 views feed (simulated) takes it to +3 to +9 with a 2-week
 supplier, and +7 to +15 with all brands on drop-ship terms.

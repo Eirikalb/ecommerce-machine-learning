@@ -156,6 +156,15 @@ against counting with last year's department shares. Windows 2–6, own weeks, e
 
 Sources: `combo_sim.py`, `combo_sim.md`, `combo_sim_nohm.md`. Per-sample levels: `samples/combo_levels*.csv`.
 
+## 5c. In accounts form (E115)
+
+`VILLOID_WORTH.md` restates §2, §3 and §5b for an accounts calculation. For each scenario it gives the counting
+rule's base (% of max), the gain in points and the ratio model ÷ counting − 1, each with its five-sample range.
+Conservative model, flat valuation:
+- department plan already right: +5.4% / +4.4% of season gross margin (2 / 4 weeks);
+- with open-to-buy: +11.7% / +10.4%;
+- 40% / all drop-ship: +6.6% / +9.2%.
+
 ## 6. Early markdowns of predicted losers (E105), five samples
 
 The day-2 bottom 30% of each department is cut by 25% from life week 3. Response from churn C80: e = −1.55, so
