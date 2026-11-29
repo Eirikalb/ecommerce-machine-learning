@@ -3,6 +3,7 @@
 Starting point: the notebook baseline's candidates (repurchase, bought-together, popular) plus a small ranker.
 """
 import gc
+import os
 import time
 
 import scipy.sparse as sp
@@ -45,6 +46,8 @@ CLIP_NEW_DAYS = 14
 tx = art = cust_age = cust_bucket = art_pc = None
 KEEP_CANDS = False
 LAST_CANDS = None
+PART_DIR = os.path.expanduser("~/.cache/hm/train_parts")   # per-run cache of sampled training weeks
+_part_cache = {}                                           # label week start -> parquet path (this process only)
 
 
 def setup(split):
@@ -319,8 +322,22 @@ def fit_predict(split):
         seqm = hm_seq.client(split.articles["article_id"].to_numpy(), [SEED + k for k in range(SEQ_MODELS)])
         seqm.set_holdout(HS)
         seqm.model_at(HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS))
+    if not _part_cache and os.path.isdir(PART_DIR):       # first holdout of this run: drop earlier runs' files
+        for f in os.listdir(PART_DIR):
+            if f.endswith(".parquet"):
+                os.remove(os.path.join(PART_DIR, f))
     for w in range(N_TRAIN_WEEKS, 0, -1):
         t0 = HS - pd.Timedelta(days=7 * w)
+        if split.sample is None and t0 in _part_cache:
+            # same label week as in an earlier holdout of this run: same buyers, history and seq snapshot
+            c = pd.read_parquet(_part_cache[t0])
+            if seqm is not None:
+                seqm.step_week(t0)
+            c["week"] = np.int8(w)
+            train_parts.append(c[["cid", "week", "y"] + FEATS])
+            print(f"  train week {w}: {len(c):,} rows (cached from an earlier holdout)", flush=True)
+            del c
+            continue
         lab = tx[(tx["t_dat"] >= t0) & (tx["t_dat"] < t0 + pd.Timedelta(days=7))][["cid", "article_id"]].drop_duplicates()
         if split.sample is not None:
             lab = lab[split.sample[lab["cid"].to_numpy()]]
@@ -339,15 +356,24 @@ def fit_predict(split):
                   flush=True)
             del pos
         c = c[c.groupby("cid")["y"].transform("max") > 0]
-        keep = (c["y"] == 1) | (np.random.default_rng(SEED + w).random(len(c)) < NEG_FRAC)
+        # seeded by the label week's date, so the sample is the same whichever holdout builds it
+        keep = (c["y"] == 1) | (np.random.default_rng(SEED + t0.toordinal()).random(len(c)) < NEG_FRAC)
         c = c[keep]
-        c["week"] = w
+        c["week"] = np.int8(w)
+        if split.sample is None:
+            os.makedirs(PART_DIR, exist_ok=True)
+            p = os.path.join(PART_DIR, f"{os.getpid()}_{t0.date()}.parquet")
+            c[["cid", "y"] + FEATS].to_parquet(p)
+            _part_cache[t0] = p
         train_parts.append(c[["cid", "week", "y"] + FEATS])
         print(f"  train week {w}: {len(c):,} rows, pos rate {c['y'].mean():.4f}", flush=True)
         del c, lab
         gc.collect()
     train = pd.concat(train_parts, ignore_index=True).sort_values(["week", "cid"], kind="stable")
     del train_parts
+    oldest = HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS)    # later holdouts never use this label week again
+    if oldest in _part_cache:
+        os.remove(_part_cache.pop(oldest))
     groups = train.groupby(["week", "cid"], sort=False).size().to_numpy()
 
     ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
