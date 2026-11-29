@@ -199,6 +199,15 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   date instead of its position. 0.040661 (tie with B21b's 0.040666) at 1252 s instead of 1902 s. Weeks moved
   +0.0002 / -0.0002 / +0.0000 from the new negative draw alone: that is the ranker's sampling noise.
 
+## B23 more SASRec seeds (in progress; bar 0.040966)
+- B23a four seeds: 0.040847 (+0.00018, 3/3 up), but the parent peaked at 6.4 GB (+ 1.1 GB worker: over the cap).
+  The peak was `SeqClient.scores()`: it gathered customer and item vectors for 2M candidate rows at a time, i.e.
+  two (2M x seeds*96) float32 arrays, ~3 GB each with 4 seeds. B23b's smaller nearest() chunk didn't help (6.6 GB);
+  B23c's 250k-row chunk in scores() did: same 0.040847, parent 5.1 GB, 1173 s.
+- B23d five seeds: 0.040667. Weeks 2-3 identical to four seeds, week 1 -0.0005. A single week can swing 0.0005
+  from a small change in one feature's inputs, so B23's +0.00018 is not clearly above noise. Left open at four
+  seeds (not merged); the loop continues from B23c's code (the memory fix is needed either way).
+
 ## Error analysis 2 (B17a, week 2020-08-19; `analysis_0819_b17a.txt`)
 - MAP that week 0.0316 (B6c) -> 0.0341 (+8%), up in every customer segment; the gain is broad, not one segment.
 - Items first sold <= 7 days ago: recall 0.09 -> 0.157, top12 0.036 -> 0.062 (CLIP-initialised SASRec items at
