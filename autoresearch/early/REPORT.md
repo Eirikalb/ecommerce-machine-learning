@@ -568,6 +568,12 @@ labels were audited by eye on contact sheets (not published); aggregates only. C
   traits explain 16% of the photo score's within-department variance, 9% of the pre-launch forecast's and 3% of the
   outcome's. The photo score reads these traits, but most of what it uses has no simple name.
 - "Worn by a model" and "styled outfit" can't be tested here: H&M has no model or lifestyle shots (E14 audit).
+- **E26: the traits are a description, not a forecast.** One ridge score on the 13 traits replaced all photo
+  features in the pre-launch and day 1–3 models (`TRAIT_SCORE`, `photo_value.py traits`, `photo_checklist.txt`). It
+  recovers almost none of the photos' value: about 0% of the margin gain on the replica and on H&M (−4% to +3%),
+  and 0–17% of pre-launch units captured. The one exception is day-1 units on the replica, at 37%. Within
+  department the traits explain 4% of the variation in sales. A buyer's checklist ("dark, neutral: +x; embellished:
+  −y") would describe what sells, but it can't replace reading the photo.
 
 ### Visual neighbours as an explanation (E23)
 

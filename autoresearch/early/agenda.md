@@ -425,6 +425,11 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   (TF-IDF via a wrapped load_split, CLIP text via a TXT_FILE override). Picks W0 (fair 46.5%): short 55.2, notype
   50.4, colmat 27.8, tone 23.9, empty 21.3 (control 50.0). With text alignment: 50.0 / 50.4 / 39.6 / 44.3 / 43.0.
   Text-score mean shift small (<= 0.33 SD); the loss is spread.
+- E26 photo checklist (`TRAIT_SCORE` switch in early_train.py, off by default: OOF ridge alpha 10 on the 13 standardised
+  E21 traits -> trait_score in W0 and W>=1; `photo_value.py dump --variants traits` + `traits`, photo_checklist.txt).
+  Replica: W0 uc 0.4638 (photos 0.4913, none 0.4642) = -2% of the photo value; W1 37%; margin 2-week +2.74 vs +3.67 /
+  +2.71 = 3%. H&M: W0 17%, W1 8%, margin -4% / -2%. Multivariate within-dept ridge R^2 0.042 (styled +16%, dark +12%,
+  printed +10% ... embellished -15% per SD). Not meaningful: no checklist document written.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

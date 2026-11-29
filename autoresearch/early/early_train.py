@@ -182,6 +182,8 @@ MLP = dict(on=True, inp="img+txt", target="resid", demb=16, hidden=256, drop=0.3
 TXT_FILE = "clip_text_vitb32.parquet"
 RANK_PROBE = dict(on=False, w0=True, w1=False, replace=False)  # E11c: + rank probe W0 uc +0.000 / wc +0.006;
                                                                # replace: uc -0.009. Not kept: + ranking-loss probe (img+txt) as img_rank, within-dept z-score
+TRAIT_SCORE = False   # E26: add "trait_score" (ridge on the 13 readable photo traits, E21) to the W=0 and W>=1 models
+TRAIT_SCORE_ALPHA = 10.0
 MLP_FOLD = "random"  # E10p: "pc" = OOF folds grouped by product_code: -0.0059, falls 5/7 (random folds stay)
 PROBE_DROP_WHITE = False  # E15c: fit the image ridge + MLP probe without the old-stock pure-white-background photos
                           # (they teach "other background = dead stock"; E15); those launches still get scores.
@@ -240,7 +242,7 @@ if FEATURE_MODE in ("imgtext", "imgattr"):
     MLP["demb"] = 0          # held-out departments would get an untrained embedding
 IMGF = pd.DataFrame(index=ids)
 use = {k: E10[k] or E10_W0[k] for k in ("pca", "score", "knn", "trend", "ctxt")}
-if any(use.values()) or MLP["on"] or NOV["on"]:
+if any(use.values()) or MLP["on"] or NOV["on"] or TRAIT_SCORE:
     import os
     import pyarrow.parquet as pq
     _c = os.path.expanduser("~/.cache/hm")
@@ -310,6 +312,15 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
         Et, ht = _emb(os.path.join(_c, "clip_text_vitb32.parquet"))
         _ridge_score(Et, ht, "ctxt_score")
         del Et
+    if TRAIT_SCORE:
+        # E26: the 13 readable photo traits of photo_traits.py (zero-shot prompt pairs on the ViT-L/14 photo), standardised
+        # on train, -> one out-of-fold ridge score like img_score: the "photo checklist" model
+        _tr = pd.read_parquet(os.path.join(_c, "photo_traits.parquet")).set_index("article_id").reindex(ids)
+        _ht = _tr.notna().all(axis=1).values
+        _T = _tr.fillna(0).values.astype(np.float64)
+        _T = (_T - _T[pos_tr].mean(0)) / (_T[pos_tr].std(0) + 1e-9)
+        _ridge_score(_T, _ht, "trait_score", alpha=TRAIT_SCORE_ALPHA)
+        del _tr, _T
     img_on = use["pca"] or use["score"] or use["knn"] or use["trend"] or NOV["on"] or (MLP["on"] and "img" in MLP["inp"])
     _img_path = os.environ.get("E10_IMG_PATH", os.path.join(_c, IMG_FILE))     # env override: smoke tests only
     Ei, hi = _emb(_img_path, keep=NOV["on"]) if img_on else (None, None)
@@ -679,7 +690,7 @@ if any(use.values()) or MLP["on"] or NOV["on"]:
 
 
 def e10_cols(cfg, w0=False):
-    c = []
+    c = ["trait_score"] if TRAIT_SCORE else []
     if cfg["pca"]:
         c += [f"img_pc{j}" for j in range(cfg["pca"])]
     if cfg["score"]:

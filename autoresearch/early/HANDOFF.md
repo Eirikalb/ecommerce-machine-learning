@@ -12,6 +12,10 @@ fail: `MODEL_CARD.md`.
 | 2. Weekly planning dumps | ridge score + 8 PCA dims of the B/32 photo | port the E10 block and the photo + text network from `early_train.py` (a30e8be); `W0_RECIPE.md` lists the switches and pitfalls. Set `PROBE_DROP_WHITE = True` for a multi-brand catalogue |
 | 3. Daily buyer sheet | "+ photo" among the top reasons | unchanged interface: the photo features feed the pre-launch and day 1–3 forecasts, P(winner) and the target stock. Optionally add "looks like these five past launches, which sold X" (`visual_neighbours.py`, format in `neighbours_example.md`) as the explanation of the photo reason |
 
+Don't replace the photo score with a checklist of readable traits (dark, neutral, embellished, …). A ridge on 13
+such traits recovers about none of the photo score's margin value (E26). Use the traits and the visual neighbours to
+explain a score, not to make one.
+
 ## 2. File formats
 
 - **`articles.parquet`** (as today): `article_id` (int), `prod_name`, `detail_desc`, `department_no`, attributes,

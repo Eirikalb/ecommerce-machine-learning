@@ -30,6 +30,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, ".photo_value")
 DATA = {"hm": "~/.cache/hm", "villoid": "~/.cache/hm_villoid"}
 NOIMG = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}, "MLP": {"on": False}}
+# E26: no photo features except one ridge score on the 13 readable photo traits of E21 (the "checklist" model)
+TRAITS = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}, "MLP": {"on": False},
+          "TRAIT_SCORE": True}
+VARIANT_OVR = {"full": None, "noimg": NOIMG, "traits": TRAITS}
 COST, SALV = 0.40, 0.20
 FS = (0.3, 0.5, 0.7, 0.9, 1.0)
 
@@ -46,8 +50,9 @@ def child(data, variant, wi):
     ep.load_split = rv.make_window_loader(ep, lo, hi)
     preds = {}
     ep.report = lambda p: preds.update(p)
+    ovr = VARIANT_OVR[variant]
     g = runpy.run_path(os.path.join(HERE, "early_train.py"), run_name="__main__",
-                       init_globals={"_OVERRIDE": NOIMG} if variant == "noimg" else None)
+                       init_globals={"_OVERRIDE": ovr} if ovr else None)
     st = ep._STATE
     ids = st["test_ids"]
     rows = st["test_rows"]
@@ -318,11 +323,52 @@ def buckets(say):
                     f"{rh['with']:.3f} / {rh['without']:.3f} |")
 
 
+def traits(say):
+    """E26: how much of the photo features' value a 13-trait checklist recovers (photo_traits.py, E21)."""
+    sys.path.insert(0, HERE)
+    import rolling_eval as rv
+    say("E26: the photo checklist. The 'traits' model has no photo features except one out-of-fold ridge score on the "
+        "13 readable traits of E21 (zero-shot prompt pairs on the ViT-L/14 photo). Recovery = (traits - no photos) / "
+        "(photos - no photos). Margin: E47 season simulation as E16a, each rule at its own best pre-buy share.")
+    for data in ("villoid", "hm"):
+        Z = {v: load(data, v) for v in ("full", "noimg", "traits")}
+        say(f"\n{data}:")
+        say("| measure | photos (current model) | no photos | 13-trait checklist | share of the photo value recovered |")
+        say("|---|---|---|---|---|")
+        for W in (0, 1):
+            u = {v: np.mean([rv.fast_wg(z["y"], z[f"p{W}"], z["G"])[0] for z in Z[v]]) for v in Z}
+            say(f"| units captured W={W} | {u['full']:.4f} | {u['noimg']:.4f} | {u['traits']:.4f} | "
+                f"{(u['traits'] - u['noimg']) / (u['full'] - u['noimg']):.0%} |")
+        for L in (2, 4):
+            nb = max(np.mean([margin(run(z, f, L, "naive"), z["y"]) for z in Z["full"]]) for f in FS)
+            m = {v: max(np.mean([margin(run(z, f, L, "model"), z["y"]) for z in Z[v]]) for f in FS) for v in Z}
+            say(f"| margin gain over counting, {L}-week lead (points) | {m['full'] - nb:+.2f} | {m['noimg'] - nb:+.2f} | "
+                f"{m['traits'] - nb:+.2f} | {(m['traits'] - m['noimg']) / (m['full'] - m['noimg']):.0%} |")
+    # the checklist itself: ridge of department-relative log units on the standardised traits, all launches complete
+    # before the last window (Jun 2020)
+    CACHE = os.path.expanduser("~/.cache/hm")
+    tr = pd.read_parquet(os.path.join(CACHE, "photo_traits.parquet")).set_index("article_id")
+    fr = pd.read_parquet(os.path.join(CACHE, "content_frame.parquet"), columns=["article_id", "launch", "department_no",
+                                                                               "units"])
+    fr = fr[(fr["launch"] < pd.Timestamp("2020-06-01") - pd.Timedelta(days=56)) & fr["article_id"].isin(tr.index)]
+    yv = np.log1p(fr["units"].values)
+    yv = yv - pd.Series(yv).groupby(fr["department_no"].values).transform("mean").values
+    X = tr.reindex(fr["article_id"].values).values.astype(np.float64)
+    X = X - pd.DataFrame(X).groupby(fr["department_no"].values).transform("mean").values   # within department
+    X = X / X.std(0)
+    b = np.linalg.solve(X.T @ X + 10.0 * np.eye(X.shape[1]), X.T @ yv)
+    r2 = 1 - ((yv - X @ b) ** 2).sum() / (yv ** 2).sum()
+    say(f"\nThe checklist (ridge on the 13 traits, within department, {len(fr)} launches Nov 2018 - Apr 2020; "
+        f"R^2 {r2:.3f}): % weeks 2-8 units per +1 SD of the trait, other traits held equal:")
+    for name, coef in sorted(zip(tr.columns, b), key=lambda t: -t[1]):
+        say(f"  {name.replace('tr_', ''):<12} {100 * (np.exp(coef) - 1):+5.1f}%")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets"])
+    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits"])
     ap.add_argument("--data", default="villoid", choices=list(DATA))
     ap.add_argument("--variants", default="full,noimg")
     ap.add_argument("--windows", default="0,1,2,3,4,5,6")
@@ -342,6 +388,8 @@ if __name__ == "__main__":
         sim(say)
     elif a.what == "buckets":
         buckets(say)
+    elif a.what == "traits":
+        traits(say)
     else:
         groups(say)
     os._exit(0)
