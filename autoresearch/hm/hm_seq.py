@@ -118,15 +118,26 @@ class SeqClient:
         pool_ids = pool_ids[pi > 0]
         P = E[pi[pi > 0]]
         ucode = cust_row.index.to_numpy()
-        oc, oa, orr = [], [], []
+        oc, oa, orr, mg, ent = [], [], [], [], []
         for st in range(0, len(ucode), chunk):
             sc = H[st:st + chunk] @ P.T
             top = np.argpartition(-sc, n, axis=1)[:, :n]
             ts = np.take_along_axis(sc, top, axis=1)
-            top = np.take_along_axis(top, np.argsort(-ts, axis=1), axis=1)
+            order = np.argsort(-ts, axis=1)
+            top = np.take_along_axis(top, order, axis=1)
+            ts = np.take_along_axis(ts, order, axis=1)
+            # customer-level confidence of the summed SASRec scores over the pool
+            mg.append(ts[:, 0] - ts[:, min(11, n - 1)])                    # top-1 minus 12th score
+            mx = ts[:, 0]
+            e = np.exp(sc - mx[:, None])
+            z = e.sum(axis=1)
+            ent.append(np.log(z) - (e * (sc - mx[:, None])).sum(axis=1) / z)  # softmax entropy over the pool
+            del e
             oc.append(np.repeat(ucode[st:st + chunk], n))
             oa.append(pool_ids[top].ravel())
             orr.append(np.tile(np.arange(n, dtype="float32"), len(top)))
+        self.last_conf = pd.DataFrame({"c_seq_margin": np.concatenate(mg).astype("float32"),
+                                       "c_seq_entropy": np.concatenate(ent).astype("float32")}, index=ucode)
         return pd.DataFrame({"cid": np.concatenate(oc).astype("int32"),
                              "article_id": np.concatenate(oa).astype("int32"),
                              "seq_rank": np.concatenate(orr)})

@@ -41,6 +41,7 @@ USE_SEQ = True          # SASRec customer state: seq_score feature for every can
 SEQ_MODELS = 4    # SASRec seeds SEED, SEED+1, ...; seq_score = sum of their scores
 N_SEQ = 40         # SASRec nearest items from the top SEQ_POOL by decayed popularity, 0 = feature only
 SEQ_POOL = 8000
+USE_SEQ_CONF = False    # customer-level SASRec confidence: top-1 minus 12th pool score, softmax entropy over the pool
 USE_CLIP = False        # CLIP customer taste vector: clip_cos feature
 N_CLIP = 0              # CLIP nearest new items (first sold within CLIP_NEW_DAYS), 0 = feature only
 CLIP_NEW_DAYS = 14
@@ -245,9 +246,15 @@ def week_candidates(t0, customers, seqm=None):
     cid_arr, aid_arr = c["cid"].to_numpy(), c["article_id"].to_numpy()
     if USE_SEQ and seqm is not None:
         c["seq_score"] = seqm.scores(cid_arr, aid_arr, s_row, s_H, s_E)
+        if USE_SEQ_CONF and N_SEQ:
+            for k in ("c_seq_margin", "c_seq_entropy"):
+                c[k] = c["cid"].map(seqm.last_conf[k]).astype("float32")
         del s_row, s_H, s_E
     else:
         c["seq_score"] = np.float32(np.nan)
+    for k in ("c_seq_margin", "c_seq_entropy"):
+        if k not in c.columns:
+            c[k] = np.float32(np.nan)
     # relative to the customer's other candidates (the scale of a dot product varies per customer)
     g = c.groupby("cid")["seq_score"]
     c["seq_rel"] = (c["seq_score"] - g.transform("max")).astype("float32")
@@ -315,9 +322,11 @@ def week_candidates(t0, customers, seqm=None):
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
            "trend": "trend_rank", "pt": "pt_rank", "emb": "emb_rank", "seq": "seq_rank", "clip": "clip_rank"}
 FEATS = ["rep_n", "rep_days", "rep_rank", "pair_n", "cf", "pop_rank", "pop_age_rank", "pc_n", "trend_rank", "pt_rank", "emb_rank", "emb_cos",
-         "seq_rank", "seq_score", "seq_rel","clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
+         "seq_rank", "seq_score", "seq_rel", "clip_rank", "clip_cos", "a_n1w", "a_n4w", "c_n6w", "c_age", "c_pt_share", "c_dep_share", "c_col_share", "c_gg_share",
          "a_age", "a_dec", "a_trend", "a_price", "c_price", "c_days", "price_ratio", "c_online", "a_online", "a_disc", "c_rebuy", "a_bage", "age_z",
          "product_type_no", "index_group_no", "garment_group_no", "colour_group_code", "department_no"]
+if USE_SEQ_CONF:   # appended only when on: an all-NaN column would still shift colsample's random draws
+    FEATS = FEATS + ["c_seq_margin", "c_seq_entropy"]
 
 def _mem(tag):
     """Peak RSS of this process so far (macOS ru_maxrss is in bytes), to see which stage sets the peak."""
