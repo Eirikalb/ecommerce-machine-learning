@@ -844,6 +844,31 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   bases: first order + colours + department best sellers, MAP@12 0.028 / 0.025, hit 11.5% / 10.7% (replica
   0.034 / 10.9%).
 
+## C121–C123: consent, unsubscribes, the decision memo (`CASE_NUMBERS.md` §12–14, `RETENTION_MEMO.md`)
+
+- **C121** (`annual.py consent`, `analysis_consent.md`; the newsletter flag as a consent proxy, 35% returns).
+  - 38% of the active base carries the flag; the unflagged hold 64% of the value at risk (68% of the 5% list's).
+  - Margin a year at 5 / 10 / 20% win-back:
+
+    | reach | margin a year | share of net revenue at 10% |
+    |---|---|---|
+    | email to flagged only | €7.4k / €14.8k / €29.6k | 0.86% |
+    | + paid social at €1 for the rest | €8.0k / €22.5k / €59.7k | 1.31% |
+    | + paid social at €2 for the rest | €7.5k / €16.1k / €45.0k | |
+
+  - If everyone could be emailed, about €41k at 10% net of returns.
+- **C122** (`annual.py fatigue`; assumed unsubscribe 0.1 / 0.3 / 0.5% per email, consented customers, 35% returns).
+  - The best plan at every rate is weekly with the 28-day cap, as deep as allowed: €18.5k / 18.4k / 18.3k /
+    18.2k a year at 10%.
+  - 0.5% costs 1.9% of the margin; 3.4% of those contacted unsubscribe.
+  - The 4-weekly cap-limited list earns €14.7k, the 4-weekly 5% list €4.4k.
+  - Response decay with frequency is not modelled; it, not unsubscribes, sets the real depth.
+- **C123** `RETENTION_MEMO.md`: one page for Villoid, all figures cited from CASE_NUMBERS.md.
+  - Headline: €15–23k a year at a 10% win-back (0.9–1.3% of net revenue).
+  - 90-day plan: data logging; both emails launched in week 2 with 50/50 tests; weekly vs 4-weekly test; paid
+    social held until a win-back is measured.
+  - Readouts: 5 weeks on the list for +5 points; week 12 / 25 for the nudge at +10 / +5 points.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

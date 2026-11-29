@@ -374,3 +374,18 @@ depth).**
   value at risk instead of 20.3%, the voucher needs 13.3%, and the programme brings 1.17% of net revenue.
 - **Until returns are logged,** quote money net of an assumed 35%.
 
+**Consent and unsubscribes (C121–C122, `analysis_consent.md`; the newsletter flag as a consent proxy).**
+- **Most of the money is with customers email cannot reach.** 38% of the active base carries the newsletter flag,
+  and the rest hold 64% of the value at risk.
+- **Email to the flagged only,** net of 35% returns, brings €7.4k / €14.8k / €29.6k a year at 5 / 10 / 20% (0.86%
+  of net revenue at 10%). Paid social at €1 for the rest lifts that to €8.0k / €22.5k / €59.7k, so it pays only from
+  a 10% win-back.
+- **Assumed unsubscribes of 0.1–0.5% per email barely bind within a year:** the best plan stays weekly with the
+  28-day cap, as deep as allowed (€18.5k at 10%, €18.2k at 0.5%), against €14.7k for the 4-weekly list. Response
+  that falls with frequency is what would limit depth, and a test measures it.
+
+**The decision memo (C123, `RETENTION_MEMO.md`).** One page for Villoid, every figure cited from `CASE_NUMBERS.md`:
+two emails (the 4-weekly value list to consented customers, and the day-14 second-purchase email), a 10% holdout
+from day one, 50/50 tests in the first 90 days, and no vouchers or paid social until a win-back is measured. Worth
+about €15–23k a year at a 10% win-back, 0.9–1.3% of net revenue.
+
