@@ -406,6 +406,13 @@ purchases alone (full H&M, current default, seed 0, 7 windows):
   - E52 at 0 / 40 / 100% drop-ship +2.8 (2.7–3.0) / +4.0 (3.9–4.1) / +5.3 (5.1–5.5);
   - 7/7 windows in every sample.
   The E92 conservative figure was run on the original sample only (+2.8 / +2.7, about 85% of the full model's).
+- **Conservative figure over 5 samples (E101):** E90 model, E47 +2.8 (2.5–3.0) at 2 weeks, +2.7 (2.5–2.9) at 4
+  weeks; ranking edge +0.089 (0.077–0.100).
+- **Value per unit (E100, `value_sim.py`, churn loop C111 lookup):** each unit worth margin × (1 + new-customer
+  share) by product group × price band, stock decisions unchanged. Replica gain +2.8 (2 weeks) / +2.4 (4 weeks)
+  against +3.3 / +2.8 flat (same 70% pre-buy), 7/7. The model moves stock toward Garment Upper body (+0.9 points of
+  stock share) and away from Garment Full body (−1.0), consistent with its dress weakness. E102 (pooling small
+  departments) is not run yet.
 - **Department size (E98, `dept_size.md`, replica, 2-week reorders):** 3–14 launches per window +2.0 points (80
   departments, 7% of demand), 15–29 +2.5 (18%), 30+ +3.5 (75%).
 - **For Villoid:** the replica (and all its money figures) is online-only, so store rollout is already out. On-site

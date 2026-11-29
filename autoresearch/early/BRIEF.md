@@ -256,6 +256,11 @@ The model would be a second opinion that sees more winners earlier, not a replac
 terms it is +5.3 (5.1–5.5). It is largest in big departments (+3.5 points with 30+ launches per period) but holds
 in small ones (+2.0 with fewer than 15).
 
+The conservative version (product and customer signals only) is +2.8 (2.5–3.0) and +2.7 (2.5–2.9) across the
+same five samples. If each unit is valued at its margin plus the new customers it brings (the churn study's
+lookup, 10–26% extra per unit), the gain is +2.8 / +2.4 points instead of +3.3 / +2.8. It is a little smaller,
+because that lookup puts more value on pricier products, where the model is weakest.
+
 **Conservative range for Villoid:** +2.6 to +3.3 points of gross margin at 2–4-week supplier lead times. That is
 up to +5 with all brands on drop-ship terms, and +5 to +13 with a day-1 views feed (simulated). Two things can't be separated from
 purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already

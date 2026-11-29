@@ -280,6 +280,15 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E77 Poisson reorder rule default; E78 views simulation +3.3 -> +13.0; E80 placement confounding: random exposure
   sd 0.5 / 1.0 keeps 95% / 84%, predictable (favourite) exposure ~100%. E81 villoid_pipeline.md; E82 BRIEF.
 
+## E83-E101 (robustness, signal origin, Villoid money)
+- E83 all headlines reproduce exactly from a clean worktree. E84 retrain monthly (2 months stale: no loss; 6: -0.013).
+- E85 MODEL_CARD.md; premium fifth 0.134 vs naive 0.289; E93 gating trades overall for slice (not merged).
+- E87-E90 whose signal: online-only outcome edge +0.085; rollout not the source (excluding it +0.108); 84% of the edge
+  without H&M-decision features. E96 model day-2 beats H&M's rollout call (precision 0.231 vs 0.165).
+- E92/E101 conservative Villoid money +2.8 (2.5-3.0) / +2.7 (2.5-2.9) over 5 samples; E97 full model +3.1 (2.9-3.4)
+  / +2.9 (2.8-3.1); E94 full H&M online-only +4.7 / +4.4; E98 small depts +2.0; E100 value-per-unit +2.8 / +2.4.
+- Open: E102 (pooling small departments).
+
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).
 Robustness (robustness.md): vs purchases-only +0.018 [+0.008, +0.030], pre-COVID and COVID both > 0.
