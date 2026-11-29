@@ -229,7 +229,8 @@ The weak and strong rows are one sample.
 - In money, at the value list's size (544 contacts per 4-week wave, about 7,000 a year): a moderate signal adds
   about €3.5k of margin a year in messages at a 10% win-back (five samples: €2.9k–3.9k), a strong one about €8k
   (one sample). Small, but collecting the data costs little: email platforms usually log opens and clicks
-  already.
+  already. *These per-year figures multiply one wave's per-1,000 value by ~7,000 contacts. C112 shows a capped
+  year brings about three quarters of that, so read them as upper bounds.*
 
 **Uplift targeting (C102, `uplift.py`, `analysis_uplift.md`, [c102]).** Simulated message effects averaging +3
 points of 56-day return probability, in three plausible shapes. *Mid-risk*: the undecided move most, sure
@@ -306,8 +307,25 @@ repeat gap 104 / 194 days against 56), the share of one-day customers held at 37
   €74.8k), a message at 10% €5.0k / €6.0k.
 - **Vouchers get closer to paying:** a voucher of 10% of the mean basket breaks even at a 4.7% / 3.4% win-back
   (replica 5.9%); whole segments still need 12–41%. One-off customers grow from 17% to 34% of the base.
-- **The 56-day window gets too short:** churn rises to 74% / 82%, because most of it is the normal gap. A premium
-  base should be scored on a longer horizon (not tested).
+- **The 56-day window gets too short:** churn rises to 74% / 82%, because most of it is the normal gap. On a 6-month
+  horizon churn is 45% / 53% (replica 42%), the 5% list reaches 21.7% / 23.0% (20.0%), and BG/NBD × spend matches
+  or beats the model (22.7% / 23.7%). A premium base should be scored on 6 months, and the simple model is enough.
+
+**A year of waves without double counting (C112, `annual.py`, `analysis_annual.md`, five samples).** The model
+was refitted every week for a year (Aug 2019 – Jul 2020) and three cadences replayed with the pipeline's rules.
+Each customer-day of lost spend counts once.
+- **A 5% list every 4 weeks with the 28-day cap:**
+  - 6,281 contacts a year to 2,614 distinct customers;
+  - no overlap: the cap keeps a customer out until the previous window has ended;
+  - €62k of value at risk per 1,000 contacts, against €76k for an isolated wave;
+  - €19.5k a year at a 10% win-back: 0.37% / 0.74% / 1.48% of online revenue at 5 / 10 / 20% (five samples:
+    €19.1k–20.1k at 10%).
+- **"7,000 contacts × €3.7k" (€26k) overstates the year by a third.** It counts the holdout as contacts, and the
+  cap pushes alternate waves down the ranking.
+- **The cap is worth keeping:** without it, 25% of the naive sum is the same customer-days counted twice, and the
+  year reaches less.
+- **The other cadences:** a weekly 1.25% list reaches as much as the 4-weekly 5% list (€19.2k; 16% overlap). A
+  5% list every 8 weeks reaches €12.0k with half the contacts.
 
 **When to nudge a new customer (C114, `nudge.py`, `analysis_nudge.md`, five samples).** Of the new customers still
 waiting for a second purchase, 18.8% buy within 56 days at day 14 and 15.2% at day 56. The value a nudge could win

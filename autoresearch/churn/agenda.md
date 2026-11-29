@@ -719,6 +719,23 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 
 ## C112–C114: annualised lists, a premium base, second-purchase timing (results also in `results_bets.tsv`)
 
+- **C112** (`annual.py`, `analysis_annual.md`, five replica samples). The churn model was refitted at 52 weekly
+  dates (2019-08-06 .. 2020-07-28), and the cadences replayed with the pipeline's rules (both arms capped, a
+  persistent 10% hashed holdout). Value at risk is counted once per customer-day.
+
+  | cadence | contacts a year | distinct | overlap in the naive sum | per 1,000 | margin a year at 10% (share of revenue) |
+  |---|---|---|---|---|---|
+  | (a) 5% every 4 weeks, 28-day cap | 6,281 | 2,614 | 0% | €62.2k | €19.5k (0.74%) |
+  | 5% every 4 weeks, no cap | 6,277 | 1,755 | 25% | €57.2k | €17.9k (0.68%) |
+  | (b) 5% every 8 weeks | 3,150 | 1,574 | 0% | €76.2k | €12.0k (0.46%) |
+  | (c) 1.25% weekly, 28-day cap | 6,314 | 1,936 | 16% | €60.8k | €19.2k (0.73%) |
+
+  - An isolated wave reaches €75.9k per 1,000.
+  - "7,000 contacts × €3.7k" (€26.2k) overstates the year by 34%. It counts the holdout as contacts, and the cap
+    forces alternate waves down the ranking.
+  - The cap itself prevents double counting and reaches more than no cap.
+  - Per year, (a) brings 0.37% / 0.74% / 1.48% of online revenue (€2.64M) at 5 / 10 / 20% win-back.
+
 - **C113** (`premium.py`, `analysis_premium.md`). Two premium replicas drawn from H&M's 1.1M online customers
   (22,252 customers, online purchases only), weighted by basket and by the median gap between purchase days; the
   share of one-purchase-day customers held at 37.6%.
@@ -735,8 +752,13 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   - The ranking does not move, and BG/NBD × spend still equals the model.
   - Money per contact rises with the basket; voucher break-evens fall.
   - One-off customers grow from 17% to 34% of the active base, loyal from 23% to 7%.
-  - With 104–194-day gaps, the 56-day window mostly measures the normal gap; a premium base probably needs a
-    longer horizon (not tested).
+  - With 104–194-day gaps, the 56-day window mostly measures the normal gap.
+  - On a 6-month horizon (`premium.py eval6`, horizon6m.py's task, four dates):
+    - churn is 41.9% / 45.0% / 53.5%;
+    - the 5% list reaches 20.0% / 21.7% / 23.0%, and BG/NBD × spend 20.3% / 22.7% / 23.7%;
+    - the 10%-of-basket voucher breaks even at 4.2% / 3.2% / 2.3%.
+
+    A premium base should be scored on 6 months, and BG/NBD × spend is enough.
 - **C114** (`nudge.py`, `analysis_nudge.md`, five replica samples and full H&M). New customers waiting at day k:
 
   | day | 7 | 14 | 28 | 42 | 56 | 70 | 84 |
