@@ -1,0 +1,97 @@
+# Retention case: the money in one place (C115)
+
+Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
+
+## 1. The value list: one wave, per 1,000 contacts
+
+| figure | five samples | source |
+|---|---|---|
+| value at risk reached by the 5% list | €74.8k (€73.7k – €75.9k) | replica_sweep.py run, [c105] |
+| message, 5% win-back | €1.9k (€1.8k – €1.9k) | the same × win-back × 50% |
+| message, 10% win-back | €3.7k (€3.7k – €3.8k) | the same × win-back × 50% |
+| message, 20% win-back | €7.5k (€7.4k – €7.6k) | the same × win-back × 50% |
+| €5 voucher break-even win-back | 6.1% (5.9% – 6.2%) | [c105] |
+| share of the value at risk reached: 5% / 10% list | 20.4% (20.3% – 20.6%) / 32.8% (32.4% – 33.0%) | [c105] |
+| PR-AUC, model / RFM | 0.851 (0.849 – 0.852) / 0.813 (0.810 – 0.816) | [c105] |
+
+## 2. Segments: per 1,000 customers of a segment, all contacted
+
+| segment | message at 10% | €5 voucher break-even | source |
+|---|---|---|---|
+| new | €659 (€636 – €666) | 33.4% (32.2% – 36.4%) | [c105] |
+| one-off | €598 (€585 – €614) | 38.3% (34.9% – 41.4%) | [c105] |
+| loyal, full price | €1,347 (€1,296 – €1,399) | 27.1% (25.9% – 28.6%) | [c105] |
+| loyal, deal-seeking | €1,004 (€960 – €1,054) | 39.0% (36.2% – 41.4%) | [c105] |
+| occasional, lapsing | €901 (€896 – €909) | 24.5% (24.0% – 25.0%) | [c105] |
+| occasional, active | €1,060 (€1,037 – €1,073) | 23.3% (22.9% – 24.2%) | [c105] |
+
+## 3. A year of lists (C112, `annual.py simulate`)
+
+| cadence | contacts a year | value at risk a year | per 1,000 (isolated wave) | margin at 5 / 10 / 20% | share of revenue at 5 / 10 / 20% |
+|---|---|---|---|---|---|
+| (a) 5% every 4 weeks, 28-day cap | 6,281 (6,191 – 6,350) | €390.6k (€383.0k – €402.8k) | €62.2k (€75.9k) | €9.8k / €19.5k / €39.1k | 0.37% / 0.74% / 1.48% |
+| (b) 5% every 8 weeks | 3,150 (3,103 – 3,191) | €239.9k (€236.7k – €246.3k) | €76.2k (€76.2k) | €6.0k / €12.0k / €24.0k | 0.23% / 0.46% / 0.91% |
+| (c) 1.25% every week, 28-day cap | 6,314 (6,227 – 6,379) | €383.8k (€377.8k – €389.6k) | €60.8k (€110.7k) | €9.6k / €19.2k / €38.4k | 0.36% / 0.73% / 1.46% |
+| 10% every 4 weeks, 28-day cap | 12,562 (12,444 – 12,693) | €604.1k (€595.9k – €618.3k) | €48.1k (€60.7k) | €15.1k / €30.2k / €60.4k | 0.57% / 1.15% / 2.29% |
+| 5% every 4 weeks, no cap | 6,277 (6,193 – 6,341) | €358.9k (€353.0k – €368.3k) | €57.2k (€75.9k) | €9.0k / €17.9k / €35.9k | 0.34% / 0.68% / 1.36% |
+
+Cadence (a) at 10%: €19.5k (€19.1k – €20.1k). The old shorthand "~7,000 contacts × €3.7k per 1,000" (€26.2k) is 34% too high: it counts the holdout as contacts and ignores that the cap pushes alternate waves down the ranking.
+
+## 4. The second-purchase nudge (C114)
+
+- **Per contact, day 14** (five samples, `nudge.py`): value at risk €97 (€93 – €99), message at 10% €5, €5 voucher break-even 2.1%. The value of a won-back customer is the 6-month spend of those who return unprompted (€120).
+- **Per year, in the C112 year** (`annual.py combined`): 5,760 (5,666 – 5,839) contacts after the 10% holdout (C114's 8,500 a year was all waiting customers of the Dec 2018 – Nov 2019 cohorts, holdout included).
+
+| nudge valued at | value of a won-back customer | margin at 5 / 10 / 20% | share of revenue at 10% |
+|---|---|---|---|
+| 56 days after the nudge (like the list) | €60 (€59 – €62) | €7.2k / €14.3k / €28.7k | 0.54% |
+| 6 months (C114) | €116 (€111 – €119) | €13.8k / €27.6k / €55.2k | 1.05% |
+
+## 5. The combined programme: list (a) + day-14 nudge, customers on both counted once
+
+184 (160 – 205) nudge contacts a year are also treated on the value list within 56 days of the nudge; they are counted on the list only.
+
+| nudge valued at | margin at 5% | 10% | 20% | share of revenue at 5 / 10 / 20% |
+|---|---|---|---|---|
+| 56 days (like-for-like with the list) | €16.9k (€16.5k – €17.2k) | €33.9k (€33.0k – €34.5k) | €67.7k (€65.9k – €68.9k) | 0.64% / 1.29% / 2.57% |
+| 6 months | €23.6k (€22.6k – €24.0k) | €47.1k (€45.3k – €48.1k) | €94.2k (€90.6k – €96.1k) | 0.89% / 1.79% / 3.58% |
+
+## 6. Engagement and uplift per year, on C112's contact counts
+
+Simulations (C101, C102), not measured effects. Gain per 1,000 contacts of an isolated wave × contacts a year × the cadence's depth factor (5% list 0.82, 10% list 0.79).
+
+| figure | per 1,000 (isolated wave) | per year, recomputed | the outline had |
+|---|---|---|---|
+| moderate engagement signal (r = 0.4), messages at 10%, 5% list | €507 (€411 – €552) | €2.6k (€2.1k – €2.9k) | about €3.5k (€2.9k–3.9k), on ~7,000 contacts |
+| strong engagement signal (r = 0.6), one sample | €1,114 | €5.6k | about €8k |
+| uplift model vs today's list, mid-risk effects, 10% list | €317 (€304 – €339) | €3.2k (€3.0k – €3.4k) | up to €4.6k (€4.3k–4.7k), on ~14,000 contacts |
+| the same, sleeping-dog effects | €206 (€194 – €221) | €2.0k (€1.9k – €2.2k) | |
+
+## 7. Acquisition: bidding and payback
+
+| figure | five samples | source |
+|---|---|---|
+| value per krone, bids ∝ calibrated value, day 0 / day 7 (constant CPA) | 1.57× (1.51× – 1.63×) / 1.65× (1.59× – 1.71×) | bidding.py, [c105] |
+| the same with diminishing returns, day 7 | 1.28× (1.26× – 1.29×) | [c105] |
+| 2019 Q1 cohort: 12-month margin per new customer / payback month at 400 NOK | 895 NOK (867 NOK – 930 NOK) / month 2–3 | payback.py, [c105] |
+| 2019 Q3 cohort: 12-month margin per new customer / payback month at 400 NOK | 631 NOK (593 NOK – 668 NOK) / month 4–6 | payback.py, [c105] |
+
+## 8. Sensitivity: a premium-shaped base (C113, one sample each)
+
+| | replica | premium (basket ×1.5, gap ×1.6) | strong (×2, ×2.5) |
+|---|---|---|---|
+| message at 10%, per 1,000, 56 days | €3.7k | €5.0k | €6.0k |
+| voucher of 10% of the basket: break-even, 56 days | 5.9% | 4.7% | 3.4% |
+| the same on 6 months: message at 10% / break-even | €5.9k / 4.2% | €9.2k / 3.2% | €13.0k / 2.3% |
+
+## 9. Figures elsewhere that disagree
+
+Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
+
+| where | says | should say |
+|---|---|---|
+| CASE_OUTLINE §12, engagement | about 7,000 contacts a year; a moderate signal adds about €3.5k, a strong one about €8k | 6,281 contacts; €2.6k (€2.1k–€2.9k) and €5.6k |
+| CASE_OUTLINE §12, uplift (twice) | about 14,000 contacts a year; up to €4.6k (€4.3k–4.7k) | 12,562 contacts; up to €3.2k (€3.0k–€3.4k) |
+| CASE_OUTLINE §14, nudge | about 8,500 contacts a year; €41k a year at 10% | in the C112 year after the holdout: 5,760 contacts, €27.6k (6-month value) or €14.3k (56 days) |
+| CASE_OUTLINE §11, "a wave is 544 contacts" | 544 | 544 listed, about 480 treated after the 10% holdout (not wrong, but the per-year figures need the treated count) |
+

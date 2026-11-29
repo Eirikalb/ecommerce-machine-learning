@@ -226,11 +226,11 @@ The weak and strong rows are one sample.
 - **The bigger effect is on incentives.** With engagement, the list holds fewer people who would buy anyway, so a
   €5 voucher breaks even at a 3.9% win-back (moderate signal) or 2.2% (strong) instead of 6.0%. Engagement data is
   what would make vouchers worth testing.
-- In money, at the value list's size (544 contacts per 4-week wave, about 7,000 a year): a moderate signal adds
-  about €3.5k of margin a year in messages at a 10% win-back (five samples: €2.9k–3.9k), a strong one about €8k
-  (one sample). Small, but collecting the data costs little: email platforms usually log opens and clicks
-  already. *These per-year figures multiply one wave's per-1,000 value by ~7,000 contacts. C112 shows a capped
-  year brings about three quarters of that, so read them as upper bounds.*
+- In money, for the value list over a year (C112: about 6,300 treated contacts a year on a capped 4-weekly 5%
+  list, each 1,000 worth 0.82 of an isolated wave): a moderate signal adds about €2.6k of margin a year in
+  messages at a 10% win-back (five samples: €2.1k–2.9k), a strong one about €5.6k (one sample). Small, but
+  collecting the data costs little: email platforms usually log opens and clicks already. *Reconciled in
+  `CASE_NUMBERS.md` §6; the earlier €3.5k / €8k multiplied an isolated wave by ~7,000 contacts.*
 
 **Uplift targeting (C102, `uplift.py`, `analysis_uplift.md`, [c102]).** Simulated message effects averaging +3
 points of 56-day return probability, in three plausible shapes. *Mid-risk*: the undecided move most, sure
@@ -252,8 +252,9 @@ value beats it by €304–339 and €194–221. The risk shape and the other ro
 - **Ranking by P(churn) alone is the costly mistake.** It is worse than random under every shape: the surest
   churners are cheap and rarely respond. Ranking by expected lost value already reaches 77–87% of the oracle.
 - **Risk-and-value targeting leaves €0–326 per 1,000 contacts** against the best an uplift model could learn from
-  risk and value (€0 when effects grow with risk). At about 14,000 contacts a year (10% list, every 4 weeks) that
-  is up to €4.6k of margin a year (five samples: €4.3k–4.7k). The rest of the oracle gap (€209–296 per 1,000) is
+  risk and value (€0 when effects grow with risk). On a capped 10% list every 4 weeks (C112: about 12,600 treated
+  contacts a year, each 1,000 worth 0.79 of an isolated wave) that is up to €3.2k of margin a year (five samples:
+  €3.0k–3.4k; `CASE_NUMBERS.md` §6). The rest of the oracle gap (€209–296 per 1,000) is
   responsiveness no purchase data explains.
 - **Learning it takes randomised history.** With the whole base randomised 50/50 every 4 weeks, an uplift model
   that assumes the right shape (quadratic in risk) beats today's list after one wave in the mid-risk case and
@@ -265,7 +266,7 @@ value beats it by €304–339 and €194–221. The risk shape and the other ro
 
 **Reading the two together.** For Villoid, engagement data is the cheaper and surer gain. It is usually
 logged by the email platform already, sharpens risk at once, and is what makes incentives pay. Uplift modelling is worth less
-at this size (up to €4.6k a year, €4.3k–4.7k across five samples) and needs a randomised design far larger than the standing holdout. Build it
+at this size (up to €3.2k a year, €3.0k–3.4k across five samples) and needs a randomised design far larger than the standing holdout. Build it
 later, from the 50/50 experiments the measurement plan already calls for.
 
 ## 13. Customer value per product: the bridge to the early-winner case [c108_c110]
@@ -327,10 +328,18 @@ Each customer-day of lost spend counts once.
 - **The other cadences:** a weekly 1.25% list reaches as much as the 4-weekly 5% list (€19.2k; 16% overlap). A
   5% list every 8 weeks reaches €12.0k with half the contacts.
 
+**The programme for a year, in one table (C115, `CASE_NUMBERS.md`).** Every euro figure of the case is reconciled
+there with its five-sample range and source run. The 4-weekly 5% value list plus a day-14 second-purchase nudge
+(about 5,800 nudge contacts a year; the 184 also on the list are counted once) brings €33.9k a year at a 10%
+win-back (five samples: €33.0k–34.5k), or 0.64% / 1.29% / 2.57% of online revenue at 5 / 10 / 20%. Valuing a
+won-back new customer over 6 months instead of 56 days gives €47.1k (1.79%).
+
 **When to nudge a new customer (C114, `nudge.py`, `analysis_nudge.md`, five samples).** Of the new customers still
 waiting for a second purchase, 18.8% buy within 56 days at day 14 and 15.2% at day 56. The value a nudge could win
 back per contact is a plateau: €97–100 from day 14 to day 70 (€92 at day 7, when one in five would buy anyway).
-Day 14 reaches the most value in total (about 8,500 contacts a year; a message at a 10% win-back €41k a year). A
+Day 14 reaches the most value in total: in the C112 year, about 5,800 contacts after a 10% holdout, and a message
+at a 10% win-back brings €27.6k a year (€14.3k if a won-back customer is valued over 56 days, like the list;
+`CASE_NUMBERS.md` §4). A
 €5 voucher breaks even at a 1.6–2.1% win-back, against 6.0% on the churn list, if won-back new customers are worth
 as much as those who return unprompted. Whether early or late nudges work better needs a test: day 14 against
 day 42.

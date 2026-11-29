@@ -37,9 +37,13 @@ MARGIN = 0.5
 T0 = "2019-08-06"
 NW = 52
 H = 56
-CADENCES = {"a": (4, 0.05, 28), "a0": (4, 0.05, 0), "b": (8, 0.05, 28), "c": (1, 0.0125, 28)}
+CADENCES = {"a": (4, 0.05, 28), "a0": (4, 0.05, 0), "b": (8, 0.05, 28), "c": (1, 0.0125, 28),
+            "a10": (4, 0.10, 28)}
 LABEL = {"a": "5% every 4 weeks, 28-day cap", "a0": "5% every 4 weeks, no cap (reference)",
-         "b": "5% every 8 weeks", "c": "1.25% every week, 28-day cap"}
+         "b": "5% every 8 weeks", "c": "1.25% every week, 28-day cap",
+         "a10": "10% every 4 weeks, 28-day cap (the uplift list)"}
+NUDGE_DAY = 14
+BURN = cp.day("2018-12-20")
 WINBACK = (0.05, 0.10, 0.20)
 
 
@@ -131,24 +135,107 @@ def no_overlap(L):
     return float((new_days * x["rate"]).sum()), float(new_days.sum()), float(len(x) * H)
 
 
+def load_weeks(s):
+    d = setup(s)
+    files = [os.path.join(d, f"{cp.date(T)}.npz") for T in dates()]
+    if not all(os.path.exists(f) for f in files):
+        print(f"sample {s}: {sum(os.path.exists(f) for f in files)} of {NW} weeks scored, skipped")
+        return None
+    W, allc = [], set()
+    for T, f in zip(dates(), files):
+        z = np.load(f)
+        W.append({"T": T, "ids": z["ids"].astype(np.int64), "elv": z["p"] * z["trail"] * H / cp.LOOKBACK,
+                  "y": z["y"], "rate": z["trail"].astype(np.float64) / cp.LOOKBACK})
+        allc |= set(map(int, z["ids"]))
+    cids = np.array(sorted(allc))
+    hm = dict(zip(cids, holdout_arm(cids)))
+    for w in W:
+        w["hold"] = np.array([hm[int(c)] for c in w["ids"]])
+    return W
+
+
+def combined(samples):
+    """C115: the cadence (a) value list plus a day-14 second-purchase nudge for one year, customers on both counted
+    once. Nudge contacts: new customers (first purchase on day f >= 2018-12-20) with no purchase in days f+1..f+14,
+    nudged on f+14 within the year, minus the same 10% hashed holdout. A nudge contact is 'on both' if the same
+    customer is treated in a value-list wave within 56 days of the nudge; it is then counted in the list only. The
+    nudge's value at risk = 1[no purchase in the 56 days after the nudge] x V, with V the mean spend of the waiting
+    customers who do buy, over the same 56 days (like the list's 56-day lost spend) or over 182 days (C114)."""
+    out = {}
+    for s in samples:
+        W = load_weeks(s)
+        if W is None:
+            continue
+        L, waves = run_cadence(W, 4, 0.05, 28)
+        risk_list, _, _ = no_overlap(L)
+        tr = L[L.treated]
+        tx = cp._load("full")
+        last = int(tx.day.max())
+        key = tx.cid.astype(np.int64) * 2048 + tx.day
+        o = np.argsort(key, kind="stable")
+        ks = key[o]
+        st = np.concatenate([[0], np.flatnonzero(np.diff(ks)) + 1])
+        ek = ks[st]
+        es = np.add.reduceat(tx.price[o].astype(np.float64), st)
+        ec, ed = ek // 2048, ek % 2048
+        cs = np.concatenate([[0.0], np.cumsum(es)])
+        first = np.searchsorted(ek, ec * 2048, side="left") == np.arange(len(ek))
+        i0 = np.flatnonzero(first)
+        c, f = ec[i0], ed[i0]
+        nx = np.minimum(i0 + 1, len(ek) - 1)
+        second = np.where((i0 + 1 < len(ek)) & (ec[nx] == c), ed[nx], 1 << 20)
+        dnud = f + NUDGE_DAY
+
+        def fwd(lo, hi):
+            a = np.searchsorted(ek, c * 2048 + lo, side="right")
+            b = np.searchsorted(ek, c * 2048 + hi, side="right")
+            return cs[b] - cs[a]
+
+        wait = (f >= BURN) & (second > dnud)
+        buy = wait & (second <= dnud + H)
+        v56_all, v182_all = fwd(dnud, dnud + H), fwd(dnud, dnud + 182)
+        obs = buy & (dnud + 182 <= last)
+        V56, V182 = float(v56_all[buy].mean()), float(v182_all[obs].mean())
+        lo, hi = cp.day(T0), cp.day(T0) + 7 * NW
+        inyear = wait & (dnud >= lo) & (dnud < hi)
+        hold = holdout_arm(c[inyear])
+        nc, nd, nb = c[inyear][~hold], dnud[inyear][~hold], buy[inyear][~hold]
+        # on both: treated on the value list within 56 days of the nudge
+        lt = tr.groupby("cid")["T"].apply(np.array).to_dict()
+        both = np.array([any(abs(t - d) < H for t in lt.get(int(cc), ())) for cc, d in zip(nc, nd)])
+        nudge_risk56 = float(((~nb) & ~both).sum() * V56)
+        nudge_risk182 = float(((~nb) & ~both).sum() * V182)
+        a, b = np.searchsorted(tx.day, [lo, hi])
+        revenue = float(tx.price[a:b].astype(np.float64).sum() * EUR)
+        r = {"list_contacts": int(len(tr)), "list_risk_eur": risk_list * EUR, "nudge_contacts": int(len(nc)),
+             "nudge_on_both": int(both.sum()), "nudge_nonbuyers": int(((~nb) & ~both).sum()),
+             "V56_eur": V56 * EUR, "V182_eur": V182 * EUR, "nudge_risk56_eur": nudge_risk56 * EUR,
+             "nudge_risk182_eur": nudge_risk182 * EUR, "revenue_year_eur": revenue,
+             "nudge_alone_risk56_eur": float((~nb).sum() * V56 * EUR)}
+        for wb in WINBACK:
+            for hz in ("56", "182"):
+                tot = (risk_list + (nudge_risk56 if hz == "56" else nudge_risk182)) * EUR
+                r[f"combined{hz}_margin_{int(wb * 100)}"] = wb * MARGIN * tot
+                r[f"combined{hz}_margin_{int(wb * 100)}_share_rev"] = wb * MARGIN * tot / revenue
+            r[f"list_margin_{int(wb * 100)}"] = wb * MARGIN * risk_list * EUR
+            r[f"nudge56_margin_{int(wb * 100)}"] = wb * MARGIN * nudge_risk56 * EUR
+            r[f"nudge182_margin_{int(wb * 100)}"] = wb * MARGIN * nudge_risk182 * EUR
+        out[str(s)] = r
+        print(f"s{s}: list {r['list_contacts']:,} contacts, EUR {r['list_risk_eur']:,.0f} at risk; nudge "
+              f"{r['nudge_contacts']:,} contacts ({r['nudge_on_both']} also on the list), V56 EUR {r['V56_eur']:.0f} "
+              f"V182 EUR {r['V182_eur']:.0f}, at risk EUR {r['nudge_risk56_eur']:,.0f} / {r['nudge_risk182_eur']:,.0f}; "
+              f"combined at 10%: EUR {r['combined56_margin_10']:,.0f} ({r['combined56_margin_10_share_rev']:.2%}) / "
+              f"EUR {r['combined182_margin_10']:,.0f} ({r['combined182_margin_10_share_rev']:.2%})", flush=True)
+    f = os.path.join(HERE, ".cache", "annual", "combined.json")
+    json.dump(out, open(f, "w"), indent=1)
+
+
 def simulate(samples):
     out = {}
     for s in samples:
-        d = setup(s)
-        files = [os.path.join(d, f"{cp.date(T)}.npz") for T in dates()]
-        if not all(os.path.exists(f) for f in files):
-            print(f"sample {s}: {sum(os.path.exists(f) for f in files)} of {NW} weeks scored, skipped")
+        W = load_weeks(s)
+        if W is None:
             continue
-        W, allc = [], set()
-        for T, f in zip(dates(), files):
-            z = np.load(f)
-            W.append({"T": T, "ids": z["ids"].astype(np.int64), "elv": z["p"] * z["trail"] * H / cp.LOOKBACK,
-                      "y": z["y"], "rate": z["trail"].astype(np.float64) / cp.LOOKBACK})
-            allc |= set(map(int, z["ids"]))
-        cids = np.array(sorted(allc))
-        hm = dict(zip(cids, holdout_arm(cids)))
-        for w in W:
-            w["hold"] = np.array([hm[int(c)] for c in w["ids"]])
         tx = cp._load("full")
         lo, hi = cp.day(T0), cp.day(T0) + 7 * NW
         a, b = np.searchsorted(tx.day, [lo, hi])
@@ -282,7 +369,7 @@ def report(out_md=os.path.join(HERE, "analysis_annual.md")):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("cmd", choices=["score", "simulate", "report"])
+    a.add_argument("cmd", choices=["score", "simulate", "report", "combined"])
     a.add_argument("rest", nargs="*", type=int)
     a.add_argument("--samples", nargs="*", type=int, default=[0, 1, 2, 3, 4])
     x = a.parse_args()
@@ -291,6 +378,8 @@ def main():
         score(*x.rest)
     elif x.cmd == "simulate":
         simulate(x.samples)
+    elif x.cmd == "combined":
+        combined(x.samples)
     else:
         report()
 

@@ -1,0 +1,225 @@
+"""C115: one reconciled money table for the retention case -> CASE_NUMBERS.md.
+
+Reads the saved results (no model is refitted here):
+  case_data.json c105         five-sample headline figures (replica_sweep.py), engagement and uplift per 1,000
+  case_data.json c101         the engagement signals' contributions (sample 0)
+  .cache/annual/simulate.json C112 cadences over a year, value at risk without overlap
+  .cache/annual/combined.json C115 list + day-14 nudge, customers on both counted once
+  .cache/nudge/*.json         C114 per-contact nudge figures
+  .cache/premium/summary.json C113 premium-shaped bases (one sample each)
+Engagement and uplift per year are recomputed on C112's contact counts: gain per 1,000 (an isolated wave) x contacts
+a year / 1,000 x the cadence's depth factor (value at risk per 1,000 without overlap / isolated wave), per sample.
+
+usage: case_numbers.py [--out CASE_NUMBERS.md]
+"""
+import argparse
+import json
+import os
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+C = os.path.join(HERE, ".cache")
+MARGIN = 0.5
+SEGS = ["new", "one-off", "loyal, full price", "loyal, deal-seeking", "occasional, lapsing", "occasional, active"]
+
+
+def rng(v, fmt):
+    v = np.asarray(v, float)
+    return f"{fmt(v.mean())} ({fmt(v.min())} – {fmt(v.max())})"
+
+
+def eur(x):
+    return f"€{x:,.0f}"
+
+
+def eurk(x):
+    return f"€{x / 1000:,.1f}k"
+
+
+def pct(x):
+    return f"{x:.1%}"
+
+
+def pct2(x):
+    return f"{x:.2%}"
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--out", default=os.path.join(HERE, "CASE_NUMBERS.md"))
+    x = a.parse_args()
+    cd = json.load(open(os.path.join(HERE, "case_data.json")))
+    c105, c101 = cd["c105"], cd["c101"]
+    S = json.load(open(os.path.join(C, "annual", "simulate.json")))
+    K = json.load(open(os.path.join(C, "annual", "combined.json")))
+    P = json.load(open(os.path.join(C, "premium", "summary.json")))
+    N = json.load(open(os.path.join(C, "nudge", "summary.json")))
+    ss = sorted(S, key=int)
+    out = []
+    say = out.append
+    v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
+    rev = np.array([S[s]["revenue_year_eur"] for s in ss])
+    say("# Retention case: the money in one place (C115)")
+    say("")
+    say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
+        "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
+        "lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; "
+        "**per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day "
+        f"cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online "
+        f"revenue of the replica in that year: {rng(rev, eurk)}.")
+    say("")
+    say("## 1. The value list: one wave, per 1,000 contacts")
+    say("")
+    say("| figure | five samples | source |")
+    say("|---|---|---|")
+    msg = v("message at 10% win-back, per 1,000 contacts (EUR)")
+    say(f"| value at risk reached by the 5% list | {rng(msg * 20, eurk)} | replica_sweep.py run, [c105] |")
+    for wb in (0.05, 0.10, 0.20):
+        say(f"| message, {wb:.0%} win-back | {rng(msg * wb / 0.10, eurk)} | the same × win-back × 50% |")
+    say(f"| €5 voucher break-even win-back | {rng(v('EUR 5 voucher break-even win-back'), pct)} | [c105] |")
+    say(f"| share of the value at risk reached: 5% / 10% list | {rng(v('5% list reaches (value at risk)'), pct)} / "
+        f"{rng(v('10% list reaches'), pct)} | [c105] |")
+    say(f"| PR-AUC, model / RFM | {rng(v('churn PR-AUC, model'), lambda q: f'{q:.3f}')} / "
+        f"{rng(v('churn PR-AUC, RFM'), lambda q: f'{q:.3f}')} | [c105] |")
+    say("")
+    say("## 2. Segments: per 1,000 customers of a segment, all contacted")
+    say("")
+    say("| segment | message at 10% | €5 voucher break-even | source |")
+    say("|---|---|---|---|")
+    for g in SEGS:
+        say(f"| {g} | {rng(v(f'segment {g}: message at 10%, per 1,000 (EUR)'), eur)} | "
+            f"{rng(v(f'segment {g}: voucher break-even'), pct)} | [c105] |")
+    say("")
+    say("## 3. A year of lists (C112, `annual.py simulate`)")
+    say("")
+    say("| cadence | contacts a year | value at risk a year | per 1,000 (isolated wave) | margin at 5 / 10 / 20% | "
+        "share of revenue at 5 / 10 / 20% |")
+    say("|---|---|---|---|---|---|")
+    lab = {"a": "(a) 5% every 4 weeks, 28-day cap", "b": "(b) 5% every 8 weeks",
+           "c": "(c) 1.25% every week, 28-day cap", "a10": "10% every 4 weeks, 28-day cap",
+           "a0": "5% every 4 weeks, no cap"}
+    g = lambda k, f: np.array([S[s][k][f] for s in ss])   # noqa: E731
+    for k in ("a", "b", "c", "a10", "a0"):
+        say(f"| {lab[k]} | {rng(g(k, 'contacts_year'), lambda q: f'{q:,.0f}')} | "
+            f"{rng(g(k, 'risk_nooverlap_eur_year'), eurk)} | {eurk(g(k, 'risk_per_1000_nooverlap_eur').mean())} "
+            f"({eurk(g(k, 'risk_per_1000_fresh_eur').mean())}) | "
+            + " / ".join(eurk(g(k, f'margin_{w}').mean()) for w in (5, 10, 20)) + " | "
+            + " / ".join(pct2(g(k, f'margin_{w}_share_rev').mean()) for w in (5, 10, 20)) + " |")
+    say("")
+    say(f"Cadence (a) at 10%: {rng(g('a', 'margin_10'), eurk)}. The old shorthand \"~7,000 contacts × €3.7k per "
+        f"1,000\" (€26.2k) is 34% too high: it counts the holdout as contacts and ignores that the cap pushes "
+        "alternate waves down the ranking.")
+    say("")
+    say("## 4. The second-purchase nudge (C114)")
+    say("")
+    n14 = N["by_k"]["14"]
+    say(f"- **Per contact, day 14** (five samples, `nudge.py`): value at risk {eur(n14['at_risk_eur'])} "
+        f"({eur(n14['at_risk_min'])} – {eur(n14['at_risk_max'])}), message at 10% {eur(n14['message10_eur'])}, €5 "
+        f"voucher break-even {pct(n14['break_even_eur5'])}. The value of a won-back customer is the 6-month spend of "
+        "those who return unprompted (€120).")
+    kk = lambda f: np.array([K[s][f] for s in sorted(K, key=int)])   # noqa: E731
+    say(f"- **Per year, in the C112 year** (`annual.py combined`): {rng(kk('nudge_contacts'), lambda q: f'{q:,.0f}')} "
+        "contacts after the 10% holdout (C114's 8,500 a year was all waiting customers of the Dec 2018 – Nov 2019 "
+        "cohorts, holdout included).")
+    say("")
+    say("| nudge valued at | value of a won-back customer | margin at 5 / 10 / 20% | share of revenue at 10% |")
+    say("|---|---|---|---|")
+    rv = kk("revenue_year_eur")
+    for hz, lab_ in (("56", "56 days after the nudge (like the list)"), ("182", "6 months (C114)")):
+        say(f"| {lab_} | {rng(kk(f'V{hz}_eur'), eur)} | "
+            + " / ".join(eurk(kk(f'nudge{hz}_margin_{w}').mean()) for w in (5, 10, 20))
+            + f" | {pct2((kk(f'nudge{hz}_margin_10') / rv).mean())} |")
+    say("")
+    say("## 5. The combined programme: list (a) + day-14 nudge, customers on both counted once")
+    say("")
+    say(f"{rng(kk('nudge_on_both'), lambda q: f'{q:,.0f}')} nudge contacts a year are also treated on the value list "
+        "within 56 days of the nudge; they are counted on the list only.")
+    say("")
+    say("| nudge valued at | margin at 5% | 10% | 20% | share of revenue at 5 / 10 / 20% |")
+    say("|---|---|---|---|---|")
+    comb = {}
+    for hz, lab_ in (("56", "56 days (like-for-like with the list)"), ("182", "6 months")):
+        cells = [rng(kk(f"combined{hz}_margin_{w}"), eurk) for w in (5, 10, 20)]
+        shares = " / ".join(pct2(kk(f"combined{hz}_margin_{w}_share_rev").mean()) for w in (5, 10, 20))
+        say(f"| {lab_} | " + " | ".join(cells) + f" | {shares} |")
+        comb[hz] = {w: float(kk(f"combined{hz}_margin_{w}").mean()) for w in (5, 10, 20)}
+    say("")
+    say("## 6. Engagement and uplift per year, on C112's contact counts")
+    say("")
+    depth = lambda k: g(k, "risk_per_1000_nooverlap_eur") / g(k, "risk_per_1000_fresh_eur")   # noqa: E731
+    eg = v("simulated engagement r = 0.4: message at 10%, gain per 1,000 (EUR)")
+    eng = eg * g("a", "contacts_year") / 1000 * depth("a")
+    strong = (c101["r=0.6"]["contribution_per_1000"][1] - c101["r=0.0"]["contribution_per_1000"][1])
+    strong_y = strong * g("a", "contacts_year")[0] / 1000 * depth("a")[0]
+    up_m = v("simulated uplift (mid-risk): best model on risk and value minus today's list (EUR)")
+    up_s = v("simulated uplift (sleeping dogs): best model on risk and value minus today's list (EUR)")
+    upm = up_m * g("a10", "contacts_year") / 1000 * depth("a10")
+    ups = up_s * g("a10", "contacts_year") / 1000 * depth("a10")
+    say("Simulations (C101, C102), not measured effects. Gain per 1,000 contacts of an isolated wave × contacts a year × "
+        f"the cadence's depth factor (5% list {depth('a').mean():.2f}, 10% list {depth('a10').mean():.2f}).")
+    say("")
+    say("| figure | per 1,000 (isolated wave) | per year, recomputed | the outline had |")
+    say("|---|---|---|---|")
+    say(f"| moderate engagement signal (r = 0.4), messages at 10%, 5% list | {rng(eg, eur)} | {rng(eng, eurk)} | "
+        "about €3.5k (€2.9k–3.9k), on ~7,000 contacts |")
+    say(f"| strong engagement signal (r = 0.6), one sample | {eur(strong)} | {eurk(strong_y)} | about €8k |")
+    say(f"| uplift model vs today's list, mid-risk effects, 10% list | {rng(up_m, eur)} | {rng(upm, eurk)} | up to €4.6k "
+        "(€4.3k–4.7k), on ~14,000 contacts |")
+    say(f"| the same, sleeping-dog effects | {rng(up_s, eur)} | {rng(ups, eurk)} | |")
+    say("")
+    say("## 7. Acquisition: bidding and payback")
+    say("")
+    say("| figure | five samples | source |")
+    say("|---|---|---|")
+    say(f"| value per krone, bids ∝ calibrated value, day 0 / day 7 (constant CPA) | "
+        f"{rng(v('bidding lift, day 0 (constant CPA)'), lambda q: f'{q:.2f}×')} / "
+        f"{rng(v('bidding lift, day 7 (constant CPA)'), lambda q: f'{q:.2f}×')} | bidding.py, [c105] |")
+    say(f"| the same with diminishing returns, day 7 | {rng(v('bidding lift, day 7 (diminishing returns)'), lambda q: f'{q:.2f}×')} | [c105] |")
+    for q in ("Q1", "Q3"):
+        say(f"| 2019 {q} cohort: 12-month margin per new customer / payback month at 400 NOK | "
+            f"{rng(v(f'2019 {q} cohort: 12-month margin per new customer (NOK)'), lambda z: f'{z:,.0f} NOK')} / "
+            f"month {int(v(f'2019 {q} cohort: payback month at 400 NOK').min())}–"
+            f"{int(v(f'2019 {q} cohort: payback month at 400 NOK').max())} | payback.py, [c105] |")
+    say("")
+    say("## 8. Sensitivity: a premium-shaped base (C113, one sample each)")
+    say("")
+    say("| | replica | premium (basket ×1.5, gap ×1.6) | strong (×2, ×2.5) |")
+    say("|---|---|---|---|")
+    pn = ("base", "premium", "premium2")
+    say("| message at 10%, per 1,000, 56 days | " + " | ".join(eurk(P[n]["message10"]) for n in pn) + " |")
+    say("| voucher of 10% of the basket: break-even, 56 days | " + " | ".join(pct(P[n]["break_even_v10"]) for n in pn) + " |")
+    say("| the same on 6 months: message at 10% / break-even | " + " | ".join(
+        f"{eurk(P[n]['six_month']['message10'])} / {pct(P[n]['six_month']['break_even_v10'])}" for n in pn) + " |")
+    say("")
+    say("## 9. Figures elsewhere that disagree")
+    say("")
+    say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
+        "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "
+        "the same change (C115); the table keeps what they said.")
+    say("")
+    say("| where | says | should say |")
+    say("|---|---|---|")
+    say(f"| CASE_OUTLINE §12, engagement | about 7,000 contacts a year; a moderate signal adds about €3.5k, a strong one "
+        f"about €8k | {g('a', 'contacts_year').mean():,.0f} contacts; {eurk(eng.mean())} ({eurk(eng.min())}–"
+        f"{eurk(eng.max())}) and {eurk(strong_y)} |")
+    say(f"| CASE_OUTLINE §12, uplift (twice) | about 14,000 contacts a year; up to €4.6k (€4.3k–4.7k) | "
+        f"{g('a10', 'contacts_year').mean():,.0f} contacts; up to {eurk(upm.mean())} ({eurk(upm.min())}–"
+        f"{eurk(upm.max())}) |")
+    say(f"| CASE_OUTLINE §14, nudge | about 8,500 contacts a year; €41k a year at 10% | in the C112 year after the "
+        f"holdout: {kk('nudge_contacts').mean():,.0f} contacts, {eurk(kk('nudge182_margin_10').mean())} "
+        f"(6-month value) or {eurk(kk('nudge56_margin_10').mean())} (56 days) |")
+    say("| CASE_OUTLINE §11, \"a wave is 544 contacts\" | 544 | 544 listed, about 480 treated after the 10% holdout "
+        "(not wrong, but the per-year figures need the treated count) |")
+    say("")
+    open(x.out, "w").write("\n".join(out) + "\n")
+    json.dump({"engagement_year": eng.tolist(), "engagement_strong_year": float(strong_y),
+               "uplift_mid_year": upm.tolist(), "uplift_sleeping_year": ups.tolist(), "combined": comb,
+               "nudge_contacts": kk("nudge_contacts").tolist()},
+              open(os.path.join(C, "annual", "case_numbers.json"), "w"), indent=1)
+    print("\n".join(out))
+    print(f"wrote {x.out}")
+
+
+if __name__ == "__main__":
+    main()
