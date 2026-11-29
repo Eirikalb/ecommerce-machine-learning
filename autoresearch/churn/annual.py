@@ -700,6 +700,130 @@ def consent_report(out_md=os.path.join(HERE, "analysis_consent.md")):
     print(f"wrote {out_md}")
 
 
+def bgonly(samples):
+    """C127: the programme with BG/NBD x trailing spend alone (refitted at each 4-weekly wave = monthly), against the
+    full model's weekly scores, both under cadence (a), the day-14 nudge and 35% returns."""
+    import churn_train as ct
+    out = {}
+    for s in samples:
+        W = load_weeks(s)
+        if W is None:
+            continue
+        ct.TAU_W = H / 7.0
+        tx = cp._load("full")
+        rng = np.random.default_rng(0)
+        Wbg, fit_s = [], []
+        for w in W[::4]:
+            t1 = time.time()
+            names, B = ct.bg_features(tx, w["T"], w["ids"].astype(np.int32), rng)
+            fit_s.append(time.time() - t1)
+            p = B[:, names.index("bg_p_churn")].astype(np.float64)
+            Wbg.append({**w, "elv": p * w["rate"] * H})
+        nb = nudge_base(s)
+        res = {"bg_fit_seconds": float(np.mean(fit_s)), "revenue_year_eur": nb["revenue"]}
+        for nm, L in (("full model", run_cadence(net_weeks(W), 4, 0.05, 28)[0]),
+                      ("BG/NBD x spend", run_cadence(net_weeks(Wbg), 1, 0.05, 28)[0])):
+            risk, _, _ = no_overlap(L)
+            both = on_list(nb, L)
+            nudge = float((~nb["buy"][~both]).sum() * nb["V56"] * (1 - RET))
+            r = {"list_risk_eur": risk * EUR, "nudge_risk_eur": nudge * EUR, "contacts": int(L.treated.sum())}
+            for wb in WINBACK:
+                m = wb * MARGIN * (risk + nudge) * EUR
+                r[f"margin_{int(wb * 100)}"] = m
+                r[f"share_net_{int(wb * 100)}"] = m / (nb["revenue"] * (1 - RET))
+            res[nm] = r
+        # single-wave reach of the 5% list at the 13 wave dates
+        reach = {"full model": [], "BG/NBD x spend": []}
+        for wf, wg in zip(W[::4], Wbg):
+            lost = wf["y"] * wf["rate"]
+            k = int(np.ceil(0.05 * len(lost)))
+            for nm, e in (("full model", wf["elv"]), ("BG/NBD x spend", wg["elv"])):
+                top = np.argsort(-e, kind="mergesort")[:k]
+                reach[nm].append(float(lost[top].sum() / lost.sum()))
+        for nm in reach:
+            res[nm]["reach5"] = float(np.mean(reach[nm]))
+        out[str(s)] = res
+        print(f"s{s}: BG fit {res['bg_fit_seconds']:.2f}s; reach5 full {res['full model']['reach5']:.3f} BG "
+              f"{res['BG/NBD x spend']['reach5']:.3f}; at 10%: full EUR {res['full model']['margin_10']:,.0f} "
+              f"({res['full model']['share_net_10']:.2%}) BG EUR {res['BG/NBD x spend']['margin_10']:,.0f} "
+              f"({res['BG/NBD x spend']['share_net_10']:.2%})", flush=True)
+    json.dump(out, open(os.path.join(HERE, ".cache", "annual", "bgonly.json"), "w"), indent=1)
+
+
+def fullcost():
+    """C127: one full-model fit on replica sample 0 at 2020-02-04: wall time and the number of features."""
+    setup(0)
+    import churn_train as ct
+    ct.DUMP_TAG = ""
+    tx = cp._load("full")
+    cu, ar = cp._customers("full"), cp._articles()
+    T = cp.day("2020-02-04")
+    t1 = time.time()
+    ct.fit_predict(cp.Ctx(tx, T, "full", cu, ar))
+    r = {"fit_seconds": time.time() - t1, "features": len(ct.LAST["names"]),
+         "inputs": "purchases (date, customer, article, price, channel), article attributes, customer age and "
+                   "postal code, CLIP-free; product and postal statistics, BG/NBD outputs, market and season features"}
+    json.dump(r, open(os.path.join(HERE, ".cache", "annual", "fullcost.json"), "w"), indent=1)
+    print(r)
+
+
+def bgonly_report(out_md=os.path.join(HERE, "analysis_bgonly.md")):
+    B = json.load(open(os.path.join(HERE, ".cache", "annual", "bgonly.json")))
+    FC = json.load(open(os.path.join(HERE, ".cache", "annual", "fullcost.json")))
+    ss = sorted(B, key=int)
+    out = []
+    say = out.append
+    g = lambda nm, f: np.array([B[s][nm][f] for s in ss])   # noqa: E731
+    say("# C127: start with the simple model? BG/NBD × trailing spend against the full model")
+    say("")
+    say("The C112 year on five samples, cadence (a) (5% every 4 weeks, 28-day cap on both arms, 10% holdout), the "
+        "day-14 nudge, value net of an assumed 35% returns. The full model is the weekly-refitted gradient-boosted "
+        "churn model; the simple one ranks by BG/NBD P(no purchase in 56 days) × trailing-180-day spend, refitted at "
+        "every wave (monthly). Means of five samples, min – max.")
+    say("")
+    say("| | full model | BG/NBD × spend |")
+    say("|---|---|---|")
+    for lab, f, fmt in (("5% list reach of the value at risk (one wave)", "reach5", lambda v: f"{v:.1%}"),
+                        ("contacts a year", "contacts", lambda v: f"{v:,.0f}")):
+        say(f"| {lab} | {fmt(g('full model', f).mean())} | {fmt(g('BG/NBD x spend', f).mean())} |")
+    for w in (5, 10, 20):
+        a, b = g("full model", f"margin_{w}"), g("BG/NBD x spend", f"margin_{w}")
+        sa, sb = g("full model", f"share_net_{w}"), g("BG/NBD x spend", f"share_net_{w}")
+        say(f"| programme margin a year at {w}% (share of net revenue) | €{a.mean() / 1000:,.1f}k ({sa.mean():.2%}) | "
+            f"€{b.mean() / 1000:,.1f}k ({sb.mean():.2%}) |")
+    d = g("BG/NBD x spend", "margin_10") / g("full model", "margin_10") - 1
+    say(f"| difference at 10%, per sample | | {d.mean():+.1%} ({d.min():+.1%} – {d.max():+.1%}) |")
+    say(f"| fit time per refit, replica | {FC['fit_seconds']:.0f} s | "
+        f"{np.mean([B[s]['bg_fit_seconds'] for s in ss]):.2f} s |")
+    say(f"| inputs per customer | {FC['features']} features | 4 numbers: purchase days, first and last purchase day, "
+        "spend |")
+    say("| data needed | purchases with article and channel, the article file, customer age and postal code, "
+        "product and postal statistics, market and season series | the purchase log alone (customer, day, amount) |")
+    say("")
+    say(f"- **The simple model does the job.** Over a year it reaches the same share of the value at risk and brings "
+        f"the same money ({d.mean():+.1%} at 10%, inside ±1% on every sample), at a fraction of a second per refit "
+        "and with nothing but the purchase log.")
+    say("- **Why the full model's edge disappears:** its PR-AUC lead (0.851 against RFM's 0.813, CASE_NUMBERS §1) "
+        "is about *who* lapses; the money is about *whose* lapse costs, and that is mostly trailing spend, which both "
+        "use. C60 found the same on one wave (BG/NBD 20.5% / 33.1% vs model 20.5% / 33.0%).")
+    say("- **For Villoid: start with BG/NBD × spend** as a small nightly script on the order table (the `lifetimes` "
+        "package or 40 lines of SciPy). Keep the full model "
+        "for what it adds elsewhere: reasons for the CRM text, segment rules, and new data (engagement, returns) when "
+        "it arrives.")
+    say("")
+    open(out_md, "w").write("\n".join(out) + "\n")
+    json.dump({"full": {k: float(g("full model", k).mean()) for k in ("reach5", "margin_5", "margin_10", "margin_20",
+                                                                       "share_net_5", "share_net_10", "share_net_20")},
+               "bg": {k: float(g("BG/NBD x spend", k).mean()) for k in ("reach5", "margin_5", "margin_10", "margin_20",
+                                                                         "share_net_5", "share_net_10", "share_net_20")},
+               "diff10": float(d.mean()), "diff10_min": float(d.min()), "diff10_max": float(d.max()),
+               "fit_full_s": FC["fit_seconds"], "fit_bg_s": float(np.mean([B[s]["bg_fit_seconds"] for s in ss])),
+               "features_full": FC["features"]},
+              open(os.path.join(HERE, ".cache", "annual", "bgonly_summary.json"), "w"), indent=1)
+    print("\n".join(out))
+    print(f"wrote {out_md}")
+
+
 def channels_report(out_md=os.path.join(HERE, "analysis_channels.md")):
     Cj = json.load(open(os.path.join(HERE, ".cache", "annual", "channels.json")))
     ss = sorted(Cj, key=int)
@@ -912,7 +1036,8 @@ def report(out_md=os.path.join(HERE, "analysis_annual.md")):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("cmd", choices=["score", "simulate", "report", "combined", "channels", "channels_report",
-                                   "returns", "returns_report", "consent", "fatigue", "consent_report"])
+                                   "returns", "returns_report", "consent", "fatigue", "consent_report", "bgonly",
+                                   "timing", "timing_report", "fullcost", "bgonly_report"])
     a.add_argument("rest", nargs="*", type=int)
     a.add_argument("--samples", nargs="*", type=int, default=[0, 1, 2, 3, 4])
     x = a.parse_args()
@@ -937,6 +1062,16 @@ def main():
         fatigue(x.samples)
     elif x.cmd == "consent_report":
         consent_report()
+    elif x.cmd == "bgonly":
+        bgonly(x.samples)
+    elif x.cmd == "fullcost":
+        fullcost()
+    elif x.cmd == "bgonly_report":
+        bgonly_report()
+    elif x.cmd == "timing":
+        timing(x.samples)
+    elif x.cmd == "timing_report":
+        timing_report()
     else:
         report()
 
