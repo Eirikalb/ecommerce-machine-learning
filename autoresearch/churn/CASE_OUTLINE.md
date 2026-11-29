@@ -266,3 +266,32 @@ value beats it by €304–339 and €194–221. The risk shape and the other ro
 logged by the email platform already, sharpens risk at once, and is what makes incentives pay. Uplift modelling is worth less
 at this size (up to €4.6k a year, €4.3k–4.7k across five samples) and needs a randomised design far larger than the standing holdout. Build it
 later, from the 50/50 experiments the measurement plan already calls for.
+
+## 13. Customer value per product: the bridge to the early-winner case [c108_c110]
+
+*This section feeds the early-winner case's "value per unit" model through `PRODUCT_CUSTOMER_LINK.md` and
+`product_value_per_unit.csv`. It closes the gap its operating plan lists as "customer value per product: not
+linked". Code: `prodcust.py`; tables: `analysis_product_customer.md` (full H&M) and
+`analysis_product_customer_villoid.md` (replica money).*
+
+- **Launches recruit few new customers.** New customers are 8.4% of a launch's weeks 0–8 buyers (median launch
+  7.7%), across 37.8k launches from Jun 2019 to Jul 2020. They are worth 0.12 units in the 6 months after their
+  first order (~€50 at the replica scale), and all early buyers 0.65. *Figure: new-customer share and value index
+  by product group.*
+- **The category tells you more than the launch.**
+  - A single launch's new-customer value is noise: split-half reliability 0.23.
+  - The model's predicted value of those customers is reliable (0.67) and ranks the realised value: quintiles
+    1.03 → 1.85 realise 1.04 → 1.61.
+  - Full-body garments, shoes and dearer items bring the better new customers; socks, accessories and hoodies
+    bring the weaker.
+- **Weighting units by their buyers' value changes a fifth of the winners, toward existing loyal buyers**
+  (ranking (ii): 78% overlap with units; +2.4% buyer value reached for −2.3% units).
+  - Adding margin and new-customer value (iii) changes a third (68% overlap). The change is mostly price: (iii)
+    overlaps margin alone by 91%, and new customers are 12% of it.
+- **The money (replica, reorders picked at day 28).** Ranking reorders by buyers' value loses 42k NOK a year of
+  incremental value (five samples: 35k–47k). Margin plus new-customer value adds 19k (five samples: 14k–30k).
+  Margin alone adds 25k (five samples: 15k–33k), against about 429k NOK a year carried by the reorders. Full H&M
+  shows the same signs: −2.3%, +6.1% and +6.9%.
+- **What the early-winner case should use:** unit margin × (1 + the category's new-customer share of margin,
+  10–26%), per product group and price band. Not buyers' total value, which is reached rather than created.
+

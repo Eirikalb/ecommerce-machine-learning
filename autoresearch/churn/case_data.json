@@ -4031,5 +4031,1806 @@
    "min": 15041.927723598481,
    "max": 16344.710705566407
   }
+ },
+ "c108_c110": {
+  "c108": {
+   "launches": 37796,
+   "buyers": 4795727,
+   "new_buyers": 401608,
+   "new_share": 0.08374288194469785,
+   "new_share_median_50plus": 0.07692307692307693,
+   "new_share_p10": 0.0392156862745098,
+   "new_share_p90": 0.1323529411764706,
+   "new_F182_units": 0.12303572069256703,
+   "new_F182_eur": 50.321609763259914,
+   "new_F365_units": 0.2340646468971655,
+   "new_F365_eur": 95.73244058094069,
+   "all_F182_units": 0.6542431238399518,
+   "pred_all_F182_units": 0.6456702369327525,
+   "pred_new_F182_units": 0.12134644712502049,
+   "value_index_launches": 3375,
+   "value_index_median": 1.2782042349370066,
+   "value_index_p10": 0.7336669478329213,
+   "value_index_p90": 2.1404569154409145,
+   "value_index_credit_weighted": 1.0410999222725676,
+   "split_half_realised": 0.12756259561774136,
+   "spearman_brown_realised": 0.2262625527194887,
+   "pred_vs_real_spearman": 0.40559719728943533,
+   "split_half_predicted": 0.6727627756312322,
+   "quintiles": [
+    {
+     "q": 0,
+     "pred_index": 1.030269594479774,
+     "real_index": 1.0448171464185922
+    },
+    {
+     "q": 1,
+     "pred_index": 1.2102227322960406,
+     "real_index": 1.2178723544432384
+    },
+    {
+     "q": 2,
+     "pred_index": 1.3509632169501429,
+     "real_index": 1.4234957097784882
+    },
+    {
+     "q": 3,
+     "pred_index": 1.5137044122400074,
+     "real_index": 1.4445964497327066
+    },
+    {
+     "q": 4,
+     "pred_index": 1.848373285914962,
+     "real_index": 1.6077668192682346
+    }
+   ],
+   "ratios": {
+    "new": 1.8857609033584595,
+    "returning": 1.8438186645507812
+   },
+   "levels": {
+    "new": 0.08683640509843826,
+    "returning": 0.5165781378746033
+   }
+  },
+  "c108_tables": [
+   {
+    "by": "index group",
+    "group": "Baby/Children",
+    "launches": 12977,
+    "new_share": 0.0756358918145008,
+    "value_index": 1.183097093996176,
+    "pred_index": 1.1914565043746703
+   },
+   {
+    "by": "index group",
+    "group": "Divided",
+    "launches": 5209,
+    "new_share": 0.088173339184067,
+    "value_index": 1.2864076995554667,
+    "pred_index": 1.3224559295207667
+   },
+   {
+    "by": "index group",
+    "group": "Ladieswear",
+    "launches": 14121,
+    "new_share": 0.08347709732873289,
+    "value_index": 1.3818743447677717,
+    "pred_index": 1.4455575088830428
+   },
+   {
+    "by": "index group",
+    "group": "Menswear",
+    "launches": 4249,
+    "new_share": 0.07199884339207402,
+    "value_index": 1.2097147908670933,
+    "pred_index": 1.1572998571494955
+   },
+   {
+    "by": "index group",
+    "group": "Sport",
+    "launches": 1240,
+    "new_share": 0.08280221699761116,
+    "value_index": 1.1988087966496155,
+    "pred_index": 1.2906158394177152
+   },
+   {
+    "by": "product group",
+    "group": "Accessories",
+    "launches": 4111,
+    "new_share": 0.0722267709167469,
+    "value_index": 1.1418294373207514,
+    "pred_index": 1.224094365197771
+   },
+   {
+    "by": "product group",
+    "group": "Garment Full body",
+    "launches": 5410,
+    "new_share": 0.07976297143666754,
+    "value_index": 1.565755619711204,
+    "pred_index": 1.5190260432126654
+   },
+   {
+    "by": "product group",
+    "group": "Garment Lower body",
+    "launches": 7028,
+    "new_share": 0.08475590212248459,
+    "value_index": 1.4207228249442097,
+    "pred_index": 1.4549457574408313
+   },
+   {
+    "by": "product group",
+    "group": "Garment Upper body",
+    "launches": 14530,
+    "new_share": 0.08121812569057797,
+    "value_index": 1.3408643901108088,
+    "pred_index": 1.3813937558343725
+   },
+   {
+    "by": "product group",
+    "group": "Nightwear",
+    "launches": 791,
+    "new_share": 0.08960389871104404,
+    "value_index": 1.1254617589375144,
+    "pred_index": 1.2814364507802605
+   },
+   {
+    "by": "product group",
+    "group": "Shoes",
+    "launches": 1846,
+    "new_share": 0.07537870622587156,
+    "value_index": 1.4951797134605074,
+    "pred_index": 1.5398707176862618
+   },
+   {
+    "by": "product group",
+    "group": "Socks & Tights",
+    "launches": 929,
+    "new_share": 0.07380437668297493,
+    "value_index": 0.933535075498756,
+    "pred_index": 1.0941765655194642
+   },
+   {
+    "by": "product group",
+    "group": "Swimwear",
+    "launches": 1160,
+    "new_share": 0.10642251517098214,
+    "value_index": 1.2721782358931095,
+    "pred_index": 1.3629501605604513
+   },
+   {
+    "by": "product group",
+    "group": "Underwear",
+    "launches": 1852,
+    "new_share": 0.08944005412215306,
+    "value_index": 1.224942075032711,
+    "pred_index": 1.2707717752125314
+   },
+   {
+    "by": "price band within department",
+    "group": "lowest fifth",
+    "launches": 7398,
+    "new_share": 0.08323206475478728,
+    "value_index": 1.2892159660985627,
+    "pred_index": 1.3040972812653149
+   },
+   {
+    "by": "price band within department",
+    "group": "second",
+    "launches": 7563,
+    "new_share": 0.08233565797481088,
+    "value_index": 1.3240131566124345,
+    "pred_index": 1.3524972487030624
+   },
+   {
+    "by": "price band within department",
+    "group": "middle",
+    "launches": 7545,
+    "new_share": 0.08370827045307944,
+    "value_index": 1.4226043871313145,
+    "pred_index": 1.4009175759431256
+   },
+   {
+    "by": "price band within department",
+    "group": "fourth",
+    "launches": 7583,
+    "new_share": 0.08424931519495975,
+    "value_index": 1.3775720922132446,
+    "pred_index": 1.4415718633669052
+   },
+   {
+    "by": "price band within department",
+    "group": "highest fifth",
+    "launches": 7707,
+    "new_share": 0.08609778539470264,
+    "value_index": 1.3631534659036857,
+    "pred_index": 1.5376812066528662
+   }
+  ],
+  "c108_product_types": [
+   {
+    "product_type": "Swimsuit",
+    "launches": 258,
+    "new_share": 0.09645308061637466,
+    "pred_index": 1.6352285060799636
+   },
+   {
+    "product_type": "Boots",
+    "launches": 337,
+    "new_share": 0.07565748473139723,
+    "pred_index": 1.5755229485657507
+   },
+   {
+    "product_type": "Skirt",
+    "launches": 1105,
+    "new_share": 0.08098289885065145,
+    "pred_index": 1.5449535239001244
+   },
+   {
+    "product_type": "Sandals",
+    "launches": 262,
+    "new_share": 0.06828376083264381,
+    "pred_index": 1.5429281115211277
+   },
+   {
+    "product_type": "Bodysuit",
+    "launches": 364,
+    "new_share": 0.07800757190484263,
+    "pred_index": 1.5389419936972384
+   },
+   {
+    "product_type": "Coat",
+    "launches": 157,
+    "new_share": 0.09369941073625591,
+    "pred_index": 1.5260163223124579
+   },
+   {
+    "product_type": "Dress",
+    "launches": 4164,
+    "new_share": 0.07909677145944724,
+    "pred_index": 1.5258727662092249
+   },
+   {
+    "product_type": "Sneakers",
+    "launches": 579,
+    "new_share": 0.08317970651131923,
+    "pred_index": 1.5162997217438694
+   },
+   {
+    "product_type": "Blazer",
+    "launches": 408,
+    "new_share": 0.07783737130879724,
+    "pred_index": 1.5132214844293899
+   },
+   {
+    "product_type": "Blouse",
+    "launches": 1193,
+    "new_share": 0.07357347476847892,
+    "pred_index": 1.4902867130810034
+   },
+   {
+    "product_type": "Cardigan",
+    "launches": 571,
+    "new_share": 0.07390892876642521,
+    "pred_index": 1.4785830013069279
+   },
+   {
+    "product_type": "Trousers",
+    "launches": 3736,
+    "new_share": 0.082573669460008,
+    "pred_index": 1.4684785791062664
+   },
+   {
+    "product_type": "Vest top",
+    "launches": 1035,
+    "new_share": 0.08499168904232196,
+    "pred_index": 1.4483864079831803
+   },
+   {
+    "product_type": "Jumpsuit/Playsuit",
+    "launches": 460,
+    "new_share": 0.08998696951889419,
+    "pred_index": 1.4451691722749673
+   },
+   {
+    "product_type": "Shorts",
+    "launches": 1418,
+    "new_share": 0.09498722456930354,
+    "pred_index": 1.4188361973330013
+   },
+   {
+    "product_type": "Top",
+    "launches": 1478,
+    "new_share": 0.07819411137756462,
+    "pred_index": 1.3875800516957895
+   },
+   {
+    "product_type": "Jacket",
+    "launches": 1369,
+    "new_share": 0.08543261752287833,
+    "pred_index": 1.3866434512540395
+   },
+   {
+    "product_type": "Belt",
+    "launches": 198,
+    "new_share": 0.06973637335233346,
+    "pred_index": 1.3574194251962781
+   },
+   {
+    "product_type": "Sweater",
+    "launches": 3037,
+    "new_share": 0.07888747531991178,
+    "pred_index": 1.353399855232625
+   },
+   {
+    "product_type": "Shirt",
+    "launches": 1214,
+    "new_share": 0.07595685855364856,
+    "pred_index": 1.3418074599536958
+   },
+   {
+    "product_type": "Pyjama jumpsuit/playsuit",
+    "launches": 167,
+    "new_share": 0.07591623036649214,
+    "pred_index": 1.337731365176607
+   },
+   {
+    "product_type": "Sunglasses",
+    "launches": 207,
+    "new_share": 0.07159989339966243,
+    "pred_index": 1.3369853154180051
+   },
+   {
+    "product_type": "Swimwear bottom",
+    "launches": 470,
+    "new_share": 0.10592135389457526,
+    "pred_index": 1.3168526102141325
+   },
+   {
+    "product_type": "Bikini top",
+    "launches": 291,
+    "new_share": 0.10973913151011878,
+    "pred_index": 1.3162284786163223
+   },
+   {
+    "product_type": "T-shirt",
+    "launches": 2723,
+    "new_share": 0.09199849922118675,
+    "pred_index": 1.3076848284998046
+   },
+   {
+    "product_type": "Bra",
+    "launches": 724,
+    "new_share": 0.08737495567575126,
+    "pred_index": 1.2983990881764027
+   },
+   {
+    "product_type": "Leggings/Tights",
+    "launches": 727,
+    "new_share": 0.08482199957365168,
+    "pred_index": 1.2976687690920363
+   },
+   {
+    "product_type": "Bag",
+    "launches": 454,
+    "new_share": 0.07079466846634047,
+    "pred_index": 1.2956353726584255
+   },
+   {
+    "product_type": "Pyjama set",
+    "launches": 470,
+    "new_share": 0.09235760794684326,
+    "pred_index": 1.283868009526755
+   },
+   {
+    "product_type": "Underwear Tights",
+    "launches": 161,
+    "new_share": 0.08952590959206175,
+    "pred_index": 1.2758061151781637
+   },
+   {
+    "product_type": "Underwear bottom",
+    "launches": 944,
+    "new_share": 0.09095724812387518,
+    "pred_index": 1.2330688583578016
+   },
+   {
+    "product_type": "Hair/alice band",
+    "launches": 356,
+    "new_share": 0.06521450391818302,
+    "pred_index": 1.225721756075488
+   },
+   {
+    "product_type": "Hat/beanie",
+    "launches": 487,
+    "new_share": 0.07713004484304933,
+    "pred_index": 1.2236641831848019
+   },
+   {
+    "product_type": "Earring",
+    "launches": 414,
+    "new_share": 0.0720539517274018,
+    "pred_index": 1.2063564007147278
+   },
+   {
+    "product_type": "Other accessories",
+    "launches": 333,
+    "new_share": 0.06742722265932337,
+    "pred_index": 1.2010991021758377
+   },
+   {
+    "product_type": "Garment Set",
+    "launches": 596,
+    "new_share": 0.06291034976721976,
+    "pred_index": 1.19159418531057
+   },
+   {
+    "product_type": "Scarf",
+    "launches": 364,
+    "new_share": 0.0663855421686747,
+    "pred_index": 1.1826372894730366
+   },
+   {
+    "product_type": "Necklace",
+    "launches": 214,
+    "new_share": 0.08393927054854285,
+    "pred_index": 1.1268647264759155
+   },
+   {
+    "product_type": "Cap/peaked",
+    "launches": 215,
+    "new_share": 0.06747572815533981,
+    "pred_index": 1.1222752436005756
+   },
+   {
+    "product_type": "Hoodie",
+    "launches": 770,
+    "new_share": 0.09787003772904235,
+    "pred_index": 1.1107354447112097
+   },
+   {
+    "product_type": "Socks",
+    "launches": 765,
+    "new_share": 0.07231516459794927,
+    "pred_index": 1.0722261686752557
+   }
+  ],
+  "c109": {
+   "(i) units": {
+    "overlap": 1.0,
+    "spearman": 1.0,
+    "units_vs_i": 1.0,
+    "margin_vs_i": 1.0,
+    "value_vs_i": 1.0,
+    "new_value_vs_i": 1.0
+   },
+   "(ii) units x buyer value": {
+    "overlap": 0.7806984603830267,
+    "spearman": 0.945439077164163,
+    "units_vs_i": 0.9769841099925923,
+    "margin_vs_i": 1.0025574893421136,
+    "value_vs_i": 1.0242590758425858,
+    "new_value_vs_i": 0.9514480442791922
+   },
+   "(iii) margin + new-customer value": {
+    "overlap": 0.678933533608712,
+    "spearman": 0.9212474433054368,
+    "units_vs_i": 0.9284791237587939,
+    "margin_vs_i": 1.0806663454692407,
+    "value_vs_i": 0.9496768519841415,
+    "new_value_vs_i": 1.0691624671535236
+   },
+   "for reference: margin alone": {
+    "overlap": 0.6770559519339091,
+    "spearman": 0.9248746689111773,
+    "units_vs_i": 0.9250236573136424,
+    "margin_vs_i": 1.0824441444738528,
+    "value_vs_i": 0.9523553420225278,
+    "new_value_vs_i": 1.0445821873301624
+   },
+   "overlap_ii_iii": 0.6380022530980097,
+   "overlap_iii_margin": 0.9143822756289899,
+   "new_share_of_iii": 0.1167894384393555,
+   "value_per_unit": [
+    {
+     "by": "product group",
+     "group": "Accessories",
+     "units": 139667,
+     "margin_per_unit_eur": 3.4989409786454253,
+     "new_value_share_of_margin": 0.17626115157768762,
+     "buyer_value_vs_dept": 0.999122143508128
+    },
+    {
+     "by": "product group",
+     "group": "Garment Full body",
+     "units": 694402,
+     "margin_per_unit_eur": 8.293582206011497,
+     "new_value_share_of_margin": 0.12472142379884628,
+     "buyer_value_vs_dept": 1.024310852735179
+    },
+    {
+     "by": "product group",
+     "group": "Garment Lower body",
+     "units": 686679,
+     "margin_per_unit_eur": 7.570842195344578,
+     "new_value_share_of_margin": 0.12586746293357773,
+     "buyer_value_vs_dept": 1.0065614849289688
+    },
+    {
+     "by": "product group",
+     "group": "Garment Upper body",
+     "units": 1660372,
+     "margin_per_unit_eur": 6.343517477421637,
+     "new_value_share_of_margin": 0.12964616177967517,
+     "buyer_value_vs_dept": 0.986090554036573
+    },
+    {
+     "by": "product group",
+     "group": "Nightwear",
+     "units": 63141,
+     "margin_per_unit_eur": 5.771303511748393,
+     "new_value_share_of_margin": 0.18504693874835165,
+     "buyer_value_vs_dept": 1.012084901676649
+    },
+    {
+     "by": "product group",
+     "group": "Shoes",
+     "units": 74509,
+     "margin_per_unit_eur": 9.691918402564484,
+     "new_value_share_of_margin": 0.11266900228232236,
+     "buyer_value_vs_dept": 1.00467397961696
+    },
+    {
+     "by": "product group",
+     "group": "Socks & Tights",
+     "units": 17063,
+     "margin_per_unit_eur": 1.877167152091613,
+     "new_value_share_of_margin": 0.23106418342993995,
+     "buyer_value_vs_dept": 0.9440036157924836
+    },
+    {
+     "by": "product group",
+     "group": "Swimwear",
+     "units": 376732,
+     "margin_per_unit_eur": 4.951153924611831,
+     "new_value_share_of_margin": 0.15211849241536268,
+     "buyer_value_vs_dept": 0.9989734143841427
+    },
+    {
+     "by": "product group",
+     "group": "Underwear",
+     "units": 329123,
+     "margin_per_unit_eur": 4.665269878945816,
+     "new_value_share_of_margin": 0.1562397779126952,
+     "buyer_value_vs_dept": 1.0022111994619998
+    },
+    {
+     "by": "price band within department",
+     "group": "lowest fifth",
+     "units": 955257,
+     "margin_per_unit_eur": 4.270894044387732,
+     "new_value_share_of_margin": 0.15124191055437675,
+     "buyer_value_vs_dept": 0.916098762083277
+    },
+    {
+     "by": "price band within department",
+     "group": "second",
+     "units": 920006,
+     "margin_per_unit_eur": 5.393157623641918,
+     "new_value_share_of_margin": 0.13615365054787953,
+     "buyer_value_vs_dept": 0.9710655568799319
+    },
+    {
+     "by": "price band within department",
+     "group": "middle",
+     "units": 852924,
+     "margin_per_unit_eur": 6.701748577267208,
+     "new_value_share_of_margin": 0.13158206033496622,
+     "buyer_value_vs_dept": 1.011136790268665
+    },
+    {
+     "by": "price band within department",
+     "group": "fourth",
+     "units": 745571,
+     "margin_per_unit_eur": 7.9049078277572145,
+     "new_value_share_of_margin": 0.12520193341158847,
+     "buyer_value_vs_dept": 1.0496424900333972
+    },
+    {
+     "by": "price band within department",
+     "group": "highest fifth",
+     "units": 579785,
+     "margin_per_unit_eur": 10.215392743618205,
+     "new_value_share_of_margin": 0.12347850336470557,
+     "buyer_value_vs_dept": 1.1056604055209511
+    }
+   ],
+   "lookup_rows": 45
+  },
+  "c109_composition": [
+   {
+    "by": "price band within department",
+    "group": "lowest fifth",
+    "launches": 5583,
+    "top_i": 0.2707472775065715,
+    "top_ii": 0.24258355238452872,
+    "top_iii": 0.09725873075478783,
+    "drank_ii": -0.01784338612375914,
+    "drank_iii": -0.12087222637607263
+   },
+   {
+    "by": "price band within department",
+    "group": "second",
+    "launches": 5718,
+    "top_i": 0.23244461134059333,
+    "top_ii": 0.22305670296657903,
+    "top_iii": 0.14832895230942547,
+    "drank_ii": -0.009186677735718516,
+    "drank_iii": -0.047700952294125035
+   },
+   {
+    "by": "price band within department",
+    "group": "middle",
+    "launches": 5691,
+    "top_i": 0.20240330454374766,
+    "top_ii": 0.21404431092752535,
+    "top_iii": 0.19564401051445737,
+    "drank_ii": 0.0024398234636756055,
+    "drank_iii": 0.0020156663960451916
+   },
+   {
+    "by": "price band within department",
+    "group": "fourth",
+    "launches": 5749,
+    "top_i": 0.1809988734509951,
+    "top_ii": 0.18963574915508824,
+    "top_iii": 0.262485918137439,
+    "drank_ii": 0.009696456558926444,
+    "drank_iii": 0.04568628257603368
+   },
+   {
+    "by": "price band within department",
+    "group": "highest fifth",
+    "launches": 5816,
+    "top_i": 0.11340593315809237,
+    "top_ii": 0.13067968456627863,
+    "top_iii": 0.29628238828389036,
+    "drank_ii": 0.01418828815899927,
+    "drank_iii": 0.1157947195814838
+   },
+   {
+    "by": "product group",
+    "group": "Accessories",
+    "launches": 2802,
+    "top_i": 0.0938790837401427,
+    "top_ii": 0.09463011641006384,
+    "top_iii": 0.08974840405557642,
+    "drank_ii": -0.0007767185982807842,
+    "drank_iii": -0.00957467867665815
+   },
+   {
+    "by": "product group",
+    "group": "Garment Full body",
+    "launches": 4902,
+    "top_i": 0.17761922643634998,
+    "top_ii": 0.1866316184754037,
+    "top_iii": 0.22568531731130304,
+    "drank_ii": 0.005637989052523049,
+    "drank_iii": 0.031670332553822456
+   },
+   {
+    "by": "product group",
+    "group": "Garment Lower body",
+    "launches": 4935,
+    "top_i": 0.1682313180623357,
+    "top_ii": 0.17611716109650769,
+    "top_iii": 0.16485167104769058,
+    "drank_ii": 0.004037844806073555,
+    "drank_iii": 0.002998244699476072
+   },
+   {
+    "by": "product group",
+    "group": "Garment Upper body",
+    "launches": 11381,
+    "top_i": 0.40292902741269243,
+    "top_ii": 0.3845287269996245,
+    "top_iii": 0.3589936162223057,
+    "drank_ii": -0.004172123732771849,
+    "drank_iii": -0.012938353064186742
+   },
+   {
+    "by": "product group",
+    "group": "Nightwear",
+    "launches": 601,
+    "top_i": 0.024408561772437103,
+    "top_ii": 0.02478407810739767,
+    "top_iii": 0.02328201276755539,
+    "drank_ii": 0.003136544264589797,
+    "drank_iii": 0.007326784387740294
+   },
+   {
+    "by": "product group",
+    "group": "Shoes",
+    "launches": 1243,
+    "top_i": 0.04280886218550507,
+    "top_ii": 0.04318437852046564,
+    "top_iii": 0.04318437852046564,
+    "drank_ii": 0.0014140749868114557,
+    "drank_iii": 0.0023942832398238514
+   },
+   {
+    "by": "product group",
+    "group": "Socks & Tights",
+    "launches": 383,
+    "top_i": 0.012016522718738265,
+    "top_ii": 0.012016522718738265,
+    "top_iii": 0.011265490048817123,
+    "drank_ii": -0.0031303071110649933,
+    "drank_iii": -0.012889272739504519
+   },
+   {
+    "by": "product group",
+    "group": "Swimwear",
+    "launches": 910,
+    "top_i": 0.032669921141569656,
+    "top_ii": 0.03191888847164852,
+    "top_iii": 0.03304543747653023,
+    "drank_ii": 0.0006055896731018178,
+    "drank_iii": 0.002612367572698556
+   },
+   {
+    "by": "product group",
+    "group": "Underwear",
+    "launches": 1338,
+    "top_i": 0.04280886218550507,
+    "top_ii": 0.04393541119038678,
+    "top_iii": 0.04656402553511078,
+    "drank_ii": -0.0008185295718620564,
+    "drank_iii": -0.0008698114158026801
+   }
+  ],
+  "c109_product_types": [
+   {
+    "product_type": "Other accessories",
+    "launches": 188,
+    "drank_ii": 0.018502477321824518,
+    "drank_iii": 0.026361912633880914,
+    "top_i": 13,
+    "top_ii": 13,
+    "top_iii": 17
+   },
+   {
+    "product_type": "Swimsuit",
+    "launches": 190,
+    "drank_ii": 0.011347184386743083,
+    "drank_iii": 0.08954359408883014,
+    "top_i": 9,
+    "top_ii": 10,
+    "top_iii": 21
+   },
+   {
+    "product_type": "Leggings/Tights",
+    "launches": 661,
+    "drank_ii": 0.008722702973411444,
+    "drank_iii": 0.0060346493484898164,
+    "top_i": 65,
+    "top_ii": 73,
+    "top_iii": 60
+   },
+   {
+    "product_type": "Skirt",
+    "launches": 809,
+    "drank_ii": 0.007642422195872891,
+    "drank_iii": 0.0007312413001963829,
+    "top_i": 66,
+    "top_ii": 69,
+    "top_iii": 64
+   },
+   {
+    "product_type": "Dress",
+    "launches": 3792,
+    "drank_ii": 0.006503209039713543,
+    "drank_iii": 0.02552317836151856,
+    "top_i": 365,
+    "top_ii": 390,
+    "top_iii": 435
+   },
+   {
+    "product_type": "Jumpsuit/Playsuit",
+    "launches": 428,
+    "drank_ii": 0.005782714471059027,
+    "drank_iii": 0.04602336837824196,
+    "top_i": 39,
+    "top_ii": 36,
+    "top_iii": 53
+   },
+   {
+    "product_type": "Cardigan",
+    "launches": 402,
+    "drank_ii": 0.005592466211734479,
+    "drank_iii": 0.020333111780645254,
+    "top_i": 27,
+    "top_ii": 25,
+    "top_iii": 33
+   },
+   {
+    "product_type": "Trousers",
+    "launches": 2480,
+    "drank_ii": 0.003600927078071881,
+    "drank_iii": 0.007857920507587272,
+    "top_i": 227,
+    "top_ii": 240,
+    "top_iii": 229
+   },
+   {
+    "product_type": "Blouse",
+    "launches": 1043,
+    "drank_ii": 0.003234048306251443,
+    "drank_iii": -0.019251537292889618,
+    "top_i": 89,
+    "top_ii": 90,
+    "top_iii": 72
+   },
+   {
+    "product_type": "Bag",
+    "launches": 188,
+    "drank_ii": 0.0030906051496998386,
+    "drank_iii": 0.04206620546492494,
+    "top_i": 25,
+    "top_ii": 24,
+    "top_iii": 30
+   },
+   {
+    "product_type": "Garment Set",
+    "launches": 552,
+    "drank_ii": 0.002930728875164993,
+    "drank_iii": 0.053153227861408615,
+    "top_i": 63,
+    "top_ii": 63,
+    "top_iii": 101
+   },
+   {
+    "product_type": "Boots",
+    "launches": 246,
+    "drank_ii": 0.00272704245379202,
+    "drank_iii": 0.02994675537755524,
+    "top_i": 18,
+    "top_ii": 22,
+    "top_iii": 25
+   },
+   {
+    "product_type": "Hat/beanie",
+    "launches": 369,
+    "drank_ii": 0.002709823111332669,
+    "drank_iii": -0.032583350106277935,
+    "top_i": 22,
+    "top_ii": 25,
+    "top_iii": 16
+   },
+   {
+    "product_type": "Sandals",
+    "launches": 211,
+    "drank_ii": 0.0026001945389075016,
+    "drank_iii": -0.0042319940616486465,
+    "top_i": 24,
+    "top_ii": 25,
+    "top_iii": 24
+   },
+   {
+    "product_type": "Pyjama set",
+    "launches": 352,
+    "drank_ii": 0.0012578800298663603,
+    "drank_iii": 0.0258290022004644,
+    "top_i": 44,
+    "top_ii": 43,
+    "top_iii": 41
+   },
+   {
+    "product_type": "Earring",
+    "launches": 408,
+    "drank_ii": 0.0008483381527035767,
+    "drank_iii": -0.013648431721541255,
+    "top_i": 38,
+    "top_ii": 43,
+    "top_iii": 35
+   },
+   {
+    "product_type": "Sneakers",
+    "launches": 353,
+    "drank_ii": 0.0007038792946653598,
+    "drank_iii": 0.008220857039560216,
+    "top_i": 26,
+    "top_ii": 25,
+    "top_iii": 28
+   },
+   {
+    "product_type": "Bodysuit",
+    "launches": 336,
+    "drank_ii": 0.00036442741361199883,
+    "drank_iii": 0.025263414643824703,
+    "top_i": 28,
+    "top_ii": 17,
+    "top_iii": 27
+   },
+   {
+    "product_type": "Top",
+    "launches": 1355,
+    "drank_ii": -1.584944832369019e-05,
+    "drank_iii": -0.03116464577688312,
+    "top_i": 136,
+    "top_ii": 138,
+    "top_iii": 99
+   },
+   {
+    "product_type": "Hair/alice band",
+    "launches": 287,
+    "drank_ii": -0.00013904838235928382,
+    "drank_iii": 0.005172990784966884,
+    "top_i": 21,
+    "top_ii": 24,
+    "top_iii": 23
+   },
+   {
+    "product_type": "Bra",
+    "launches": 615,
+    "drank_ii": -0.0007596864393035806,
+    "drank_iii": 0.04615885017391968,
+    "top_i": 63,
+    "top_ii": 61,
+    "top_iii": 75
+   },
+   {
+    "product_type": "Jacket",
+    "launches": 829,
+    "drank_ii": -0.000888559427261128,
+    "drank_iii": 0.019333925463193603,
+    "top_i": 74,
+    "top_ii": 73,
+    "top_iii": 81
+   },
+   {
+    "product_type": "Shorts",
+    "launches": 962,
+    "drank_ii": -0.002225489911808586,
+    "drank_iii": -0.009382226774859379,
+    "top_i": 90,
+    "top_ii": 86,
+    "top_iii": 86
+   },
+   {
+    "product_type": "Underwear bottom",
+    "launches": 592,
+    "drank_ii": -0.002865449691169968,
+    "drank_iii": -0.06853724689223324,
+    "top_i": 43,
+    "top_ii": 46,
+    "top_iii": 23
+   },
+   {
+    "product_type": "Scarf",
+    "launches": 285,
+    "drank_ii": -0.003213301404973262,
+    "drank_iii": -0.013558197360514553,
+    "top_i": 24,
+    "top_ii": 24,
+    "top_iii": 22
+   },
+   {
+    "product_type": "Vest top",
+    "launches": 900,
+    "drank_ii": -0.0035764275198429765,
+    "drank_iii": -0.06704268081178301,
+    "top_i": 82,
+    "top_ii": 67,
+    "top_iii": 46
+   },
+   {
+    "product_type": "Swimwear bottom",
+    "launches": 362,
+    "drank_ii": -0.004070001391439319,
+    "drank_iii": -0.05370988141744604,
+    "top_i": 41,
+    "top_ii": 40,
+    "top_iii": 23
+   },
+   {
+    "product_type": "Shirt",
+    "launches": 728,
+    "drank_ii": -0.005215652265576874,
+    "drank_iii": -0.007430392829705044,
+    "top_i": 75,
+    "top_ii": 74,
+    "top_iii": 65
+   },
+   {
+    "product_type": "Sweater",
+    "launches": 2411,
+    "drank_ii": -0.005635665539895558,
+    "drank_iii": 0.011115903126511924,
+    "top_i": 259,
+    "top_ii": 253,
+    "top_iii": 271
+   },
+   {
+    "product_type": "Bikini top",
+    "launches": 259,
+    "drank_ii": -0.008217022468756512,
+    "drank_iii": 0.0049101473603986225,
+    "top_i": 29,
+    "top_ii": 27,
+    "top_iii": 35
+   },
+   {
+    "product_type": "Socks",
+    "launches": 283,
+    "drank_ii": -0.008881229475794158,
+    "drank_iii": -0.03154067446666217,
+    "top_i": 25,
+    "top_ii": 22,
+    "top_iii": 22
+   },
+   {
+    "product_type": "T-shirt",
+    "launches": 2418,
+    "drank_ii": -0.010209058053535147,
+    "drank_iii": -0.059729516610323524,
+    "top_i": 202,
+    "top_ii": 190,
+    "top_iii": 101
+   },
+   {
+    "product_type": "Hoodie",
+    "launches": 615,
+    "drank_ii": -0.01938537215459713,
+    "drank_iii": 0.0864466445057188,
+    "top_i": 66,
+    "top_ii": 53,
+    "top_iii": 117
+   },
+   {
+    "product_type": "Necklace",
+    "launches": 206,
+    "drank_ii": -0.025118518280416016,
+    "drank_iii": -0.00746511491102526,
+    "top_i": 17,
+    "top_ii": 15,
+    "top_iii": 15
+   }
+  ],
+  "c110_summary_nok_per_year": {
+   "ii": {
+    "incremental_nok": [
+     -45260.077629407984,
+     -41635.849694062694,
+     -39381.368697469305,
+     -35230.237661031555,
+     -47194.92399117331
+    ],
+    "realised_incremental_nok": [
+     -22770.230074723193,
+     -25064.90641043373,
+     -7295.204694711921,
+     -22496.06897430031,
+     -4066.5598662334437
+    ],
+    "value_per_unit": [
+     0.025958678150326042,
+     0.023481951983693294,
+     0.06455708993752185,
+     0.01372494483780562,
+     0.05737561212350184
+    ],
+    "units": [
+     -0.1158515435310441,
+     -0.10485106382978726,
+     -0.12178102674862934,
+     -0.10137795275590555,
+     -0.11946825258002447
+    ]
+   },
+   "iii": {
+    "incremental_nok": [
+     16165.993011724262,
+     19290.856959150206,
+     30253.232829418033,
+     17038.493963812572,
+     14188.119012754165
+    ],
+    "realised_incremental_nok": [
+     7588.596111386838,
+     11347.250775362987,
+     16934.381509132803,
+     5921.615704376748,
+     10717.155146252117
+    ],
+    "value_per_unit": [
+     0.017307772400537935,
+     0.009225872494784682,
+     0.023166944297410064,
+     0.024629779496381454,
+     0.01650747442839684
+    ],
+    "units": [
+     -0.08602150537634412,
+     -0.08919148936170218,
+     -0.08572852633327799,
+     -0.08464566929133854,
+     -0.08903270946300512
+    ]
+   },
+   "margin": {
+    "incremental_nok": [
+     32611.576016177612,
+     23034.4761120925,
+     30401.233612157786,
+     26642.472468719057,
+     14690.11283595102
+    ],
+    "realised_incremental_nok": [
+     14861.01544897363,
+     13754.992855393735,
+     17205.218117430493,
+     9688.975520788841,
+     16234.691093060444
+    ],
+    "value_per_unit": [
+     0.02356006648933473,
+     0.014065256430149997,
+     0.03321471985492774,
+     0.033327802368247506,
+     0.0254582748030312
+    ],
+    "units": [
+     -0.059833506763787736,
+     -0.09821276595744677,
+     -0.08988204020601431,
+     -0.07824803149606296,
+     -0.09148154626552385
+    ]
+   }
+  },
+  "c110_by_sample": {
+   "villoid": {
+    "yr": 0.8615094339622642,
+    "revenue_w08": 3936.2017388864188,
+    "decision": {
+     "i_all": {
+      "picks": 1382,
+      "units": 5766.0,
+      "margin": 85.4871861647116,
+      "value_per_unit": 1.0569248636507071,
+      "new": 646.0,
+      "new_margin": 18.020045377063603,
+      "incremental": 103.50723154177521,
+      "real_incremental": 95.016533770293
+     },
+     "i_observed": {
+      "picks": 786,
+      "units": 3164.0,
+      "margin": 49.91009302216116,
+      "value_per_unit": 1.0661160458041257,
+      "new": 368.0,
+      "new_margin": 10.940768165910113,
+      "incremental": 60.85086118807128,
+      "real_incremental": 59.25729217302121
+     },
+     "ii_all": {
+      "picks": 1382,
+      "units": 5098.0,
+      "margin": 77.13079640094656,
+      "value_per_unit": 1.084361236015293,
+      "new": 549.0,
+      "new_margin": 15.198607747054945,
+      "incremental": 92.32940414800152,
+      "real_incremental": 85.5870244362336
+     },
+     "ii_observed": {
+      "picks": 786,
+      "units": 2813.0,
+      "margin": 45.8018049740931,
+      "value_per_unit": 1.0923450825171999,
+      "new": 311.0,
+      "new_margin": 9.164918589437118,
+      "incremental": 54.96672356353022,
+      "real_incremental": 53.63375560784321
+     },
+     "iii_all": {
+      "picks": 1382,
+      "units": 5270.0,
+      "margin": 89.64993212989066,
+      "value_per_unit": 1.075217878635243,
+      "new": 582.0,
+      "new_margin": 17.849795426000856,
+      "incremental": 107.49972755589151,
+      "real_incremental": 99.46546151482039
+     },
+     "iii_observed": {
+      "picks": 786,
+      "units": 2825.0,
+      "margin": 51.83871183509473,
+      "value_per_unit": 1.0889535389665532,
+      "new": 322.0,
+      "new_margin": 10.709119591240638,
+      "incremental": 62.547831426335364,
+      "real_incremental": 61.13143870429074
+     },
+     "margin_all": {
+      "picks": 1382,
+      "units": 5421.0,
+      "margin": 92.8538558272412,
+      "value_per_unit": 1.0818260837125488,
+      "new": 595.0,
+      "new_margin": 18.707417749824522,
+      "incremental": 111.56127357706572,
+      "real_incremental": 102.06043537428351
+     },
+     "margin_observed": {
+      "picks": 786,
+      "units": 2951.0,
+      "margin": 54.16913554852363,
+      "value_per_unit": 1.0951480358372088,
+      "new": 338.0,
+      "new_margin": 11.458375380939302,
+      "incremental": 65.62751092946293,
+      "real_incremental": 62.927499434815616
+     }
+    },
+    "expost": {
+     "i": {
+      "picks": 1382,
+      "units": 19593.0,
+      "margin": 292.1931430826662,
+      "value_per_unit": 1.1117599612204239,
+      "new": 2134.0,
+      "new_margin": 57.50477878023628,
+      "incremental": 349.6979218629025
+     },
+     "ii": {
+      "picks": 1382,
+      "units": 17358.0,
+      "margin": 266.6491433782503,
+      "value_per_unit": 1.437240130306437,
+      "new": 1620.0,
+      "new_margin": 44.38432468184688,
+      "incremental": 311.03346806009716
+     }
+    }
+   },
+   "villoid_s1": {
+    "yr": 0.8615094339622642,
+    "revenue_w08": 3850.52528189891,
+    "decision": {
+     "i_all": {
+      "picks": 1389,
+      "units": 5875.0,
+      "margin": 88.37639812659472,
+      "value_per_unit": 0.9863451838338413,
+      "new": 654.0,
+      "new_margin": 16.462672961681513,
+      "incremental": 104.83907108827623,
+      "real_incremental": 97.01156190446711
+     },
+     "i_observed": {
+      "picks": 806,
+      "units": 3187.0,
+      "margin": 50.34040663950145,
+      "value_per_unit": 0.9896671057569252,
+      "new": 359.0,
+      "new_margin": 9.983304610567455,
+      "incremental": 60.32371125006891,
+      "real_incremental": 58.55427762153697
+     },
+     "ii_all": {
+      "picks": 1389,
+      "units": 5259.0,
+      "margin": 80.2863727392396,
+      "value_per_unit": 1.0095064940799747,
+      "new": 565.0,
+      "new_margin": 14.269942206105426,
+      "incremental": 94.55631494534502,
+      "real_incremental": 88.0425058362522
+     },
+     "ii_observed": {
+      "picks": 806,
+      "units": 2834.0,
+      "margin": 45.82598297751974,
+      "value_per_unit": 1.0193646515192745,
+      "new": 291.0,
+      "new_margin": 8.152294565688866,
+      "incremental": 53.978277543208605,
+      "real_incremental": 52.36402757842
+     },
+     "iii_all": {
+      "picks": 1389,
+      "units": 5351.0,
+      "margin": 92.69861865357962,
+      "value_per_unit": 0.9954450787357373,
+      "new": 586.0,
+      "new_margin": 16.904692371113605,
+      "incremental": 109.60331102469323,
+      "real_incremental": 101.68214383183945
+     },
+     "iii_observed": {
+      "picks": 806,
+      "units": 2926.0,
+      "margin": 53.428932202397846,
+      "value_per_unit": 1.0092594072992311,
+      "new": 324.0,
+      "new_margin": 10.239505155127647,
+      "incremental": 63.66843735752549,
+      "real_incremental": 61.35669461249809
+     },
+     "margin_all": {
+      "picks": 1389,
+      "units": 5298.0,
+      "margin": 93.66071179427672,
+      "value_per_unit": 1.0002183817731076,
+      "new": 574.0,
+      "new_margin": 16.867156387879824,
+      "incremental": 110.52786818215654,
+      "real_incremental": 102.49011657947186
+     },
+     "margin_observed": {
+      "picks": 806,
+      "units": 2913.0,
+      "margin": 54.17084738693666,
+      "value_per_unit": 1.0075949426782245,
+      "new": 316.0,
+      "new_margin": 10.149760342181327,
+      "incremental": 64.32060772911798,
+      "real_incremental": 61.95133180246663
+     }
+    },
+    "expost": {
+     "i": {
+      "picks": 1389,
+      "units": 19240.0,
+      "margin": 290.07359267154243,
+      "value_per_unit": 1.0842724117244125,
+      "new": 2094.0,
+      "new_margin": 54.326864377619756,
+      "incremental": 344.4004570491622
+     },
+     "ii": {
+      "picks": 1389,
+      "units": 17543.0,
+      "margin": 267.74557571770856,
+      "value_per_unit": 1.3283617822020153,
+      "new": 1602.0,
+      "new_margin": 40.27443608568475,
+      "incremental": 308.0200118033933
+     }
+    }
+   },
+   "villoid_s2": {
+    "yr": 0.8615094339622642,
+    "revenue_w08": 3941.0451114565367,
+    "decision": {
+     "i_all": {
+      "picks": 1384,
+      "units": 6019.0,
+      "margin": 89.78786399995442,
+      "value_per_unit": 1.0921922723998654,
+      "new": 601.0,
+      "new_margin": 15.315339636705403,
+      "incremental": 105.10320363665983,
+      "real_incremental": 98.92530763655914
+     },
+     "i_observed": {
+      "picks": 803,
+      "units": 3283.0,
+      "margin": 50.746076000272296,
+      "value_per_unit": 1.1232538463800479,
+      "new": 335.0,
+      "new_margin": 8.702440513569007,
+      "incremental": 59.448516513841305,
+      "real_incremental": 59.21562778705369
+     },
+     "ii_all": {
+      "picks": 1384,
+      "units": 5286.0,
+      "margin": 82.04055051272735,
+      "value_per_unit": 1.1627010271582499,
+      "new": 491.0,
+      "new_margin": 13.336683463976495,
+      "incremental": 95.37723397670385,
+      "real_incremental": 92.32223198697473
+     },
+     "ii_observed": {
+      "picks": 803,
+      "units": 2963.0,
+      "margin": 48.27910997113213,
+      "value_per_unit": 1.1691123057613535,
+      "new": 280.0,
+      "new_margin": 7.556830940793815,
+      "incremental": 55.835940911925945,
+      "real_incremental": 57.41393978405404
+     },
+     "iii_all": {
+      "picks": 1384,
+      "units": 5503.0,
+      "margin": 95.63237273530103,
+      "value_per_unit": 1.1174950299366149,
+      "new": 577.0,
+      "new_margin": 16.942435732437513,
+      "incremental": 112.57480846773855,
+      "real_incremental": 106.14955358377654
+     },
+     "iii_observed": {
+      "picks": 803,
+      "units": 2927.0,
+      "margin": 53.50003380025737,
+      "value_per_unit": 1.153176271557137,
+      "new": 319.0,
+      "new_margin": 9.49053699871569,
+      "incremental": 62.99057079897306,
+      "real_incremental": 63.39789179197461
+     },
+     "margin_all": {
+      "picks": 1384,
+      "units": 5478.0,
+      "margin": 96.11399132944643,
+      "value_per_unit": 1.1284691327553438,
+      "new": 559.0,
+      "new_margin": 16.49736871509571,
+      "incremental": 112.61136004454215,
+      "real_incremental": 106.72080167410134
+     },
+     "margin_observed": {
+      "picks": 803,
+      "units": 2980.0,
+      "margin": 54.12698293104768,
+      "value_per_unit": 1.1693113253783538,
+      "new": 315.0,
+      "new_margin": 9.166642455115877,
+      "incremental": 63.293625386163555,
+      "real_incremental": 63.46477998611901
+     }
+    },
+    "expost": {
+     "i": {
+      "picks": 1384,
+      "units": 19778.0,
+      "margin": 293.78778714698274,
+      "value_per_unit": 1.1681256579100303,
+      "new": 2018.0,
+      "new_margin": 50.16215399304037,
+      "incremental": 343.9499411400231
+     },
+     "ii": {
+      "picks": 1384,
+      "units": 17673.0,
+      "margin": 270.4709991257405,
+      "value_per_unit": 1.4871468658011446,
+      "new": 1438.0,
+      "new_margin": 36.43627720901203,
+      "incremental": 306.9072763347525
+     }
+    }
+   },
+   "villoid_s3": {
+    "yr": 0.8615094339622642,
+    "revenue_w08": 3953.4764511021785,
+    "decision": {
+     "i_all": {
+      "picks": 1406,
+      "units": 6096.0,
+      "margin": 93.63649970002007,
+      "value_per_unit": 1.0718772144884396,
+      "new": 653.0,
+      "new_margin": 18.98997499748424,
+      "incremental": 112.6264746975043,
+      "real_incremental": 105.6349921817876
+     },
+     "i_observed": {
+      "picks": 813,
+      "units": 3442.0,
+      "margin": 55.52438964007888,
+      "value_per_unit": 1.0556419943453195,
+      "new": 387.0,
+      "new_margin": 12.354260434066044,
+      "incremental": 67.87865007414493,
+      "real_incremental": 67.2274580408037
+     },
+     "ii_all": {
+      "picks": 1406,
+      "units": 5478.0,
+      "margin": 85.99330485309474,
+      "value_per_unit": 1.0865886701301941,
+      "new": 585.0,
+      "new_margin": 17.932400065774356,
+      "incremental": 103.9257049188691,
+      "real_incremental": 96.5840061389806
+     },
+     "ii_observed": {
+      "picks": 813,
+      "units": 3183.0,
+      "margin": 51.836389692965895,
+      "value_per_unit": 1.0672039710108985,
+      "new": 370.0,
+      "new_margin": 12.429579427555185,
+      "incremental": 64.26596912052108,
+      "real_incremental": 61.67163071562538
+     },
+     "iii_all": {
+      "picks": 1406,
+      "units": 5580.0,
+      "margin": 97.75629650778137,
+      "value_per_unit": 1.0982773139284856,
+      "new": 575.0,
+      "new_margin": 19.078154723408865,
+      "incremental": 116.83445123119023,
+      "real_incremental": 108.47902222154599
+     },
+     "iii_observed": {
+      "picks": 813,
+      "units": 3176.0,
+      "margin": 58.351228741463274,
+      "value_per_unit": 1.0636213615672152,
+      "new": 354.0,
+      "new_margin": 12.719074458013646,
+      "incremental": 71.07030319947692,
+      "real_incremental": 68.6899124090387
+     },
+     "margin_all": {
+      "picks": 1406,
+      "units": 5619.0,
+      "margin": 99.59227955597453,
+      "value_per_unit": 1.107600526455938,
+      "new": 593.0,
+      "new_margin": 19.614054792614628,
+      "incremental": 119.20633434858915,
+      "real_incremental": 111.00812697287485
+     },
+     "margin_observed": {
+      "picks": 813,
+      "units": 3182.0,
+      "margin": 59.209855859167874,
+      "value_per_unit": 1.0785399446464972,
+      "new": 362.0,
+      "new_margin": 12.673270484701064,
+      "incremental": 71.88312634386894,
+      "real_incremental": 69.6203327698454
+     }
+    },
+    "expost": {
+     "i": {
+      "picks": 1406,
+      "units": 19831.0,
+      "margin": 300.10000767558813,
+      "value_per_unit": 1.0993133164035627,
+      "new": 1998.0,
+      "new_margin": 56.46537127713753,
+      "incremental": 356.56537895272567
+     },
+     "ii": {
+      "picks": 1406,
+      "units": 17982.0,
+      "margin": 277.8680163156241,
+      "value_per_unit": 1.351210311197037,
+      "new": 1545.0,
+      "new_margin": 44.50692233162364,
+      "incremental": 322.37493864724775
+     }
+    }
+   },
+   "villoid_s4": {
+    "yr": 0.8615094339622642,
+    "revenue_w08": 3953.3752649351954,
+    "decision": {
+     "i_all": {
+      "picks": 1391,
+      "units": 5717.0,
+      "margin": 87.08680480706971,
+      "value_per_unit": 1.168843399015205,
+      "new": 577.0,
+      "new_margin": 16.60271838107012,
+      "incremental": 103.68952318813983,
+      "real_incremental": 96.1695555908079
+     },
+     "i_observed": {
+      "picks": 815,
+      "units": 3226.0,
+      "margin": 51.71905918302946,
+      "value_per_unit": 1.1921820655274689,
+      "new": 318.0,
+      "new_margin": 9.622444347009115,
+      "incremental": 61.34150353003857,
+      "real_incremental": 59.989012937861105
+     },
+     "ii_all": {
+      "picks": 1391,
+      "units": 5034.0,
+      "margin": 78.02079641923774,
+      "value_per_unit": 1.2359065045102169,
+      "new": 496.0,
+      "new_margin": 14.01305267671196,
+      "incremental": 92.0338490959497,
+      "real_incremental": 88.28865703823625
+     },
+     "ii_observed": {
+      "picks": 815,
+      "units": 2968.0,
+      "margin": 48.90371176414192,
+      "value_per_unit": 1.2761423480772824,
+      "new": 286.0,
+      "new_margin": 8.805760084979486,
+      "incremental": 57.7094718491214,
+      "real_incremental": 58.98469949758388
+     },
+     "iii_all": {
+      "picks": 1391,
+      "units": 5208.0,
+      "margin": 90.69638125412166,
+      "value_per_unit": 1.1881380515352489,
+      "new": 528.0,
+      "new_margin": 16.49716476547347,
+      "incremental": 107.19354601959513,
+      "real_incremental": 100.57268520322224
+     },
+     "iii_observed": {
+      "picks": 815,
+      "units": 2862.0,
+      "margin": 53.268838975345716,
+      "value_per_unit": 1.198177788676726,
+      "new": 290.0,
+      "new_margin": 9.890410222046498,
+      "incremental": 63.159249197392214,
+      "real_incremental": 62.635815962769364
+     },
+     "margin_all": {
+      "picks": 1391,
+      "units": 5194.0,
+      "margin": 91.10649990290403,
+      "value_per_unit": 1.198600135469043,
+      "new": 513.0,
+      "new_margin": 16.21102293251497,
+      "incremental": 107.317522835419,
+      "real_incremental": 101.22176511254622
+     },
+     "margin_observed": {
+      "picks": 815,
+      "units": 2908.0,
+      "margin": 54.22491525695659,
+      "value_per_unit": 1.2221508168603143,
+      "new": 282.0,
+      "new_margin": 9.831448576862066,
+      "incremental": 64.05636383381866,
+      "real_incremental": 63.99847523519386
+     }
+    },
+    "expost": {
+     "i": {
+      "picks": 1391,
+      "units": 19711.0,
+      "margin": 293.97002480435185,
+      "value_per_unit": 1.225488002648305,
+      "new": 1912.0,
+      "new_margin": 51.01951616572936,
+      "incremental": 344.9895409700812
+     },
+     "ii": {
+      "picks": 1391,
+      "units": 17385.0,
+      "margin": 265.8727621481521,
+      "value_per_unit": 1.6070524873602878,
+      "new": 1396.0,
+      "new_margin": 36.79523931455589,
+      "incremental": 302.668001462708
+     }
+    }
+   },
+   "hm": {
+    "yr": 0.8615094339622642,
+    "revenue_w08": 184401.68833856093,
+    "decision": {
+     "i_all": {
+      "picks": 2663,
+      "units": 458790.0,
+      "margin": 6989.416650531552,
+      "value_per_unit": 1.0740110855477107,
+      "new": 34727.0,
+      "new_margin": 988.5791032891909,
+      "incremental": 7977.995753820743,
+      "real_incremental": 7666.909467035584
+     },
+     "i_observed": {
+      "picks": 1542,
+      "units": 275514.0,
+      "margin": 4430.802526447427,
+      "value_per_unit": 1.0863896363585608,
+      "new": 20820.0,
+      "new_margin": 637.6661504320919,
+      "incremental": 5068.468676879519,
+      "real_incremental": 5060.01631755701
+     },
+     "ii_all": {
+      "picks": 2663,
+      "units": 440212.0,
+      "margin": 6863.50896087868,
+      "value_per_unit": 1.1135598218407174,
+      "new": 31833.0,
+      "new_margin": 927.4349640265123,
+      "incremental": 7790.943924905192,
+      "real_incremental": 7504.853074186751
+     },
+     "ii_observed": {
+      "picks": 1542,
+      "units": 265371.0,
+      "margin": 4386.268241024023,
+      "value_per_unit": 1.1228402300126568,
+      "new": 19289.0,
+      "new_margin": 604.4579281561014,
+      "incremental": 4990.726169180125,
+      "real_incremental": 4987.372951478384
+     },
+     "iii_all": {
+      "picks": 2663,
+      "units": 423180.0,
+      "margin": 7437.836757237907,
+      "value_per_unit": 1.0960627396691056,
+      "new": 32353.0,
+      "new_margin": 1027.8307525613232,
+      "incremental": 8465.66750979923,
+      "real_incremental": 8114.629587890508
+     },
+     "iii_observed": {
+      "picks": 1542,
+      "units": 250626.0,
+      "margin": 4685.57412961073,
+      "value_per_unit": 1.1053234191268955,
+      "new": 19105.0,
+      "new_margin": 658.4534834020468,
+      "incremental": 5344.027613012777,
+      "real_incremental": 5324.851703010531
+     },
+     "margin_all": {
+      "picks": 2663,
+      "units": 423408.0,
+      "margin": 7501.966886696115,
+      "value_per_unit": 1.1025695009126215,
+      "new": 32030.0,
+      "new_margin": 1025.1926766144693,
+      "incremental": 8527.159563310584,
+      "real_incremental": 8179.999270473052
+     },
+     "margin_observed": {
+      "picks": 1542,
+      "units": 248712.0,
+      "margin": 4706.853784759645,
+      "value_per_unit": 1.1150425229126295,
+      "new": 18804.0,
+      "new_margin": 656.7758679654476,
+      "incremental": 5363.6296527250925,
+      "real_incremental": 5348.8350619153725
+     }
+    },
+    "expost": {
+     "i": {
+      "picks": 2663,
+      "units": 1167715.0,
+      "margin": 17352.283980568085,
+      "value_per_unit": 1.1430641127685834,
+      "new": 85708.0,
+      "new_margin": 2361.4337022226764,
+      "incremental": 19713.71768279076
+     },
+     "ii": {
+      "picks": 2663,
+      "units": 1140839.0,
+      "margin": 17396.662261909718,
+      "value_per_unit": 1.1983754697730464,
+      "new": 80163.0,
+      "new_margin": 2246.7814776747377,
+      "incremental": 19643.443739584454
+     }
+    }
+   }
+  },
+  "scale": {
+   "nok_per_unit": 4700.0,
+   "eur_per_unit": 409.0,
+   "margin": 0.5
+  }
  }
 }

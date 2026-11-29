@@ -676,6 +676,47 @@ reads them for blends, calibration, segments, targeting, value and error analysi
 - **C107** `CASE_OUTLINE.md`: a "five samples: …" range after each replica money figure, "one sample" where a
   figure was not re-run, and a note in the header.
 
+## C108–C111: customer value per product (`prodcust.py`, `PRODUCT_CUSTOMER_LINK.md`)
+
+- **Value model.** C50 extended to every buyer: basket, history before the day, age. It is rolling, retrained
+  every 28 days from 2019-06-01 on purchases whose 6-month outcome had ended; Spearman with realised 0.64–0.68.
+  - The data's short history makes early "new" customers impure: their realised 6-month value is 0.21 units in
+    Nov 2018 against a stable 0.08–0.09 from Jun 2019 (`prodcust.py levels`), and the raw model over-predicts
+    1.2–2.3×.
+  - So each class is rescaled to its realised level over the period, the one aggregate look-ahead. 12 months =
+    6 months × 1.89 / 1.84.
+- **C108** (full H&M, 37,796 launches from Jun 2019 to Jul 2020):
+  - New customers are 8.4% of weeks 0–8 buyers (median launch 7.7%; 10th–90th percentile 3.9–13.2%).
+  - Their forward value is 0.123 units at 6 months and 0.234 at 12; all early buyers 0.654 at 6 months.
+  - Predicted value of early buyers: 0.646 (new 0.121).
+  - The launch-level value index is noise: split-half reliability 0.23. The predicted index has reliability 0.67
+    and Spearman 0.41 with realised; quintiles 1.03–1.85 realise 1.04–1.61.
+  - Best new customers come with full body (1.57), shoes (1.50), lower body (1.42) and ladieswear (1.38). Worst:
+    socks and tights (0.93), accessories (1.14) and hoodies.
+- **C109** (top 10% per department × 13-week period, 473 groups):
+
+  | ranking | overlap with (i) | units | margin | buyer value |
+  |---|---|---|---|---|
+  | (ii) units × buyer value | 78% | −2.3% | | +2.4% |
+  | (iii) margin + new-customer value | 68% | | +8.1% | |
+
+  - (iii) overlaps margin alone by 91%; new-customer value is 11.7% of (iii).
+  - Moving up: higher price bands (top fifth 11% → 13% (ii) / 30% (iii)), dresses and skirts; swimsuits and
+    hoodies in (iii). Moving down: T-shirts, necklaces, socks.
+  - Per unit, new-customer margin is 11–23% of the unit margin by product group.
+- **C110** (replica, day-28 reorders of the top 10%; the reorder brings weeks 5–8 sales; incremental = margin +
+  new customers' 12-month margin). Change against (i), NOK a year:
+
+  | rule | five samples, mean (min–max) | realised new-customer value | full H&M |
+  |---|---|---|---|
+  | (ii) | −41.7k (−47.2k to −35.2k) | −16.3k | −2.3% |
+  | (iii) | +19.4k (+14.2k to +30.3k) | +10.5k | +6.1% |
+  | margin alone | +25.5k (+14.7k to +32.6k) | | +6.9% |
+
+  The reorders under (i) carry 429k NOK a year.
+- **C111:** `PRODUCT_CUSTOMER_LINK.md`, `product_value_per_unit.csv` (product group × price band), `CASE_OUTLINE.md`
+  section 13, and `case_data.json` key `c108_c110`.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
