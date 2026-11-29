@@ -326,7 +326,8 @@ def fit_predict(split):
     # oldest label week first, so the sequence model can be rolled forward one week at a time
     seqm = None
     if USE_SEQ:
-        seqm = hm_seq.client(split.articles["article_id"].to_numpy(), [SEED + k for k in range(SEQ_MODELS)])
+        # SASRec seeds are fixed (42, 43, ...) so HM_SEED only changes the ranker and its negative samples
+        seqm = hm_seq.client(split.articles["article_id"].to_numpy(), [42 + k for k in range(SEQ_MODELS)])
         seqm.set_holdout(HS)
         seqm.model_at(HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS))
     if not _part_cache and os.path.isdir(PART_DIR):       # first holdout of this run: drop earlier runs' files
