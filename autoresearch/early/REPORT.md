@@ -479,6 +479,19 @@ seed 0 with one realisation of the photo network.
 .venv/bin/python autoresearch/early/gallery_build.py autoresearch/early/predictions/winners_2019-10-01_2019-12-01_W0.csv autoresearch/early/predictions/winners_2019-10-01_2019-12-01_W2.csv gallery_tables.md 4 8
 ```
 
+**The headline 7-window numbers** (score = units captured averaged over W = 1–3; pre-launch units captured / winners
+caught) come from `eval_v2.py`, which runs `early_train.py` once per rolling window in a subprocess, resumably:
+
+```bash
+.venv/bin/python autoresearch/early/eval_v2.py full --no-log
+```
+
+That gives the current model: 0.6192, pre-launch 0.566 / 0.255, with the cached photo network. The E10 gain compares
+two older commits. Run the same command inside a detached worktree of each (`git worktree add --detach <dir>
+c6493d5`, likewise `d53a95a`) with the main checkout's `.venv` python: 0.5949 (pre-launch 0.436) and 0.6133 (0.4935),
+exactly. `--log img --vs a30e8be --desc "..." --status keep|discard` logs a variant to `results_img.tsv` instead and
+prints the per-window change. `REPRO.md` has the full reproduction from a fresh copy (E17).
+
 - `predict_winners.py` splits the log at the window exactly as the evaluation does (it trains on launches whose
   outcome was complete before the window opens and uses no transactions after its start, except each new article's
   own first W days), trains the current model (`early_train.py` at a30e8be: E10n + the E10s/E10u pre-launch model), and writes
@@ -504,6 +517,8 @@ seed 0 with one realisation of the photo network.
   first (zero-shot photo labels and pixel stats in `~/.cache/hm/`).
 - `photo_value.py dump --data villoid` and `dump --data hm` (current model and the no-image variant on the 7
   windows, one subprocess each, about 20 s to 1 min per run, resumable), then `sim` (E16a) and `groups` (E16b).
+  The replica folder `~/.cache/hm_villoid` is built by `make_villoid_replica.py ~/.cache/hm_villoid 2` on
+  `claude/early-v3-ca58e3` (online sales only, 2% of customers by a fixed hash of the customer id).
   `transfer_eval.py run --data villoid --group Ladieswear` (and Divided, Menswear), then `report --data villoid` and
   `small --data villoid --min-dept 15` (E16c; the in-brand reference comes from the photo_value dumps).
 - `style_robust.py embed --window 2019-10-01` (7 restyled versions of the window's photos, about 20 minutes on the

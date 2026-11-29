@@ -1,4 +1,4 @@
-"""E15 (main session's E15a/b): what product photos are worth in gross margin, on full H&M and the Villoid replica.
+"""E16a/b (the main session's E15a/b): what product photos are worth in gross margin, on full H&M and the Villoid replica.
 
   dump   run the current model (a30e8be: ridge score + PCA 8 + photo/text MLP in the pre-launch and day-1..3 models)
          and the same model with every image feature removed (E10 / E10_W0 off, MLP probe off; text, history,
@@ -11,7 +11,7 @@
          launch, reorder by units sold in 2 days. Model rule: pre-buy by the W=0 forecast, reorder by the shortfall of a
          Poisson newsvendor quantity (CR 0.6) around the W=2 forecast. Gross margin as % of the best possible; each rule
          at its own best f. Photo value = (model - counting) with photos minus the same without photos.
-  groups E15b: units captured (department top 10%) by product group at W=0 and W=1 with and without photos, and the
+  groups E16b: units captured (department top 10%) by product group at W=0 and W=1 with and without photos, and the
          season margin by product group.
 
 Usage: python photo_value.py dump --data hm|villoid [--variants full,noimg] [--windows 0,...,6] [--budget 430]
@@ -136,7 +136,7 @@ def margin(prof, y):
 
 
 def sim(say):
-    say("E15a: what photos are worth in the season P&L (E47 simulation, Poisson reorders, 7 windows, seed 0).")
+    say("E16a: what photos are worth in the season P&L (E47 simulation, Poisson reorders, 7 windows, seed 0).")
     say("Gross margin as % of the best possible; each rule at its own best pre-buy share f; mean over windows.")
     res = {}
     for data in ("villoid", "hm"):
@@ -201,7 +201,7 @@ def uc_by_group(z, p):
 
 
 def groups(say):
-    say("E15b: where photos help - units captured (department top 10%) by product group, with and without photos.")
+    say("E16b: where photos help - units captured (department top 10%) by product group, with and without photos.")
     for data in ("villoid", "hm"):
         Zf, Zn = load(data, "full"), load(data, "noimg")
         pg = pd.Series(np.concatenate([z["pgroup"] for z in Zf])).value_counts()
