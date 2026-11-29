@@ -114,7 +114,41 @@ No returns in the data. Flat 25 / 35 / 50% of spend, or a per-basket rate rising
 
 4 first-order articles + 4 other colours of those styles + 4 department best sellers: MAP@12 0.0335 (0.0285 – 0.0357), at least one hit 10.9%; global best sellers 0.0039, CLIP-similar 0.0027. On the premium bases (one sample each) the same mix wins: 0.0282 / 0.0245.
 
-## 12. Figures elsewhere that disagree
+## 12. Consent (C121, `annual.py consent`; the newsletter flag as a proxy, 35% returns)
+
+38% of the active base carries the newsletter flag; the unflagged hold 64% of the year's value at risk (68% of the 5% list's). Email (€0.002) to the flagged only; the rest by paid social or not at all; win-back flat over depth.
+
+| unflagged reached by | margin a year at 5 / 10 / 20% | share of net revenue at 5 / 10 / 20% |
+|---|---|---|
+| nobody (email only) | €7.4k / €14.8k / €29.6k | 0.43% / 0.86% / 1.73% |
+| paid social at €1 | €8.0k / €22.5k / €59.7k | 0.47% / 1.31% / 3.49% |
+| paid social at €2 | €7.5k / €16.1k / €45.0k | 0.44% / 0.94% / 2.63% |
+
+## 13. Unsubscribes (C122, `annual.py fatigue`; assumed rates, consented customers, 35% returns)
+
+| unsubscribe per email | best cadence and depth | margin a year at 10% | unsubscribed by year end | 4-weekly, as deep as the cap allows |
+|---|---|---|---|---|
+| 0.0% | weekly, 28-day cap, 100% | €18.5k | 0.0% | €14.7k |
+| 0.1% | weekly, 28-day cap, 100% | €18.4k | 0.7% | €14.7k |
+| 0.3% | weekly, 28-day cap, 100% | €18.3k | 2.0% | €14.6k |
+| 0.5% | weekly, 28-day cap, 100% | €18.2k | 3.4% | €14.6k |
+
+## 14. How long the tests take (C117 `nudge.py power`; C99 `measure.py`, MEASUREMENT_PLAN.md)
+
+Two-sided 5% test, 80% power. Nudge: about 120 new customers a week still waiting at day 14 (five samples).
+
+| test | natural rate | lift | weeks to enrol, 50/50 | with a 10% holdout | weeks to the readout, 50/50 |
+|---|---|---|---|---|---|
+| second-purchase nudge, 56 days | 17.6% | +3 points | 45 | 118 | 53 |
+| second-purchase nudge, 56 days | 17.6% | +5 points | 17 | 43 | 25 |
+| second-purchase nudge, 56 days | 17.6% | +10 points | 4 | 11 | 12 |
+| second-purchase nudge, 182 days | 38.5% | +3 points | 69 | 191 | 95 |
+| second-purchase nudge, 182 days | 38.5% | +5 points | 25 | 69 | 51 |
+| second-purchase nudge, 182 days | 38.5% | +10 points | 6 | 17 | 32 |
+| the weekly value list (C99) | | +2 points | 32 | 88 | |
+| the weekly value list (C99) | | +5 points | 5 | | |
+
+## 15. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 

@@ -234,7 +234,48 @@ def main():
         + " / ".join(f"{SB['premium'][d]['own + variants + department']['map12']:.4f}"
                      for d in ("villoid_premium", "villoid_premium2") if d in SB.get("premium", {})) + ".")
     say("")
-    say("## 12. Figures elsewhere that disagree")
+    CS = json.load(open(os.path.join(C, "annual", "consent_summary.json")))
+    say("## 12. Consent (C121, `annual.py consent`; the newsletter flag as a proxy, 35% returns)")
+    say("")
+    say(f"{CS['flag_share']:.0%} of the active base carries the newsletter flag; the unflagged hold "
+        f"{CS['unflagged_value_share']:.0%} of the year's value at risk ({CS['unflagged_list5_share']:.0%} of the 5% "
+        "list's). Email (€0.002) to the flagged only; the rest by paid social or not at all; win-back flat over depth.")
+    say("")
+    say("| unflagged reached by | margin a year at 5 / 10 / 20% | share of net revenue at 5 / 10 / 20% |")
+    say("|---|---|---|")
+    for tag, lab in (("flagged only", "nobody (email only)"), ("social 1", "paid social at €1"),
+                     ("social 2", "paid social at €2")):
+        say(f"| {lab} | " + " / ".join(eurk(CS[f'{tag}|{w}']['total']) for w in (5, 10, 20)) + " | "
+            + " / ".join(pct2(CS[f'{tag}|{w}']['share_net']) for w in (5, 10, 20)) + " |")
+    say("")
+    say("## 13. Unsubscribes (C122, `annual.py fatigue`; assumed rates, consented customers, 35% returns)")
+    say("")
+    say("| unsubscribe per email | best cadence and depth | margin a year at 10% | unsubscribed by year end | "
+        "4-weekly, as deep as the cap allows |")
+    say("|---|---|---|---|---|")
+    for u in ("0.0", "0.001", "0.003", "0.005"):
+        q = CS.get(f"unsub {u}")
+        if q:
+            b = q["best"].split("|")
+            say(f"| {float(u):.1%} | {b[1]}, {float(b[2]):.0%} | {eurk(q['margin_10'])} | {pct(q['unsubscribed'])} | "
+                f"{eurk(q['cap_limited_4weekly'])} |")
+    say("")
+    PW = json.load(open(os.path.join(C, "nudge", "power_summary.json")))
+    say("## 14. How long the tests take (C117 `nudge.py power`; C99 `measure.py`, MEASUREMENT_PLAN.md)")
+    say("")
+    say("Two-sided 5% test, 80% power. Nudge: about 120 new customers a week still waiting at day 14 (five samples).")
+    say("")
+    say("| test | natural rate | lift | weeks to enrol, 50/50 | with a 10% holdout | weeks to the readout, 50/50 |")
+    say("|---|---|---|---|---|---|")
+    for h in (56, 182):
+        for d_ in (0.03, 0.05, 0.10):
+            q = PW[f"Villoid replica (five samples)|{h}|{d_}"]
+            say(f"| second-purchase nudge, {h} days | {q['p0']:.1%} | +{d_ * 100:.0f} points | {q['weeks_5050']:.0f} | "
+                f"{q['weeks_9010']:.0f} | {q['readout_weeks']:.0f} |")
+    say("| the weekly value list (C99) | | +2 points | 32 | 88 | |")
+    say("| the weekly value list (C99) | | +5 points | 5 | | |")
+    say("")
+    say("## 15. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "

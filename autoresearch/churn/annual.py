@@ -102,9 +102,13 @@ def run_cadence(W, step, budget, cap, thr=None):
         if cap:
             ll = np.array([last_listed.get(int(c), -10 ** 6) for c in ids])
             elig &= ~((T - ll > 0) & (T - ll <= cap))
-        k = int(np.ceil(budget * len(ids))) if thr is None else int((elig & (elv >= thr)).sum())
-        order = np.argsort(-np.where(elig, elv, -1.0), kind="mergesort")
-        top = order[:min(k, int(elig.sum()))]
+        if isinstance(thr, str):                             # per-customer cut-off in w["thr"] (C121)
+            top = np.flatnonzero(elig & (elv >= w["thr"]))
+            k = len(top)
+        else:
+            k = int(np.ceil(budget * len(ids))) if thr is None else int((elig & (elv >= thr)).sum())
+            order = np.argsort(-np.where(elig, elv, -1.0), kind="mergesort")
+            top = order[:min(k, int(elig.sum()))]
         listed = ids[top]
         hold = w["hold"][top]
         cur = set(map(int, listed))
@@ -127,13 +131,15 @@ def fresh_risk(w, k):
     return (w["y"][top] * w["rate"][top] * H)[~hold].sum()
 
 
-def no_overlap(L):
-    """Value at risk of treated churners with each customer-day counted once (earliest covering wave's rate)."""
+def no_overlap(L, weight=None):
+    """Value at risk of treated churners with each customer-day counted once (earliest covering wave's rate);
+    weight: an optional column of L multiplying each listing's new days (C122: still reachable)."""
     x = L[L.treated & L.churned].sort_values(["cid", "T"]).copy()
     end = x["T"] + H
     prev_end = end.groupby(x["cid"]).transform(lambda s: s.shift(1).cummax()).fillna(-10 ** 6)
     new_days = (end - np.maximum(x["T"], prev_end)).clip(lower=0)
-    return float((new_days * x["rate"]).sum()), float(new_days.sum()), float(len(x) * H)
+    wv = x[weight] if weight else 1.0
+    return float((new_days * x["rate"] * wv).sum()), float(new_days.sum()), float(len(x) * H)
 
 
 def load_weeks(s):
@@ -462,6 +468,238 @@ def returns_report(out_md=os.path.join(HERE, "analysis_returns.md")):
     print(f"wrote {out_md}")
 
 
+RET = 0.35          # C121-C122: value net of an assumed 35% returns
+EMAIL = 0.002
+
+
+def consent_flag():
+    cu = cp._customers("full")
+    f = np.zeros(int(cu.cid.max()) + 1, bool)
+    f[cu.cid.values] = cu.FN.values == 1
+    return f
+
+
+def net_weeks(W):
+    return [{**w, "elv": w["elv"] * (1 - RET), "rate": w["rate"] * (1 - RET)} for w in W]
+
+
+def consent(samples):
+    """C121: email / push only to customers with the newsletter flag (a proxy for email consent), everyone else
+    only through paid social at EUR 1 or EUR 2 per reached customer; value net of 35% returns."""
+    out = {}
+    for s in samples:
+        W = load_weeks(s)
+        if W is None:
+            continue
+        flag = consent_flag()
+        Wn = net_weeks(W)
+        nb = nudge_base(s)
+        nb_flag = flag[np.minimum(nb["c"], len(flag) - 1)]
+        tot_lost = sum(float((w["y"] * w["rate"] * H).sum()) for w in Wn)
+        un_lost = sum(float((w["y"] * w["rate"] * H)[~flag[w["ids"]]].sum()) for w in Wn)
+        res = {"flag_share_active": float(np.mean([flag[w["ids"]].mean() for w in W])),
+               "unflagged_share_value_at_risk": un_lost / tot_lost, "revenue_year_eur": nb["revenue"]}
+        L5, _ = run_cadence(Wn, 4, 0.05, 28)
+        t5 = L5[L5.treated & L5.churned]
+        res["unflagged_share_list5_value_at_risk"] = float(
+            (t5.rate[~flag[t5.cid.values]]).sum() / max(t5.rate.sum(), 1e-12))
+        for social in (None, 1.0, 2.0):
+            for wb in WINBACK:
+                tf = EMAIL / (wb * MARGIN) / EUR
+                tu = (social / (wb * MARGIN) / EUR) if social else np.inf
+                for w in Wn:
+                    w["thr"] = np.where(flag[w["ids"]], tf, tu)
+                L, waves = run_cadence(Wn, 4, None, 28, thr="per")
+                risk, _, _ = no_overlap(L)
+                tr = L[L.treated]
+                fl = flag[tr.cid.values]
+                cost = EMAIL * fl.sum() + (social or 0) * (~fl).sum()
+                ml = wb * MARGIN * risk * EUR - cost
+                both = on_list(nb, L)
+                pc = wb * MARGIN * (1 - nb["buy"].mean()) * nb["V56"] * (1 - RET) * EUR
+                mn = 0.0
+                for grp, c_ in ((nb_flag, EMAIL), (~nb_flag, social)):
+                    if c_ is None or pc <= c_:
+                        continue
+                    k = grp & ~both
+                    mn += wb * MARGIN * float((~nb["buy"][k]).sum()) * nb["V56"] * (1 - RET) * EUR - c_ * int(k.sum())
+                tag = f"social {social:.0f}" if social else "flagged only"
+                res[f"{tag}|{int(wb * 100)}"] = {
+                    "list_contacts_flagged": int(fl.sum()), "list_contacts_unflagged": int((~fl).sum()),
+                    "list_margin": ml, "nudge_margin": mn, "total": ml + mn,
+                    "share_gross": (ml + mn) / nb["revenue"], "share_net": (ml + mn) / (nb["revenue"] * (1 - RET))}
+                r = res[f"{tag}|{int(wb * 100)}"]
+                print(f"s{s} {tag:<13} {int(wb * 100)}%: contacts flagged {r['list_contacts_flagged']:,} unflagged "
+                      f"{r['list_contacts_unflagged']:,}; list EUR {ml:,.0f} nudge EUR {mn:,.0f}; total "
+                      f"{r['share_gross']:.2%} of gross / {r['share_net']:.2%} of net", flush=True)
+        print(f"s{s}: flagged {res['flag_share_active']:.1%} of the active; unflagged hold "
+              f"{res['unflagged_share_value_at_risk']:.1%} of the value at risk, "
+              f"{res['unflagged_share_list5_value_at_risk']:.1%} of the 5% list's", flush=True)
+        out[str(s)] = res
+    json.dump(out, open(os.path.join(HERE, ".cache", "annual", "consent.json"), "w"), indent=1)
+
+
+UNSUB = (0.0, 0.001, 0.003, 0.005)
+FAT_CAD = {"weekly, 28-day cap": (1, 28), "every 4 weeks, 28-day cap": (4, 28), "every 8 weeks": (8, 0)}
+FAT_DEPTH = (0.05, 0.10, 0.25, 0.50, 1.00)
+
+
+def run_fatigue(Wn, flag, step, cap, depth, u, n):
+    """Email to flagged customers only: each wave the top `depth` share of the flagged active base by net expected
+    lost value (eligible after the cap), 10% holdout. Each email leaves the customer subscribed with probability
+    1 - u; value and cost of later emails are weighted by that probability (expected-value treatment)."""
+    reach = np.ones(n)
+    last = np.full(n, -10 ** 6)
+    rows, sent = [], 0.0
+    for w in Wn[::step]:
+        T, ids, elv = w["T"], w["ids"], w["elv"]
+        fl = flag[ids]
+        elig = fl.copy()
+        if cap:
+            elig &= ~((T - last[ids] > 0) & (T - last[ids] <= cap))
+        k = int(np.ceil(depth * fl.sum()))
+        order = np.argsort(-np.where(elig, elv, -1.0), kind="mergesort")
+        top = order[:min(k, int(elig.sum()))]
+        c = ids[top]
+        hold = w["hold"][top]
+        wt = reach[c]
+        rows.append(pd.DataFrame({"cid": c, "T": T, "treated": ~hold, "churned": w["y"][top].astype(bool),
+                                  "rate": w["rate"][top], "wt": wt}))
+        sent += float(wt[~hold].sum())
+        last[c] = T
+        reach[c[~hold]] *= (1 - u)
+    L = pd.concat(rows, ignore_index=True)
+    return L, sent, float((1 - reach[np.unique(L.cid[L.treated])]).mean())
+
+
+def fatigue(samples):
+    """C122: the email depth and cadence that maximise the year's margin under assumed unsubscribe rates."""
+    out = {}
+    for s in samples:
+        W = load_weeks(s)
+        if W is None:
+            continue
+        flag = consent_flag()
+        Wn = net_weeks(W)
+        n = int(max(len(flag), max(int(w["ids"].max()) for w in Wn) + 1))
+        flag = np.pad(flag, (0, n - len(flag)))
+        rev = nudge_base(s)["revenue"]
+        res = {"revenue_year_eur": rev}
+        for u in UNSUB:
+            for cad, (step, cap) in FAT_CAD.items():
+                for dp in FAT_DEPTH:
+                    L, sent, lost_sub = run_fatigue(Wn, flag, step, cap, dp, u, n)
+                    risk, _, _ = no_overlap(L, weight="wt")
+                    r = {"emails": sent, "unsubscribed_share": lost_sub}
+                    for wb in WINBACK:
+                        r[f"margin_{int(wb * 100)}"] = wb * MARGIN * risk * EUR - EMAIL * sent
+                    r["share_net_10"] = r["margin_10"] / (rev * (1 - RET))
+                    res[f"{u}|{cad}|{dp}"] = r
+            best = max((k for k in res if k.startswith(f"{u}|")), key=lambda k: res[k]["margin_10"])
+            print(f"s{s} unsub {u:.1%}: best at 10% = {best.split('|')[1]}, depth {best.split('|')[2]}: EUR "
+                  f"{res[best]['margin_10']:,.0f} ({res[best]['share_net_10']:.2%} of net revenue), unsubscribed "
+                  f"{res[best]['unsubscribed_share']:.1%}; the cap-limited 4-weekly list EUR "
+                  f"{res[f'{u}|every 4 weeks, 28-day cap|1.0']['margin_10']:,.0f}", flush=True)
+        out[str(s)] = res
+        f = os.path.join(HERE, ".cache", "annual", f"fatigue_s{s}.json")
+        json.dump(res, open(f, "w"), indent=1)
+
+
+def consent_report(out_md=os.path.join(HERE, "analysis_consent.md")):
+    Cj = json.load(open(os.path.join(HERE, ".cache", "annual", "consent.json")))
+    ss = sorted(Cj, key=int)
+    F = {s: json.load(open(os.path.join(HERE, ".cache", "annual", f"fatigue_s{s}.json"))) for s in ss
+         if os.path.exists(os.path.join(HERE, ".cache", "annual", f"fatigue_s{s}.json"))}
+    CH = json.load(open(os.path.join(HERE, ".cache", "annual", "channels_summary.json")))
+    out = []
+    say = out.append
+    g = lambda k, f: np.array([Cj[s][k][f] for s in ss])   # noqa: E731
+    say("# C121–C122: consent and unsubscribes (Villoid replica, assumption-driven)")
+    say("")
+    say("## C121: only consented customers by email")
+    say("")
+    fs = np.mean([Cj[s]["flag_share_active"] for s in ss])
+    un = np.array([Cj[s]["unflagged_share_value_at_risk"] for s in ss])
+    un5 = np.array([Cj[s]["unflagged_share_list5_value_at_risk"] for s in ss])
+    say(f"**Assumptions.** The newsletter flag in the customer file stands in for email consent: it is a proxy, a "
+        f"Sep 2020 snapshot, not a consent record. {fs:.0%} of the active base carries it. Flagged customers get email "
+        "(€0.002) and push; everyone else only paid social at €1 or €2 per reached customer, or nothing. Value net of "
+        "an assumed 35% returns; win-back assumed the same at every depth; the C112 year, five samples.")
+    say("")
+    say(f"**Where the value sits.** Unflagged customers hold {un.mean():.0%} ({un.min():.0%}–{un.max():.0%}) of the "
+        f"year's value at risk and {un5.mean():.0%} of the 5% value list's: most of the money is with customers email "
+        "cannot reach.")
+    say("")
+    say("| unflagged customers reached by | win-back | contacts a year: email / paid social | margin a year, list + "
+        "nudge | share of gross / net revenue (min – max of net) |")
+    say("|---|---|---|---|---|")
+    summ = {"flag_share": float(fs), "unflagged_value_share": float(un.mean()), "unflagged_list5_share": float(un5.mean())}
+    for tag, lab in (("flagged only", "nobody (email only)"), ("social 1", "paid social at €1"),
+                     ("social 2", "paid social at €2")):
+        for wb in WINBACK:
+            k = f"{tag}|{int(wb * 100)}"
+            sg, sn = g(k, "share_gross"), g(k, "share_net")
+            say(f"| {lab} | {wb:.0%} | {g(k, 'list_contacts_flagged').mean():,.0f} / "
+                f"{g(k, 'list_contacts_unflagged').mean():,.0f} | €{g(k, 'total').mean() / 1000:,.1f}k | "
+                f"{sg.mean():.2%} / {sn.mean():.2%} ({sn.min():.2%} – {sn.max():.2%}) |")
+            summ[k] = {"total": float(g(k, "total").mean()), "share_gross": float(sg.mean()),
+                       "share_net": float(sn.mean()), "share_net_min": float(sn.min()), "share_net_max": float(sn.max())}
+    say("")
+    allmail = CH["email|10"]["total"] * (1 - RET)
+    say(f"- **Consent cuts the cheap channels to a third.** Email only to the flagged brings "
+        f"€{summ['flagged only|10']['total'] / 1000:,.1f}k a year at a 10% win-back, against about "
+        f"€{allmail / 1000:,.0f}k if everyone could be emailed (C118 net of the same 35% returns).")
+    say(f"- **Paid social for the rest pays only at the stronger win-backs:** at €1 it adds "
+        f"€{(summ['social 1|10']['total'] - summ['flagged only|10']['total']) / 1000:,.1f}k at 10% and "
+        f"€{(summ['social 1|20']['total'] - summ['flagged only|20']['total']) / 1000:,.1f}k at 20%; at €2, "
+        f"€{(summ['social 2|10']['total'] - summ['flagged only|10']['total']) / 1000:,.1f}k at 10%. At 5% it adds "
+        "almost nothing.")
+    say("- **Growing consent is worth more than any model gain here:** each flagged customer moved from paid-social-"
+        "only to email makes their whole value reachable at a cost of cents.")
+    say("")
+    if F:
+        say("## C122: unsubscribes (assumed rates)")
+        say("")
+        say("**Assumptions.** Each email unsubscribes the customer with probability 0.1%, 0.3% or 0.5%; an "
+            "unsubscribed customer gets no more email that year (treated in expectation). Email to consented "
+            "(flagged) customers only, €0.002 each, net of 35% returns, the same win-back at every depth. Searched: "
+            "cadence (weekly with the 28-day cap, every 4 weeks with the cap, every 8 weeks) × depth (5%, 10%, 25%, "
+            "50%, 100% of the flagged active base per wave).")
+        say("")
+        say("| unsubscribe per email | best cadence and depth at 10% | margin a year at 10% | unsubscribed by year end "
+            "| the 4-weekly list as deep as the cap allows (C118) | the 4-weekly 5% list |")
+        say("|---|---|---|---|---|---|")
+        fs_ = list(F)
+        for u in UNSUB:
+            keys = [k for k in F[fs_[0]] if k.startswith(f"{u}|")]
+            mean = {k: float(np.mean([F[s][k]["margin_10"] for s in fs_])) for k in keys}
+            best = max(mean, key=mean.get)
+            uns = float(np.mean([F[s][best]["unsubscribed_share"] for s in fs_]))
+            capk, k5 = f"{u}|every 4 weeks, 28-day cap|1.0", f"{u}|every 4 weeks, 28-day cap|0.05"
+            say(f"| {u:.1%} | {best.split('|')[1]}, {float(best.split('|')[2]):.0%} | €{mean[best] / 1000:,.1f}k | "
+                f"{uns:.1%} | €{mean[capk] / 1000:,.1f}k | €{mean[k5] / 1000:,.1f}k |")
+            summ[f"unsub {u}"] = {"best": best, "margin_10": mean[best], "unsubscribed": uns,
+                                  "cap_limited_4weekly": mean[capk], "list5_4weekly": mean[k5]}
+        say("")
+        b0, b5 = summ["unsub 0.0"], summ["unsub 0.005"]
+        say(f"- **At these rates unsubscribes do not limit depth within a year.** The best plan is the same at every "
+            f"rate (everyone the cap allows, every week), and 0.5% per email costs "
+            f"{1 - b5['margin_10'] / b0['margin_10']:.1%} of the year's email margin while {b5['unsubscribed']:.1%} of "
+            "the contacted unsubscribe.")
+        say(f"- **The weekly cadence beats the 4-weekly one** (€{b0['margin_10'] / 1000:,.1f}k vs "
+            f"€{b0['cap_limited_4weekly'] / 1000:,.1f}k), because with a 28-day cap a customer is reached about every "
+            "5 weeks instead of every 8. Both assume a customer responds as well to the tenth email of the year as "
+            "to the first.")
+        say("- **What this leaves out:** response that falls with frequency, the unsubscribed customer's value in "
+            "later years, and complaints. Those, not the unsubscribe rate, decide the real depth; a 50/50 test of "
+            "weekly against 4-weekly on the consented base measures them.")
+        say("")
+    open(out_md, "w").write("\n".join(out) + "\n")
+    json.dump(summ, open(os.path.join(HERE, ".cache", "annual", "consent_summary.json"), "w"), indent=1)
+    print("\n".join(out))
+    print(f"wrote {out_md}")
+
+
 def channels_report(out_md=os.path.join(HERE, "analysis_channels.md")):
     Cj = json.load(open(os.path.join(HERE, ".cache", "annual", "channels.json")))
     ss = sorted(Cj, key=int)
@@ -674,7 +912,7 @@ def report(out_md=os.path.join(HERE, "analysis_annual.md")):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("cmd", choices=["score", "simulate", "report", "combined", "channels", "channels_report",
-                                   "returns", "returns_report"])
+                                   "returns", "returns_report", "consent", "fatigue", "consent_report"])
     a.add_argument("rest", nargs="*", type=int)
     a.add_argument("--samples", nargs="*", type=int, default=[0, 1, 2, 3, 4])
     x = a.parse_args()
@@ -693,6 +931,12 @@ def main():
         returns(x.samples)
     elif x.cmd == "returns_report":
         returns_report()
+    elif x.cmd == "consent":
+        consent(x.samples)
+    elif x.cmd == "fatigue":
+        fatigue(x.samples)
+    elif x.cmd == "consent_report":
+        consent_report()
     else:
         report()
 
