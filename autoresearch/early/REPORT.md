@@ -155,7 +155,8 @@ predictions. Its output is one more feature for the same LightGBM models.
 - **7-window score 0.6133 → 0.6192 (+0.006),** better in 5 of 7 windows. Training on the Mac GPU is not bit-for-bit
   reproducible, so we ran the recipe five times (three on seed 0, two on seed 1): the gain was +0.0025 to +0.0108,
   mean **+0.0065**, and every run fell in the same two windows (Oct–Nov 2019 and the Feb–Mar 2020 lockdown launches).
-  The feature is now cached per window, so the published numbers reproduce exactly.
+  The feature is now cached per window, so the published numbers reproduce exactly from the cache. A fresh copy
+  retrains it and lands within that spread (0.6180 vs 0.6192; `REPRO.md`).
 - **The gain is largest before launch:** +0.027 winners caught and +0.043 units captured. From day 2 on, sales take
   over and the gain fades.
 - **A fuller pre-launch model (E10s).** The before-launch model had never used two things a buyer knows before
