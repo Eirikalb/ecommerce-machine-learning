@@ -165,6 +165,10 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
   already give the ranker popularity, so a SASRec score free of it is the more complementary feature.
 - B17b N_SEQ 60 / N_POP 20 on top: 0.040102, tie (recall 0.227). B17c negatives from pop^1.0: 0.040064, tie.
 
+## B18 follow-ups on B17d
+- B18a SASRec pool 20000: 0.040189 (-0.00007). 8000 stays.
+- B18b label-week decay 0.85: 0.040205 (-0.00005). 0.75 stays.
+
 ## Error analysis 2 (B17a, week 2020-08-19; `analysis_0819_b17a.txt`)
 - MAP that week 0.0316 (B6c) -> 0.0341 (+8%), up in every customer segment; the gain is broad, not one segment.
 - Items first sold <= 7 days ago: recall 0.09 -> 0.157, top12 0.036 -> 0.062 (CLIP-initialised SASRec items at
