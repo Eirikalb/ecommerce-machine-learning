@@ -192,6 +192,13 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - Cost: 1902 s wall on a contended machine (weeks ~600 s vs ~450 s quiet), over the 1800 s soft budget but under
   the 2160 s kill; SASRec training (~5 min per seed, cached) is outside it. Worker 1.30 GB + parent 5.0 GB.
 
+## B22 speed
+- B22a the sampled training frame of a label week is the same in every holdout that uses it (same buyers, history,
+  SASRec snapshot), so it's written to `~/.cache/hm/train_parts` once per run and read back by later holdouts
+  (cleared at the start of each run; oldest week dropped after use). Negatives are now seeded by the label week's
+  date instead of its position. 0.040661 (tie with B21b's 0.040666) at 1252 s instead of 1902 s. Weeks moved
+  +0.0002 / -0.0002 / +0.0000 from the new negative draw alone: that is the ranker's sampling noise.
+
 ## Error analysis 2 (B17a, week 2020-08-19; `analysis_0819_b17a.txt`)
 - MAP that week 0.0316 (B6c) -> 0.0341 (+8%), up in every customer segment; the gain is broad, not one segment.
 - Items first sold <= 7 days ago: recall 0.09 -> 0.157, top12 0.036 -> 0.062 (CLIP-initialised SASRec items at
