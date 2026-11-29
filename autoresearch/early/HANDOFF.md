@@ -46,8 +46,9 @@ $PY $E/clip_embed.py newtext
 
 - Check its photography against the house style. The H&M-trained score drops 2–5 SD on a white, beige or dark
   background. Framing is harmless (E15).
-- Train with `PROBE_DROP_WHITE = True`, and better still with background augmentation (`style_robust.py embed_aug`
-  shows how). Then run `style_robust.py` on a sample of the brand's photos.
+- Train with `PROBE_DROP_WHITE = True` **and** `pca=0` in `E10` / `E10_W0` (E22). The first switch alone is half a
+  fix: a re-photographed brand gets 10–27% of the picks instead of its fair 46%. With both it gets 37–54%, at a cost
+  of 0.001 on H&M's score. Then run `style_robust.py mixed` on a sample of the brand's photos to check.
 - Until the brand has about 6 months of launches, expect about half of the own-history value before launch (E13a, E16c).
 
 ## 5. What to monitor (weekly)

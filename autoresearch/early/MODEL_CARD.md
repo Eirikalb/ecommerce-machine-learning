@@ -57,10 +57,16 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
    1.9–4.8 standard deviations. A half of the assortment shot that way wins 0.5–13% of the predicted top 25% instead of
    50%, and its internal ranking degrades (Spearman 0.01–0.18 vs 0.26–0.28). Framing (crop, zoom, mirror) is harmless
    for the network. A plain ridge is fragile to everything.
-2. **Old-stock photos teach the background penalty (E14, E15).** About 1,500 training "launches" are old stock first
-   seen late, shot in H&M's pre-2018 pure-white style, with median 0 units. They are the only non-grey backgrounds the
-   model sees. Fix: `PROBE_DROP_WHITE = True` (fit the probes without them; neutral on H&M: 0.6186 vs 0.6192) plus
-   training on random background colours. Together they keep every style within ±0.2 SD at about −0.015 accuracy.
+   **In the full model (E22):** a re-photographed half of a window gets 1–4% of the department picks on a new
+   background (fair 46.5%), 22–26% after a ±12% colour-temperature shift, 34–39% at low resolution. It stays shut out
+   even after two days of sales. Crops and mirroring are harmless.
+2. **Old-stock photos teach the background penalty (E14, E15, E22).** About 1,500 training "launches" are old stock
+   first seen late, shot in H&M's pre-2018 pure-white style, with median 0 units. They are the only non-grey
+   backgrounds the model sees. **Fix for a multi-brand catalogue:** `PROBE_DROP_WHITE = True` plus `pca=0` in `E10`
+   and `E10_W0`. The first switch alone is half a fix, because the trees also learn the PCA dimensions of those
+   photos. With both, a re-photographed brand keeps 37–54% of the picks in every variant tested. Cost on H&M:
+   0.6180 vs 0.6192, pre-launch 0.559 / 0.253 vs 0.566 / 0.255. Training on random background colours makes the
+   probes alone style-neutral (±0.2 SD) at about −0.015 accuracy.
 3. **New-brand photography and cold start (E13a, E16c).** With no history for the brand, the photo + text + price +
    attributes model recovers about half of the own-history value before launch. That is 0.455 vs 0.574 units
    captured for H&M Ladieswear (random 0.335) and 0.392 vs 0.498 on the Villoid-size replica. Menswear transfers worst

@@ -175,6 +175,9 @@ PROBE_DROP_WHITE = False  # E15c: fit the image ridge + MLP probe without the ol
                           # (they teach "other background = dead stock"; E15); those launches still get scores.
                           # On H&M: 0.6186 (-0.0006, 3/7 falls), W0 uc 0.5595 / wc 0.2554: neutral. Use it for
                           # multi-brand scoring (E15), not needed for H&M's single photo style.
+                          # E22: in the full model it is only half a fix (the trees also learn the 8 PCA dims of the
+                          # old-stock photos); with E10 / E10_W0 pca=0 as well a re-photographed brand keeps 37-54%
+                          # of the picks (fair 46.5%) instead of 1-4%; on H&M 0.6180 (-0.0012), W0 0.559 / 0.253.
 ENS_TAB = False      # E10z4: W>=1 = average of two bags, one with img_mlp, one with tab_mlp: +0.0039, 3/7 falls
 MLP_TAB = False      # E10z5 "noprice": tabular probe without price: +0.0006, falls 3/7. E10z (True: 2 seeds +0.0121 / +0.0024, 3/7 falls each); "both" = E10z2 (+0.0032, 3/7) /
                      # E10z3 (tab probe in W=0 only: uc +0.008 but 4/7 falls). All not merged. the probe also reads the pre-launch tabular facts (price, earlier colours, season, text

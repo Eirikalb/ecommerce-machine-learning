@@ -396,6 +396,15 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   -2.5 (0/7); styled/sporty/party/bright -1.4..-1.6; model / whole garment / printed null. Audited on internal contact
   sheets (~/.cache/hm/e21_sheets, not committed). Traits explain 15.7% of image ridge, 8.9% of pre-launch forecast,
   3.1% of log units (within dept). content_analysis.load_frame now merges photo_traits when present.
+- E22 new-brand photography in the full model (`style_robust.py embed` + `mixed [--drop-white] [--no-pca]` +
+  `mixed_report`, style_mixed.txt, results_newbrand.tsv). New styles warm / cool (+-12% red/blue) and lowres (56 px)
+  embedded for 2019-10-01. A random half (2,306 of 4,586) of the window's test launches gets restyled embeddings via
+  an IMG_FILE override (~/.cache/hm/e22/l14_<window>_<style>.parquet, rows for every launch before the window end).
+  The restyled half's share of dept picks (fair 46.5%; control 50%): backgrounds 1-4% (W0), 1-10% (W1-2); warm / cool
+  22-26%; lowres 34-39%; crops / mirror 43-53%. With PROBE_DROP_WHITE only: 10-27%. With PROBE_DROP_WHITE + E10 /
+  E10_W0 pca=0: 37-54%. That setting on H&M 7 windows: 0.617985 (-0.0012 vs a30e8be, falls 5/7; -0.0007 vs E15c, same
+  probe realisation), W0 0.5592 / 0.2534, logged as E22b discard (row annotated). Switches reverted; the first E22
+  run outputs (no saved predictions) are in trash/e22_v1.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

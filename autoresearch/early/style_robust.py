@@ -35,7 +35,9 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.expanduser("~/.cache/hm")
 OUT = os.path.join(HERE, ".style_cache")
-STYLES = ["orig", "flip", "white_bg", "beige_bg", "dark_bg", "zoom_in", "zoom_out"]
+STYLES = ["orig", "flip", "white_bg", "beige_bg", "dark_bg", "zoom_in", "zoom_out",
+          "warm", "cool", "lowres"]   # E22: colour temperature +-12% red/blue, 56 px resolution
+ALL_STYLES = STYLES
 BG = {"white_bg": (255, 255, 255), "beige_bg": (235, 222, 205), "dark_bg": (55, 55, 55)}
 # training-time augmentation palette (E15b), deliberately different from the three test backgrounds above
 PAL = [(200, 220, 240), (240, 200, 210), (200, 235, 215), (150, 150, 150), (120, 90, 70), (30, 60, 110)]
@@ -69,7 +71,14 @@ def restyle(im, style):
         b = a.copy()
         b[bg] = np.array(BG[style], np.float32) / 255.0
         return Image.fromarray((b * 255).round().astype(np.uint8)), BG[style]
+    if style in ("warm", "cool"):          # E22: colour-temperature shift of the whole photo
+        f = np.array([1.12, 1.0, 0.88] if style == "warm" else [0.88, 1.0, 1.12], np.float32)
+        return Image.fromarray((np.clip(a * f, 0, 1) * 255).round().astype(np.uint8)), (255, 255, 255)
     w, h = im.size
+    if style == "lowres":                  # E22: a low-resolution upload, 56 px on the long side, scaled back up
+        s = 56 / max(w, h)
+        return im.resize((max(1, round(w * s)), max(1, round(h * s))), Image.BILINEAR).resize((w, h), Image.BILINEAR), \
+            (255, 255, 255)
     if style == "zoom_in":
         dx, dy = int(w * 0.125), int(h * 0.125)
         return im.crop((dx, dy, w - dx, h - dy)), (255, 255, 255)
@@ -257,6 +266,7 @@ def report(windows, say):
     rng = np.random.default_rng(0)
     rows = []
     for lo in windows:
+        STYLES = [s for s in ALL_STYLES if os.path.exists(os.path.join(OUT, f"{lo}_{s}.npz"))]   # embedded styles
         lo_t = pd.Timestamp(lo)
         tr = f[(f["launch"] < lo_t - pd.Timedelta(days=56)) & f["has_img"]]
         E, ok = load_l14(tr["article_id"].values)
@@ -366,9 +376,162 @@ def report(windows, say):
     say(f"rss_peak {rss():.2f} GB")
 
 
+# ---------------------------------------------------------------------------------------------- E22: full model
+E22 = os.path.join(CACHE, "e22")
+MIXED_CHILD = r'''
+import os, sys, json, runpy
+sys.path.insert(0, HERE)
+os.chdir(HERE)
+import numpy as np, pandas as pd
+import early_prepare as ep, rolling_eval as rv
+ep.load_split = rv.make_window_loader(ep, LO, HI)
+cap = {}
+ep.report = lambda p: cap.update(p)
+g = runpy.run_path(os.path.join(HERE, "early_train.py"), run_name="__main__",
+                   init_globals={"_OVERRIDE": OVR})
+st = ep._STATE
+y, ids, grp, sc = st["y_test"], st["test_ids"], st["groups"], st["scored"]
+half = np.isin(np.asarray(ids), np.load(HALF))
+out = {}
+for W in (0, 1, 2):
+    p = np.asarray(ep._as_pred(cap[W], ids), dtype=float)
+    r = ep._evaluate_wg(p[sc], y[sc], grp[sc])
+    out[f"w{W}_uc"], out[f"w{W}_wc"] = r["units_captured"], r["winners_caught"]
+    d = pd.DataFrame({"p": p[sc], "y": np.asarray(y)[sc], "g": np.asarray(grp)[sc], "h": half[sc]})
+    ph = th = n = 0
+    for _, x in d.groupby("g"):
+        k = max(1, int(len(x) * 0.1))
+        ph += x.sort_values("p", ascending=False, kind="stable")["h"].values[:k].sum()
+        th += x.sort_values("y", ascending=False, kind="stable")["h"].values[:k].sum()
+        n += k
+    out[f"w{W}_half_picks"], out[f"w{W}_half_winners"] = ph / n, th / n
+out["half_share"] = float(half[sc].mean())
+F = g["IMGF"].reindex(np.asarray(ids))
+np.savez(NPZ, ids=np.asarray(ids), half=half, scored=np.asarray(sc), img_mlp=F["img_mlp"].values,
+         img_score=F["img_score"].values, y=np.asarray(y, dtype=float), grp=np.asarray(grp).astype(str),
+         **{f"p{W}": np.asarray(ep._as_pred(cap[W], ids), dtype=float) for W in (0, 1, 2)})
+print("RESULT " + json.dumps(out), flush=True)
+os._exit(0)
+'''
+
+
+def build_mixed(lo, style, frac=0.5):
+    """embedding file for one window where a random half of the test launches with a photo is restyled."""
+    os.makedirs(E22, exist_ok=True)
+    hi = pd.Timestamp(lo) + pd.DateOffset(months=2)
+    f = frame()
+    keep = f.loc[f["launch"] < hi, "article_id"].values.astype(np.int64)   # every train / test launch of the window
+    E, ok = load_l14(keep)
+    keep, E = keep[ok], E[ok]
+    z = np.load(os.path.join(OUT, f"{lo}_{style}.npz"))
+    hp = os.path.join(E22, f"half_{lo}.npy")
+    if not os.path.exists(hp):
+        ids0 = np.load(os.path.join(OUT, f"{lo}_orig.npz"))["ids"]
+        np.save(hp, ids0[np.random.default_rng(0).random(len(ids0)) < frac])
+    half = np.load(hp)
+    zi = pd.Series(np.arange(len(z["ids"])), index=z["ids"])
+    sel = np.isin(keep, half)
+    E[sel] = z["emb"][zi.reindex(keep[sel]).values.astype(int)].astype(np.float32)
+    df = pd.DataFrame(E.astype(np.float16), columns=[f"e{j}" for j in range(768)])
+    df.insert(0, "article_id", keep.astype(np.int32))
+    rel = f"e22/l14_{lo}_{style}.parquet"
+    df.to_parquet(os.path.join(CACHE, rel), index=False)
+    return rel, hp, int(sel.sum())
+
+
+def mixed(lo, styles, budget, drop_white=False, no_pca=False):
+    import json
+    import subprocess
+    import time
+    hi = str((pd.Timestamp(lo) + pd.DateOffset(months=2)).date())
+    t0 = time.time()
+    tag = ("_dw" if drop_white else "") + ("np" if no_pca else "")
+    for s in styles:
+        jp = os.path.join(OUT, f"mixed_{lo}_{s}{tag}.json")
+        if os.path.exists(jp):
+            continue
+        if time.time() - t0 > budget:
+            print("BUDGET stop; run again to resume", flush=True)
+            return
+        rel, hp, n = build_mixed(lo, s)
+        ovr = {"IMG_FILE": rel, "PROBE_DROP_WHITE": drop_white}
+        if no_pca:
+            ovr.update({"E10": {"pca": 0}, "E10_W0": {"pca": 0}})
+        code = (f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nOVR = {ovr!r}\nHALF = {hp!r}\n"
+                f"NPZ = {os.path.join(OUT, f'mixed_{lo}_{s}{tag}.npz')!r}\n" + MIXED_CHILD)
+        ts = time.time()
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=480)
+        line = [x for x in r.stdout.splitlines() if x.startswith("RESULT ")]
+        if not line:
+            print(f"FAILED {s}: {r.stderr[-1500:]}", flush=True)
+            return
+        res = json.loads(line[0][7:])
+        res["n_restyled"] = n
+        json.dump(res, open(jp, "w"))
+        print(f"{s}: {n} restyled; W0 uc {res['w0_uc']:.4f} W1 {res['w1_uc']:.4f} W2 {res['w2_uc']:.4f}; restyled half "
+              f"W0 picks {res['w0_half_picks']:.1%} / W1 {res['w1_half_picks']:.1%} (true winners "
+              f"{res['w0_half_winners']:.1%})  ({time.time() - ts:.0f}s)", flush=True)
+
+
+def mixed_report(lo, say, drop_white=False, no_pca=False):
+    import json
+    tag = ("_dw" if drop_white else "") + ("np" if no_pca else "")
+    if not os.path.exists(os.path.join(OUT, f"mixed_{lo}_orig{tag}.npz")):
+        return []
+    if drop_white:
+        say("\nSame, with PROBE_DROP_WHITE = True (the photo probes fitted without the old-stock white-background "
+            "training photos; E15c)" + (" and without the 8 PCA dimensions of the photo:" if no_pca else ":"))
+    else:
+        say(f"E22: the full model (a30e8be) on window {lo}, with a random half of its launches with a photo re-photographed "
+        f"(as if from a new brand); training launches keep their own photos. W0 = before launch, W1/W2 = after 1/2 days. "
+        f"'Picks' = the restyled half's share of each department's predicted top 10% (its share of the true top 10% "
+        f"is the fair value). Shift = mean change of the restyled half's photo network output (img_mlp) / ridge score "
+        f"vs the 'orig' run, in SD of the orig run's test values.")
+    base = np.load(os.path.join(OUT, f"mixed_{lo}_orig{tag}.npz"))
+
+    def uc_sub(z, W, m):
+        """department top 10% units captured within the launches in mask m (scored departments, >= 10 of them)."""
+        sc = z["scored"] & m
+        num = den = 0.0
+        for gname in np.unique(z["grp"][sc]):
+            ix = np.where(sc & (z["grp"] == gname))[0]
+            if len(ix) < 10:
+                continue
+            k = max(1, int(len(ix) * 0.1))
+            num += z["y"][ix[np.argsort(-z[f"p{W}"][ix], kind="stable")[:k]]].sum()
+            den += z["y"][ix[np.argsort(-z["y"][ix], kind="stable")[:k]]].sum()
+        return num / den
+    say("\n| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of "
+        "the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | "
+        "units captured, whole window W0 / W1 / W2 |")
+    say("|---|---|---|---|---|---|")
+    rows = []
+    for s in ALL_STYLES:
+        jp = os.path.join(OUT, f"mixed_{lo}_{s}{tag}.json")
+        if not os.path.exists(jp):
+            continue
+        r = json.load(open(jp))
+        z = np.load(os.path.join(OUT, f"mixed_{lo}_{s}{tag}.npz"))
+        h = z["half"]
+        sh = {}
+        for k in ("img_mlp", "img_score"):
+            v0, v1 = base[k], z[k]
+            m = h & np.isfinite(v0) & np.isfinite(v1)
+            sh[k] = (v1[m].mean() - v0[m].mean()) / np.nanstd(v0)
+        inside = [uc_sub(z, W, h) for W in (0, 1, 2)]
+        say(f"| {s} | {sh['img_mlp']:+.2f} | {sh['img_score']:+.2f} | {r['w0_half_picks']:.1%} / {r['w1_half_picks']:.1%}"
+            f" / {r['w2_half_picks']:.1%} ({r['w0_half_winners']:.1%}) | " + " / ".join(f"{x:.3f}" for x in inside)
+            + f" | {r['w0_uc']:.3f} / {r['w1_uc']:.3f} / {r['w2_uc']:.3f} |")
+        rows.append((s, r, sh, inside))
+    return rows
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["embed", "embed_aug", "report"])
+    ap.add_argument("what", choices=["embed", "embed_aug", "report", "mixed", "mixed_report"])
+    ap.add_argument("--styles", default=",".join(ALL_STYLES))
+    ap.add_argument("--drop-white", action="store_true", help="mixed: PROBE_DROP_WHITE = True in the model")
+    ap.add_argument("--no-pca", action="store_true", help="mixed: without the 8 photo PCA dimensions")
     ap.add_argument("--window", action="append", default=[])
     ap.add_argument("--budget", type=float, default=500)
     ap.add_argument("--log-file", default="")
@@ -384,6 +547,12 @@ if __name__ == "__main__":
         embed(a.window[0], a.budget)
     elif a.what == "embed_aug":
         embed_aug(a.window[0], a.budget)
+    elif a.what == "mixed":
+        mixed(a.window[0], a.styles.split(","), a.budget, a.drop_white, a.no_pca)
+    elif a.what == "mixed_report":
+        mixed_report(a.window[0], say)
+        mixed_report(a.window[0], say, drop_white=True)
+        mixed_report(a.window[0], say, drop_white=True, no_pca=True)
     else:
         report(a.window or ["2019-10-01"], say)
     os._exit(0)
