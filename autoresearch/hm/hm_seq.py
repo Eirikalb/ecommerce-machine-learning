@@ -110,7 +110,8 @@ class SeqClient:
             out[st:st + chunk][ok] = np.einsum("ij,ij->i", H[ri[ok].astype(int)], E[ii[ok]])
         return out
 
-    def nearest(self, cust_row, H, E, pool_ids, n, chunk=20000):
+    def nearest(self, cust_row, H, E, pool_ids, n, chunk=5000):
+        # 5000 x 8000 pool: 160 MB of scores + 320 MB of argpartition indices per block (20000 peaked the parent at 6.4 GB)
         pool_ids = np.asarray(pool_ids)
         pi = self.ids.get_indexer(pool_ids) + 1
         pool_ids = pool_ids[pi > 0]
