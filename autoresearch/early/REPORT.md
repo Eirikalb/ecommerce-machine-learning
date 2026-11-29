@@ -501,6 +501,8 @@ prints the per-window change. `REPRO.md` has the full reproduction from a fresh 
 - Needs `~/.cache/hm/` with the Kaggle parquet files, `clip_vitl14.parquet` (`clip_embed.py image --model clip_l14`,
   run until it reports all chunks done, then `clip_embed.py finish --model clip_l14`; about 55 minutes on the Mac GPU)
   and `clip_text_vitb32.parquet` (`clip_embed.py text`, about 3 minutes).
+- New or re-shot photos and new descriptions: `clip_embed.py new --model clip_l14` and `clip_embed.py newtext`
+  (incremental, atomic, with a drift check; `--ids` to refresh given articles). See `HANDOFF.md`.
 - The photo + text network's output is cached per window in `autoresearch/early/.mlp_cache/`. Delete that folder to
   retrain it; GPU training gives slightly different numbers each time (see the E10n section).
 - With the cache it reproduces the logged 7-window results: Oct–Nov 2019, W=0 units captured 0.513, W=2 0.586.

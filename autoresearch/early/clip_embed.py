@@ -263,12 +263,75 @@ def finish_r50():
     print(f"resnet50 parquet: {len(df)} articles from {len(fs)} chunks")
 
 
+def _image_file():
+    return {"clip_b16": ("b16_", "clip_vitb16.parquet"), "clip_l14": ("l14_", "clip_vitl14.parquet"),
+            "clip_top": ("top_", "clip_vitb32_top.parquet"), "clip_bot": ("bot_", "clip_vitb32_bot.parquet")}.get(
+        MODEL_KIND, ("img_", "clip_vitb32.parquet"))
+
+
+def run_new(ids_arg, out, dry_run, text=False):
+    """E19: incremental embedding for new or re-shot photos (or new / edited descriptions with text=True).
+    Embeds every article in articles.parquet that has a photo (text: any article) but no row in the embedding file,
+    plus the articles listed in --ids (re-shot photo / edited text: their rows are replaced). Writes old + new rows to
+    `out` (default: the embedding file itself, replaced atomically)."""
+    import pyarrow.parquet as pq
+    src = os.path.join(CACHE, "clip_text_vitb32.parquet" if text else _image_file()[1])
+    out = out or src
+    have = pq.read_table(src, columns=["article_id"])["article_id"].to_numpy() if os.path.exists(src) else np.array([])
+    arts = pd.read_parquet(os.path.join(CACHE, "articles.parquet"), columns=["article_id", "prod_name", "detail_desc"])
+    cand = arts["article_id"].values if text else arts["article_id"].values[[os.path.exists(img_path(x))
+                                                                              for x in arts["article_id"].values]]
+    new = np.setdiff1d(cand, have)
+    redo = np.array([int(x) for x in ids_arg.split(",")], dtype=np.int64) if ids_arg else np.array([], np.int64)
+    todo = np.union1d(new, redo).astype(np.int64)
+    print(f"{os.path.basename(src)}: {len(have)} rows; {len(new)} new articles, {len(redo)} to refresh -> "
+          f"{len(todo)} to embed{' (dry run)' if dry_run else ''}", flush=True)
+    if dry_run or len(todo) == 0:
+        return
+    t0 = time.time()
+    with torch.no_grad():
+        if text:
+            model, _, tok, dev = load_model()
+            a = arts.set_index("article_id").reindex(todo)
+            docs = (a["prod_name"].fillna("") + ". " + a["detail_desc"].fillna("")).str.strip().tolist()
+            E = []
+            for i in range(0, len(docs), 256):
+                e = model.encode_text(tok(docs[i:i + 256]).to(dev)).float()
+                E.append((e / e.norm(dim=-1, keepdim=True)).cpu().numpy().astype(np.float16))
+            E, ok, col = np.concatenate(E), np.ones(len(todo), bool), "t"
+        else:
+            model, pre, _, dev = load_model()
+            ds = Images(todo, pre)
+            E, ok = [], []
+            for i in range(0, len(todo), BATCH):
+                xs = [ds[j] for j in range(i, min(i + BATCH, len(todo)))]
+                x = torch.stack([v[0] for v in xs])
+                e = model.encode_image(x.to(dev))
+                E.append((e / e.norm(dim=-1, keepdim=True)).float().cpu().numpy().astype(np.float16))
+                ok += [v[1] for v in xs]
+            E, ok, col = np.concatenate(E), np.array(ok, bool), "e"
+    add = pd.DataFrame(E[ok], columns=[f"{col}{j}" for j in range(E.shape[1])])
+    add.insert(0, "article_id", todo[ok].astype(np.int32))
+    old = pd.read_parquet(src) if os.path.exists(src) else add.iloc[:0]
+    both = old[old["article_id"].isin(add["article_id"])].set_index("article_id")
+    if len(both):   # drift check: a refreshed, unchanged photo should give cosine ~1.000 with its stored row
+        a_ = add.set_index("article_id").loc[both.index].values.astype(np.float32)
+        cos = (a_ * both.values.astype(np.float32)).sum(1)
+        print(f"refreshed {len(both)} existing rows: cosine to the stored embedding min {cos.min():.4f}, "
+              f"median {np.median(cos):.4f} (below ~0.99 = the photo or the pipeline changed)", flush=True)
+    old = old[~old["article_id"].isin(add["article_id"])]
+    df = pd.concat([old, add], ignore_index=True).sort_values("article_id").reset_index(drop=True)
+    tmp = out + ".tmp"
+    df.to_parquet(tmp, index=False)
+    os.replace(tmp, out)
+    print(f"embedded {int(ok.sum())} ({int((~ok).sum())} unreadable) in {time.time() - t0:.1f}s -> {out}: {len(df)} rows; "
+          f"rss_peak {rss_gb():.2f} GB", flush=True)
+
+
 def finish():
     if MODEL_KIND == "resnet50":
         return finish_r50()
-    tag, outf = {"clip_b16": ("b16_", "clip_vitb16.parquet"), "clip_l14": ("l14_", "clip_vitl14.parquet"),
-                 "clip_top": ("top_", "clip_vitb32_top.parquet"), "clip_bot": ("bot_", "clip_vitb32_bot.parquet")}.get(
-        MODEL_KIND, ("img_", "clip_vitb32.parquet"))
+    tag, outf = _image_file()
     fs = sorted(f for f in os.listdir(PARTS) if f.startswith(tag))
     parts = [np.load(os.path.join(PARTS, f)) for f in fs]
     ids = np.concatenate([p["ids"] for p in parts]).astype(np.int32)
@@ -282,14 +345,20 @@ def finish():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["image", "text", "finish"])
+    ap.add_argument("what", choices=["image", "text", "finish", "new", "newtext"])
     ap.add_argument("--budget", type=float, default=540)
     ap.add_argument("--model", default="clip", choices=["clip", "resnet50", "clip_b16", "clip_l14", "clip_top",
                                                        "clip_bot"])
+    ap.add_argument("--ids", default="", help="new/newtext: comma-separated article ids to re-embed (re-shot photo, "
+                                              "edited description)")
+    ap.add_argument("--out", default="", help="new/newtext: write here instead of replacing the embedding file")
+    ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     MODEL_KIND = a.model
     if a.what == "image":
         sys.exit(0 if run_images(a.budget) else 2)
+    elif a.what in ("new", "newtext"):
+        run_new(a.ids, a.out, a.dry_run, text=a.what == "newtext")
     elif a.what == "text":
         run_text()
     else:
