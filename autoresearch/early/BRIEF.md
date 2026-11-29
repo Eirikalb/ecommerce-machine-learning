@@ -239,6 +239,23 @@ So the signal is mostly the product and its buyers, not H&M's rollout. The money
   +2.8 / +2.7 points (2- / 4-week reorders), against +3.3 / +3.0 for the full model, and +2.6 to +5.0 across the
   drop-ship mixes.
 
+**Does it beat the merchandisers?** H&M's own call to roll a product out to stores (made in weeks 2–3, with
+up to 20 days of sales) is the closest proxy for a buyer's decision. The model's day-2 call, using only product and
+customer signals, is more accurate:
+
+| | Best sellers among flagged | Best sellers caught | Winners' sales captured |
+|---|---|---|---|
+| H&M's rollout (days 7–20) | 16.5% | 28% | 36% |
+| **Model, day 2, top 15% per department** | **23%** | **38%** | **46%** |
+
+The two pick different products (only 22% overlap); flagging what either one picks catches 54% of best sellers.
+The model would be a second opinion that sees more winners earlier, not a replacement for the buyer.
+
+**How stable is the money?** Across five independent Villoid-sized samples of H&M's customers the gain is
++3.1 points (range 2.9–3.4) with 2-week reorders and +2.9 (2.8–3.1) with 4-week. With all brands on drop-ship
+terms it is +5.3 (5.1–5.5). It is largest in big departments (+3.5 points with 30+ launches per period) but holds
+in small ones (+2.0 with fewer than 15).
+
 **Conservative range for Villoid:** +2.6 to +3.3 points of gross margin at 2–4-week supplier lead times. That is
 up to +5 with all brands on drop-ship terms, and +5 to +13 with a day-1 views feed (simulated). Two things can't be separated from
 purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already

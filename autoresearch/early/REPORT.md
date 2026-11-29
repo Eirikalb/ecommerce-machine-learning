@@ -389,6 +389,25 @@ purchases alone (full H&M, current default, seed 0, 7 windows):
   ones that do win. Using the naive rank for that fifth lifts the slice (0.144 → 0.233 winner units captured) but
   costs overall accuracy (5/7 windows worse). A 50/50 blend is neutral (0.342 vs 0.343) and barely helps the slice
   (0.153). Not merged. The model card advises showing both ranks for premium lines.
+- **Model vs the merchandisers (E96, `model_vs_buyers.md`).** H&M's rollout (online-only in days 1–3, first
+  store sale in days 7–20) stands in for a buyer's call made with up to 20 days of sales. The E90 model (product
+  and customer features only) uses 2 days. All scored launches, best sellers = department top 10%:
+  - rollout: precision 0.165, recall 0.276, winner units 0.355;
+  - model top 15%: precision 0.231, recall 0.379, winner units 0.455;
+  - both: precision 0.299;
+  - either: recall 0.543, winner units 0.636.
+  Like for like (online-only launches, same count per department, online outcome so rollout-made store sales do
+  not count): model 0.177 / 0.422 / 0.674 vs rollout 0.129 / 0.327 / 0.502. Overlap 22% (44% like for like). This
+  is the nearest available test of the G2 gate ("model beats buyers"), with the caveat that the human call is
+  proxied by a distribution decision, not a buy.
+- **Intervals across replica samples (E97; churn loop's `~/.cache/hm_villoid_s1..s4` plus the original):**
+  - ranking edge +0.103 (0.088–0.112);
+  - E47 +3.1 (2.9–3.4) at 2 weeks and +2.9 (2.8–3.1) at 4 weeks;
+  - E52 at 0 / 40 / 100% drop-ship +2.8 (2.7–3.0) / +4.0 (3.9–4.1) / +5.3 (5.1–5.5);
+  - 7/7 windows in every sample.
+  The E92 conservative figure was run on the original sample only (+2.8 / +2.7, about 85% of the full model's).
+- **Department size (E98, `dept_size.md`, replica, 2-week reorders):** 3–14 launches per window +2.0 points (80
+  departments, 7% of demand), 15–29 +2.5 (18%), 30+ +3.5 (75%).
 - **For Villoid:** the replica (and all its money figures) is online-only, so store rollout is already out. On-site
   placement is still in it, which is why `BRIEF.md` asks for placement to be logged with views (E80).
 
