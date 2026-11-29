@@ -7,6 +7,7 @@ usage: mem_probe.py
 import os
 import resource
 import time
+import tracemalloc
 
 import numpy as np
 import pandas as pd
@@ -17,10 +18,16 @@ import hm_seq
 
 
 def mem(tag):
-    print(f"  mem {tag}: peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9:.2f} GB", flush=True)
+    # ru_maxrss under-reports when macOS compresses or swaps pages; tracemalloc counts what numpy/pandas allocated
+    cur, peak = tracemalloc.get_traced_memory() if tracemalloc.is_tracing() else (0, 0)
+    print(f"  mem {tag}: rss peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9:.2f} GB, "
+          f"allocated now {cur / 1e9:.2f} GB, allocated peak {peak / 1e9:.2f} GB", flush=True)
+    if tracemalloc.is_tracing():
+        tracemalloc.reset_peak()
 
 
 if __name__ == "__main__":
+    tracemalloc.start()
     HS = pd.Timestamp(hp.VAL_WEEKS[-1])
     t0 = HS - pd.Timedelta(days=7)
     tx_all = pd.read_parquet(os.path.join(hp.DATA_DIR, "transactions.parquet"))
@@ -32,6 +39,7 @@ if __name__ == "__main__":
     split = hp.Split(tx=tx, articles=articles, customers=customers, holdout_start=HS,
                      target_customers=np.array([], dtype=np.int32), mode="val", sample=None)
     hm_train.MEM_TRACE = True
+    hm_train._mem = mem              # the in-function stage prints use the tracemalloc version
     hm_train.setup(split)
     del tx, split
     mem("setup")
