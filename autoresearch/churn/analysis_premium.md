@@ -30,3 +30,16 @@ Segments (C76 rules): share of the active base, 56-day churn, voucher break-even
 | occasional, lapsing | 24%, churn 74%, 25% / 24% | 25%, churn 74%, 16% / 26% | 24%, churn 77%, 12% / 28% |
 | occasional, active | 19%, churn 66%, 23% / 22% | 21%, churn 72%, 13% / 20% | 20%, churn 79%, 8% / 17% |
 
+**On a 6-month horizon** (horizon6m.py's task: no purchase in 182 days; value at risk = trailing spend x 182/180; four test dates 2019-10-22 .. 2020-03-24):
+
+| | Villoid replica | premium (basket x1.5, gap x1.6) | strong premium (basket x2, gap x2.5) |
+|---|---|---|---|
+| 6-month churn rate of the active | 41.9% | 45.0% | 53.5% |
+| PR-AUC: model / BG/NBD | 0.681 / 0.658 | 0.664 / 0.643 | 0.703 / 0.667 |
+| 5% list reach: model / BG/NBD x spend | 20.0% / 20.3% | 21.7% / 22.7% | 23.0% / 23.7% |
+| 10% list reach: model / BG/NBD x spend | 31.9% / 32.3% | 33.1% / 34.8% | 35.5% / 36.3% |
+| 5% list per 1,000: 6-month value at risk / message at 10% | EUR 118,720 / EUR 5,936 | EUR 184,699 / EUR 9,235 | EUR 260,847 / EUR 13,042 |
+| voucher break-even: EUR 5 / 10% of basket | 4.3% / 4.2% | 2.3% / 3.2% | 1.3% / 2.3% |
+
+- With 104-194-day gaps, 56 days mostly measures the normal gap (74-82% "churn"). Over 6 months the churn rate is 45-53%, the lists reach slightly more of the value at risk, and BG/NBD x spend matches or beats the model: for a premium base, score on 6 months, and the simple model is enough.
+

@@ -254,14 +254,27 @@ def report(out_md=os.path.join(HERE, "analysis_annual.md")):
                                      "risk_per_1000_fresh_eur", "margin_10_share_rev")}
     a0 = {f: agg("a0", f)[0] for f in ("overlap_share", "risk_nooverlap_eur_year", "risk_naive_eur_year")}
     claim = a["contacts_year"] / 1000 * 3738
-    say(f"**The \"~7,000 contacts a year x EUR 3.7k per 1,000\" figure.** Cadence (a) sends {a['contacts_year']:,.0f} "
-        f"contacts a year; at EUR 3.7k per 1,000 that would be EUR {claim:,.0f}. Counted without overlap, the year "
+    say(f"**The \"~7,000 contacts a year x EUR 3.7k per 1,000\" figure** gives EUR {7 * 3738:,.0f}. It counts the "
+        f"10% holdout as contacts (about 540 listed per wave, {a['contacts_year'] / 13:.0f} treated) and assumes every "
+        f"wave is as rich as an isolated "
+        f"one. Cadence (a) sends {a['contacts_year']:,.0f} contacts a year; at EUR 3.7k per 1,000 that would be EUR "
+        f"{claim:,.0f}. Counted without overlap, the year "
         f"brings EUR {a['margin_10']:,.0f} at a 10% win-back ({a['margin_10_share_rev']:.2%} of online revenue): "
         f"EUR {a['risk_per_1000_nooverlap_eur'] * 0.10 * MARGIN:,.0f} per 1,000 contacts, against EUR "
         f"{a['risk_per_1000_fresh_eur'] * 0.10 * MARGIN:,.0f} for an isolated wave. The 28-day cap already removes "
         "the double counting (a customer can come back only after 8 weeks, when the previous window has ended); what "
         "it costs is depth: every other wave has to go further down the ranking. Without the cap (a0), "
-        f"{a0['overlap_share']:.0%} of the naive sum is the same customer-days counted twice.")
+        f"{a0['overlap_share']:.0%} of the naive sum is the same customer-days counted twice, and the year reaches "
+        f"less (EUR {a0['risk_nooverlap_eur_year']:,.0f} against EUR {agg('a', 'risk_nooverlap_eur_year')[0]:,.0f}): "
+        "the cap is worth keeping.")
+    say()
+    say(f"- **Every 8 weeks (b)** keeps each wave at full richness (EUR {agg('b', 'risk_per_1000_nooverlap_eur')[0]:,.0f}"
+        f" per 1,000) but sends half the contacts: EUR {agg('b', 'margin_10')[0]:,.0f} a year at 10%.")
+    say(f"- **Weekly 1.25% (c)** reaches as much as (a) (EUR {agg('c', 'margin_10')[0]:,.0f} at 10%) with the same "
+        f"volume, but {agg('c', 'overlap_share')[0]:.0%} of its naive sum overlaps: the cap is 4 weeks and the window "
+        f"8. Multiplying an isolated weekly list by 52 would overstate the year {agg('c', 'risk_fresh_lists_eur_year')[0] / agg('c', 'risk_nooverlap_eur_year')[0]:.1f}-fold.")
+    say("- **Use per year:** a 5% list every 4 weeks with a 28-day cap brings 0.37% / 0.74% / 1.48% of online revenue "
+        "in message margin at 5 / 10 / 20% win-back. Quote that, not waves x the isolated per-1,000 figure.")
     say()
     open(out_md, "w").write("\n".join(out) + "\n")
     print(f"wrote {out_md}")

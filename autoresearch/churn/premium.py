@@ -215,6 +215,58 @@ def evaluate(name):
     print(f"done {name} in {time.time() - t0:.0f}s")
 
 
+def evaluate6(name):
+    """The same checks on a 6-month horizon (horizon6m.py's task: churn = no purchase in 182 days, value at risk =
+    trailing-180-day spend x 182/180, training cutoffs every 28 days from 2019-03-26, BG/NBD over 26 weeks)."""
+    s = "" if name == "base" else f"_{name}"
+    cp.DATA = os.path.expanduser(f"~/.cache/hm_villoid{s}")
+    cp.CACHE = os.path.join(HERE, ".cache", f"villoid{s}")
+    import churn_train as ct
+    import horizon6m as h6
+    ct.TAU_W, ct.PROD_H, ct.DUMP_TAG = h6.H6 / 7.0, h6.H6, ""
+    t0 = time.time()
+    tx = cp._load("full")
+    cu, ar = cp._customers("full"), cp._articles()
+    key = tx.cid.astype(np.int64) * 2048 + tx.day
+    basket = float(tx.price.astype(np.float64).sum() / len(np.unique(key)) * EUR)
+    v10 = 0.10 * basket
+    res = {"name": name, "horizon": h6.H6, "basket_eur": basket, "voucher10_eur": v10, "dates": {}}
+    for d in h6.TEST6:
+        T = cp.day(d)
+        ctx = h6.Ctx6(tx, T, "full", cu, ar)
+        out = ct.fit_predict(ctx)
+        ids = ctx.test_ids
+        p = np.asarray(out["p_churn"], np.float64)
+        y = h6.outcome(tx, T, ids)[0].astype(np.float64)
+        trail = cp.trailing_spend(ctx.tx, T, ids).astype(np.float64) * EUR
+        bg = ct.LAST["Xt"][:, ct.LAST["names"].index("bg_p_churn")].astype(np.float64)
+        lost = y * trail * h6.H6 / cp.LOOKBACK
+        r = {"n": int(len(ids)), "churn": float(y.mean()), "ap": cp.average_precision(y, p),
+             "ap_bg": cp.average_precision(y, bg)}
+        for nm, s_ in (("model", p * trail), ("bg", bg * trail)):
+            order = np.argsort(-s_, kind="mergesort")
+            for share in (0.05, 0.10):
+                sel = order[:int(np.ceil(share * len(ids)))]
+                r[f"reach{int(share * 100)}_{nm}"] = float(lost[sel].sum() / lost.sum())
+            if nm == "model":
+                sel = order[:int(np.ceil(0.05 * len(ids)))]
+                r["risk_per_1000"] = float(lost[sel].sum() / len(sel) * 1000)
+                r["churners_per_1000"] = float(y[sel].mean() * 1000)
+        res["dates"][d] = r
+        print(f"  {name} 6m {d}: n {r['n']:,} churn {r['churn']:.3f} ap {r['ap']:.4f} bg {r['ap_bg']:.4f} reach5 "
+              f"{r['reach5_model']:.3f} / bg {r['reach5_bg']:.3f} | {time.time() - t0:.0f}s", flush=True)
+    m = lambda k: float(np.mean([x[k] for x in res["dates"].values()]))   # noqa: E731
+    res["mean"] = {k: m(k) for k in ("n", "churn", "ap", "ap_bg", "reach5_model", "reach5_bg", "reach10_model",
+                                     "reach10_bg", "risk_per_1000", "churners_per_1000")}
+    res["mean"]["message10"] = 0.10 * res["mean"]["risk_per_1000"] * MARGIN
+    res["mean"]["break_even_eur5"] = _be(res["mean"]["risk_per_1000"], res["mean"]["churners_per_1000"], 5.0)
+    res["mean"]["break_even_v10"] = _be(res["mean"]["risk_per_1000"], res["mean"]["churners_per_1000"], v10)
+    os.makedirs(DIR, exist_ok=True)
+    json.dump(res, open(os.path.join(DIR, f"{name}_6m.json"), "w"), indent=1)
+    print(json.dumps(res["mean"], indent=1))
+    print(f"done {name} 6m in {time.time() - t0:.0f}s")
+
+
 def _be(risk, nc, v):
     den = risk * MARGIN - v * nc
     return v * (1000 - nc) / den if den > 0 else float("inf")
@@ -291,6 +343,32 @@ def report(out_md=os.path.join(HERE, "analysis_premium.md")):
                                                f"{s['break_even_eur5']:.0%} / {s['break_even_v10']:.0%}")
         say(f"| {g} | " + " | ".join(cells) + " |")
     say()
+    six = {n: json.load(open(os.path.join(DIR, f"{n}_6m.json")))["mean"] for n in names
+           if os.path.exists(os.path.join(DIR, f"{n}_6m.json"))}
+    if len(six) == len(names):
+        say("**On a 6-month horizon** (horizon6m.py's task: no purchase in 182 days; value at risk = trailing spend x "
+            "182/180; four test dates 2019-10-22 .. 2020-03-24):")
+        say()
+        say("| | " + " | ".join(lab[n] for n in names) + " |")
+        say("|" + "---|" * (len(names) + 1))
+        rows6 = [("6-month churn rate of the active", lambda q: f"{q['churn']:.1%}"),
+                 ("PR-AUC: model / BG/NBD", lambda q: f"{q['ap']:.3f} / {q['ap_bg']:.3f}"),
+                 ("5% list reach: model / BG/NBD x spend", lambda q: f"{q['reach5_model']:.1%} / {q['reach5_bg']:.1%}"),
+                 ("10% list reach: model / BG/NBD x spend",
+                  lambda q: f"{q['reach10_model']:.1%} / {q['reach10_bg']:.1%}"),
+                 ("5% list per 1,000: 6-month value at risk / message at 10%",
+                  lambda q: f"EUR {q['risk_per_1000']:,.0f} / EUR {q['message10']:,.0f}"),
+                 ("voucher break-even: EUR 5 / 10% of basket",
+                  lambda q: f"{q['break_even_eur5']:.1%} / {q['break_even_v10']:.1%}")]
+        for nm, f in rows6:
+            say(f"| {nm} | " + " | ".join(f(six[n]) for n in names) + " |")
+        say()
+        for n in names:
+            summ[n]["six_month"] = six[n]
+        say("- With 104-194-day gaps, 56 days mostly measures the normal gap (74-82% \"churn\"). Over 6 months the "
+            "churn rate is 45-53%, the lists reach slightly more of the value at risk, and BG/NBD x spend matches or "
+            "beats the model: for a premium base, score on 6 months, and the simple model is enough.")
+        say()
     open(out_md, "w").write("\n".join(OUT) + "\n")
     json.dump(summ, open(os.path.join(DIR, "summary.json"), "w"), indent=1)
     print(f"wrote {out_md}")
@@ -298,7 +376,7 @@ def report(out_md=os.path.join(HERE, "analysis_premium.md")):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("cmd", choices=["build", "eval", "report"])
+    a.add_argument("cmd", choices=["build", "eval", "eval6", "report"])
     a.add_argument("name", nargs="?", default="premium")
     a.add_argument("--basket", type=float, default=1.5)
     a.add_argument("--gap", type=float, default=1.6)
@@ -309,6 +387,8 @@ def main():
         build(x.name, x.basket, x.gap, x.seed)
     elif x.cmd == "eval":
         evaluate(x.name)
+    elif x.cmd == "eval6":
+        evaluate6(x.name)
     else:
         report()
 
