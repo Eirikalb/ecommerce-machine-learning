@@ -980,6 +980,30 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   - None over-contacted by more than 2×. The skew follows the value at risk except by channel and for the
     placeholder code. MODEL_CARD gained a responsible-use note.
 
+## C136–C138: one model on lost value, action per customer, the v3 summary (`CASE_NUMBERS.md` §26–27)
+
+- **C136** (`direct.py`, `analysis_direct.md`; six H&M dates, five replica samples at the 13 C112 wave dates).
+  Three one-model forms, each on the churn model's features and training cutoffs:
+  - a Tweedie model on lost value (1[churn] × trailing spend × 56/180);
+  - a Tweedie model on realised shortfall;
+  - a spend-weighted classifier × spend.
+  - 5% list reach against the product form's 20.87% (H&M) and 20.34% (replica, range 0.62): −0.34 / −0.87,
+    −3.05 / −2.27, −0.10 / −0.52 points; every replica sample lower; money at 10% €−437, €−828, €−127 a year.
+  - Not kept. The product is already the zero-inflated form with the magnitude (trailing spend) known at T.
+- **C137** (`policy.py`, `analysis_policy.md`; SIMULATION on C102's shapes, mean message uplift 3 points, a €5
+  voucher doubling it and paid by every buyer, email €0.002 to the flagged only, paid social €1, 35% returns, the
+  C112 year's 13 waves). 50-cell tables (risk × value quintiles × flag). Year's margin, mid-risk / risk / sleeping
+  dogs:
+  - emailing the 5% list: €3.4k / €1.9k / €3.0k;
+  - emailing every flagged customer: €10.8k / €6.5k / €8.4k;
+  - a table on the case's assumption: €10.6k / €6.5k / €8.3k (€−224 / €+43 / €−190 against emailing everyone);
+  - a table with known uplift: €12.5k / €6.5k / €9.4k (+15% / 0 / +11%, nearly all paid social to unflagged
+    high-value customers in the bands that respond).
+  - Vouchers never move the year (also at 3× effect). Depth is most of the gain; action choice needs uplift first.
+- **C138** (`V3_SUMMARY.md`): one page on v3 covering what was kept, what surprised, what held across samples and
+  in the reproduction, and the next three data sources. The sources: randomised contact outcomes, returns per
+  order, and browsing and service contacts. Every number is cited to CASE_NUMBERS or REPORT.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in
