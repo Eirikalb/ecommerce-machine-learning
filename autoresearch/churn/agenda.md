@@ -772,6 +772,46 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   - A €5 voucher breaks even at a 2.1% (day 14) to 1.6% (day 70) win-back, against 6.0% on the churn list, if a
     won-back new customer is worth as much as an unprompted returner.
 
+## C115–C117: one money table, second-purchase content, nudge test length
+
+- **C115** (`case_numbers.py` → `CASE_NUMBERS.md`; `annual.py combined`; a 10% cadence added to `annual.py`).
+  Every retention euro figure is listed with its five-sample range and source run.
+  - The combined programme (4-weekly 5% list + day-14 nudge; 184 customers a year on both, counted once) brings
+    €33.9k a year at 10% (€33.0k–34.5k): 0.64% / 1.29% / 2.57% of revenue at 5 / 10 / 20%. With the nudge
+    valued over 6 months it is €47.1k (1.79%).
+  - The nudge alone in the C112 year: 5,760 contacts after the holdout, €14.3k (56 days) or €27.6k (6 months)
+    at 10%.
+  - Recomputed on C112 contact counts and depth (0.82 for the 5% list, 0.79 for the 10% list):
+    - moderate engagement €2.6k a year (was €3.5k), strong €5.6k (was €8k);
+    - uplift mid-risk €3.2k (was €4.6k), sleeping dogs €2.0k;
+    - the 10% list sends 12,562 contacts a year, not 14,000.
+  - CASE_OUTLINE §12 and §14 corrected. REPORT.md and BRIEF.md agree.
+- **C116** (`secondbasket.py`, `analysis_secondbasket.md`, five samples, 10,543 returners in days 15–70, email on
+  day 14).
+
+  | candidates | MAP@12 | hit rate |
+  |---|---|---|
+  | 4 first-order articles + 4 style variants + 4 department best sellers | 0.0335 | 10.9% |
+  | first order alone | 0.0313 | |
+  | style variants | 0.0152 | |
+  | department best sellers | 0.0111 | |
+  | new arrivals | 0.0075 | |
+  | global best sellers | 0.0039 | |
+  | bought together | 0.0034 | |
+  | CLIP-similar | 0.0027 | |
+
+  - 36% of second-basket items were not sold in the 91 days before the email.
+- **C117** (`nudge.py power`, `analysis_nudge_power.md`). 596 new customers a month on the replica, 121 a week
+  still waiting at day 14; natural rate 17.6% over 56 days, 38.5% over 6 months.
+
+  | lift | weeks to enrol at 50/50, 56 days | 6 months | with a 10% holdout |
+  |---|---|---|---|
+  | +3 points | 45 | 69 | about 2.8× longer |
+  | +5 points | 17 | 25 | |
+  | +10 points | 4 | 6 | |
+
+  - Premium base on 6 months: a 5-point lift needs 24 weeks of enrolment and reads out after 50 weeks.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

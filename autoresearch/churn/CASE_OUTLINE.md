@@ -344,3 +344,14 @@ at a 10% win-back brings €27.6k a year (€14.3k if a won-back customer is val
 as much as those who return unprompted. Whether early or late nudges work better needs a test: day 14 against
 day 42.
 
+**What the nudge should show (C116, `secondbasket.py`, five samples).** For new customers who buy again in days
+15–70, the best 12 articles on day 14 are 4 of their first-order articles, 4 other colours of those styles and 4
+department best sellers. That gives MAP@12 0.034 and at least one hit for 11% of them, against 0.004 / 3% for the
+global best sellers. Bought-together partners (0.003) and CLIP-similar items (0.003) do no better than the global
+best sellers at Villoid's size. 36% of second-basket items were not on sale in the 91 days before the email.
+
+**How long a nudge test takes (C117, `analysis_nudge_power.md`).** About 120 new customers a week are still waiting
+at day 14; 17.6% buy within 56 days anyway. At 50/50 a 5-point lift needs 17 weeks of enrolment (readout after
+25), a 10-point lift 4 weeks and a 3-point lift 45 weeks. A 10% holdout takes 2.8 times longer. A premium base
+judged on 6 months needs 24 weeks of enrolment for 5 points and reads out after about a year.
+
