@@ -222,17 +222,28 @@ def week_candidates(t0, customers, seqm=None):
             newpool = adec[adec.index.isin(new)].sort_values(ascending=False).index[:1000].to_numpy()
             parts.append(hm_clip.nearest(c_row, c_U, newpool, N_CLIP))
 
-    # one concat + groupby instead of ~10 chained outer merges (each part has unique (cid, article_id) keys, so
-    # first() = the outer-merge value); rows come out sorted by (cid, article_id)
+    # outer union of the sources on (cid, article_id). Each source has unique keys and its own columns, so scattering
+    # every source's columns into the sorted union of keys equals the old concat + groupby(first), at a fraction of
+    # the memory (that step peaked at 7.2 GB allocated); rows come out sorted by (cid, article_id)
     if MEM_TRACE:
         _mem("wc: sources built")
-    c = pd.concat([rep] + parts, ignore_index=True)
+    srcs = [rep] + parts
     del rep, bt, pop, pa, pcv, parts
-    c = c.groupby(["cid", "article_id"], sort=True, as_index=False).first()
-    fc = [k for k in c.columns if k not in ("cid", "article_id")]
-    c[fc] = c[fc].astype("float32")
-    c["cid"] = c["cid"].astype("int32")
-    c["article_id"] = c["article_id"].astype("int32")
+    keyed = [(q["cid"].to_numpy().astype(np.int64) << 30) | q["article_id"].to_numpy().astype(np.int64) for q in srcs]
+    keys = np.unique(np.concatenate(keyed))
+    cols = {"cid": (keys >> 30).astype("int32"), "article_id": (keys & ((1 << 30) - 1)).astype("int32")}
+    for q, kq in zip(srcs, keyed):
+        pos = np.searchsorted(keys, kq)
+        for col in q.columns:
+            if col in ("cid", "article_id"):
+                continue
+            v = np.full(len(keys), np.nan, dtype="float32")
+            v[pos] = q[col].to_numpy(dtype="float32")
+            cols[col] = v
+        del pos
+    del srcs, keyed, keys
+    c = pd.DataFrame(cols)
+    del cols
     for v in SOURCES.values():
         if v not in c.columns:
             c[v] = np.float32(np.nan)
@@ -271,9 +282,11 @@ def week_candidates(t0, customers, seqm=None):
     # article features
     a1 = pop_counts.rename("a_n1w").astype("float32")
     a4 = past[past["t_dat"] >= t0 - pd.Timedelta(days=28)]["article_id"].value_counts().rename("a_n4w").astype("float32")
-    c = c.join(a1, on="article_id").join(a4, on="article_id")
-    c[["a_n1w", "a_n4w"]] = c[["a_n1w", "a_n4w"]].fillna(0)
-    c = c.join(art, on="article_id")
+    # column assignments instead of DataFrame.join, which copies the whole (~3 GB) frame each time
+    c["a_n1w"] = c["article_id"].map(a1).fillna(0).astype("float32")
+    c["a_n4w"] = c["article_id"].map(a4).fillna(0).astype("float32")
+    for col in art.columns:
+        c[col] = art[col].reindex(c["article_id"].to_numpy()).to_numpy()
     c["a_age"] = (t0 - c["article_id"].map(first)).dt.days.astype("float32")
     c["a_dec"] = c["article_id"].map(adec).fillna(0).astype("float32")
     del adec
@@ -285,8 +298,8 @@ def week_candidates(t0, customers, seqm=None):
         _mem("wc: article features")
     # customer features
     cn = hist.groupby("cid").size().rename("c_n6w").astype("float32")
-    c = c.join(cn, on="cid").join(cust_age.rename("c_age"), on="cid")
-    c["c_n6w"] = c["c_n6w"].fillna(0)
+    c["c_n6w"] = c["cid"].map(cn).fillna(0).astype("float32")
+    c["c_age"] = c["cid"].map(cust_age).astype("float32")
     for col, nm in (("product_type_no", "c_pt_share"), ("department_no", "c_dep_share"),
                      ("colour_group_code", "c_col_share"), ("garment_group_no", "c_gg_share")):
         hc = pd.DataFrame({"cid": hist["cid"].to_numpy(), col: art[col].reindex(hist["article_id"].to_numpy()).to_numpy()})
@@ -316,7 +329,9 @@ def week_candidates(t0, customers, seqm=None):
     if MEM_TRACE:
         _mem("wc: customer features")
     print(f"  candidates {t0.date()}: {len(c):,} rows in {time.monotonic() - t_wc:.0f}s", flush=True)
-    return c.sort_values("cid", kind="stable").reset_index(drop=True), popular
+    if not c["cid"].is_monotonic_increasing:      # already sorted by (cid, article_id): skip the 3 GB copy
+        c = c.sort_values("cid", kind="stable").reset_index(drop=True)
+    return c, popular
 
 
 SOURCES = {"rep": "rep_rank", "pair": "pair_n", "pop": "pop_rank", "pop_age": "pop_age_rank", "pc": "pc_n",
@@ -335,12 +350,12 @@ def _mem(tag):
 
 
 def fit_predict(split):
-    global tx
+    global tx, LAST_CANDS
     import lightgbm as lgb   # lazy: the spawned seq worker re-imports this module and must not load libomp twice
     setup(split)
     HS = split.holdout_start
     # ---- training data: label weeks before HS ----
-    train_parts = []
+    part_paths = []          # (weeks back, parquet path) of this holdout's sampled training weeks
     # oldest label week first, so the sequence model can be rolled forward one week at a time
     seqm = None
     if USE_SEQ:
@@ -356,13 +371,10 @@ def fit_predict(split):
         t0 = HS - pd.Timedelta(days=7 * w)
         if split.sample is None and t0 in _part_cache:
             # same label week as in an earlier holdout of this run: same buyers, history and seq snapshot
-            c = pd.read_parquet(_part_cache[t0])
             if seqm is not None:
                 seqm.step_week(t0)
-            c["week"] = np.int8(w)
-            train_parts.append(c[["cid", "week", "y", "bag"] + FEATS])
-            print(f"  train week {w}: {len(c):,} rows (cached from an earlier holdout)", flush=True)
-            del c
+            part_paths.append((w, _part_cache[t0]))
+            print(f"  train week {w}: cached from an earlier holdout", flush=True)
             continue
         lab = tx[(tx["t_dat"] >= t0) & (tx["t_dat"] < t0 + pd.Timedelta(days=7))][["cid", "article_id"]].drop_duplicates()
         if split.sample is not None:
@@ -370,9 +382,12 @@ def fit_predict(split):
         c, _ = week_candidates(t0, lab["cid"].unique(), seqm)
         if seqm is not None:
             seqm.step_week(t0)
-        lab["y"] = np.int8(1)
-        c = c.merge(lab, on=["cid", "article_id"], how="left")
-        c["y"] = c["y"].fillna(0).astype("int8")
+        # labels by key lookup (c is sorted by (cid, article_id)); same as the old left merge without copying c
+        ck = (c["cid"].to_numpy().astype(np.int64) << 30) | c["article_id"].to_numpy().astype(np.int64)
+        lk = np.unique((lab["cid"].to_numpy().astype(np.int64) << 30) | lab["article_id"].to_numpy().astype(np.int64))
+        y = np.isin(ck, lk).astype("int8")
+        del ck, lk
+        c["y"] = y
         if w == 1:
             pos = c[c["y"] == 1]
             src = {k: v for k, v in SOURCES.items() if v in c.columns}
@@ -381,47 +396,62 @@ def fit_predict(split):
             print(f"  sources (recall/cands per cust) wk1: all {len(pos) / len(lab):.4f}/{len(c) / c['cid'].nunique():.0f}  {msg}",
                   flush=True)
             del pos
-        c = c[c.groupby("cid")["y"].transform("max") > 0]
-        # seeded by the label week's date, so the sample is the same whichever holdout builds it
-        # RANKER_BAGS disjoint negative samples of NEG_FRAC each; positives are in every bag (bag -1)
-        u = np.random.default_rng(SEED + t0.toordinal()).random(len(c))
-        keep = (c["y"] == 1).to_numpy() | (u < NEG_FRAC * RANKER_BAGS)
-        c = c[keep]
-        c["bag"] = np.where(c["y"].to_numpy() == 1, -1, (u[keep] / NEG_FRAC).astype("int8")).astype("int8")
-        del u
-        c["week"] = np.int8(w)
+        # only customers with a positive; seeded by the label week's date, so the sample is the same whichever
+        # holdout builds it. RANKER_BAGS disjoint negative samples of NEG_FRAC each; positives are in every bag (-1).
+        cids = c["cid"].to_numpy()
+        hp = np.isin(cids, np.unique(cids[y == 1]))
+        u = np.random.default_rng(SEED + t0.toordinal()).random(int(hp.sum()))
+        keep = (y[hp] == 1) | (u < NEG_FRAC * RANKER_BAGS)
+        idx = np.flatnonzero(hp)[keep]
+        bag = np.where(y[idx] == 1, -1, (u[keep] / NEG_FRAC).astype("int8")).astype("int8")
+        del cids, hp, u, keep, y
+        c = c.iloc[idx][["cid", "y"] + FEATS]          # one copy, of the sampled rows only
+        c["bag"] = bag
+        os.makedirs(PART_DIR, exist_ok=True)
+        p = os.path.join(PART_DIR, f"{os.getpid()}_{t0.date()}.parquet")
+        c.to_parquet(p)
+        part_paths.append((w, p))
         if split.sample is None:
-            os.makedirs(PART_DIR, exist_ok=True)
-            p = os.path.join(PART_DIR, f"{os.getpid()}_{t0.date()}.parquet")
-            c[["cid", "y", "bag"] + FEATS].to_parquet(p)
             _part_cache[t0] = p
-        train_parts.append(c[["cid", "week", "y", "bag"] + FEATS])
         print(f"  train week {w}: {len(c):,} rows, pos rate {c['y'].mean():.4f}", flush=True)
-        del c, lab
+        del c, lab, idx, bag
         gc.collect()
     _mem("train parts built")
-    train = pd.concat(train_parts, ignore_index=True).sort_values(["week", "cid"], kind="stable")
-    del train_parts
-    oldest = HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS)    # later holdouts never use this label week again
-    if oldest in _part_cache:
-        os.remove(_part_cache.pop(oldest))
     rankers = []
     for b in range(RANKER_BAGS):
-        tb = train[(train["bag"] == -1) | (train["bag"] == b)]
+        # this bag's rows only, read back from the parts (the old code held both bags plus copies in memory)
+        frames = []
+        for w, p in part_paths:
+            f = pd.read_parquet(p, filters=[("bag", "in", [-1, b])])
+            f["week"] = np.int8(w)
+            frames.append(f)
+        tb = pd.concat(frames, ignore_index=True).sort_values(["week", "cid"], kind="stable")
+        del frames
         groups = tb.groupby(["week", "cid"], sort=False).size().to_numpy()
+        wts = (WEEK_DECAY ** (tb["week"].to_numpy() - 1)).astype("float32")   # older label weeks count less
+        yb = tb["y"].to_numpy()
+        X = tb[FEATS].to_numpy(dtype=np.float32)       # float32 matrix: pandas input became a float64 copy
+        n_rows = len(tb)
+        del tb
+        gc.collect()
         ranker = lgb.LGBMRanker(objective="lambdarank", n_estimators=300, learning_rate=0.05, num_leaves=63,
                                 min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
                                 eval_at=[12], num_threads=NUM_THREADS, seed=SEED + b, deterministic=True, verbose=-1)
         t_fit = time.monotonic()
-        wts = (WEEK_DECAY ** (tb["week"].to_numpy() - 1)).astype("float32")   # older label weeks count less
-        ranker.fit(tb[FEATS], tb["y"], group=groups, sample_weight=wts)
-        print(f"  ranker fit (bag {b}): {len(tb):,} rows in {time.monotonic() - t_fit:.0f}s", flush=True)
+        ranker.fit(X, yb, group=groups, sample_weight=wts, feature_name=FEATS)
+        print(f"  ranker fit (bag {b}): {n_rows:,} rows in {time.monotonic() - t_fit:.0f}s", flush=True)
         rankers.append(ranker)
-        del tb, wts, groups
+        del X, yb, wts, groups
         gc.collect()
     imp = pd.Series(rankers[0].booster_.feature_importance("gain"), index=FEATS).sort_values(ascending=False)
     print("  top gain:", "  ".join(f"{k} {v / imp.sum():.3f}" for k, v in imp.head(12).items()), flush=True)
-    del train
+    oldest = HS - pd.Timedelta(days=7 * N_TRAIN_WEEKS)    # later holdouts never use this label week again
+    if oldest in _part_cache:
+        os.remove(_part_cache.pop(oldest))
+    if split.sample is not None:                          # screening parts are never reused
+        for _, p in part_paths:
+            if os.path.exists(p):
+                os.remove(p)
     gc.collect()
 
     # ---- inference ----
@@ -430,12 +460,22 @@ def fit_predict(split):
     _mem("inference candidates")
     if seqm is not None:
         print(f"  seq worker peak rss {seqm.child_rss_gb():.2f} GB", flush=True)
-    cands["score"] = np.float32(0)
-    for ranker in rankers:
-        cands["score"] += ranker.predict(cands[FEATS], num_threads=NUM_THREADS).astype("float32")
+    # predict in float32 chunks (predicting the whole frame made a float64 copy of it), rankers summed in order
+    score = np.zeros(len(cands), dtype="float32")
+    for st in range(0, len(cands), 1_000_000):
+        Xc = cands.iloc[st:st + 1_000_000][FEATS].to_numpy(dtype=np.float32)
+        for ranker in rankers:
+            score[st:st + 1_000_000] += ranker.predict(Xc, num_threads=NUM_THREADS).astype("float32")
+        del Xc
     _mem("predicted")
-    cands = cands.sort_values(["cid", "score"], ascending=[True, False])
-    top = cands.groupby("cid").head(K)
+    small = pd.DataFrame({"cid": cands["cid"].to_numpy(), "article_id": cands["article_id"].to_numpy(), "score": score})
+    if KEEP_CANDS:   # analyze.py only
+        cands["score"] = score
+        LAST_CANDS = cands
+    del cands, score
+    gc.collect()
+    small = small.sort_values(["cid", "score"], ascending=[True, False])
+    top = small.groupby("cid").head(K)
     lists = top.groupby("cid")["article_id"].apply(list).to_dict()
     pop12 = popular[:K].tolist()
     preds = {}
@@ -445,10 +485,7 @@ def fit_predict(split):
             lst = lst + [a for a in pop12 if a not in lst]
         preds[int(cid)] = lst[:K]
 
-    if KEEP_CANDS:   # analyze.py only
-        global LAST_CANDS
-        LAST_CANDS = cands
-    return preds, cands[["cid", "article_id"]]
+    return preds, small[["cid", "article_id"]]
 
 
 if __name__ == "__main__":
