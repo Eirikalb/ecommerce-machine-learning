@@ -70,6 +70,11 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
    photos. With both, a re-photographed brand keeps 37–54% of the picks in every variant tested. Cost on H&M:
    0.6180 vs 0.6192, pre-launch 0.559 / 0.253 vs 0.566 / 0.255. Training on random background colours makes the
    probes alone style-neutral (±0.2 SD) at about −0.015 accuracy.
+   **Cheapest fix (E24): brand alignment.** Shift each new brand's photo embeddings so their mean equals the house's
+   launches of the same period, then renormalise. A re-photographed brand keeps 42–51% of the picks under every
+   transformation tested, even when the offset comes from 100 photos or a product-skewed sample of 200. H&M's own
+   score is unchanged because the house photos aren't touched. Projecting out photo-style directions fixes everything
+   except white backgrounds, so it is not enough.
 3. **New-brand photography and cold start (E13a, E16c).** With no history for the brand, the photo + text + price +
    attributes model recovers about half of the own-history value before launch. That is 0.455 vs 0.574 units
    captured for H&M Ladieswear (random 0.335) and 0.392 vs 0.498 on the Villoid-size replica. Menswear transfers worst

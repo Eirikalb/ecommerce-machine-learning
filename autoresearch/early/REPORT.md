@@ -446,6 +446,29 @@ well the model ranks inside the brand. Code `style_robust.py mixed|mixed_report`
 - Whole-window units captured moves ±0.03 between these runs. That is mostly the photo network's realisation noise
   (each run retrains it), so the picks share and the inside-brand ranking are the measures to read.
 
+**E24, a cheaper fix: align each new brand to the house.** Same test, three candidate fixes. The bar: every
+transformation recovers at least 35% of picks, and H&M's 7-window score stays within noise. Logs in
+`style_mixed.txt` and `results_newbrand.tsv`.
+
+| Fix | Share of picks before launch, across all six transformations (fair 46.5%) | H&M 7-window score |
+|---|---|---|
+| None (as shipped) | 1–39% | 0.6192 |
+| **Brand alignment:** shift the brand's photo embeddings so their mean equals the house's launches of the same window | **45–50%** | **unchanged** (house photos aren't touched) |
+| Same, brand offset estimated from only 100 of its photos | 42–51% | unchanged |
+| Same, from 200 photos all from one index group (Ladieswear), naive / department-matched | 44–50% / 44–48% | unchanged |
+| Project out 8 or 16 photo-style directions (learned from training photos on palette backgrounds, warm, cool, low-res) | 44–57%, but **white 9%** | 0.6245 seed 0 (3/7 down), 0.6239 seed 1 (−0.0001): neutral |
+| Two switches from E22 (drop old-stock photos + PCA) | 37–54% | 0.6180 (−0.0012) |
+
+- **Brand alignment passes both bars at no cost to H&M.** A multi-brand retailer knows which photos belong to which
+  brand, so it can subtract each new brand's mean embedding and add the house mean before scoring. No outcome data
+  is needed. Even a skewed sample of 200 photos from one index group is enough, because the style offset is far
+  larger than the product-mix difference. It does not undo every distortion inside the brand. Ranking within the
+  brand before launch is 0.46–0.55 units captured, against 0.54 for unchanged photos; dark backgrounds and cool tones
+  lose most.
+- **Projection fails on white.** White is the colour H&M's old-stock photos taught the model to penalise, and that
+  is not a photo-style direction. Augmentation was not run in the full model: it would need every training photo
+  re-embedded, and alignment already passes.
+
 ### What photos are worth in margin, at Villoid's size (E16a–c)
 
 The test runs the current model and the same model with every image feature removed. Removing images means no

@@ -411,6 +411,16 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   network + knnw20 rank blend 0.310 / 0.530 (5/7 ahead of the network). In the full model the same idea was E11a
   (discarded). Buyer format dedupes neighbours to one colour per past product.
 
+## E24-E26 (main session's free bets, 2026-11-29 evening)
+- E24 cheaper new-brand fix (`style_robust.py mixed --fix align|align100|alignskew|aligndept|proj8|proj16`,
+  `style_dirs`, `projfile`; style_mixed.txt; results_newbrand.tsv rows E24a-c). Brand mean alignment (brand photos
+  shifted to the house mean of the window, renormalised): restyled half 45-50% of W0 picks under white / beige / dark
+  / warm / cool / lowres (fair 46.5%); from 100 photos 42-51%; from 200 Ladieswear-only photos 44-50% (naive) / 44-48%
+  (dept-matched). H&M untouched by construction. Projection off 8 / 16 style directions (SVD of 34,993 training pairs:
+  palette bg + warm / cool / lowres on 2,000 training photos; top 8 = 68% of the energy) fixes all but white (8.7%);
+  7-window score 0.624547 seed 0 (+0.0053, falls 3/7) and 0.623875 seed 1 (vs 0.623927): neutral. Augmentation not run
+  in the full model (cost; alignment passes). IMG_FILE reverted to clip_vitl14.parquet.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

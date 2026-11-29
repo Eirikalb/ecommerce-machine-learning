@@ -415,8 +415,94 @@ os._exit(0)
 '''
 
 
-def build_mixed(lo, style, frac=0.5):
-    """embedding file for one window where a random half of the test launches with a photo is restyled."""
+E24 = os.path.join(CACHE, "e24")
+
+
+def _unit(X):
+    return X / np.maximum(np.linalg.norm(X, axis=1, keepdims=True), 1e-9)
+
+
+def embed_ids(ids, style):
+    """ViT-L/14 embeddings of the given articles' photos after `style` (style_robust restyle), in memory."""
+    import torch
+    sys.path.insert(0, HERE)
+    import clip_embed as ce
+    torch.set_num_threads(3)
+    vis, pre, _, dev = ce.load_l14("mps" if torch.backends.mps.is_available() else "cpu")
+    dl = torch.utils.data.DataLoader(Styled(ids, pre, style), batch_size=BATCH, num_workers=3,
+                                     multiprocessing_context="spawn")
+    E, OK = [], []
+    with torch.no_grad():
+        for x, ok in dl:
+            e = vis.encode_image(x.to(dev))
+            E.append((e / e.norm(dim=-1, keepdim=True)).float().cpu().numpy())
+            OK.append(ok.numpy())
+    return np.concatenate(E), np.concatenate(OK).astype(bool)
+
+
+def style_dirs(lo, n=2000, styles=("warm", "cool", "lowres"), budget=480):
+    """E24b: photo-style directions from TRAINING launches only: the palette-background pairs (embed_aug) plus `styles`
+    on a random sample of n training photos. Test backgrounds (white / beige / dark) are colours never used here.
+    SVD of the paired differences -> ~/.cache/hm/e24/dirs_<lo>.npz (Vt rows = directions, s = singular values)."""
+    import time
+    os.makedirs(E24, exist_ok=True)
+    ids = np.random.default_rng(1).choice(train_ids(frame(), lo), n, replace=False)
+    t0 = time.time()
+    for s in styles:
+        p = os.path.join(E24, f"train_{lo}_{s}.npz")
+        if os.path.exists(p):
+            continue
+        if time.time() - t0 > budget:
+            print("BUDGET stop; run again to resume", flush=True)
+            return
+        E, ok = embed_ids(ids, s)
+        np.savez(p, ids=ids[ok], emb=E[ok].astype(np.float16))
+        print(f"  {s}: {ok.sum()} training photos ({time.time() - t0:.0f}s)", flush=True)
+    D = []
+    aid_aug, E_aug = load_aug(lo)
+    E0, ok0 = load_l14(aid_aug)
+    D.append((E_aug - E0)[ok0])
+    for s in styles:
+        z = np.load(os.path.join(E24, f"train_{lo}_{s}.npz"))
+        e0, ok = load_l14(z["ids"])
+        D.append((z["emb"].astype(np.float32) - e0)[ok])
+    D = np.concatenate(D)
+    _, sv, Vt = np.linalg.svd(D.astype(np.float64), full_matrices=False)
+    np.savez(os.path.join(E24, f"dirs_{lo}.npz"), Vt=Vt[:64].astype(np.float32), s=sv[:64])
+    print(f"style directions from {len(D)} training pairs: share of difference energy in the top 4 / 8 / 16 / 32 "
+          f"directions {(sv[:4] ** 2).sum() / (sv ** 2).sum():.2f} / {(sv[:8] ** 2).sum() / (sv ** 2).sum():.2f} / "
+          f"{(sv[:16] ** 2).sum() / (sv ** 2).sum():.2f} / {(sv[:32] ** 2).sum() / (sv ** 2).sum():.2f}", flush=True)
+
+
+def projfile(lo, m):
+    """E24b: the whole catalogue's ViT-L/14 embeddings projected off the top m style directions -> e24/l14_proj<m>.parquet
+    (for a 7-window score with IMG_FILE = "e24/l14_proj<m>.parquet")."""
+    import pyarrow.parquet as pq
+    tab = pq.read_table(os.path.join(CACHE, "clip_vitl14.parquet"))
+    aid = tab.column("article_id").to_numpy()
+    E = np.empty((len(aid), 768), np.float32)
+    for j in range(768):
+        E[:, j] = tab.column(f"e{j}").to_numpy()
+    del tab
+    P = project(E, lo, m)
+    df = pd.DataFrame(P.astype(np.float16), columns=[f"e{j}" for j in range(768)])
+    df.insert(0, "article_id", aid.astype(np.int32))
+    out = os.path.join(E24, f"l14_proj{m}.parquet")
+    df.to_parquet(out, index=False)
+    print(f"{out}: {len(df)} rows; mean |change| per vector {np.linalg.norm(P - E, axis=1).mean():.3f}", flush=True)
+
+
+def project(E, lo, m):
+    U = np.load(os.path.join(E24, f"dirs_{lo}.npz"))["Vt"][:m].astype(np.float64)
+    return _unit(E - (E @ U.T) @ U).astype(np.float32)
+
+
+def build_mixed(lo, style, frac=0.5, fix=None):
+    """embedding file for one window where a random half of the test launches with a photo is restyled.
+    fix (E24): None; "align" = shift the restyled half ("new brand") so its mean equals the mean of the house's own
+    launches of the same window, then renormalise (a retailer knows which photos belong to which brand; no labels
+    used); "align100" = the same with the brand mean estimated from 100 of its photos; "proj<m>" = project every
+    embedding (training, house and brand) off the top m style directions of style_dirs()."""
     os.makedirs(E22, exist_ok=True)
     hi = pd.Timestamp(lo) + pd.DateOffset(months=2)
     f = frame()
@@ -431,21 +517,52 @@ def build_mixed(lo, style, frac=0.5):
     half = np.load(hp)
     zi = pd.Series(np.arange(len(z["ids"])), index=z["ids"])
     sel = np.isin(keep, half)
-    E[sel] = z["emb"][zi.reindex(keep[sel]).values.astype(int)].astype(np.float32)
+    Eb = z["emb"][zi.reindex(keep[sel]).values.astype(int)].astype(np.float32)
+    if fix in ("align", "align100"):
+        house = np.isin(keep, z["ids"]) & ~sel                  # the house's own launches of this window
+        src = Eb if fix == "align" else Eb[np.random.default_rng(2).choice(len(Eb), 100, replace=False)]
+        Eb = _unit(Eb - src.mean(0) + E[house].mean(0))
+    if fix in ("alignskew", "aligndept"):
+        # the brand offset estimated from a skewed sample: 200 of the brand's photos, all Ladieswear. "alignskew"
+        # compares their mean with all house photos (absorbs the product-mix difference); "aligndept" compares
+        # department by department (brand mean - house mean in the same department, weighted by brand photos)
+        house = np.isin(keep, z["ids"]) & ~sel
+        meta = f.set_index("article_id").reindex(keep)
+        dep, ig = meta["department_no"].values, meta["index_group_no"].values
+        bidx = np.where(sel)[0]
+        cand = np.where(ig[bidx] == 1)[0]
+        samp = np.random.default_rng(3).choice(cand, min(200, len(cand)), replace=False)
+        if fix == "alignskew":
+            off = Eb[samp].mean(0) - E[house].mean(0)
+        else:
+            off, wsum = np.zeros(768), 0
+            bdep = dep[bidx][samp]
+            for d in np.unique(bdep):
+                hm = house & (dep == d)
+                if hm.sum() < 5:
+                    continue
+                k = (bdep == d).sum()
+                off += k * (Eb[samp][bdep == d].mean(0) - E[hm].mean(0))
+                wsum += k
+            off /= max(wsum, 1)
+        Eb = _unit(Eb - off)
+    E[sel] = Eb
+    if fix and fix.startswith("proj"):
+        E = project(E, lo, int(fix[4:]))
     df = pd.DataFrame(E.astype(np.float16), columns=[f"e{j}" for j in range(768)])
     df.insert(0, "article_id", keep.astype(np.int32))
-    rel = f"e22/l14_{lo}_{style}.parquet"
+    rel = f"e22/l14_{lo}_{style}{'_' + fix if fix else ''}.parquet"
     df.to_parquet(os.path.join(CACHE, rel), index=False)
     return rel, hp, int(sel.sum())
 
 
-def mixed(lo, styles, budget, drop_white=False, no_pca=False):
+def mixed(lo, styles, budget, drop_white=False, no_pca=False, fix=None):
     import json
     import subprocess
     import time
     hi = str((pd.Timestamp(lo) + pd.DateOffset(months=2)).date())
     t0 = time.time()
-    tag = ("_dw" if drop_white else "") + ("np" if no_pca else "")
+    tag = ("_dw" if drop_white else "") + ("np" if no_pca else "") + (f"_{fix}" if fix else "")
     for s in styles:
         jp = os.path.join(OUT, f"mixed_{lo}_{s}{tag}.json")
         if os.path.exists(jp):
@@ -453,7 +570,7 @@ def mixed(lo, styles, budget, drop_white=False, no_pca=False):
         if time.time() - t0 > budget:
             print("BUDGET stop; run again to resume", flush=True)
             return
-        rel, hp, n = build_mixed(lo, s)
+        rel, hp, n = build_mixed(lo, s, fix=fix)
         ovr = {"IMG_FILE": rel, "PROBE_DROP_WHITE": drop_white}
         if no_pca:
             ovr.update({"E10": {"pca": 0}, "E10_W0": {"pca": 0}})
@@ -473,12 +590,14 @@ def mixed(lo, styles, budget, drop_white=False, no_pca=False):
               f"{res['w0_half_winners']:.1%})  ({time.time() - ts:.0f}s)", flush=True)
 
 
-def mixed_report(lo, say, drop_white=False, no_pca=False):
+def mixed_report(lo, say, drop_white=False, no_pca=False, fix=None):
     import json
-    tag = ("_dw" if drop_white else "") + ("np" if no_pca else "")
+    tag = ("_dw" if drop_white else "") + ("np" if no_pca else "") + (f"_{fix}" if fix else "")
     if not os.path.exists(os.path.join(OUT, f"mixed_{lo}_orig{tag}.npz")):
         return []
-    if drop_white:
+    if fix:
+        say(f"\nE24 fix '{fix}' (as shipped otherwise):")
+    elif drop_white:
         say("\nSame, with PROBE_DROP_WHITE = True (the photo probes fitted without the old-stock white-background "
             "training photos; E15c)" + (" and without the 8 PCA dimensions of the photo:" if no_pca else ":"))
     else:
@@ -528,7 +647,8 @@ def mixed_report(lo, say, drop_white=False, no_pca=False):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["embed", "embed_aug", "report", "mixed", "mixed_report"])
+    ap.add_argument("what", choices=["embed", "embed_aug", "report", "mixed", "mixed_report", "style_dirs", "projfile"])
+    ap.add_argument("--fix", default="", help="mixed (E24): align | align100 | proj<m>")
     ap.add_argument("--styles", default=",".join(ALL_STYLES))
     ap.add_argument("--drop-white", action="store_true", help="mixed: PROBE_DROP_WHITE = True in the model")
     ap.add_argument("--no-pca", action="store_true", help="mixed: without the 8 photo PCA dimensions")
@@ -548,11 +668,17 @@ if __name__ == "__main__":
     elif a.what == "embed_aug":
         embed_aug(a.window[0], a.budget)
     elif a.what == "mixed":
-        mixed(a.window[0], a.styles.split(","), a.budget, a.drop_white, a.no_pca)
+        mixed(a.window[0], a.styles.split(","), a.budget, a.drop_white, a.no_pca, a.fix or None)
     elif a.what == "mixed_report":
         mixed_report(a.window[0], say)
         mixed_report(a.window[0], say, drop_white=True)
         mixed_report(a.window[0], say, drop_white=True, no_pca=True)
+        for fx in ("align", "align100", "alignskew", "aligndept", "proj4", "proj8", "proj16", "proj32"):
+            mixed_report(a.window[0], say, fix=fx)
+    elif a.what == "style_dirs":
+        style_dirs(a.window[0], budget=a.budget)
+    elif a.what == "projfile":
+        projfile(a.window[0], int(a.fix[4:]) if a.fix.startswith("proj") else 8)
     else:
         report(a.window or ["2019-10-01"], say)
     os._exit(0)
