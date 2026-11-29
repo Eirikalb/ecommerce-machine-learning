@@ -261,6 +261,11 @@ same five samples. If each unit is valued at its margin plus the new customers i
 lookup, 10–26% extra per unit), the gain is +2.8 / +2.4 points instead of +3.3 / +2.8. It is a little smaller,
 because that lookup puts more value on pricier products, where the model is weakest.
 
+The most conservative combination: product and customer signals only, each unit valued at margin plus
+new-customer value, 70% pre-buy, five samples. It gives **+2.6 points (2.4–2.9) with 2-week reorders and +2.2
+(2.0–2.5) with 4-week**, ahead in every period of every sample. Pooling the reorders of small departments with their
+siblings adds about half a point in those departments (+2.0 → +2.5), but almost nothing overall.
+
 **Conservative range for Villoid:** +2.6 to +3.3 points of gross margin at 2–4-week supplier lead times. That is
 up to +5 with all brands on drop-ship terms, and +5 to +13 with a day-1 views feed (simulated). Two things can't be separated from
 purchases alone: on-site promotion, and stock-outs. The Villoid figures above are online-only, so they already

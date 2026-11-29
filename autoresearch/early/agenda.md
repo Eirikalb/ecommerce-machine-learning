@@ -287,7 +287,9 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   without H&M-decision features. E96 model day-2 beats H&M's rollout call (precision 0.231 vs 0.165).
 - E92/E101 conservative Villoid money +2.8 (2.5-3.0) / +2.7 (2.5-2.9) over 5 samples; E97 full model +3.1 (2.9-3.4)
   / +2.9 (2.8-3.1); E94 full H&M online-only +4.7 / +4.4; E98 small depts +2.0; E100 value-per-unit +2.8 / +2.4.
-- Open: E102 (pooling small departments).
+- E102 pooled small-department reorders: +0.5 / +0.4 in small departments, +0.04 overall. E103 price-weighted
+  training discarded (-0.003 overall, premium slice +0.003). E104 conservative value-weighted range +2.6 (2.4-2.9) /
+  +2.2 (2.0-2.5) over 5 samples.
 
 ## Summary (v3, final)
 Best **E18a 0b60695: 0.618165** (4 seeds 0.6182 / 0.6208 / 0.6144 / 0.6204, mean 0.6184; I1 mean 0.6132).

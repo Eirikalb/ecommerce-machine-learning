@@ -412,7 +412,17 @@ purchases alone (full H&M, current default, seed 0, 7 windows):
   share) by product group × price band, stock decisions unchanged. Replica gain +2.8 (2 weeks) / +2.4 (4 weeks)
   against +3.3 / +2.8 flat (same 70% pre-buy), 7/7. The model moves stock toward Garment Upper body (+0.9 points of
   stock share) and away from Garment Full body (−1.0), consistent with its dress weakness. E102 (pooling small
-  departments) is not run yet.
+  departments) follows below.
+- **E102, pooled reorders for small departments** (`pool_sim.py`). Departments with 3–14 launches are pooled by
+  product group when the pool has ≥ 30 launches. The pool's reorder budget is split by Poisson shortfall across
+  department lines; pre-buy and budgets stay per department. Small-department margin 40.7% → 41.2% (2 weeks,
+  +0.49) and 40.4% → 40.8% (4 weeks, +0.41), against naive 38.7%; overall +0.04.
+- **E103, price-weighted training** (training launches weighted by first-3-day price vs the department median,
+  0.5–3): overall 0.618 vs 0.621, top price fifth 0.147 vs 0.144 winner units. Discarded (`PRICE_W` off); the
+  premium weakness is a base-rate effect that weighting does not fix.
+- **E104, conservative and value-weighted** (E90 model + E100 lookup, 70% pre-buy, 5 samples): +2.6 (2.4–2.9) at 2
+  weeks, +2.2 (2.0–2.5) at 4 weeks, 7/7 in every sample. With flat valuation the same model gives +2.9 (2.7–3.1) /
+  +2.4 (2.3–2.6).
 - **Department size (E98, `dept_size.md`, replica, 2-week reorders):** 3–14 launches per window +2.0 points (80
   departments, 7% of demand), 15–29 +2.5 (18%), 30+ +3.5 (75%).
 - **For Villoid:** the replica (and all its money figures) is online-only, so store rollout is already out. On-site
