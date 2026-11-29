@@ -374,6 +374,20 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   naive day 1 0.344; Divided 0.270 / 0.457 / 0.378 / 0.352 / 0.335, naive 0.311. Menswear unmeasurable (0-3 depts
   >= 30 per window); at >= 15 (`small`): own 0.262 vs random 0.211, transferred 0.172-0.238.
 
+## E17-E20 (close-out, 2026-11-29)
+- E17 reproducibility (REPRO.md, results_repro.tsv): fresh detached worktrees in ~/.cache/hm/repro_images/{head,
+  c6493d5,d53a95a}. Base 0.594853 and d53a95a 0.613276 exact (E10 gain +0.0184 exact); current model 0.6180 vs 0.6192
+  (retrained photo network; pre-launch 0.5675 / 0.2577 vs 0.5659 / 0.2554); E16 photo value +0.98 / +0.95 (replica)
+  and +1.24 / +1.48 (H&M) vs +0.96 / +0.94 and +1.23 / +1.48; E13a imgtext / imgattr exact, transferred full within
+  0.006; E16c transferred exact, in-brand within 0.008. Fixes: REPORT now documents eval_v2.py and the old-commit
+  worktrees, the replica builder; photo_value labels E16.
+- E18 MODEL_CARD.md. E19 HANDOFF.md + `clip_embed.py new|newtext [--ids] [--out] [--dry-run]` (incremental, atomic,
+  cosine drift check: 3 refreshed photos 0.9997..1.0004, 10.9 s incl. model load).
+- E20 (`photo_value.py buckets`): no zero-sale launches exist (launch = first sale). Replica W=1: 81% of launches sold 1
+  unit (74% of winner units); within dept x bucket cells photos +0.033 units captured (7/7), Spearman 0.246 -> 0.281;
+  2+ sold +0.012 (5/7). W=2: 1 sold +0.028 (5/7), 2 sold -0.026 (2/7). H&M: 1 sold +0.096 (W1, 7/7), +0.130 (W2, 7/7);
+  3+ sold +0.011.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

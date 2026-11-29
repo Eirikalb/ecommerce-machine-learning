@@ -257,11 +257,72 @@ def groups(say):
                 f"{100 * a[2] / a[3]:.1f}% | {100 * (a[1] - a[2]) / a[3]:+.1f} | {100 * (a[1] - a[2]) / tot:.0f}% |")
 
 
+def buckets(say):
+    """E20: does the photo score help most for launches with zero or one early sale? Department top 10% as usual;
+    per early-sales bucket: units of the predicted top 10% falling in the bucket / units of the true top 10% in it
+    (summed over departments and windows), and the within-bucket ranking accuracy (Spearman of forecast vs outcome
+    inside department x bucket cells with >= 10 launches, launch-weighted) - the part counting sales cannot do."""
+    say("E20: photo value by early-sales bucket. A launch is first seen through its first sale, so every launch has "
+        "sold >= 1 unit by day 1: there is no zero bucket in this data. Within department x bucket cells (>= 10 "
+        "launches): units captured by the cell's predicted top 10% over its true top 10%, and Spearman of forecast vs "
+        "outcome (launch-weighted). Inside a cell every launch has the same early units, so counting sales is random "
+        "there.")
+    for data in ("villoid", "hm"):
+        Zf, Zn = load(data, "full"), load(data, "noimg")
+        for W, edges, labels in ((1, [1, 2], ["1 sold on day 1", "2+ sold"]),
+                                 (2, [1, 2, 3], ["1 sold in 2 days", "2 sold", "3+ sold"])):
+            say(f"\n| {data}, W={W} | launches | share of launches | share of winner units (dept top 10%) | "
+                f"cells | units captured in cell, with / without photos | gain (windows up) | Spearman with / without |")
+            say("|---|---|---|---|---|---|---|---|")
+            stats = {}
+            n_all = sum(len(z["y"]) for z in Zf)
+            for z_f, z_n in zip(Zf, Zn):
+                e = z_f[f"naive{W}"]
+                b = np.clip(np.digitize(e, edges[1:]), 0, len(edges) - 1)
+                win = np.zeros(len(e), bool)
+                for idx in z_f["G"]:
+                    win[idx[np.argsort(-z_f["y"][idx], kind="stable")[:max(1, int(len(idx) * 0.1))]]] = True
+                for j in range(len(edges)):
+                    st = stats.setdefault(j, {"n": 0, "win": 0.0, "cells": 0, "up": 0, "nwin": 0,
+                                              "uc": {"with": np.zeros(2), "without": np.zeros(2)},
+                                              "rho": {"with": [], "without": []}})
+                    st["n"] += int((b == j).sum())
+                    st["win"] += z_f["y"][win & (b == j)].sum()
+                    wsum = {"with": np.zeros(2), "without": np.zeros(2)}
+                    for idx in z_f["G"]:
+                        ix = idx[b[idx] == j]
+                        if len(ix) < 10:
+                            continue
+                        st["cells"] += 1
+                        k = max(1, int(len(ix) * 0.1))
+                        tt = ix[np.argsort(-z_f["y"][ix], kind="stable")[:k]]
+                        for name, p in (("with", z_f[f"p{W}"]), ("without", z_n[f"p{W}"])):
+                            pt = ix[np.argsort(-p[ix], kind="stable")[:k]]
+                            wsum[name] += [z_f["y"][pt].sum(), z_f["y"][tt].sum()]
+                            if np.std(z_f["y"][ix]) > 0:
+                                st["rho"][name].append((pd.Series(p[ix]).rank().corr(pd.Series(z_f["y"][ix]).rank()),
+                                                        len(ix)))
+                    for name in ("with", "without"):
+                        st["uc"][name] += wsum[name]
+                    if wsum["with"][1] > 0:
+                        st["nwin"] += 1
+                        st["up"] += int(wsum["with"][0] > wsum["without"][0])
+            tot_win = sum(st["win"] for st in stats.values())
+            for j, lab in enumerate(labels):
+                st = stats[j]
+                u = {k: st["uc"][k][0] / st["uc"][k][1] if st["uc"][k][1] > 0 else np.nan for k in ("with", "without")}
+                rh = {k: (sum(r * n for r, n in st["rho"][k] if np.isfinite(r)) /
+                          max(sum(n for r, n in st["rho"][k] if np.isfinite(r)), 1)) for k in ("with", "without")}
+                say(f"| {lab} | {st['n']} | {st['n'] / n_all:.1%} | {st['win'] / tot_win:.1%} | {st['cells']} | "
+                    f"{u['with']:.3f} / {u['without']:.3f} | {u['with'] - u['without']:+.3f} ({st['up']}/{st['nwin']}) | "
+                    f"{rh['with']:.3f} / {rh['without']:.3f} |")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dump", "sim", "groups"])
+    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets"])
     ap.add_argument("--data", default="villoid", choices=list(DATA))
     ap.add_argument("--variants", default="full,noimg")
     ap.add_argument("--windows", default="0,1,2,3,4,5,6")
@@ -279,6 +340,8 @@ if __name__ == "__main__":
         dump(a)
     elif a.what == "sim":
         sim(say)
+    elif a.what == "buckets":
+        buckets(say)
     else:
         groups(say)
     os._exit(0)

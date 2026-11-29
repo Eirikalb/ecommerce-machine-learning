@@ -461,6 +461,16 @@ Code `photo_value.py`, logs `photo_value_sim.txt` and `photo_value_groups.txt`.
   is too small to measure on the replica: 0–3 departments with 30+ launches per window. At a 15-launch threshold even
   its own history barely beats random (0.262 vs 0.211), and the transferred models do not.
 
+- **Where photos help: launches tied at one sale (E20, `photo_value.py buckets`, `photo_value_buckets.txt`).** On
+  the replica after day 1, 81% of launches have sold exactly one unit, and they hold 74% of the winners' units.
+  Counting sales cannot separate them. Inside department × early-sales cells, photos lift the top-10% units
+  captured from 0.443 to 0.476 (+0.033, 7/7 windows), and within-cell Spearman from 0.246 to 0.281. Among launches
+  that sold 2+ the gain is +0.012 (5/7), with Spearman flat. After 2 days: +0.028 for the one-sale launches (72% of
+  them), and nothing consistent above that. Full H&M shows the same pattern, stronger: +0.096 (day 1) and +0.130
+  (day 2) among one-sale launches, 7/7 each, fading to +0.011 for 3+ sales. No launch has zero early sales here,
+  because a launch is first seen through its first sale. A retailer's catalogue will have zero-sale launches, where
+  the photo is likely to matter at least as much.
+
 **What photos are worth, in business terms.** At Villoid's size, the photos a retailer already has for every product
 raise the season's gross margin by about **1 point of the achievable margin**. With a 60% intake margin that is about
 **0.6% of sales**, roughly €55–60k a year per €10M of sales, at no extra cost beyond running the model. That is about a
