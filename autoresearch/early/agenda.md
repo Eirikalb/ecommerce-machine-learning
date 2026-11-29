@@ -450,6 +450,18 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   for everything: 0.623562 seed 0 (+0.0043, 4/7, W0 0.5575), 0.622435 seed 1 (-0.0015 vs 0.623927, W0 0.5636): equal
   within noise. Switches reverted (IMG_FILE2 "", IMG_FILE clip_vitl14).
 
+## E30-E32 (holdout check, 2026-11-29 night)
+- E30 (`holdout.py dump|compare`, .holdout/, holdout_e30.txt, results_holdout.tsv): Aug 2020 holdout as the early loop's
+  E27/E122/E126 (2020-08-01..2030-01-01 split, HORIZON 35, MIN_GROUP_TEST 10, depts >= 10: 1,195 articles, 72 depts;
+  58,717 train launches). Seeds 0-3, W1-3 mean / W0: full 0.6104 / 0.5378; nomlp 0.6144 / 0.5114; noimg 0.6047 /
+  0.4946; robust (PROBE_DROP_WHITE + pca 0) 0.6142 / 0.5395. Paired (dept bootstrap): full - nomlp -0.0039 [-0.0287,
+  +0.0237] (2/4), W0 +0.0264 [-0.030, +0.101]; full - noimg +0.0057 [-0.042, +0.059], W0 +0.043; nomlp - noimg +0.0097
+  [-0.024, +0.049]; robust - full +0.0038 [-0.012, +0.018] (4/4). Not a failure (early loop's port: -0.037).
+- E31 (MLP not failed, figures kept) + conservative floor: nomlp photo value on the replica +0.73 / +0.73 (76-77% of
+  +0.96 / +0.94), H&M +0.81 / +0.98 (66-67%); W0 uc recovery 38% / 52%. Quote +0.7 to +1.0 points.
+- E32 HOLDOUT.md: what held up, the keep-rule lesson (winner's curse on reused windows; probe noise ~ bar), inner check
+  proposal (nested per-window selection on an inner time slice; design / confirmation windows; count tries).
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

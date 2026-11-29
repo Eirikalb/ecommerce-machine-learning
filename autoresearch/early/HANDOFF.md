@@ -1,7 +1,10 @@
 # Hand-off: photo scores in the early-winner pipeline (E19)
 
 For a retailer running the daily pipeline in `villoid_pipeline.md` (branch `claude/early-v3-ca58e3`). The photo
-features are worth about +1 point of achievable gross margin at Villoid's size (REPORT E16). What they are and how they
+features are worth +0.7 to +1.0 points of achievable gross margin at Villoid's size (REPORT E16 and E31). The low
+end needs no photo + text network: the ViT-L/14 ridge score and 8 PCA dimensions alone. On the untouched August 2020
+holdout the network neither failed nor was confirmed (`HOLDOUT.md`). If in doubt, ship the simpler version first:
+`MLP["on"] = False`. What they are and how they
 fail: `MODEL_CARD.md`.
 
 ## 1. What changes in the pipeline

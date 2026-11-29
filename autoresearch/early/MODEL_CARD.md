@@ -37,6 +37,11 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
 | Season gross margin (E47 simulation, % of achievable) | 51.3% (replica) / 62.3% (H&M) | 52.3% / 63.5% | **+0.96 / +1.23 points**, 7/7 windows (2-week reorder lead; 4-week +0.94 / +1.48) |
 | Photo alone (image-only ridge), within-department Spearman with units | – | 0.205 | the photo + text network alone: 0.26–0.28 |
 
+- **Untouched holdout (E30, `HOLDOUT.md`).** August 2020 launches, 4 seeds. All photo features vs none: +0.006 on
+  days 1–3 and +0.043 before launch. The photo + text network vs ridge + PCA only: −0.004 [−0.029, +0.024] on days
+  1–3 and +0.026 before launch. All intervals include zero. The pre-launch gain carries over; the network's day 1–3
+  gain is not confirmed out of sample. **Money that holds up:** +0.7 to +1.0 points of margin at Villoid's size.
+  The lower end is the conservative floor without the network.
 - **Leakage check.** CLIP's pretraining crawl (to 2021) may contain H&M's own photos. An ImageNet ResNet-50 from about
   2012 keeps about 80% of the first-step gain (+0.014 vs +0.018). The pre-launch part can't be separated this way.
 - **Where it helps most.** Launches tied at one early sale, which counting can't separate: at Villoid's size that is 81%

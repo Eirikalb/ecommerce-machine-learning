@@ -562,6 +562,16 @@ measure the value of the existing photos as forecast inputs. They do not say whe
 Background consistency matters: see E15. They also assume a perfect department-level plan, as in E47, and come from
 seed 0 with one realisation of the photo network.
 
+**Out of sample (E30–E31, `HOLDOUT.md`).** On the untouched August 2020 holdout (1,195 launches, 4 seeds) nothing
+fails and nothing is proven. All photo features vs none: +0.006 on days 1–3 and +0.043 before launch (3/4 seeds).
+The photo + text network vs ridge + PCA only: −0.004 [−0.029, +0.024] on days 1–3 and +0.026 before launch. Every
+interval includes zero. The pre-launch gain carries over in size; the network's day 1–3 gain does not show.
+Unlike the early-winner loop's port of the same network (−0.037 there), it doesn't fail here, so the figures above
+stand. Five replica samples with real weekly sales give +0.98 (0.77–1.14) / +1.11 (0.94–1.25) (that loop's E114 on
+this model). **The conservative floor:** without the network, photos are still worth **+0.73 points** at Villoid's
+size (76% of the full figure) and +0.81 / +0.98 on full H&M. Quote **+0.7 to +1.0 points of the achievable margin,
+about 0.45–0.6% of sales.**
+
 ### What a best-selling product looks like, in words (E21)
 
 Each launch's stored ViT-L/14 photo embedding was scored against 13 pairs of text prompts, zero-shot. A trait is the

@@ -9,4 +9,5 @@ __pycache__/
 .transfer_cache_*/
 .style_cache/
 .photo_value/
+.holdout/
 results_v2*.tsv

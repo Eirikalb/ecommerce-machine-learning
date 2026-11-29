@@ -36,7 +36,9 @@ TRAITS = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False
 # E27: no CLIP features; garment-pixel colour statistics only (photo_stats.py pixels), in W=0 and W>=1
 PIXELS = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}, "MLP": {"on": False},
           "PHOTO": {"on": True, "w1": True, "src": "pix"}}
-VARIANT_OVR = {"full": None, "noimg": NOIMG, "traits": TRAITS, "pixels": PIXELS}
+# E31: photos as ViT-L/14 ridge + PCA 8 only, no photo + text MLP probe
+NOMLP = {"MLP": {"on": False}}
+VARIANT_OVR = {"full": None, "noimg": NOIMG, "traits": TRAITS, "pixels": PIXELS, "nomlp": NOMLP}
 COST, SALV = 0.40, 0.20
 FS = (0.3, 0.5, 0.7, 0.9, 1.0)
 
@@ -336,8 +338,12 @@ def substitute(say, var):
     """E26 / E27: how much of the photo features' value a cheaper substitute recovers."""
     sys.path.insert(0, HERE)
     import rolling_eval as rv
-    lab = {"traits": "13-trait checklist", "pixels": "garment-pixel colour stats"}[var]
-    if var == "traits":
+    lab = {"traits": "13-trait checklist", "pixels": "garment-pixel colour stats",
+           "nomlp": "photos without the MLP probe"}[var]
+    if var == "nomlp":
+        say("E31: photo value without the photo + text MLP probe (photos as ViT-L/14 ridge score + 8 PCA dims only), "
+            "the conservative figure if the probe's window gain is not trusted out of sample (E30).")
+    elif var == "traits":
         say("E26: the photo checklist. The 'traits' model has no photo features except one out-of-fold ridge score on "
             "the 13 readable traits of E21 (zero-shot prompt pairs on the ViT-L/14 photo).")
     else:
@@ -493,7 +499,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits", "pixels", "places"])
+    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits", "pixels", "places", "nomlp"])
     ap.add_argument("--data", default="villoid", choices=list(DATA))
     ap.add_argument("--variants", default="full,noimg")
     ap.add_argument("--windows", default="0,1,2,3,4,5,6")
@@ -520,6 +526,8 @@ if __name__ == "__main__":
         substitute(say, "pixels")
     elif a.what == "places":
         places(say)
+    elif a.what == "nomlp":
+        substitute(say, "nomlp")
     else:
         groups(say)
     os._exit(0)
