@@ -251,7 +251,9 @@ def week_candidates(t0, customers, seqm=None):
     ii = items.get_indexer(c["article_id"].to_numpy())
     ok = ~np.isnan(ri) & (ii >= 0)
     cos = np.full(len(c), np.nan, dtype="float32")
-    cos[ok] = np.einsum("ij,ij->i", U[ri[ok].astype(int)], V[ii[ok]])
+    for st in range(0, len(c), 1_000_000):      # chunked: gathering all rows at once was 2 x 2.1 GB
+        o = np.flatnonzero(ok[st:st + 1_000_000]) + st
+        cos[o] = np.einsum("ij,ij->i", U[ri[o].astype(int)], V[ii[o]])
     c["emb_cos"] = cos
     del ri, ii, ok, cos, U, V, items, cust_row, ucode
     cid_arr, aid_arr = c["cid"].to_numpy(), c["article_id"].to_numpy()
@@ -304,9 +306,14 @@ def week_candidates(t0, customers, seqm=None):
                      ("colour_group_code", "c_col_share"), ("garment_group_no", "c_gg_share")):
         hc = pd.DataFrame({"cid": hist["cid"].to_numpy(), col: art[col].reindex(hist["article_id"].to_numpy()).to_numpy()})
         sh = hc.groupby(["cid", col]).size() / hc.groupby("cid").size().reindex(hc.groupby(["cid", col]).size().index.get_level_values(0)).to_numpy()
-        key = pd.MultiIndex.from_arrays([c["cid"].to_numpy(), c[col].to_numpy()], names=["cid", col])
-        c[nm] = sh.reindex(key).fillna(0).astype("float32").to_numpy()
-        del hc, sh, key
+        # lookup by int64 key (cid, value + 1) instead of a 16M-row MultiIndex reindex; same values
+        sk = (sh.index.get_level_values(0).to_numpy().astype(np.int64) << 20) + sh.index.get_level_values(1).to_numpy().astype(np.int64) + 1
+        so = np.argsort(sk)
+        sk, sv = sk[so], sh.to_numpy()[so]
+        ck = (c["cid"].to_numpy().astype(np.int64) << 20) + c[col].to_numpy().astype(np.int64) + 1
+        pos = np.minimum(np.searchsorted(sk, ck), len(sk) - 1)
+        c[nm] = np.where(sk[pos] == ck, sv[pos], 0.0).astype("float32")
+        del hc, sh, sk, so, sv, ck, pos
     cg = hist.groupby("cid").agg(c_price=("price", "mean"), c_last=("t_dat", "max"))
     c["c_price"] = c["cid"].map(cg["c_price"]).astype("float32")
     c["c_days"] = (t0 - c["cid"].map(cg["c_last"])).dt.days.astype("float32")
