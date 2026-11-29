@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115; updated through C135)")
+    say("# Retention case: the money in one place (C115; updated through C137)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -413,7 +413,34 @@ def main():
                     f"list, {pct(f['base'])} of the base, {pct(f['lost'])} of the value at risk)" for f in LM)
         + ". None is over-contacted by more than 2×.")
     say("")
-    say("## 26. Figures elsewhere that disagree")
+    DR = json.load(open(os.path.join(C, "direct", "summary.json")))
+    say("## 26. Ranking by lost value directly (C136, `direct.py`; replica: cadence (a) + nudge, 35% returns)")
+    say("")
+    say("| ranking | 5% list reach, full H&M (6 dates) | 5% list reach, replica (13 wave dates) | programme margin a "
+        "year at 10% | vs today, mean (per sample) |")
+    say("|---|---|---|---|---|")
+    for k, nm in (("product", "P(churn) × trailing spend (today)"), ("bg", "BG/NBD × trailing spend"),
+                  ("tweedie_lost", "one Tweedie model on lost value"), ("tweedie_short", "one Tweedie model on shortfall"),
+                  ("weighted_clf", "spend-weighted classifier × spend")):
+        h, r = DR["hm"][k], DR["replica"][k]
+        vs = "" if k == "product" else f"{eur(r['d_margin'])} ({eur(r['d_margin_min'])} – {eur(r['d_margin_max'])})"
+        say(f"| {nm} | {pct(h['reach5'])} | {pct(r['reach5'])} | {eurk(r['margin_10'])} | {vs} |")
+    say("")
+    PO = json.load(open(os.path.join(C, "policy", "summary.json")))
+    say("## 27. Choosing the action per customer (C137, `policy.py`; SIMULATION, C102's uplift shapes, mean 3 points)")
+    say("")
+    say("List only (no nudge), value net of 35% returns, email to the newsletter-flagged only, paid social €1, a €5 "
+        "voucher doubling the message's effect. Margin a year:")
+    say("")
+    say("| policy | mid-risk | risk | sleeping dogs |")
+    say("|---|---|---|---|")
+    for k, nm in (("A", "email the 5% value list"), ("A+", "email every flagged customer the cap allows"),
+                  ("U", "action table on the case's assumption"), ("K", "action table, uplift known")):
+        say(f"| {nm} | " + " | ".join(f"{eurk(PO[f'{k}|{sh}']['margin'])} ({eurk(PO[f'{k}|{sh}']['min'])} – "
+                                       f"{eurk(PO[f'{k}|{sh}']['max'])})" for sh in ("mid-risk", "risk", "sleeping dogs"))
+            + " |")
+    say("")
+    say("## 28. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "

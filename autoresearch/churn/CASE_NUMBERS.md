@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115; updated through C135)
+# Retention case: the money in one place (C115; updated through C137)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -242,7 +242,28 @@ The headline numbers of sections 1, 3, 5 and 17 (and H&M's PR-AUC 0.830 and 20.9
 
 Groups whose share of the value list is under half (or over twice) their share of the active base: placeholder code (replica: 1.0% of the list, 2.9% of the base, 1.9% of the value at risk); placeholder code (full H&M: 2.0% of the list, 5.1% of the base, 3.9% of the value at risk); store only (0%) (full H&M: 1.9% of the list, 24.3% of the base, 14.0% of the value at risk); mostly store (< 50%) (full H&M: 2.4% of the list, 8.5% of the base, 7.9% of the value at risk). None is over-contacted by more than 2×.
 
-## 26. Figures elsewhere that disagree
+## 26. Ranking by lost value directly (C136, `direct.py`; replica: cadence (a) + nudge, 35% returns)
+
+| ranking | 5% list reach, full H&M (6 dates) | 5% list reach, replica (13 wave dates) | programme margin a year at 10% | vs today, mean (per sample) |
+|---|---|---|---|---|
+| P(churn) × trailing spend (today) | 20.9% | 20.3% | €22.0k |  |
+| BG/NBD × trailing spend | 20.4% | 20.3% | €22.1k | €32 (€-120 – €172) |
+| one Tweedie model on lost value | 20.5% | 19.5% | €21.6k | €-437 (€-622 – €-259) |
+| one Tweedie model on shortfall | 17.8% | 18.1% | €21.2k | €-828 (€-958 – €-632) |
+| spend-weighted classifier × spend | 20.8% | 19.8% | €21.9k | €-127 (€-172 – €-75) |
+
+## 27. Choosing the action per customer (C137, `policy.py`; SIMULATION, C102's uplift shapes, mean 3 points)
+
+List only (no nudge), value net of 35% returns, email to the newsletter-flagged only, paid social €1, a €5 voucher doubling the message's effect. Margin a year:
+
+| policy | mid-risk | risk | sleeping dogs |
+|---|---|---|---|
+| email the 5% value list | €3.4k (€3.3k – €3.6k) | €1.9k (€1.9k – €2.0k) | €3.0k (€2.9k – €3.2k) |
+| email every flagged customer the cap allows | €10.8k (€10.5k – €11.1k) | €6.5k (€6.4k – €6.6k) | €8.4k (€8.2k – €8.9k) |
+| action table on the case's assumption | €10.6k (€10.2k – €11.0k) | €6.5k (€6.4k – €6.7k) | €8.3k (€7.9k – €8.8k) |
+| action table, uplift known | €12.5k (€11.9k – €13.1k) | €6.5k (€6.4k – €6.7k) | €9.4k (€9.0k – €10.0k) |
+
+## 28. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 
