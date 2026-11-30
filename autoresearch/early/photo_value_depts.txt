@@ -1,0 +1,43 @@
+E35: where the shipped default's photos pay (photos as ridge + PCA 8, no network, vs no photo features).
+
+| Product group | H&M launches (7 windows) | H&M gain before launch (units captured) | after day 1 | replica margin value, points of the group's achievable margin (mean [min, max], 5 samples) | share of the photo value |
+|---|---|---|---|---|---|
+| Garment Upper body | 9833 | +0.039 | +0.036 | +1.16 [+0.89, +1.51] | 59% |
+| Garment Lower body | 3392 | +0.057 | +0.019 | +0.40 [+0.13, +0.82] | 7% |
+| Garment Full body | 4508 | +0.047 | +0.037 | +0.53 [+0.09, +0.90] | 13% |
+| Accessories | 2358 | +0.015 | +0.053 | +0.53 [-0.31, +1.55] | 1% |
+| Shoes | 715 | +0.003 | -0.028 | +0.29 [-0.27, +0.86] | 1% |
+| Underwear | 1122 | -0.013 | +0.023 | +0.38 [+0.11, +0.69] | 4% |
+| Swimwear | 780 | +0.001 | -0.032 | +0.81 [+0.72, +0.93] | 13% |
+| Socks & Tights | 223 | -0.060 | +0.045 | +0.25 [+0.25, +0.25] (1 samples with sales) | 0% |
+| Nightwear | 404 | +0.081 | +0.011 | +0.70 [-1.18, +1.65] | 2% |
+
+Department selection. Departments ranked by the pre-launch photo gain on H&M windows 0-3 (extra weeks 2-8 units in the department's top 10% per launch) (115 departments scored there); on windows 4-6 photos are used only in the top k departments, the rest keep the no-photo forecasts. Kept = share of the all-photos value on windows 4-6: replica season margin (2-week lead, each sample's own best pre-buy share from the all-photos and no-photo runs), H&M pre-launch units captured.
+
+| top k departments | share of replica launches with a photo embedded | replica margin value, points (mean [min, max], 5 samples) | share of the all-photos margin value (pooled) | H&M pre-launch units gain | share of the all-photos gain |
+|---|---|---|---|---|---|
+| none | 0% | +0.00 | 0% | +0.000 | 0% |
+| 3 | 3% | +0.03 [-0.05, +0.07] | 5% | -0.001 | -3% |
+| 5 | 8% | +0.12 [+0.00, +0.23] | 19% | +0.002 | 7% |
+| 10 | 19% | +0.24 [+0.12, +0.35] | 40% | +0.005 | 15% |
+| 15 | 27% | +0.29 [+0.09, +0.39] | 48% | +0.005 | 16% |
+| 20 | 43% | +0.32 [-0.01, +0.58] | 53% | +0.013 | 42% |
+| 30 | 56% | +0.37 [+0.07, +0.65] | 60% | +0.012 | 40% |
+| 40 | 64% | +0.40 [+0.09, +0.67] | 65% | +0.012 | 38% |
+| 115 (all) | 100% | +0.61 [+0.31, +0.93] | 100% | +0.031 | 100% |
+
+All photos on windows 4-6: replica +0.61 points [+0.31, +0.93] over the five samples; H&M pre-launch units captured 0.5295 vs 0.4990 without photos (+0.0305).
+
+Top departments on windows 0-3 (H&M before launch: extra units per launch, units captured gain, launches):
+  Trousers & Skirt: +24.37 units per launch, +0.484 units captured, 30 H&M launches (31 replica launches over 7 windows)
+  Trouser: +18.29 units per launch, +0.101 units captured, 178 H&M launches (278 replica launches over 7 windows)
+  Clean Lingerie: +17.33 units per launch, +0.185 units captured, 30 H&M launches (0 replica launches over 7 windows)
+  Jersey fancy: +13.75 units per launch, +0.098 units captured, 276 H&M launches (482 replica launches over 7 windows)
+  Trousers: +12.99 units per launch, +0.154 units captured, 91 H&M launches (162 replica launches over 7 windows)
+  Tops Woven: +10.16 units per launch, +0.171 units captured, 173 H&M launches (324 replica launches over 7 windows)
+  Ladies Sport Bras: +9.55 units per launch, +0.134 units captured, 196 H&M launches (351 replica launches over 7 windows)
+  Knitwear: +8.19 units per launch, +0.056 units captured, 47 H&M launches (53 replica launches over 7 windows)
+  Nightwear: +7.18 units per launch, +0.101 units captured, 171 H&M launches (246 replica launches over 7 windows)
+  Basic 1: +6.06 units per launch, +0.059 units captured, 262 H&M launches (465 replica launches over 7 windows)
+  Heavy Basic Jersey: +5.97 units per launch, +0.156 units captured, 67 H&M launches (0 replica launches over 7 windows)
+  Projects: +5.19 units per launch, +0.418 units captured, 32 H&M launches (0 replica launches over 7 windows)

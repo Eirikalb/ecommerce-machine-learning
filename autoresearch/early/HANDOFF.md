@@ -12,7 +12,9 @@ launch table (with descriptions, planned prices and optional brands) and a photo
 day 1–3 scores, with the weekly checks next to them. Photos are the ridge score + 8 PCA dimensions with brand
 alignment built in; the network is optional. Its split is the harness's exactly, and it runs end to end from the
 JPEGs in 40 s a week at Villoid's size. Use it instead of porting the E10 block by hand when the pipeline can call
-Python. Future changes to it go through the design / confirmation keep rule in `program.md` (E33).
+Python. Future changes to it go through the design / confirmation keep rule in `program.md` (E33). It is worth
++0.80 points of margin at Villoid's size [+0.63, +0.93 over five replica samples]. Brand alignment keeps a
+re-photographed brand at 43–53% of the picks (fair 46.5%) without the network too.
 
 ## 1. What changes in the pipeline
 
@@ -31,6 +33,10 @@ are a stopgap worth about a sixth of the CLIP features (E27): +0.16 vs +0.96 poi
 garments first: half of the margin value, +1.35 points [+1.26, +1.52]. Then dresses, swimwear (+1.48) and lingerie
 or underwear (+1.24). Skip socks, tights and nightwear, and expect little from shoes and kids' basics.
 `photo_places_departments.csv` lists the gain per department.
+With the shipped default (no network, E35), upper body holds 59% of the value: about 44% of launches for about 60% of
+the value. Ranking single departments by their past photo gain doesn't concentrate it much better: the top 10
+departments are 19% of launches for 40% of the value, confirmed on later windows. Embedding a week's launches takes
+under a minute, so embed everything once the photos exist.
 
 ## 2. File formats
 

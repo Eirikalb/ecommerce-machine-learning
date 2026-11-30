@@ -484,6 +484,18 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
     Weekly command 40 s (78 s with 885 new photos), every step < 2.3 GB.
   - selftest brand (replica design window Oct 1-14 2019, 795 launches, 51 'newbrand' with white_bg embeddings): aligned
     3.8% of picks = 3.8% of true winners, 0 flags; --no-align 0.0% / 0.5% of picks, drift -1.62 SD, 3 flags.
+  - selftest newart: launches removed from articles.parquet, master columns only in the launch table -> identical.
+  - five-sample value (photo_value.py shipvalue, ship_value.txt; dumps villoid_s1..s4 nomlp + noimg, DATA entries
+    villoid_s1..s4): +0.73 / +0.93 / +0.63 / +0.78 / +0.93 -> +0.80 [+0.63, +0.93] (2-week), +0.84 [+0.72, +0.95]
+    (4-week); sample 0 with the network +0.96.
+  - robustness without the network (style_robust.py mixed --no-mlp [--fix align], ship_robust.txt, window
+    2019-10-01): aligned 42.6-53.0% of picks for every style (fair 46.5%); unaligned white / beige / dark 0.4-12.6%,
+    warm / cool 10-21%, lowres 26%.
+- E35 (photo_value.py deptselect, photo_value_depts.txt): nomlp vs noimg by product group (replica margin, 5 samples):
+  upper +1.16 [+0.89, +1.51] (59%), swimwear +0.81 (13%), full body +0.53 (13%), lower +0.40 (7%), underwear +0.38,
+  shoes +0.29, accessories +0.53 (wide). Department selection ranked by H&M W0 extra units per launch on windows 0-3,
+  confirmed on 4-6 (all photos +0.61 pts, H&M W0 +0.031): top 10 = 19% of launches keep 40% (H&M 15%), top 20 = 43%
+  keep 53% (42%), top 40 = 64% keep 65%. Value is spread; upper body first if photos are scarce, else embed all.
 
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised

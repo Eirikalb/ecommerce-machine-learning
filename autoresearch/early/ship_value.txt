@@ -1,0 +1,15 @@
+E34: what the shipped default is worth at Villoid's size - season gross margin (E47 simulation, as E16a) of the frozen default (photos as ViT-L/14 ridge + PCA 8, no photo + text network) minus the same model without photo features, on five independent replica samples (2% of customers each, online), 7 rolling windows, seed 0. Each rule at its own best pre-buy share.
+
+| sample | scored launches | W=0 units captured with / without | W=1 with / without | margin value, 2-week lead | windows ahead | 4-week lead | windows ahead |
+|---|---|---|---|---|---|---|---|
+| villoid | 12318 | 0.4745 / 0.4642 | 0.4855 / 0.4604 | +0.73 | 6/7 | +0.72 | 6/7 |
+| villoid_s1 | 11832 | 0.4559 / 0.4342 | 0.4626 / 0.4372 | +0.93 | 7/7 | +0.95 | 7/7 |
+| villoid_s2 | 12025 | 0.4977 / 0.4813 | 0.4950 / 0.4786 | +0.63 | 5/7 | +0.74 | 7/7 |
+| villoid_s3 | 12302 | 0.4595 / 0.4480 | 0.4714 / 0.4534 | +0.78 | 6/7 | +0.84 | 7/7 |
+| villoid_s4 | 12371 | 0.4940 / 0.4591 | 0.4730 / 0.4631 | +0.93 | 7/7 | +0.91 | 7/7 |
+
+2-week reorder lead: photo value of the shipped default +0.80 points of the achievable gross margin, range +0.63 .. +0.93 over the five samples (+0.48% of sales, +0.38 .. +0.56)
+
+4-week reorder lead: photo value of the shipped default +0.84 points of the achievable gross margin, range +0.72 .. +0.95 over the five samples (+0.50% of sales, +0.43 .. +0.57)
+
+For reference, sample 0 with the network (a30e8be): 2-week lead +0.96, 4-week lead +0.94 points.

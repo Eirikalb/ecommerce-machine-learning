@@ -683,7 +683,22 @@ and day 1–3 scores and writes the weekly checks next to them.
 - **The weekly checks catch a shut-out brand.** A test brand shot on white gets its fair 3.8% of the picks when
   aligned. Unaligned it gets 0.0% before launch, and the checks raise three flags: photo-score drift −1.62 SD and two
   shut-outs.
-- «TBD: robustness and value»
+- **What the shipped default is worth.** Over five independent Villoid-size replica samples, photos without the
+  network are worth **+0.80 points of the achievable margin [+0.63, +0.93]** with a 2-week reorder lead, and +0.84
+  [+0.72, +0.95] with a 4-week lead. They lead in 5–7 of the 7 windows per sample. That is about 0.4–0.55% of sales.
+  The network would add about +0.15 points in-sample (sample 0: +0.96).
+- **Brand alignment holds without the network.** A synthetically re-photographed half of a window keeps 42.6–53.0% of
+  the department picks (fair 46.5%) under every photo change tested. Unaligned, white, beige or dark backgrounds get
+  0.4–12.6% and warmer or cooler light 10–21%. This is the full-size version of the 50-launch brand test.
+- **Where the default's photos pay (E35, `photo_value.py deptselect`, `photo_value_depts.txt`).**
+  - **Product groups:** upper-body garments hold 59% of the margin value (+1.16 points [+0.89, +1.51]), swimwear
+    13% (+0.81) and full body 13% (+0.53). Shoes (+0.29), underwear (+0.38) and lower body (+0.40) gain less.
+  - **Embedding only some departments:** ranked by their photo gain on the design windows 0–3, then confirmed on
+    windows 4–6. The top 10 departments (19% of launches) keep 40% of the margin value; the top 20 (43%) keep 53%; the
+    top 40 (64%) keep 65%. All photos give +0.61 points on those windows. The value is spread across departments, so
+    ranking them barely beats embedding in proportion.
+  - **For a small retailer:** start with upper-body garments if photos are scarce, about 44% of launches for about
+    60% of the value. Embedding costs under a minute a week at this size, so there's no compute reason to stop there.
 
 ### How to run it
 
@@ -840,7 +855,8 @@ more photos per style, not from more modelling of purchases.
 
 In money, the photos a retailer already has are worth about 1 point of the achievable gross margin at Villoid's
 size (0.6% of sales; 7/7 windows), a quarter of the forecast's whole gain. Half of that value is in upper-body
-garments.
+garments. The shipped default, without the photo + text network, is worth +0.80 points [+0.63, +0.93] over five
+replica samples (E34). That is the figure to plan with.
 
 For a content team, H&M's data has little to say. Its photos all follow one convention, so photo style cannot be
 tested, and no description choice goes with clearly higher sales. Learning that needs deliberate variation (split

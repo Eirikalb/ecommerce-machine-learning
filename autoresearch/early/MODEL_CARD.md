@@ -48,7 +48,10 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
 - **Shipped default (E34, `SHIP.md`).** `ship.py score` freezes photos as ridge + PCA 8 with no network, and aligns
   every non-house brand's photos and text to the house. Its split is the harness's exactly (H&M window 6, difference
   0). It runs end to end from the JPEGs on the replica's held-out August 2020 launches in 40 s a week, under 2.3 GB.
-  Pre-launch scores need no launch-day sales: planned prices give the same scores.
+  Pre-launch scores need no launch-day sales: planned prices give the same scores. Its margin value at Villoid's
+  size is +0.80 points [+0.63, +0.93] over five replica samples (2-week lead; +0.84 with 4 weeks). Upper body holds
+  59% of it (E35). With brand alignment a re-photographed brand keeps 42.6–53.0% of the picks (fair 46.5%) under
+  every photo change tested; unaligned it gets 0.4–26%.
 - **Leakage check.** CLIP's pretraining crawl (to 2021) may contain H&M's own photos. An ImageNet ResNet-50 from about
   2012 keeps about 80% of the first-step gain (+0.014 vs +0.018). The pre-launch part can't be separated this way.
 - **Where it helps most.** Launches tied at one early sale, which counting can't separate: at Villoid's size that is 81%

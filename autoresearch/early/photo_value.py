@@ -559,10 +559,12 @@ def deptselect(say):
             n = [uc_by_group(z, z[f"p{W}"]) for z in Hn]
             ug.append(sum(x[0].get(g, 0) for x in s) / sum(x[1].get(g, 0) for x in s)
                       - sum(x[0].get(g, 0) for x in n) / sum(x[1].get(g, 0) for x in n))
-        mv = np.array([100 * (m[g][0] - m[g][1]) / m[g][2] for m in GM if g in m])
+        mv = np.array([100 * (m[g][0] - m[g][1]) / m[g][2] for m in GM if g in m and m[g][2] > 0])
         sh = np.mean([100 * (m[g][0] - m[g][1]) / t for m, t in zip(GM, tot) if g in m])
+        cell = (f"{mv.mean():+.2f} [{mv.min():+.2f}, {mv.max():+.2f}]" + (f" ({len(mv)} samples with sales)"
+                if len(mv) < len(GM) else "")) if len(mv) else "-"
         say(f"| {g} | {sum(int((z['pgroup'] == g).sum()) for z in Hs)} | {ug[0]:+.3f} | {ug[1]:+.3f} | "
-            f"{mv.mean():+.2f} [{mv.min():+.2f}, {mv.max():+.2f}] | {sh:.0f}% |")
+            f"{cell} | {sh:.0f}% |")
     # --- department selection: rank on windows 0-3 (H&M, before launch), confirm on windows 4-6
     DES, CON = (0, 1, 2, 3), (4, 5, 6)
     gain = {}
