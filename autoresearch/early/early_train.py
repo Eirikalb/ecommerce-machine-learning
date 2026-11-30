@@ -41,9 +41,24 @@ W0_FULL = True    # E43: the W=0 model uses all pre-launch features (text, photo
 # +0.0104], ahead 4/7). Not at least as good, so it is not the default either.
 IMG_L14 = False   # E117: images loop's photo embedding (OpenCLIP ViT-L/14) for img_score + img_pc0..7, not ViT-B/32
 IMG_MLP = False   # E117: images loop's photo + text network (E10n, a30e8be) as img_mlp, in the W>=1 and W=0 models
+INSET = 0         # E140: nested input sets (0 = all features). 2 = early sales + department and season; 3 = + price and
+                  # product attributes (type, colour, pattern, garment group); 4 = + photos. Applies to W>=1 and W=0.
 for _kv in [x for x in os.environ.get("EARLY_FLAGS", "").split(",") if x]:   # E72: switch overrides, e.g. USE_IMG=0
     _k, _v = _kv.split("=")
-    globals()[_k] = int(_v) if _k in ("W0_BAG", "STALE_MONTHS") else bool(int(_v))
+    globals()[_k] = int(_v) if _k in ("W0_BAG", "STALE_MONTHS", "INSET") else bool(int(_v))
+_SALES = ["units", "buyers", "active_days", "units_day0", "units_last_day", "units_per_buyer", "last_vs_first",
+          "units_vs_grp7", "online_share", "grp7_n"]
+_DEPT = ["department_no", "index_group_no", "section_no", "launch_month", "launch_dow", "te_dep_month"]
+_PRICE_ATTR = ["avg_price", "price_vs_dept", "revenue", "product_type_no", "graphical_appearance_no",
+               "colour_group_code", "perceived_colour_value_id", "garment_group_no"]
+
+
+def inset_cols(cols):
+    """E140: the columns an input set keeps (photo columns start with img_)"""
+    keep = set(_SALES + _DEPT)
+    if INSET >= 3:
+        keep |= set(_PRICE_ATTR)
+    return [c for c in cols if c in keep or (INSET >= 4 and c.startswith("img_"))]
 ATTRS = ["product_type_no", "graphical_appearance_no", "colour_group_code", "perceived_colour_value_id",
          "department_no", "index_group_no", "section_no", "garment_group_no"]
 tr, te = split.train, split.test
@@ -597,7 +612,9 @@ for W in WINDOWS:
         F["price_pct_g"] = F.groupby(key2)["avg_price"].rank(pct=True)
     if USE_E7:
         F = F.join(two_level(W, F))
-    preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], ATTRS, TRW)
+    if INSET:   # E140: keep only the input set's columns
+        F = F[inset_cols(F.columns)]
+    preds[W] = lgb_bag(F.loc[tr.index], tr["y"], F.loc[te.index], [a for a in ATTRS if a in F.columns], TRW)
     if RANK_BLEND or MLP_BLEND:   # E71 / E70: second learners, blended on the log scale (standardised, a = 0.5)
         pl = preds[W]
         z_ = lambda v: (v - v.mean()) / (v.std() + 1e-9)  # noqa: E731
@@ -638,12 +655,14 @@ if W0_PRICE_SEASON:   # E49: launch price (set before launch; proxied by the fir
     _tm = set(launch.loc[te.index].dt.month.unique())
     TRW0 = TRW0 * np.where(launch.loc[tr.index].dt.month.isin(_tm).values, 2.0, 1.0)
     TRW0 = TRW0 / TRW0.mean()
+if INSET:   # E140: the W=0 model gets the same input set (minus the early-sales columns it never had)
+    pre_cols = inset_cols(pre_cols)
 preds[0] = 0
 for b in range(W0_BAG):   # E53: bag of W0_BAG subsampled W=0 models (1 = the single E43/E49 model)
     m0 = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=31, verbose=-1,
                            random_state=SEED * 100 + b if W0_BAG > 1 else SEED, num_threads=NUM_THREADS,
                            **(dict(subsample=0.8, subsample_freq=1, colsample_bytree=0.8) if W0_BAG > 1 else {}))
-    m0.fit(F.loc[tr.index, pre_cols], ytr, sample_weight=TRW0, categorical_feature=ATTRS)
+    m0.fit(F.loc[tr.index, pre_cols], ytr, sample_weight=TRW0, categorical_feature=[a for a in ATTRS if a in pre_cols])
     preds[0] = preds[0] + m0.predict(F.loc[te.index, pre_cols]) / W0_BAG
 
 report(preds)

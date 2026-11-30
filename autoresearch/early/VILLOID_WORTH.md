@@ -238,6 +238,13 @@ those weeks is understated.
 - **If Villoid's return rate is 25–35%, plan with about 1.4–7.2 MNOK.** The rate is the most important number Villoid
   can provide.
 
+**The full model** (all features) under the same assumptions, ratio 2w / 4w:
+- **As sold:** A +4.7% / +3.5%, B +10.8% / +9.6% (§2f).
+- **Stock-outs uncensored:** strict A +4.9% / +3.8%, B +11.1% / +9.9%; loose A +5.2% / +4.1%, B +11.5% / +10.4%.
+- **35% returned:** at cost 0.304, A +2.8% / +2.0% and B +8.6% / +7.9%, or 1.6–6.8 MNOK. Kept at 0.365 it is A
+  +3.6% / +2.6%, B +11.5% / +10.6%.
+- **Sources:** `samples/econ_unc.md`, `econ_uncl.md`, `econ_ret35c.md`.
+
 ## 2e. Where to start (E124)
 
 Departments ranked by their share of the conservative model's gain (`dept_gain.py`, `dept_gain.md`; plan right,

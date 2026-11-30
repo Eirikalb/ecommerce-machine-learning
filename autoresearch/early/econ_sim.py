@@ -18,7 +18,7 @@ import pandas as pd
 from scipy.stats import poisson
 
 OUT, CSV = sys.argv[1:3]
-OPT = dict(a[2:].split("=", 1) for a in sys.argv[3:] if a.startswith("--"))
+OPT = dict((a[2:] + "=1").split("=", 1) if "=" not in a else a[2:].split("=", 1) for a in sys.argv[3:] if a.startswith("--"))
 PAIRS = [a.split(":") for a in sys.argv[3:] if ":" in a and not a.startswith("--")]
 # (unit cost, outlet salvage). 0.53: a 47% full-price margin. 0.345 / 0.365 / 0.385: the costs at which the counting
 # retailer's *realised* gross margin on revenue in the simulation equals Villoid's 47.2% (salvage 0.10 / 0.20 / 0.30)
@@ -33,6 +33,9 @@ ECON = [(0.40, 0.20), (0.40, 0.10), (0.40, 0.30), (0.53, 0.10), (0.53, 0.20), (0
 #   --econ=c:s,c:s      replace the economics grid
 if "econ" in OPT:
     ECON = [tuple(float(v) for v in x.split(":")) for x in OPT["econ"].split(",")]
+#   --windows=0,1,...   windows to run (default 2-6, where last year's department volumes exist for B)
+#   --by-window         E141: add a per-window table (A on every window run; B on windows 2-6 only)
+WINS = [int(x) for x in OPT["windows"].split(",")] if "windows" in OPT else list(range(2, 7))
 RET = float(OPT.get("returns", 0))
 RET_FULL = float(OPT.get("returns-full", RET))
 UNC = pd.read_csv(OPT["uncensor"]).set_index("article_id") if "uncensor" in OPT else None
@@ -86,7 +89,7 @@ for si, (D, DATA) in enumerate(PAIRS):
     if RET_FULL != RET:
         pgf = pd.read_parquet(os.path.join(DATA, "articles.parquet"), columns=["article_id", "product_group_name"]
                               ).set_index("article_id")["product_group_name"] == "Garment Full body"
-    for w in range(2, 7):
+    for w in WINS:
         f = os.path.join(D, f"plan{w}.npz")
         if not os.path.exists(f):
             continue
@@ -167,6 +170,30 @@ for c, s in ECON:
             csv.append({"cost": c, "salv": s, "L": L, "sample": smp, "A_naive": na[smp], "A_model": ma[smp],
                         "B_naive": nb[smp], "B_model": mb[smp]})
 pd.DataFrame(csv).to_csv(CSV, index=False)
+if "by-window" in OPT:   # E141: the gain launch window by launch window, each rule at its best share over all windows
+    WL = ["Jun-Jul 2019", "Aug-Sep 2019", "Oct-Nov 2019", "Dec 2019-Jan 2020", "Feb-Mar 2020 (lockdown from March)",
+          "Apr-May 2020 (lockdown)", "Jun-Jul 2020 (reopening)"]
+    for c, s in ECON:
+        lines += ["", f"Gain by launch window, unit cost {c}, outlet {s}: points of the best possible margin, mean over "
+                  "samples (min to max), samples ahead; ratio in brackets. B needs last year's volumes (windows 2-6).", "",
+                  "| window | A, 2 weeks | A, 4 weeks | B, 2 weeks | B, 4 weeks |", "|---|---|---|---|---|"]
+        cells = {}
+        for L in (2, 4):
+            for arm, (rn, sn), (rm, sm) in (("A", ("naive", "true"), ("model", "true")), ("B", ("naive", "ly"), ("model", "fc"))):
+                fn, fm = best(c, s, L, rn, sn)[0], best(c, s, L, rm, sm)[0]
+                Q = T[(T["cost"] == c) & (T["salv"] == s) & (T["L"] == L)]
+                for w in WINS:
+                    if arm == "B" and w < 2:
+                        cells[(arm, L, w)] = "–"
+                        continue
+                    q = Q[Q["window"] == w]
+                    n_ = q[(q["rule"] == rn) & (q["share"] == sn) & (q["f"] == fn)].set_index("sample")["pct"]
+                    m_ = q[(q["rule"] == rm) & (q["share"] == sm) & (q["f"] == fm)].set_index("sample")["pct"]
+                    g, r = m_ - n_, 100 * (m_ / n_ - 1)
+                    cells[(arm, L, w)] = (f"{g.mean():+.2f} ({g.min():+.2f} to {g.max():+.2f}), {int((g > 0).sum())}/{len(g)} "
+                                          f"[{r.mean():+.1f}%]")
+        for w in WINS:
+            lines.append(f"| {WL[w]} | " + " | ".join(str(cells[(a, L, w)]) for a in ("A", "B") for L in (2, 4)) + " |")
 if RET or UNC is not None:
     lines += ["", f"Options: returns {RET:.0%} (full body {RET_FULL:.0%}), uncensored demand: "
               f"{'yes' if UNC is not None else 'no'}."]
