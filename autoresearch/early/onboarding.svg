@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="680" height="380" fill="white"/>
+<text x="70" y="22" font-size="14" fill="#111">How fast a new brand catches up (solid: model; dashed: naive sort)</text>
+<line x1="70" x2="550" y1="325.0" y2="325.0" stroke="#e5e5e5"/>
+<text x="62" y="329.0" text-anchor="end" fill="#555">0.45</text>
+<line x1="70" x2="550" y1="268.0" y2="268.0" stroke="#e5e5e5"/>
+<text x="62" y="272.0" text-anchor="end" fill="#555">0.50</text>
+<line x1="70" x2="550" y1="211.0" y2="211.0" stroke="#e5e5e5"/>
+<text x="62" y="215.0" text-anchor="end" fill="#555">0.55</text>
+<line x1="70" x2="550" y1="154.0" y2="154.0" stroke="#e5e5e5"/>
+<text x="62" y="158.0" text-anchor="end" fill="#555">0.60</text>
+<line x1="70" x2="550" y1="97.0" y2="97.0" stroke="#e5e5e5"/>
+<text x="62" y="101.0" text-anchor="end" fill="#555">0.65</text>
+<line x1="70" x2="550" y1="40.0" y2="40.0" stroke="#e5e5e5"/>
+<text x="62" y="44.0" text-anchor="end" fill="#555">0.70</text>
+<text x="70.0" y="345" text-anchor="middle" fill="#555">never sold</text>
+<text x="190.0" y="345" text-anchor="middle" fill="#555">4 weeks</text>
+<text x="310.0" y="345" text-anchor="middle" fill="#555">12 weeks</text>
+<text x="430.0" y="345" text-anchor="middle" fill="#555">26 weeks</text>
+<text x="550.0" y="345" text-anchor="middle" fill="#555">full history</text>
+<text x="310.0" y="368" text-anchor="middle" fill="#333">brand history the model has seen</text>
+<polyline points="70.0,189.2 190.0,181.4 310.0,144.3 430.0,132.4 550.0,88.4" fill="none" stroke="#1f6feb" stroke-width="2.5"/>
+<circle cx="70.0" cy="189.2" r="3.5" fill="#1f6feb"/>
+<circle cx="190.0" cy="181.4" r="3.5" fill="#1f6feb"/>
+<circle cx="310.0" cy="144.3" r="3.5" fill="#1f6feb"/>
+<circle cx="430.0" cy="132.4" r="3.5" fill="#1f6feb"/>
+<circle cx="550.0" cy="88.4" r="3.5" fill="#1f6feb"/>
+<line x1="70.0" x2="550.0" y1="241.3" y2="241.3" stroke="#1f6feb" stroke-dasharray="5,4" stroke-width="1.5"/>
+<text x="560" y="92.4" fill="#1f6feb">Ladieswear</text>
+<polyline points="70.0,261.4 190.0,258.3 310.0,225.3 430.0,231.3 550.0,202.9" fill="none" stroke="#bf8700" stroke-width="2.5"/>
+<circle cx="70.0" cy="261.4" r="3.5" fill="#bf8700"/>
+<circle cx="190.0" cy="258.3" r="3.5" fill="#bf8700"/>
+<circle cx="310.0" cy="225.3" r="3.5" fill="#bf8700"/>
+<circle cx="430.0" cy="231.3" r="3.5" fill="#bf8700"/>
+<circle cx="550.0" cy="202.9" r="3.5" fill="#bf8700"/>
+<line x1="70.0" x2="550.0" y1="309.5" y2="309.5" stroke="#bf8700" stroke-dasharray="5,4" stroke-width="1.5"/>
+<text x="560" y="206.9" fill="#bf8700">Divided</text>
+<polyline points="70.0,267.8 190.0,242.5 310.0,218.1 430.0,164.7 550.0,60.3" fill="none" stroke="#8250df" stroke-width="2.5"/>
+<circle cx="70.0" cy="267.8" r="3.5" fill="#8250df"/>
+<circle cx="190.0" cy="242.5" r="3.5" fill="#8250df"/>
+<circle cx="310.0" cy="218.1" r="3.5" fill="#8250df"/>
+<circle cx="430.0" cy="164.7" r="3.5" fill="#8250df"/>
+<circle cx="550.0" cy="60.3" r="3.5" fill="#8250df"/>
+<line x1="70.0" x2="550.0" y1="208.9" y2="208.9" stroke="#8250df" stroke-dasharray="5,4" stroke-width="1.5"/>
+<text x="560" y="64.3" fill="#8250df">Menswear</text>
+</svg>
