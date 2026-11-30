@@ -1,0 +1,139 @@
+From 56c7d64e99d9fc949be55bbff2e9c32b3dd5c765 Mon Sep 17 00:00:00 2001
+From: Eirik Albrektsen <eirik@albrektsen.net>
+Date: Mon, 30 Nov 2026 08:53:37 +0100
+Subject: [PATCH] Kaggle submission run: chunked inference for all 1.37M
+ customers
+
+B23c (autoresearch H&M loop) with:
+- inference in HM_INFER_CHUNK customer chunks; HM_VERIFY_CHUNK checks that a
+  chunk's lists equal those from a 2x chunk (20,000/20,000 identical)
+- SVD item embeddings and ItemCF pairs memoised per week across chunks
+- own training-parts folder (kaggle_parts) so the live loop's cache is untouched
+- 4 h time budget in the harness copy (the loop's stays 30 min)
+
+Check week 2020-08-26 (never scored by the loop): MAP@12 0.035969.
+Kaggle late submission 59146965: private 0.03536, public 0.03510.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ autoresearch/hm/hm_prepare.py |  2 +-
+ autoresearch/hm/hm_train.py   | 67 +++++++++++++++++++++++++----------
+ 2 files changed, 50 insertions(+), 19 deletions(-)
+
+diff --git a/autoresearch/hm/hm_prepare.py b/autoresearch/hm/hm_prepare.py
+index 5241363..e39c4e8 100644
+--- a/autoresearch/hm/hm_prepare.py
++++ b/autoresearch/hm/hm_prepare.py
+@@ -37,7 +37,7 @@ VAL_WEEKS = ["2020-09-02", "2020-09-09", "2020-09-16"]
+ CHECK_WEEKS = ["2020-08-26"]
+ HOLDOUT_DAYS = 7
+ K = 12
+-TIME_BUDGET = 1800               # seconds (monotonic: sleep does not count) for a whole full-mode run
++TIME_BUDGET = 4 * 3600         # kaggle_sub only (loop: 1800): the full-customer submit run is much longer
+ TIME_KILL = 1.2 * TIME_BUDGET
+ MEM_SOFT_GB = 8.0                # what a run should stay under (a second loop shares this 16 GB Mac)
+ MEM_HARD_GB = 9.5                # the watchdog kills the run above this
+diff --git a/autoresearch/hm/hm_train.py b/autoresearch/hm/hm_train.py
+index 1d112e4..2bf5e42 100644
+--- a/autoresearch/hm/hm_train.py
++++ b/autoresearch/hm/hm_train.py
+@@ -46,7 +46,10 @@ CLIP_NEW_DAYS = 14
+ tx = art = cust_age = cust_bucket = art_pc = None
+ KEEP_CANDS = False
+ LAST_CANDS = None
+-PART_DIR = os.path.expanduser("~/.cache/hm/train_parts")   # per-run cache of sampled training weeks
++PART_DIR = os.path.expanduser("~/.cache/hm/kaggle_parts")  # NOT train_parts: the live loop clears that folder
++INFER_CHUNK = int(os.environ.get("HM_INFER_CHUNK", "0") or 0)    # customers per inference chunk, 0 = all at once
++VERIFY_CHUNK = os.environ.get("HM_VERIFY_CHUNK", "") == "1"
++_memo = {}                                                  # (name, t0) -> global per-week tables, reused by chunks
+ _part_cache = {}                                           # label week start -> parquet path (this process only)
+ 
+ 
+@@ -95,7 +98,9 @@ def week_candidates(t0, customers, seqm=None):
+     rep["rep_n"] = rep["rep_n"].astype("float32")
+ 
+     # SVD embeddings: customer vector = recency-weighted mean of their items' vectors
+-    items, V = item_embeddings(past, t0)
++    if ("emb", t0) not in _memo:
++        _memo[("emb", t0)] = item_embeddings(past, t0)
++    items, V = _memo[("emb", t0)]
+     rv = rep[rep["article_id"].isin(items)]
+     rw = np.exp(-rv["rep_days"].to_numpy() / 60.0).astype("float32")
+     ucode, uidx = np.unique(rv["cid"].to_numpy(), return_inverse=True)
+@@ -106,17 +111,19 @@ def week_candidates(t0, customers, seqm=None):
+     del rv, rw, uidx
+ 
+     # ItemCF: time-decayed co-purchase similarity, customer score = sum sim(i, j) * recency(i)
+-    r = past[past["t_dat"] >= t0 - pd.Timedelta(days=PAIR_DAYS)].groupby(["cid", "article_id"])["t_dat"].max().reset_index()
+-    sizes = r.groupby("cid")["article_id"].transform("size")
+-    r = r[(sizes > 1) & (sizes <= 30)]
+-    r["d"] = (t0 - r["t_dat"]).dt.days.astype("int16")
+-    pairs = r[["cid", "article_id", "d"]].merge(r[["cid", "article_id", "d"]], on="cid", suffixes=("", "_o"))
+-    pairs = pairs[pairs["article_id"] != pairs["article_id_o"]]
+-    pairs["w"] = np.exp(-np.minimum(pairs["d"].to_numpy(), pairs["d_o"].to_numpy()) / CF_TAU).astype("float32")
+-    pc = pairs.groupby(["article_id", "article_id_o"]).agg(pair_n=("w", "size"), pair_w=("w", "sum")).reset_index()
+-    del pairs, r
+-    pc = pc[pc["pair_n"] >= 3].sort_values(["article_id", "pair_w"], ascending=[True, False])
+-    pc = pc.groupby("article_id").head(N_PARTNERS)
++    if ("pc", t0) not in _memo:
++        r = past[past["t_dat"] >= t0 - pd.Timedelta(days=PAIR_DAYS)].groupby(["cid", "article_id"])["t_dat"].max().reset_index()
++        sizes = r.groupby("cid")["article_id"].transform("size")
++        r = r[(sizes > 1) & (sizes <= 30)]
++        r["d"] = (t0 - r["t_dat"]).dt.days.astype("int16")
++        pairs = r[["cid", "article_id", "d"]].merge(r[["cid", "article_id", "d"]], on="cid", suffixes=("", "_o"))
++        pairs = pairs[pairs["article_id"] != pairs["article_id_o"]]
++        pairs["w"] = np.exp(-np.minimum(pairs["d"].to_numpy(), pairs["d_o"].to_numpy()) / CF_TAU).astype("float32")
++        pc = pairs.groupby(["article_id", "article_id_o"]).agg(pair_n=("w", "size"), pair_w=("w", "sum")).reset_index()
++        del pairs, r
++        pc = pc[pc["pair_n"] >= 3].sort_values(["article_id", "pair_w"], ascending=[True, False])
++        _memo[("pc", t0)] = pc.groupby("article_id").head(N_PARTNERS)
++    pc = _memo[("pc", t0)]
+     bt = rep[["cid", "article_id", "rep_days"]].merge(pc, on="article_id")
+     bt["cf"] = (bt["pair_w"] * np.exp(-bt["rep_days"] / 60.0)).astype("float32")
+     bt = (bt.drop(columns="article_id").rename(columns={"article_id_o": "article_id"})
+@@ -390,13 +397,37 @@ def fit_predict(split):
+     gc.collect()
+ 
+     # ---- inference ----
+-    cands, popular = week_candidates(HS, split.target_customers, seqm)
++    # Kaggle submission (kaggle_sub worktree only): the submit week targets all 1.37M customers, ~300M candidate
++    # rows, so score them in chunks of INFER_CHUNK customers. Every feature is per customer or computed from all
++    # past transactions, so a customer's list does not depend on which other customers share its chunk.
++    targets = np.asarray(split.target_customers)
++    step = INFER_CHUNK if INFER_CHUNK and len(targets) > INFER_CHUNK else len(targets)
++    lists, keep_cands, t_inf = {}, [], time.monotonic()
++    for st in range(0, len(targets), step):
++        cands, popular = week_candidates(HS, targets[st:st + step], seqm)
++        cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS).astype("float32")
++        cands = cands.sort_values(["cid", "score"], ascending=[True, False])
++        top = cands.groupby("cid").head(K)
++        lists.update(top.groupby("cid")["article_id"].apply(list).to_dict())
++        if step == len(targets) or split.mode != "submit":
++            keep_cands.append(cands[["cid", "article_id"]])
++        if VERIFY_CHUNK and st == 0 and step < len(targets):
++            # the same customers scored inside a chunk twice as large must get the same lists
++            c2, _ = week_candidates(HS, targets[:2 * step], seqm)
++            c2["score"] = ranker.predict(c2[FEATS], num_threads=NUM_THREADS).astype("float32")
++            c2 = c2.sort_values(["cid", "score"], ascending=[True, False])
++            l2 = c2.groupby("cid").head(K).groupby("cid")["article_id"].apply(list).to_dict()
++            same = sum(l2.get(int(c)) == lists.get(int(c)) for c in targets[:step])
++            print(f"  VERIFY_CHUNK: {same:,} of {step:,} first-chunk customers identical in a 2x chunk", flush=True)
++            del c2, l2
++        print(f"  inference {min(st + step, len(targets)):,}/{len(targets):,} customers "
++              f"({time.monotonic() - t_inf:.0f}s)", flush=True)
++        del cands, top
++        gc.collect()
+     if seqm is not None:
+         print(f"  seq worker peak rss {seqm.child_rss_gb():.2f} GB", flush=True)
+-    cands["score"] = ranker.predict(cands[FEATS], num_threads=NUM_THREADS).astype("float32")
+-    cands = cands.sort_values(["cid", "score"], ascending=[True, False])
+-    top = cands.groupby("cid").head(K)
+-    lists = top.groupby("cid")["article_id"].apply(list).to_dict()
++    cands = pd.concat(keep_cands, ignore_index=True) if keep_cands else pd.DataFrame({"cid": [], "article_id": []})
++    del keep_cands
+     pop12 = popular[:K].tolist()
+     preds = {}
+     for cid in split.target_customers:
+-- 
+2.54.0
+

@@ -1,0 +1,214 @@
+week 2020-08-26: mode=check sample=1.0 tx_rows=30,744,934 n_target=80,253
+  seq fit: 983,303 seqs, 2883 steps, loss 5.981, 440s
+  seq week-ahead fit: 61,210 customers, 284,236 pairs, 60 steps, loss 6.927, 10s
+  seq week-ahead fit: 61,210 customers, 284,236 pairs, 60 steps, loss 6.689, 8s
+  seq week-ahead fit: 41,574 customers, 160,718 pairs, 41 steps, loss 6.810, 6s
+  seq week-ahead fit: 41,574 customers, 160,718 pairs, 41 steps, loss 6.638, 5s
+  seq week-ahead fit: 53,054 customers, 212,595 pairs, 52 steps, loss 6.796, 6s
+  seq week-ahead fit: 53,054 customers, 212,595 pairs, 52 steps, loss 6.632, 6s
+  seq week-ahead fit: 41,915 customers, 155,301 pairs, 41 steps, loss 6.769, 6s
+  seq week-ahead fit: 41,915 customers, 155,301 pairs, 41 steps, loss 6.563, 5s
+  seq week-ahead fit: 54,323 customers, 198,155 pairs, 54 steps, loss 6.825, 8s
+  seq week-ahead fit: 54,323 customers, 198,155 pairs, 54 steps, loss 6.619, 7s
+  seq week-ahead fit: 61,140 customers, 230,392 pairs, 60 steps, loss 6.813, 7s
+  seq week-ahead fit: 61,140 customers, 230,392 pairs, 60 steps, loss 6.649, 7s
+  seq week-ahead fit: 75,323 customers, 301,475 pairs, 74 steps, loss 6.887, 9s
+  seq week-ahead fit: 75,323 customers, 301,475 pairs, 74 steps, loss 6.729, 9s
+  seq week-ahead fit: 75,294 customers, 285,255 pairs, 74 steps, loss 6.890, 10s
+  seq week-ahead fit: 75,294 customers, 285,255 pairs, 74 steps, loss 6.728, 9s
+  seq week-ahead fit: 68,937 customers, 247,333 pairs, 68 steps, loss 6.904, 8s
+  seq week-ahead fit: 68,937 customers, 247,333 pairs, 68 steps, loss 6.741, 9s
+  seq week-ahead fit: 68,715 customers, 239,918 pairs, 68 steps, loss 6.902, 8s
+  seq week-ahead fit: 68,715 customers, 239,918 pairs, 68 steps, loss 6.733, 8s
+  seq week-ahead fit: 106,687 customers, 440,609 pairs, 105 steps, loss 6.861, 17s
+  seq week-ahead fit: 106,687 customers, 440,609 pairs, 105 steps, loss 6.689, 17s
+  seq week-ahead fit: 103,111 customers, 413,878 pairs, 101 steps, loss 6.876, 16s
+  seq week-ahead fit: 103,111 customers, 413,878 pairs, 101 steps, loss 6.708, 12s
+  seq week-ahead fit: 77,000 customers, 273,629 pairs, 76 steps, loss 6.863, 8s
+  seq week-ahead fit: 77,000 customers, 273,629 pairs, 76 steps, loss 6.691, 9s
+  seq week-ahead fit: 68,757 customers, 234,231 pairs, 68 steps, loss 6.861, 8s
+  seq week-ahead fit: 68,757 customers, 234,231 pairs, 68 steps, loss 6.674, 8s
+  seq week-ahead fit: 70,095 customers, 237,523 pairs, 69 steps, loss 6.845, 8s
+  seq week-ahead fit: 70,095 customers, 237,523 pairs, 69 steps, loss 6.668, 9s
+  seq week-ahead fit: 73,002 customers, 245,927 pairs, 72 steps, loss 6.834, 8s
+  seq week-ahead fit: 73,002 customers, 245,927 pairs, 72 steps, loss 6.650, 8s
+  seq fit: 983,303 seqs, 2883 steps, loss 5.981, 377s
+  seq week-ahead fit: 61,210 customers, 284,236 pairs, 60 steps, loss 6.954, 17s
+  seq week-ahead fit: 61,210 customers, 284,236 pairs, 60 steps, loss 6.688, 7s
+  seq week-ahead fit: 41,574 customers, 160,718 pairs, 41 steps, loss 6.808, 5s
+  seq week-ahead fit: 41,574 customers, 160,718 pairs, 41 steps, loss 6.635, 5s
+  seq week-ahead fit: 53,054 customers, 212,595 pairs, 52 steps, loss 6.798, 6s
+  seq week-ahead fit: 53,054 customers, 212,595 pairs, 52 steps, loss 6.627, 6s
+  seq week-ahead fit: 41,915 customers, 155,301 pairs, 41 steps, loss 6.762, 5s
+  seq week-ahead fit: 41,915 customers, 155,301 pairs, 41 steps, loss 6.562, 4s
+  seq week-ahead fit: 54,323 customers, 198,155 pairs, 54 steps, loss 6.835, 6s
+  seq week-ahead fit: 54,323 customers, 198,155 pairs, 54 steps, loss 6.618, 6s
+  seq week-ahead fit: 61,140 customers, 230,392 pairs, 60 steps, loss 6.812, 7s
+  seq week-ahead fit: 61,140 customers, 230,392 pairs, 60 steps, loss 6.646, 7s
+  seq week-ahead fit: 75,323 customers, 301,475 pairs, 74 steps, loss 6.882, 9s
+  seq week-ahead fit: 75,323 customers, 301,475 pairs, 74 steps, loss 6.726, 9s
+  seq week-ahead fit: 75,294 customers, 285,255 pairs, 74 steps, loss 6.888, 11s
+  seq week-ahead fit: 75,294 customers, 285,255 pairs, 74 steps, loss 6.725, 13s
+  seq week-ahead fit: 68,937 customers, 247,333 pairs, 68 steps, loss 6.898, 11s
+  seq week-ahead fit: 68,937 customers, 247,333 pairs, 68 steps, loss 6.744, 11s
+  seq week-ahead fit: 68,715 customers, 239,918 pairs, 68 steps, loss 6.901, 11s
+  seq week-ahead fit: 68,715 customers, 239,918 pairs, 68 steps, loss 6.733, 11s
+  seq week-ahead fit: 106,687 customers, 440,609 pairs, 105 steps, loss 6.855, 12s
+  seq week-ahead fit: 106,687 customers, 440,609 pairs, 105 steps, loss 6.688, 12s
+  seq week-ahead fit: 103,111 customers, 413,878 pairs, 101 steps, loss 6.874, 12s
+  seq week-ahead fit: 103,111 customers, 413,878 pairs, 101 steps, loss 6.711, 12s
+  seq week-ahead fit: 77,000 customers, 273,629 pairs, 76 steps, loss 6.866, 9s
+  seq week-ahead fit: 77,000 customers, 273,629 pairs, 76 steps, loss 6.689, 9s
+  seq week-ahead fit: 68,757 customers, 234,231 pairs, 68 steps, loss 6.860, 8s
+  seq week-ahead fit: 68,757 customers, 234,231 pairs, 68 steps, loss 6.674, 8s
+  seq week-ahead fit: 70,095 customers, 237,523 pairs, 69 steps, loss 6.849, 8s
+  seq week-ahead fit: 70,095 customers, 237,523 pairs, 69 steps, loss 6.665, 8s
+  seq week-ahead fit: 73,002 customers, 245,927 pairs, 72 steps, loss 6.828, 8s
+  seq week-ahead fit: 73,002 customers, 245,927 pairs, 72 steps, loss 6.647, 8s
+  seq fit: 983,303 seqs, 2883 steps, loss 5.974, 325s
+  seq week-ahead fit: 61,210 customers, 284,236 pairs, 60 steps, loss 6.966, 9s
+  seq week-ahead fit: 61,210 customers, 284,236 pairs, 60 steps, loss 6.674, 7s
+  seq week-ahead fit: 41,574 customers, 160,718 pairs, 41 steps, loss 6.812, 5s
+  seq week-ahead fit: 41,574 customers, 160,718 pairs, 41 steps, loss 6.643, 5s
+  seq week-ahead fit: 53,054 customers, 212,595 pairs, 52 steps, loss 6.802, 6s
+  seq week-ahead fit: 53,054 customers, 212,595 pairs, 52 steps, loss 6.627, 6s
+  seq week-ahead fit: 41,915 customers, 155,301 pairs, 41 steps, loss 6.765, 5s
+  seq week-ahead fit: 41,915 customers, 155,301 pairs, 41 steps, loss 6.562, 5s
+  seq week-ahead fit: 54,323 customers, 198,155 pairs, 54 steps, loss 6.834, 6s
+  seq week-ahead fit: 54,323 customers, 198,155 pairs, 54 steps, loss 6.620, 6s
+  seq week-ahead fit: 61,140 customers, 230,392 pairs, 60 steps, loss 6.818, 7s
+  seq week-ahead fit: 61,140 customers, 230,392 pairs, 60 steps, loss 6.650, 7s
+  seq week-ahead fit: 75,323 customers, 301,475 pairs, 74 steps, loss 6.884, 9s
+  seq week-ahead fit: 75,323 customers, 301,475 pairs, 74 steps, loss 6.730, 9s
+  seq week-ahead fit: 75,294 customers, 285,255 pairs, 74 steps, loss 6.892, 9s
+  seq week-ahead fit: 75,294 customers, 285,255 pairs, 74 steps, loss 6.729, 9s
+  seq week-ahead fit: 68,937 customers, 247,333 pairs, 68 steps, loss 6.903, 8s
+  seq week-ahead fit: 68,937 customers, 247,333 pairs, 68 steps, loss 6.746, 7s
+  seq week-ahead fit: 68,715 customers, 239,918 pairs, 68 steps, loss 6.904, 7s
+  seq week-ahead fit: 68,715 customers, 239,918 pairs, 68 steps, loss 6.737, 8s
+  seq week-ahead fit: 106,687 customers, 440,609 pairs, 105 steps, loss 6.856, 12s
+  seq week-ahead fit: 106,687 customers, 440,609 pairs, 105 steps, loss 6.684, 11s
+  seq week-ahead fit: 103,111 customers, 413,878 pairs, 101 steps, loss 6.877, 11s
+  seq week-ahead fit: 103,111 customers, 413,878 pairs, 101 steps, loss 6.710, 11s
+  seq week-ahead fit: 77,000 customers, 273,629 pairs, 76 steps, loss 6.866, 8s
+  seq week-ahead fit: 77,000 customers, 273,629 pairs, 76 steps, loss 6.694, 9s
+  seq week-ahead fit: 68,757 customers, 234,231 pairs, 68 steps, loss 6.863, 8s
+  seq week-ahead fit: 68,757 customers, 234,231 pairs, 68 steps, loss 6.680, 9s
+  seq week-ahead fit: 70,095 customers, 237,523 pairs, 69 steps, loss 6.848, 9s
+  seq week-ahead fit: 70,095 customers, 237,523 pairs, 69 steps, loss 6.672, 9s
+  seq week-ahead fit: 73,002 customers, 245,927 pairs, 72 steps, loss 6.833, 9s
+  seq week-ahead fit: 73,002 customers, 245,927 pairs, 72 steps, loss 6.650, 9s
+  seq fit: 983,303 seqs, 2883 steps, loss 5.971, 330s
+  seq week-ahead fit: 61,210 customers, 284,236 pairs, 60 steps, loss 6.932, 10s
+  seq week-ahead fit: 61,210 customers, 284,236 pairs, 60 steps, loss 6.683, 8s
+  seq week-ahead fit: 41,574 customers, 160,718 pairs, 41 steps, loss 6.809, 5s
+  seq week-ahead fit: 41,574 customers, 160,718 pairs, 41 steps, loss 6.630, 5s
+  seq week-ahead fit: 53,054 customers, 212,595 pairs, 52 steps, loss 6.802, 7s
+  seq week-ahead fit: 53,054 customers, 212,595 pairs, 52 steps, loss 6.626, 6s
+  seq week-ahead fit: 41,915 customers, 155,301 pairs, 41 steps, loss 6.760, 5s
+  seq week-ahead fit: 41,915 customers, 155,301 pairs, 41 steps, loss 6.562, 5s
+  seq week-ahead fit: 54,323 customers, 198,155 pairs, 54 steps, loss 6.831, 6s
+  seq week-ahead fit: 54,323 customers, 198,155 pairs, 54 steps, loss 6.619, 6s
+  seq week-ahead fit: 61,140 customers, 230,392 pairs, 60 steps, loss 6.816, 6s
+  seq week-ahead fit: 61,140 customers, 230,392 pairs, 60 steps, loss 6.648, 6s
+  seq week-ahead fit: 75,323 customers, 301,475 pairs, 74 steps, loss 6.879, 8s
+  seq week-ahead fit: 75,323 customers, 301,475 pairs, 74 steps, loss 6.729, 9s
+  seq week-ahead fit: 75,294 customers, 285,255 pairs, 74 steps, loss 6.886, 8s
+  seq week-ahead fit: 75,294 customers, 285,255 pairs, 74 steps, loss 6.725, 8s
+  seq week-ahead fit: 68,937 customers, 247,333 pairs, 68 steps, loss 6.902, 9s
+  seq week-ahead fit: 68,937 customers, 247,333 pairs, 68 steps, loss 6.743, 9s
+  seq week-ahead fit: 68,715 customers, 239,918 pairs, 68 steps, loss 6.900, 9s
+  seq week-ahead fit: 68,715 customers, 239,918 pairs, 68 steps, loss 6.739, 8s
+  seq week-ahead fit: 106,687 customers, 440,609 pairs, 105 steps, loss 6.855, 14s
+  seq week-ahead fit: 106,687 customers, 440,609 pairs, 105 steps, loss 6.686, 11s
+  seq week-ahead fit: 103,111 customers, 413,878 pairs, 101 steps, loss 6.876, 11s
+  seq week-ahead fit: 103,111 customers, 413,878 pairs, 101 steps, loss 6.709, 11s
+  seq week-ahead fit: 77,000 customers, 273,629 pairs, 76 steps, loss 6.863, 8s
+  seq week-ahead fit: 77,000 customers, 273,629 pairs, 76 steps, loss 6.693, 8s
+  seq week-ahead fit: 68,757 customers, 234,231 pairs, 68 steps, loss 6.861, 7s
+  seq week-ahead fit: 68,757 customers, 234,231 pairs, 68 steps, loss 6.670, 8s
+  seq week-ahead fit: 70,095 customers, 237,523 pairs, 69 steps, loss 6.849, 9s
+  seq week-ahead fit: 70,095 customers, 237,523 pairs, 69 steps, loss 6.670, 9s
+  seq week-ahead fit: 73,002 customers, 245,927 pairs, 72 steps, loss 6.832, 10s
+  seq week-ahead fit: 73,002 customers, 245,927 pairs, 72 steps, loss 6.648, 10s
+  candidates 2020-07-29: 19,034,672 rows in 67s
+  seq week-ahead fit: 74,803 customers, 260,932 pairs, 74 steps, loss 6.886, 12s
+  seq week-ahead fit: 74,803 customers, 260,932 pairs, 74 steps, loss 6.687, 8s
+  seq week-ahead fit: 74,803 customers, 260,932 pairs, 74 steps, loss 6.894, 9s
+  seq week-ahead fit: 74,803 customers, 260,932 pairs, 74 steps, loss 6.692, 8s
+  seq week-ahead fit: 74,803 customers, 260,932 pairs, 74 steps, loss 6.883, 9s
+  seq week-ahead fit: 74,803 customers, 260,932 pairs, 74 steps, loss 6.697, 8s
+  seq week-ahead fit: 74,803 customers, 260,932 pairs, 74 steps, loss 6.888, 9s
+  seq week-ahead fit: 74,803 customers, 260,932 pairs, 74 steps, loss 6.694, 8s
+  train week 4: 1,728,780 rows, pos rate 0.0286
+  candidates 2020-08-05: 17,410,047 rows in 60s
+  seq week-ahead fit: 67,355 customers, 233,982 pairs, 66 steps, loss 6.852, 10s
+  seq week-ahead fit: 67,355 customers, 233,982 pairs, 66 steps, loss 6.665, 8s
+  seq week-ahead fit: 67,355 customers, 233,982 pairs, 66 steps, loss 6.857, 9s
+  seq week-ahead fit: 67,355 customers, 233,982 pairs, 66 steps, loss 6.664, 9s
+  seq week-ahead fit: 67,355 customers, 233,982 pairs, 66 steps, loss 6.854, 11s
+  seq week-ahead fit: 67,355 customers, 233,982 pairs, 66 steps, loss 6.668, 8s
+  seq week-ahead fit: 67,355 customers, 233,982 pairs, 66 steps, loss 6.850, 9s
+  seq week-ahead fit: 67,355 customers, 233,982 pairs, 66 steps, loss 6.660, 8s
+  train week 3: 1,672,862 rows, pos rate 0.0289
+  candidates 2020-08-12: 16,998,037 rows in 71s
+  seq week-ahead fit: 64,733 customers, 216,151 pairs, 64 steps, loss 6.830, 15s
+  seq week-ahead fit: 64,733 customers, 216,151 pairs, 64 steps, loss 6.622, 8s
+  seq week-ahead fit: 64,733 customers, 216,151 pairs, 64 steps, loss 6.835, 10s
+  seq week-ahead fit: 64,733 customers, 216,151 pairs, 64 steps, loss 6.625, 8s
+  seq week-ahead fit: 64,733 customers, 216,151 pairs, 64 steps, loss 6.831, 8s
+  seq week-ahead fit: 64,733 customers, 216,151 pairs, 64 steps, loss 6.626, 7s
+  seq week-ahead fit: 64,733 customers, 216,151 pairs, 64 steps, loss 6.824, 7s
+  seq week-ahead fit: 64,733 customers, 216,151 pairs, 64 steps, loss 6.627, 7s
+  train week 2: 1,644,356 rows, pos rate 0.0293
+  candidates 2020-08-19: 16,702,628 rows in 84s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.790, 17s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.565, 7s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.789, 7s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.564, 7s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.792, 8s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.564, 7s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.790, 10s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.563, 8s
+  sources (recall/cands per cust) wk1: all 0.2054/232  rep 0.0388/49  pair 0.0825/75  pop 0.0437/40  pop_age 0.0374/30  pc 0.0434/18  trend 0.0221/20  pt 0.0000/0  emb 0.0122/19  seq 0.0798/36  clip 0.0000/0
+  train week 1: 1,638,774 rows, pos rate 0.0289
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  ranker fit: 6,684,772 rows in 91s
+  top gain: seq_rel 0.247  rep_days 0.137  seq_score 0.108  a_dec 0.073  pc_n 0.039  a_age 0.031  a_n1w 0.026  cf 0.022  a_n4w 0.021  pair_n 0.021  c_dep_share 0.020  rep_rank 0.019
+  candidates 2020-08-26: 4,509,678 rows in 33s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  candidates 2020-08-26: 9,028,798 rows in 34s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  VERIFY_CHUNK: 20,000 of 20,000 first-chunk customers identical in a 2x chunk
+  inference 20,000/80,253 customers (163s)
+  candidates 2020-08-26: 4,519,120 rows in 27s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 40,000/80,253 customers (232s)
+  candidates 2020-08-26: 4,537,105 rows in 22s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 60,000/80,253 customers (290s)
+  candidates 2020-08-26: 4,512,073 rows in 31s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 80,000/80,253 customers (352s)
+  candidates 2020-08-26: 56,024 rows in 8s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 80,253/80,253 customers (361s)
+  seq worker peak rss 2.02 GB
+week_map12 2020-08-26: 0.035969  recall 0.2080  n_cands 226.0  (3745s)
+---
+map12:            0.035969
+map12_2020-08-26: 0.035969
+cand_recall:      0.2080
+n_cands:          226.0
+wall_seconds:     3747.9
+peak_rss_gb:      5.4
+n_target:         80253
+mode:             check
+sample:           1.0
