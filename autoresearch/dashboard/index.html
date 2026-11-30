@@ -1,0 +1,324 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .lab { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .lab-head { display: grid; gap: var(--cds-gap-sm); }
+  .lab-title { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); text-wrap: balance; }
+  .lab-lede { margin: 0; color: var(--color-fg-muted); max-width: 70ch; }
+  .lab-loop { display: grid; gap: var(--cds-gap-md); }
+  .lab-loop h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .lab-loop h3 { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .lab-sub { margin: 0; color: var(--color-fg-muted); max-width: 75ch; }
+  .lab-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm); }
+  .lab-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: grid; gap: var(--cds-gap-xs); min-width: 0; }
+  .lab-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: 0.02em; }
+  .lab-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .lab-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); overflow-wrap: anywhere; }
+  .lab-good { color: var(--color-ok); }
+  .lab-bad { color: var(--color-bad); }
+  .lab-chart { position: relative; margin: 0; min-height: 260px; }
+  .lab-chart svg { display: block; width: 100%; }
+  .lab-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .lab-chart .domain, .lab-chart .tick line { stroke: var(--cds-chart-axis); }
+  .lab-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); max-width: 280px; }
+  .lab-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); }
+  .lab-legend span { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+  .lab-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .lab-tablewrap { overflow-x: auto; }
+  .lab-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .lab-table th, .lab-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .lab-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .lab-table td.num, .lab-table th.num { text-align: right; white-space: nowrap; }
+  .lab-pill { display: inline-block; padding: 0 var(--cds-pad-sm); border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); }
+  .lab-pill.keep { color: var(--color-ok); border-color: var(--color-ok); }
+  .lab-pill.crash, .lab-pill.budget { color: var(--color-bad); border-color: var(--color-bad); }
+  .lab-pill.discard { color: var(--color-fg-muted); }
+</style>
+
+<div class="lab">
+  <header class="lab-head" id="top">
+    <h1 class="lab-title">Autoresearch Lab</h1>
+    <p class="lab-lede" data-draw="lede">—</p>
+  </header>
+
+  <section class="lab-loop" id="churn" data-loop="churn">
+    <h2>Churn and customer value</h2>
+    <p class="lab-sub">For customers who bought in the last 180 days, predict who makes no purchase in the next 56 days. The score is churn average precision (PR-AUC) averaged over rolling cutoffs from late 2019 to mid 2020 (higher is better). The bar to clear is a recency-only rule: days since last purchase.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="churn-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="churn" data-source="churn_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="churn">—</span></div>
+      <div class="lab-tile" id="churn-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="churn" data-source="churn_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="churn">—</span></div>
+      <div class="lab-tile" id="churn-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="churn">—</span></div>
+    </div>
+    <figure class="lab-chart" id="churn-chart" data-draw="chart" data-loop="churn" data-source="churn_runs churn_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="churn-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="churn-kept" data-source="churn_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="churn"></tbody></table></div>
+    <h3 id="churn-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="churn-recent" data-source="churn_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="churn"></tbody></table></div>
+  </section>
+
+  <section class="lab-loop" id="hm_v2" data-loop="hm_v2">
+    <h2>H&amp;M recommendations, research agenda (3-week rolling score)</h2>
+    <p class="lab-sub">For each customer, predict the 12 articles they buy in the next 7 days, scored by the mean MAP@12 over the last 3 weeks, each predicted only from data before it (higher is better). The loop now works through larger bets: more candidate sources, item embeddings, richer features, more training weeks and an ensemble. Only full runs are kept; quick screens on a 10% sample show as discarded or kept like any other run. The exploration notebook's best simple rule scores 0.0271, and 1st place on Kaggle scored about 0.037.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="hm_v2-best"><span class="lab-label">Best kept MAP@12</span><span class="lab-big" data-draw="best" data-loop="hm_v2" data-source="hm_v2_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="hm_v2">—</span></div>
+      <div class="lab-tile" id="hm_v2-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="hm_v2" data-source="hm_v2_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="hm_v2">—</span></div>
+      <div class="lab-tile" id="hm_v2-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="hm_v2">—</span></div>
+    </div>
+    <figure class="lab-chart" id="hm_v2-chart" data-draw="chart" data-loop="hm_v2" data-source="hm_v2_runs hm_v2_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="hm_v2-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="hm_v2-kept" data-source="hm_v2_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">MAP@12</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="hm_v2"></tbody></table></div>
+    <h3 id="hm_v2-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="hm_v2-recent" data-source="hm_v2_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">MAP@12</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="hm_v2"></tbody></table></div>
+  </section>
+
+  <section class="lab-loop" id="hm" data-loop="hm">
+    <h2>H&amp;M recommendations, first phase (one holdout week, stopped)</h2>
+    <p class="lab-sub">For each customer, predict the 12 articles they buy in the next 7 days, scored by MAP@12 on the held-out week (higher is better). The exploration notebook's best simple rule scores 0.0271, and 1st place on Kaggle scored about 0.037.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="hm-best"><span class="lab-label">Best kept MAP@12</span><span class="lab-big" data-draw="best" data-loop="hm" data-source="hm_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="hm">—</span></div>
+      <div class="lab-tile" id="hm-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="hm" data-source="hm_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="hm">—</span></div>
+      <div class="lab-tile" id="hm-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="hm">—</span></div>
+    </div>
+    <figure class="lab-chart" id="hm-chart" data-draw="chart" data-loop="hm" data-source="hm_runs hm_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="hm-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="hm-kept" data-source="hm_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">MAP@12</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="hm"></tbody></table></div>
+    <h3 id="hm-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="hm-recent" data-source="hm_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">MAP@12</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="hm"></tbody></table></div>
+  </section>
+
+  <section class="lab-loop" id="early_v2" data-loop="early_v2">
+    <h2>Spotting winners early, research agenda (7 rolling windows)</h2>
+    <p class="lab-sub">After 1, 2 and 3 days of sales, predict which new articles become the top 10% <em>of their own department</em> in weeks 2 to 8. This is the buyer's question: which of the new dresses will win, not whether dresses outsell socks. The score is the share of future units captured by the predicted top 10% in each department (departments with at least 30 test articles), averaged over 1, 2 and 3 days and over 7 rolling launch windows from June 2019 to July 2020 (higher is better). The loop works through larger bets: analog launches, text embeddings, trendsetter customers, sell-out handling and within-department ranking.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="early_v2-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="early_v2" data-source="early_v2_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="early_v2">—</span></div>
+      <div class="lab-tile" id="early_v2-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="early_v2" data-source="early_v2_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="early_v2">—</span></div>
+      <div class="lab-tile" id="early_v2-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="early_v2">—</span></div>
+    </div>
+    <figure class="lab-chart" id="early_v2-chart" data-draw="chart" data-loop="early_v2" data-source="early_v2_runs early_v2_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="early_v2-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early_v2-kept" data-source="early_v2_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="early_v2"></tbody></table></div>
+    <h3 id="early_v2-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early_v2-recent" data-source="early_v2_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="early_v2"></tbody></table></div>
+  </section>
+
+  <section class="lab-loop" id="images" data-loop="images">
+    <h2>Spotting winners early with product images (7 rolling windows)</h2>
+    <p class="lab-sub">Can a product photo help tell, within its department, which new articles will be the top 10% in weeks 2 to 8? CLIP image embeddings are tested before launch, as visual analogs of past launches, and as similarity to recent winners. Same 7-window score as the research agenda above (higher is better); its baseline is about 0.592.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="images-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="images" data-source="images_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="images">—</span></div>
+      <div class="lab-tile" id="images-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="images" data-source="images_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="images">—</span></div>
+      <div class="lab-tile" id="images-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="images">—</span></div>
+    </div>
+    <figure class="lab-chart" id="images-chart" data-draw="chart" data-loop="images" data-source="images_runs images_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="images-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="images-kept" data-source="images_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="images"></tbody></table></div>
+    <h3 id="images-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="images-recent" data-source="images_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="images"></tbody></table></div>
+  </section>
+
+  <section class="lab-loop" id="early_dept" data-loop="early_dept">
+    <h2>Spotting winners early, within each department (third phase, one window, stopped)</h2>
+    <p class="lab-sub">After 1, 2 and 3 days of sales, predict which new articles become the top 10% <em>of their own department</em> in weeks 2 to 8. This is the buyer's question: which of the new dresses will win, not whether dresses outsell socks. The score is the share of future units captured by the predicted top 10% in each department (departments with at least 30 test articles), averaged over 1, 2 and 3 days (higher is better).</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="early_dept-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="early_dept" data-source="early_dept_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="early_dept">—</span></div>
+      <div class="lab-tile" id="early_dept-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="early_dept" data-source="early_dept_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="early_dept">—</span></div>
+      <div class="lab-tile" id="early_dept-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="early_dept">—</span></div>
+    </div>
+    <figure class="lab-chart" id="early_dept-chart" data-draw="chart" data-loop="early_dept" data-source="early_dept_runs early_dept_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="early_dept-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early_dept-kept" data-source="early_dept_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="early_dept"></tbody></table></div>
+    <h3 id="early_dept-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early_dept-recent" data-source="early_dept_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="early_dept"></tbody></table></div>
+  </section>
+
+  <section class="lab-loop" id="early_wg" data-loop="early_wg">
+    <h2>Spotting winners early, within each product group (second phase, stopped)</h2>
+    <p class="lab-sub">After 1, 2 and 3 days of sales, predict which new articles become the top 10% <em>of their own product group</em> in weeks 2 to 8. This is the buyer's question: which of the new dresses will win, not whether dresses outsell socks. The score is the share of future units captured by the predicted top 10% in each group, averaged over 1, 2 and 3 days (higher is better). Product groups still mix departments (an upper-body garment can be ladies or kids), so the hierarchy kept doing much of the work, and the loop moved to departments above.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="early_wg-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="early_wg" data-source="early_wg_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="early_wg">—</span></div>
+      <div class="lab-tile" id="early_wg-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="early_wg" data-source="early_wg_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="early_wg">—</span></div>
+      <div class="lab-tile" id="early_wg-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="early_wg">—</span></div>
+    </div>
+    <figure class="lab-chart" id="early_wg-chart" data-draw="chart" data-loop="early_wg" data-source="early_wg_runs early_wg_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="early_wg-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early_wg-kept" data-source="early_wg_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="early_wg"></tbody></table></div>
+    <h3 id="early_wg-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early_wg-recent" data-source="early_wg_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="early_wg"></tbody></table></div>
+  </section>
+
+  <section class="lab-loop" id="early" data-loop="early">
+    <h2>Spotting winners early, across the whole assortment (first phase, stopped)</h2>
+    <p class="lab-sub">After 1, 2 and 3 days of sales, predict which new articles become the top 10% in weeks 2 to 8. The score is the share of future units captured by the predicted top 10%, averaged over 1, 2 and 3 days (higher is better). The notebook's model starts at about 0.737. Winners here are ranked across all products, so the score partly rewards knowing which departments sell high volume; the loop switched to within-group winners above.</p>
+    <div class="lab-tiles">
+      <div class="lab-tile" id="early-best"><span class="lab-label">Best kept score</span><span class="lab-big" data-draw="best" data-loop="early" data-source="early_summary" data-field="best" data-row="0">—</span><span class="lab-note" data-draw="gain" data-loop="early">—</span></div>
+      <div class="lab-tile" id="early-runs"><span class="lab-label">Runs</span><span class="lab-big" data-draw="runs" data-loop="early" data-source="early_summary" data-field="runs" data-row="0">—</span><span class="lab-note" data-draw="keeps" data-loop="early">—</span></div>
+      <div class="lab-tile" id="early-last"><span class="lab-label">Latest run</span><span class="lab-note" data-draw="last" data-loop="early">—</span></div>
+    </div>
+    <figure class="lab-chart" id="early-chart" data-draw="chart" data-loop="early" data-source="early_runs early_kept"></figure>
+    <div class="lab-legend"><span><i class="lab-dot" data-draw="swatch" data-status="keep"></i>kept</span><span><i class="lab-dot" data-draw="swatch" data-status="discard"></i>discarded</span><span><i class="lab-dot" data-draw="swatch" data-status="crash"></i>crash or over budget</span><span>line: best so far</span></div>
+    <h3 id="early-kept-title">Changes that were kept</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early-kept" data-source="early_kept" data-row-key="id"><thead><tr><th data-field="run">Run</th><th class="num" data-field="metric">Score</th><th class="num" data-field="gain">Gain</th><th data-field="description">Change</th></tr></thead><tbody data-draw="kept" data-loop="early"></tbody></table></div>
+    <h3 id="early-recent-title">Latest runs</h3>
+    <div class="lab-tablewrap"><table class="lab-table" id="early-recent" data-source="early_runs" data-row-key="id"><thead><tr><th data-field="run">Run</th><th data-field="status">Result</th><th class="num" data-field="metric">Score</th><th data-field="description">Change tried</th></tr></thead><tbody data-draw="recent" data-loop="early"></tbody></table></div>
+  </section>
+</div>
+
+<script>
+  const LOOPS = { churn: { digits: 4 }, images: { digits: 4 }, hm_v2: { digits: 4 }, hm: { digits: 4 }, early_v2: { digits: 4 }, early_dept: { digits: 4 }, early_wg: { digits: 4 }, early: { digits: 4 } };
+  const byRun = (rows) => rows.slice().sort((a, b) => Number(a.run) - Number(b.run));
+
+  for (const loop of Object.keys(LOOPS)) {
+    dash.calc(`${loop}_kept`, {
+      inputs: [`${loop}_runs`],
+      title: 'Kept changes',
+      description: 'Runs marked keep, in order, with the gain over the previous best kept score.',
+      fn: (runs) => {
+        let prev = null;
+        return runs.slice().sort((a, b) => Number(a.run) - Number(b.run))
+          .filter((r) => r.status === 'keep')
+          .map((r) => {
+            const m = Number(r.metric);
+            const gain = prev === null ? 0 : m - prev;
+            prev = prev === null ? m : Math.max(prev, m);
+            return { id: r.id, run: Number(r.run), metric: m, gain, description: r.description };
+          });
+      },
+    });
+    dash.calc(`${loop}_summary`, {
+      inputs: [`${loop}_runs`],
+      title: 'Summary',
+      description: 'Best kept score, first run score, the gain between them, and run counts.',
+      fn: (runs) => {
+        const rows = runs.slice().sort((a, b) => Number(a.run) - Number(b.run));
+        if (!rows.length) return [];
+        const kept = rows.filter((r) => r.status === 'keep').map((r) => Number(r.metric));
+        const first = Number(rows[0].metric);
+        const best = kept.length ? Math.max(...kept) : first;
+        const last = rows[rows.length - 1];
+        return [{ best, first, gain: best - first, gain_pct: first ? (best - first) / first : 0,
+          runs: rows.length, keeps: kept.length, last_run: Number(last.run), last_status: last.status,
+          last_metric: Number(last.metric), last_desc: last.description, last_at: last.at || '' }];
+      },
+    });
+  }
+
+  const loopOf = (el) => el.dataset.loop;
+  const fmt = (loop, v) => (v === null || v === undefined || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(LOOPS[loop].digits));
+  const signed = (loop, v) => (Number(v) >= 0 ? '+' : '−') + Math.abs(Number(v)).toFixed(LOOPS[loop].digits);
+  const statusColor = (s) => (s === 'keep' ? dash.colors[0] : s === 'discard' ? 'var(--cds-chart-muted)' : 'var(--cds-chart-status-critical)');
+  function summary(loop) { const s = dash.data(`${loop}_summary`); return s.status === 'ok' && s.data && s.data.length ? s.data[0] : null; }
+
+  function mark(el, loop, field) {
+    el.dataset.source = `${loop}_summary`; el.dataset.field = field; el.dataset.row = '0';
+  }
+
+  dash.draw('lede', (el) => {
+    const hl = summary('hm_v2') ? 'hm_v2' : 'hm', h = summary(hl), d = summary('early_v2') || summary('early_dept'), dl = summary('early_v2') ? 'early_v2' : 'early_dept', g = d ? null : summary('early_wg'), e = (d || g) ? null : summary('early');
+    if (!h && !e && !g && !d && !summary('churn')) { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const add = (t) => el.append(document.createTextNode(t));
+    const num = (loop, field, text) => { const s = document.createElement('span'); mark(s, loop, field); s.textContent = text; el.append(s); };
+    if (h) { add(hl === 'hm_v2' ? 'H&M 3-week MAP@12 is at ' : 'H&M MAP@12 is at '); num(hl, 'best', fmt(hl, h.best)); add(` after ${h.runs} runs, up from `); num(hl, 'first', fmt(hl, h.first)); add(' on the first run. '); }
+    if (e) { add('The early-winner score is at '); num('early', 'best', fmt('early', e.best)); add(` after ${e.runs} runs, up from `); num('early', 'first', fmt('early', e.first)); add('.'); }
+    if (g) { add('The within-group early-winner score is at '); num('early_wg', 'best', fmt('early_wg', g.best)); add(` after ${g.runs} runs, up from `); num('early_wg', 'first', fmt('early_wg', g.first)); add('.'); }
+    const ch = summary('churn'), im = summary('images');
+    if (im) { add('With images the early-winner score is at '); num('images', 'best', fmt('images', im.best)); add(` after ${im.runs} runs. `); }
+    if (ch) { add('The churn score is at '); num('churn', 'best', fmt('churn', ch.best)); add(` after ${ch.runs} runs. `); }
+    if (d) { add('The within-department early-winner score is at '); num(dl, 'best', fmt(dl, d.best)); add(` after ${d.runs} runs, up from `); num(dl, 'first', fmt(dl, d.first)); add('.'); }
+  });
+
+  dash.draw('best', (el) => { const s = summary(loopOf(el)); el.textContent = s ? fmt(loopOf(el), s.best) : '—'; });
+  dash.draw('runs', (el) => { const s = summary(loopOf(el)); el.textContent = s ? String(s.runs) : '—'; });
+  dash.draw('gain', (el) => {
+    const loop = loopOf(el), s = summary(loop);
+    if (!s) { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const g = document.createElement('span'); mark(g, loop, 'gain'); g.textContent = signed(loop, s.gain);
+    g.className = s.gain > 0 ? 'lab-good' : s.gain < 0 ? 'lab-bad' : '';
+    el.append(g, document.createTextNode(` (${s.gain_pct >= 0 ? '+' : ''}${(s.gain_pct * 100).toFixed(1)}%) vs the first run`));
+  });
+  dash.draw('keeps', (el) => {
+    const loop = loopOf(el), s = summary(loop);
+    if (!s) { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const k = document.createElement('span'); mark(k, loop, 'keeps'); k.textContent = String(s.keeps);
+    el.append(k, document.createTextNode(` kept, ${s.runs - s.keeps} discarded or failed`));
+  });
+  dash.draw('last', (el) => {
+    const loop = loopOf(el), s = summary(loop);
+    if (!s) { el.textContent = '—'; return; }
+    el.replaceChildren();
+    const pill = document.createElement('span'); pill.className = `lab-pill ${s.last_status}`; pill.textContent = s.last_status;
+    const m = document.createElement('span'); mark(m, loop, 'last_metric'); m.textContent = fmt(loop, s.last_metric);
+    const when = s.last_at ? ` · ${d3.utcFormat('%b %d %H:%M UTC')(new Date(s.last_at))}` : '';
+    el.append(document.createTextNode(`Run ${s.last_run} `), pill, document.createTextNode(' '), m, document.createTextNode(` · ${s.last_desc}${when}`));
+  });
+
+  dash.draw('swatch', (el) => { el.style.background = statusColor(el.dataset.status); });
+
+  dash.draw('kept', (tb) => {
+    const loop = loopOf(tb), k = dash.data(`${loop}_kept`);
+    tb.replaceChildren();
+    if (k.status !== 'ok') return;
+    for (const r of k.data.slice().reverse()) {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      const cells = [String(r.run), fmt(loop, r.metric), r === k.data[0] ? 'start' : signed(loop, r.gain), r.description];
+      cells.forEach((t, i) => { const td = document.createElement('td'); td.textContent = t; if (i === 1 || i === 2) td.className = 'num'; tr.append(td); });
+      tb.append(tr);
+    }
+  });
+
+  dash.draw('recent', (tb) => {
+    const loop = loopOf(tb), d = dash.data(`${loop}_runs`);
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    for (const r of byRun(d.data).slice(-10).reverse()) {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      const run = document.createElement('td'); run.textContent = String(r.run);
+      const st = document.createElement('td'); const pill = document.createElement('span'); pill.className = `lab-pill ${r.status}`; pill.textContent = r.status; st.append(pill);
+      const m = document.createElement('td'); m.className = 'num'; m.textContent = fmt(loop, r.metric);
+      const desc = document.createElement('td'); desc.textContent = r.description;
+      tr.append(run, st, m, desc); tb.append(tr);
+    }
+  });
+
+  dash.draw('chart', (fig) => {
+    const loop = loopOf(fig), d = dash.data(`${loop}_runs`);
+    fig.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'lab-note'; p.textContent = 'The runs could not be loaded.'; fig.append(p); return; }
+    if (d.status !== 'ok' || !d.data.length) { fig.textContent = '—'; return; }
+    const rows = byRun(d.data).map((r) => ({ ...r, run: Number(r.run), metric: Number(r.metric) })).filter((r) => r.status === 'keep' || r.status === 'discard' || r.metric > 0);
+    const W = fig.clientWidth || 600, H = 260, m = { t: 12, r: 16, b: 28, l: 56 };
+    const x = d3.scaleLinear().domain([1, Math.max(2, d3.max(rows, (r) => r.run))]).range([m.l, W - m.r]);
+    const ext = d3.extent(rows, (r) => r.metric); const pad = (ext[1] - ext[0]) * 0.08 || 0.001;
+    const y = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(fig).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `Score of each run in order, with the best kept score so far as a step line`);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(10, Math.floor(W / 70))).tickFormat(d3.format('d')));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.4f')));
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    let best = null; const frontier = [];
+    for (const r of rows) { if (r.status === 'keep') best = best === null ? r.metric : Math.max(best, r.metric); if (best !== null) frontier.push([r.run, best]); }
+    svg.append('path').datum(frontier).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+      .attr('d', d3.line().x((p) => x(p[0])).y((p) => y(p[1])).curve(d3.curveStepAfter));
+    const tip = document.createElement('div'); tip.className = 'lab-tip'; tip.hidden = true; fig.append(tip);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.run)).attr('cy', (r) => y(r.metric))
+      .attr('r', (r) => (r.status === 'keep' ? 5 : 3.5)).style('fill', (r) => statusColor(r.status)).style('fill-opacity', (r) => (r.status === 'keep' ? 1 : 0.6))
+      .on('pointerenter', (ev, r) => {
+        tip.replaceChildren();
+        const b = document.createElement('b'); b.textContent = `Run ${r.run} · ${r.status} · ${fmt(loop, r.metric)}`;
+        const p = document.createElement('div'); p.textContent = r.description;
+        tip.append(b, p); tip.hidden = false;
+        const left = Math.min(Math.max(0, x(r.run) - 140), Math.max(0, W - 290));
+        tip.style.left = `${left}px`; tip.style.top = `${Math.max(0, y(r.metric) - 70)}px`;
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+</script>

@@ -1,0 +1,93 @@
+commit	score	roc_auc	top_decile_lift	value_spearman	peak_rss_gb	wall_s	status	description	mode	bet
+61e1364	0.698732	0.646136	1.3279	0.2626	1.06	3	base	recency rule: days since last purchase	screen	recency
+61e1364	0.749530	0.736940	1.3416	0.4257	1.06	3	base	RFM logistic (log R, F, M) + ridge value	screen	rfm
+61e1364	0.801037	0.760634	1.5556	0.4596	1.15	17	base	starting GBDT: basic RFM features, 4 train cutoffs x 150k	screen	base
+61e1364	0.800515	0.760013	1.5575	0.4597	1.09	17	base	starting GBDT seed 1	screen	noise
+61e1364	0.801200	0.760883	1.5560	0.4595	1.23	16	base	starting GBDT seed 2	screen	noise
+61e1364	0.725111	0.655889	1.3156	0.2728	1.50	165	base	recency rule: days since last purchase	full	recency
+61e1364	0.770122	0.736092	1.3434	0.4208	1.50	165	base	RFM logistic (log R, F, M) + ridge value	full	rfm
+61e1364	0.810288	0.755133	1.5052	0.4512	1.60	238	base	starting GBDT: basic RFM features, 4 train cutoffs x 150k (seed 0)	full	base
+61e1364	0.810544	0.755444	1.5053	0.4517	1.34	237	base	starting GBDT: basic RFM features, 4 train cutoffs x 150k (seed 1)	full	noise
+61e1364	0.810660	0.755593	1.5057	0.4521	1.56	258	base	starting GBDT: basic RFM features, 4 train cutoffs x 150k (seed 2)	full	noise
+b890265	0.779698	0.756802	1.4702	0.3885	1.04	7	discard	C1 BG/NBD P(churn) alone, value = E[purchases] x Gamma-Gamma mean	screen	C1
+61724a2	0.791512	0.763763	1.4996	0.4158	0.97	6	discard	C1 BG/NBD alone, fitted on all customers seen before T	screen	C1
+61724a2	0.803427	0.759495	1.4637	0.4205	1.59	125	discard	C1 BG/NBD P(churn) alone (unsupervised, 4 params), value = E[purchases] x Gamma-Gamma	full	C1
+8e206d9	0.809021	0.772091	1.5555	0.4804	0.97	34	keep	C1 GBDT + BG/NBD features (p_churn, p_alive, E purch, GG mean, value)	screen	C1
+8e206d9	0.817710	0.766815	1.5045	0.4724	1.68	412	keep	C1 GBDT + BG/NBD features (p_churn, p_alive, E purch, GG mean, value)	full	C1
+4a65282	0.809126	0.772415	1.5583	0.4810	1.25	47	discard	C2 rich RFM: 1/2/4/8/26w days+spend, decayed hl 7/28/90, gap stats, overdue ratios	screen	C2
+4a65282	0.818252	0.767692	1.5048	0.4735	2.27	411	keep	C2 rich RFM on top of C1: windows, decay, gap stats, overdue ratios	full	C2
+d8443e0	0.818561	0.768232	1.5041	0.4732	2.24	622	discard	C2 rich RFM + more training data: 300k per cutoff, all (<=8) train cutoffs	full	C2
+988a5a0	0.809007	0.772369	1.5571	0.4810	0.91	52	discard	C3 trajectory: 6x28d slopes of days/spend/items, 3m vs prev 3m, basket trend	screen	C3
+988a5a0	0.818247	0.767728	1.5045	0.4735	2.06	494	discard	C3 trajectory on top of C2: 6x28d slopes of days/spend/items, 3m vs prev 3m, basket trend	full	C3
+15c2bfa	0.811813	0.773980	1.5611	0.4820	1.03	66	discard	C4 mix: online share+shift, discount share, price vs ref, n depts/groups, fav dept trend	screen	C4
+15c2bfa	0.820136	0.768818	1.5092	0.4751	2.44	897	keep	C4 mix on top of C2: online share+shift, discount share, price vs ref, n depts/groups, fav dept trend	full	C4
+97cff2e	0.816329	0.775865	1.5761	0.4853	1.24	64	discard	C5 all attributes: age, FN, Active, club status, news frequency	screen	C5
+5fcec52	0.813492	0.774627	1.5673	0.4826	1.29	53	discard	C5 age only	screen	C5
+97cff2e	0.823533	0.770243	1.5208	0.4772	1.77	668	keep	C5 all attributes on top of C4: age, FN, Active, club status, news frequency	full	C5
+218594c	0.821739	0.769522	1.5148	0.4758	2.54	443	discard	C5 ablation: age only on top of C4	full	C5
+27f0fbd	0.817175	0.777020	1.5745	0.4853	1.25	118	discard	C6 hazard: 8 weekly customer-week rows, 75k customers per cutoff, P(churn)=prod(1-h)	screen	C6
+8c8a7dd	0.817326	0.777153	1.5764	0.4853	1.12	157	discard	C6b blend 0.5 clf + 0.5 hazard (8 weekly rows, 75k/cutoff)	screen	C6
+8c8a7dd	0.823925	0.770678	1.5212	0.4771	2.40	1000	discard	C6b blend 0.5 clf + 0.5 discrete-time hazard (8 weekly rows, 75k/cutoff) on top of C5	full	C6
+f1d0846	0.816329	0.775865	1.5761	0.4556	0.97	72	discard	C7a Tweedie (p=1.5) E[spend] value; target = P(churn) x trailing 180d spend	screen	C7
+04e1aae	0.816329	0.775865	1.5761	0.4492	1.26	69	discard	C7b hurdle value (1-p) x gamma E[spend|buys]; target = P(churn) x E[spend|buys] (expected lost value)	screen	C7
+b558392	0.823533	0.770243	1.5208	0.4772	2.51	495	keep	C7 value-aware: target = P(churn) x trailing spend (ws 0.182 -> 0.250), + Tweedie E[spend] for money; AP = C5	full	C7
+539066e	0.812976	0.773680	1.5681	0.4853	1.65	77	discard	C8a segment models: new (tenure<180d) vs established, separate GBDTs	screen	C8
+155543f	0.816876	0.776639	1.5762	0.4880	1.60	58	discard	C9 seasonality: purchase days/spend in the same 56d window last year and the 56d before, ratio	screen	C9
+155543f	0.824406	0.770812	1.5221	0.4784	2.49	511	keep	C9 seasonality on top of C7: same-56d-window-last-year purchase days/spend, the 56d before, ratio	full	C9
+be0b277	0.819291	0.777532	1.5797	0.4888	0.98	87	discard	C10 postal code: OOF smoothed churn rate (m=50) + postal-code size, on top of C9	screen	C10
+82864d6	0.819347	0.777581	1.5802	0.4887	1.22	67	discard	C10b postal TE neighbours only (test excludes own past rows), + size	screen	C10
+82864d6	0.827506	0.771817	1.5352	0.4798	2.08	527	discard	C10b postal code on top of C9: neighbours-only OOF churn rate (m=50) + postal-code size	full	C10
+3cf6c23	0.819384	0.777435	1.5839	0.4890	1.12	67	discard	C11 local activity: neighbours active share 28d, trend vs 84d before, online share and shift	screen	C11
+3cf6c23	0.827791	0.771941	1.5367	0.4800	2.61	524	discard	C11 local activity on top of C10: neighbours active share 28d, trend, online share and shift	full	C11
+e27c371	0.826630	0.771496	1.5322	0.4793	2.55	507	keep	C10c postal neighbours on top of C9, placeholder code hidden (conservative: rules out a deletion artifact)	full	C10
+764154f	0.815566	0.774828	1.5764	0.4881	1.28	103	discard	C12 capacity: lr 0.03, 800 rounds, 127 leaves, min leaf 300 (on C10c)	screen	C12
+53cb00c	0.818046	0.777154	1.5796	0.4881	1.00	63	base	C10c screen (current best config, screen reference)	screen	C10
+4ac596c	0.818132	0.777727	1.5789	0.4881	1.08	75	discard	C12b lr 0.03, 700 rounds, feature_fraction 0.6, 63 leaves (on C10c)	screen	C12
+2b21329	0.818021	0.777357	1.5800	0.4887	1.40	68	discard	C13 OOF churn rate of the favourite department (on C10c)	screen	C13
+009006a	0.826540	0.771376	1.5321	0.4793	2.51	522	noise	C10c best config, seed 1	full	C10
+009006a	0.826705	0.771471	1.5337	0.4794	2.35	512	noise	C10c best config, seed 2	full	C10
+1e07d5b	0.818259	0.777802	1.5796	0.4883	1.14	81	discard	C15a CLIP taste: 8 PCA dims of the mean image embedding, distance, spread, 90-day drift, fit with current sales and sales trend	screen	C15
+af3eaf9	0.817955	0.777512	1.5768	0.4883	1.55	92	discard	C15b C15a + OOF ridge (alpha 10) from the 64-dim mean CLIP taste to churn (taste_score)	screen	C15
+055327c	0.817624	0.777329	1.5756	0.4884	1.34	93	discard	C15c C15a + new-arrival fit: max and top-10 mean cosine of the taste to articles first sold in the 28 days before t	screen	C15
+e5d7632	0.826819	0.771944	1.5327	0.4801	2.56	664	discard	C15a CLIP taste on C10c: 8 PCA dims of the mean image embedding, distance, spread, 90-day drift, fit with current sales, sales trend	full	C15
+7701494	0.817999	0.777311	1.5798	0.4877	1.14	67	discard	C16 sequence on C10c: log-gap slope, last-3-gap ratio, last basket all-markdown flag, markdown share, size and spend vs usual, online share	screen	C16
+4a4b449	0.818160	0.778389	1.5761	0.4881	1.20	176	discard	C17 stack on C10c: logistic meta-learner on logit GBDT, hazard, BG/NBD, fitted out of time on the latest training cutoff	screen	C17
+76fbe57	0.826958	0.772184	1.5310	0.4793	1.99	1030	discard	C17 stack on C10c: logistic meta on logit GBDT, hazard, BG/NBD, fitted out of time on the latest training cutoff	full	C17
+42f1622	0.817972	0.777244	1.5793	0.4883	1.15	63	discard	C19 product-code excess churn of past buyers (time-respecting, m=30): item mean, last basket mean, max	screen	C19
+42f1622	0.827104	0.772135	1.5335	0.4809	2.85	567	discard	C19 product-code excess churn of past buyers on C10c (time-respecting, m=30): item mean, last basket mean, max	full	C19
+297c261	0.827184	0.772159	1.5338	0.4809	2.73	578	keep	C19b C19 + article-level excess churn shrunk to the product's (mean, last basket), on C10c	full	C19
+297c261	0.827271	0.772152	1.5341	0.4812	2.21	588	noise	C19b best config, seed 1	full	C19
+bb804cf	0.820063	0.777879	1.5862	0.4886	2.12	66	discard	C20 smoke: postal churn rate time-respecting over the whole population (on C19b)	screen	C20
+c32b09e	0.827984	0.772393	1.5371	0.4814	2.97	595	keep	C20 postal churn rate time-respecting over the whole population, own past outcomes included (on C19b)	full	C20
+476b234	0.817585	0.776640	1.5776	0.4885	1.21	89	discard	C21 postal neighbours-only time-respecting rate + own past excess churn (m=1) + own count of past cutoffs (on C20)	screen	C21
+b8184f4	0.817826	0.777270	1.5796	0.4890	1.26	73	discard	C21b postal neighbours-only time-respecting rate + own past excess churn (m=1), no count (on C20)	screen	C21
+cbe1708	0.818517	0.777945	1.5818	0.4884	1.07	73	base	C19b screen reference (postal OOF as C10c)	screen	C19
+972a143	0.827801	0.772316	1.5360	0.4812	2.08	613	discard	C21c attribution: time-respecting postal rate of neighbours only, own outcomes excluded (on C19b)	full	C21
+28e86d6	0.828255	0.772516	1.5376	0.4815	2.05	637	noise	C20 best config, seed 1	full	C20
+0b25cfe	0.819805	0.777387	1.5854	0.4889	1.67	72	discard	C22 promotion and newness on C20: last/first purchase day volume vs median day, new-arrival share	screen	C22
+995bbbc	0.818542	0.776146	1.5829	0.4893	1.37	68	discard	C23 classifier rows weighted 0.5^(age of cutoff / 112 days) (on C20)	screen	C23
+8113d6c	0.820114	0.777770	1.5854	0.4891	1.10	77	discard	C24 product and postal stats also from the cutoffs halfway between training cutoffs (on C20)	screen	C24
+8113d6c	0.828052	0.772388	1.5369	0.4815	2.47	691	discard	C24 product and postal stats also from the cutoffs halfway between training cutoffs (on C20)	full	C24
+d04cd10	0.821532	0.779776	1.5869	0.4893	1.44	208	discard	C25 DART classifier: drop 0.1, skip 0.5, lr 0.1, 400 rounds (on C20)	screen	C25
+d04cd10	0.828836	0.773516	1.5379	0.4814	2.05	1340	superseded	C25 DART classifier: drop 0.1, skip 0.5, lr 0.1, 400 rounds (on C20)	full	C25
+43e2c46	0.821271	0.779471	1.5864	0.4893	1.17	274	discard	C26a DART drop_rate 0.2 (on C25)	screen	C26
+b9509ee	0.821851	0.780150	1.5852	0.4893	1.44	342	discard	C27 2 bagged DART classifiers, seeds s and s+1000 (on C25)	screen	C27
+b62beda	0.821538	0.779845	1.5846	0.4892	1.66	213	discard	C28 renewal estimate from own gaps: P(gap > r+56 | gap > r) smoothed, share of gaps > r (on C25)	screen	C28
+b6b12cf	0.828832	0.773507	1.5378	0.4814	1.93	1363	keep	C29 = C25 with the placeholder-NaN fix (hidden placeholder stays NaN where the postal rate has no statistics)	full	C29
+d274068	0.828651	0.773153	1.5376	0.4815	2.15	1357	noise	C29 best config, seed 1	full	C29
+b05ef67	0.821370	0.779793	1.5839	0.4889	1.06	198	discard	C30 weekly rhythm: weekend share, distinct weekdays, month-start share (on C29)	screen	C30
+6f253f1	0.821374	0.779691	1.5855	0.4895	1.09	205	base	C29 screen reference (best config)	screen	C29
+7dffa69	0.828978	0.773537	1.5375	0.4813	2.05	1408	discard	C31b up to 6 training cutoffs, 600k rows split over the cutoffs used (on C29)	full	C31
+33f68b2	0.821134	0.779532	1.5845	0.4895	1.34	206	discard	C32 DART + feature_fraction 0.6 (on C29)	screen	C32
+aafd617	0.821414	0.779773	1.5861	0.4895	1.50	186	discard	C33 monotone constraints: recency +, bg_p_churn +, bg_p_alive -, F180 -, n_days_365 - (on C29)	screen	C33
+6bc9570	0.821035	0.779502	1.5826	0.4890	0.93	184	discard	C34 product-level excess log spend of past buyers, mean and last basket (on C29)	screen	C34
+3d631ad	0.822158	0.781038	1.5841	0.4906	1.08	181	discard	C35 market state: online share of items in 28 days, units vs a year earlier (on C29)	screen	C35
+3d631ad	0.829674	0.774581	1.5382	0.4829	2.41	1308	keep	C35 market state at the cutoff: online share of items in 28 days, units vs a year earlier (on C29)	full	C35
+b96b2ee	0.822034	0.781140	1.5814	0.4893	0.73	198	discard	C36 + market churn rate of the last completed window and online-share trend (on C35)	screen	C36
+4ca39de	0.829437	0.774215	1.5383	0.4821	2.58	1303	noise	C35 best config, seed 1	full	C35
+5a0f2d5	0.821698	0.780520	1.5833	0.4894	1.08	201	discard	C37 excess churn of the channel x frequency segment in the last completed 56-day window (on C35)	screen	C37
+3cc8207	0.822449	0.781392	1.5891	0.4901	1.06	231	discard	C38 up to 6 training cutoffs, 600k rows, on C35 market state	screen	C38
+b906fd4	0.822738	0.781582	1.5865	0.4906	0.99	209	discard	C39 DART min_data_in_leaf 500 (on C35)	screen	C39
+58cb565	0.822181	0.781057	1.5862	0.4907	1.02	191	discard	C40 customer relative to the market: online share minus market's, recent activity share vs market's (on C35)	screen	C40
+39433bf	0.822158	0.781038	1.5841	0.4925	1.24	253	discard	C42 DART for the log-spend value model (value side; AP unchanged) (on C35)	screen	C42
+1cfb997	0.822705	0.781613	1.5858	0.4897	1.36	197	discard	C43 recency and purchase days per channel over the year (on C35)	screen	C43

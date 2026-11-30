@@ -1,0 +1,31 @@
+commit	mode	bet	seed	window	phase	series	ap	lo	hi
+cb309c6	full	villoid_best	0	2019-10-22	pre-covid	model	0.852942	0.845259	0.862512
+cb309c6	full	villoid_best	0	2019-10-22	pre-covid	recency	0.783461	0.772209	0.794154
+cb309c6	full	villoid_best	0	2019-10-22	pre-covid	model-recency	0.069481	0.058995	0.079250
+cb309c6	full	villoid_best	0	2019-10-22	pre-covid	rfm	0.817430	0.807998	0.828336
+cb309c6	full	villoid_best	0	2019-10-22	pre-covid	model-rfm	0.035511	0.027846	0.042393
+cb309c6	full	villoid_best	0	2019-12-17	pre-covid (Xmas, Jan sale)	model	0.867256	0.858569	0.874425
+cb309c6	full	villoid_best	0	2019-12-17	pre-covid (Xmas, Jan sale)	recency	0.802188	0.791088	0.812090
+cb309c6	full	villoid_best	0	2019-12-17	pre-covid (Xmas, Jan sale)	model-recency	0.065068	0.056386	0.075197
+cb309c6	full	villoid_best	0	2019-12-17	pre-covid (Xmas, Jan sale)	rfm	0.836797	0.826285	0.846992
+cb309c6	full	villoid_best	0	2019-12-17	pre-covid (Xmas, Jan sale)	model-rfm	0.030459	0.024153	0.038341
+cb309c6	full	villoid_best	0	2020-02-11	covid onset (outcome spans Mar lockdowns)	model	0.853638	0.844213	0.862073
+cb309c6	full	villoid_best	0	2020-02-11	covid onset (outcome spans Mar lockdowns)	recency	0.765191	0.751171	0.776157
+cb309c6	full	villoid_best	0	2020-02-11	covid onset (outcome spans Mar lockdowns)	model-recency	0.088447	0.079499	0.098190
+cb309c6	full	villoid_best	0	2020-02-11	covid onset (outcome spans Mar lockdowns)	rfm	0.806476	0.795083	0.817376
+cb309c6	full	villoid_best	0	2020-02-11	covid onset (outcome spans Mar lockdowns)	model-rfm	0.047161	0.040292	0.054585
+cb309c6	full	villoid_best	0	2020-04-07	covid lockdown	model	0.821284	0.812014	0.831862
+cb309c6	full	villoid_best	0	2020-04-07	covid lockdown	recency	0.740936	0.728186	0.752227
+cb309c6	full	villoid_best	0	2020-04-07	covid lockdown	model-recency	0.080348	0.071288	0.092200
+cb309c6	full	villoid_best	0	2020-04-07	covid lockdown	rfm	0.784253	0.772895	0.796731
+cb309c6	full	villoid_best	0	2020-04-07	covid lockdown	model-rfm	0.037031	0.030015	0.046752
+cb309c6	full	villoid_best	0	2020-06-02	covid reopening	model	0.839454	0.830587	0.848272
+cb309c6	full	villoid_best	0	2020-06-02	covid reopening	recency	0.745598	0.735038	0.755869
+cb309c6	full	villoid_best	0	2020-06-02	covid reopening	model-recency	0.093856	0.083177	0.103491
+cb309c6	full	villoid_best	0	2020-06-02	covid reopening	rfm	0.794745	0.785494	0.805257
+cb309c6	full	villoid_best	0	2020-06-02	covid reopening	model-rfm	0.044709	0.037236	0.052228
+cb309c6	full	villoid_best	0	2020-07-28	covid summer	model	0.876443	0.869021	0.884226
+cb309c6	full	villoid_best	0	2020-07-28	covid summer	recency	0.804521	0.794069	0.814981
+cb309c6	full	villoid_best	0	2020-07-28	covid summer	model-recency	0.071922	0.062621	0.080980
+cb309c6	full	villoid_best	0	2020-07-28	covid summer	rfm	0.846422	0.836965	0.856682
+cb309c6	full	villoid_best	0	2020-07-28	covid summer	model-rfm	0.030021	0.022074	0.037954

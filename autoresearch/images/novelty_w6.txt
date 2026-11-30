@@ -1,0 +1,31 @@
+E10o novelty diagnostic, window 2020-06-01..2020-08-01: 51426 train / 4307 test launches with >= 20 same-department launches in the past year
+Spearman with the dept-relative log outcome (positive = similar to past launches sells better):
+  train: nov_max +0.140  nov_top5 +0.137  nov_recent +0.137  nov_lastyear +0.144
+  train beyond img_score: nov_max +0.034  nov_top5 +0.020  nov_recent +0.024  nov_lastyear +0.080
+  test : nov_max +0.158  nov_top5 +0.170  nov_recent +0.133  nov_lastyear +0.137
+  test  beyond img_score: nov_max +0.104  nov_top5 +0.114  nov_recent +0.091  nov_lastyear +0.096
+By launch season (nov_max vs outcome; n):
+  train: winter +0.156 (18518)  spring +0.127 (14633)  summer +0.116 (8292)  autumn +0.145 (9983)
+  test : summer +0.158 (4307)
+By launch month, train (nov_max vs outcome):
+  1:+0.14  2:+0.09  3:+0.10  4:+0.11  5:+0.17  6:+0.12  7:+0.12  8:+0.10  9:+0.12  10:+0.08  11:+0.20  12:+0.24
+By index group, train (nov_max vs outcome; n):
+  1:+0.166 (18989)  2:+0.149 (6748)  3:+0.128 (6204)  4:+0.094 (17953)  26:+0.259 (1532)
+Within-department novelty quintile (1 = most similar to past launches, 5 = most novel):
+  train:
+    q1: n 10194  mean sim 0.938  mean rel +0.223  winner rate 0.120
+    q2: n 10297  mean sim 0.909  mean rel +0.140  winner rate 0.113
+    q3: n 10302  mean sim 0.888  mean rel +0.077  winner rate 0.099
+    q4: n 10269  mean sim 0.865  mean rel -0.042  winner rate 0.088
+    q5: n 10364  mean sim 0.815  mean rel -0.386  winner rate 0.066
+  test:
+    q1: n   769  mean sim 0.942  mean rel +0.165  winner rate 0.070
+    q2: n   868  mean sim 0.916  mean rel +0.066  winner rate 0.048
+    q3: n   847  mean sim 0.896  mean rel -0.015  winner rate 0.063
+    q4: n   869  mean sim 0.874  mean rel -0.135  winner rate 0.041
+    q5: n   954  mean sim 0.832  mean rel -0.207  winner rate 0.024
+Winner rate by season x novelty quintile, train:
+  autumn q1 0.135  q2 0.119  q3 0.098  q4 0.090  q5 0.067
+  spring q1 0.125  q2 0.123  q3 0.102  q4 0.089  q5 0.066
+  summer q1 0.127  q2 0.113  q3 0.104  q4 0.084  q5 0.066
+  winter q1 0.105  q2 0.102  q3 0.093  q4 0.087  q5 0.066

@@ -1,0 +1,266 @@
+week 2020-09-23: mode=submit sample=1.0 tx_rows=31,788,324 n_target=1,371,980
+  seq snapshot 2020-08-26 loaded from disk
+  seq snapshot 2020-08-26 loaded from disk
+  seq fit: 986,035 seqs, 2889 steps, loss 5.977, 408s
+  seq week-ahead fit: 53,725 customers, 195,739 pairs, 53 steps, loss 7.003, 8s
+  seq week-ahead fit: 53,725 customers, 195,739 pairs, 53 steps, loss 6.674, 6s
+  seq week-ahead fit: 60,483 customers, 227,729 pairs, 60 steps, loss 6.838, 8s
+  seq week-ahead fit: 60,483 customers, 227,729 pairs, 60 steps, loss 6.676, 13s
+  seq week-ahead fit: 74,515 customers, 298,112 pairs, 73 steps, loss 6.905, 10s
+  seq week-ahead fit: 74,515 customers, 298,112 pairs, 73 steps, loss 6.751, 9s
+  seq week-ahead fit: 74,472 customers, 282,129 pairs, 73 steps, loss 6.903, 8s
+  seq week-ahead fit: 74,472 customers, 282,129 pairs, 73 steps, loss 6.745, 8s
+  seq week-ahead fit: 68,275 customers, 244,852 pairs, 67 steps, loss 6.918, 8s
+  seq week-ahead fit: 68,275 customers, 244,852 pairs, 67 steps, loss 6.764, 9s
+  seq week-ahead fit: 68,067 customers, 237,563 pairs, 67 steps, loss 6.911, 12s
+  seq week-ahead fit: 68,067 customers, 237,563 pairs, 67 steps, loss 6.738, 11s
+  seq week-ahead fit: 105,719 customers, 436,851 pairs, 104 steps, loss 6.862, 15s
+  seq week-ahead fit: 105,719 customers, 436,851 pairs, 104 steps, loss 6.697, 14s
+  seq week-ahead fit: 102,212 customers, 410,109 pairs, 100 steps, loss 6.887, 12s
+  seq week-ahead fit: 102,212 customers, 410,109 pairs, 100 steps, loss 6.718, 13s
+  seq week-ahead fit: 76,443 customers, 271,448 pairs, 75 steps, loss 6.873, 13s
+  seq week-ahead fit: 76,443 customers, 271,448 pairs, 75 steps, loss 6.702, 13s
+  seq week-ahead fit: 68,302 customers, 232,577 pairs, 67 steps, loss 6.856, 10s
+  seq week-ahead fit: 68,302 customers, 232,577 pairs, 67 steps, loss 6.678, 8s
+  seq week-ahead fit: 69,631 customers, 235,847 pairs, 68 steps, loss 6.851, 9s
+  seq week-ahead fit: 69,631 customers, 235,847 pairs, 68 steps, loss 6.673, 9s
+  seq week-ahead fit: 72,483 customers, 243,999 pairs, 71 steps, loss 6.831, 8s
+  seq week-ahead fit: 72,483 customers, 243,999 pairs, 71 steps, loss 6.658, 9s
+  seq week-ahead fit: 74,436 customers, 259,639 pairs, 73 steps, loss 6.831, 10s
+  seq week-ahead fit: 74,436 customers, 259,639 pairs, 73 steps, loss 6.658, 8s
+  seq week-ahead fit: 67,122 customers, 233,096 pairs, 66 steps, loss 6.792, 8s
+  seq week-ahead fit: 67,122 customers, 233,096 pairs, 66 steps, loss 6.625, 8s
+  seq week-ahead fit: 64,645 customers, 215,816 pairs, 64 steps, loss 6.762, 8s
+  seq week-ahead fit: 64,645 customers, 215,816 pairs, 64 steps, loss 6.585, 7s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.728, 7s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.519, 7s
+  seq fit: 986,035 seqs, 2889 steps, loss 5.970, 753s
+  seq week-ahead fit: 53,725 customers, 195,739 pairs, 53 steps, loss 6.988, 13s
+  seq week-ahead fit: 53,725 customers, 195,739 pairs, 53 steps, loss 6.665, 9s
+  seq week-ahead fit: 60,483 customers, 227,729 pairs, 60 steps, loss 6.822, 10s
+  seq week-ahead fit: 60,483 customers, 227,729 pairs, 60 steps, loss 6.667, 10s
+  seq week-ahead fit: 74,515 customers, 298,112 pairs, 73 steps, loss 6.900, 12s
+  seq week-ahead fit: 74,515 customers, 298,112 pairs, 73 steps, loss 6.751, 12s
+  seq week-ahead fit: 74,472 customers, 282,129 pairs, 73 steps, loss 6.903, 14s
+  seq week-ahead fit: 74,472 customers, 282,129 pairs, 73 steps, loss 6.744, 12s
+  seq week-ahead fit: 68,275 customers, 244,852 pairs, 67 steps, loss 6.913, 13s
+  seq week-ahead fit: 68,275 customers, 244,852 pairs, 67 steps, loss 6.752, 13s
+  seq week-ahead fit: 68,067 customers, 237,563 pairs, 67 steps, loss 6.910, 13s
+  seq week-ahead fit: 68,067 customers, 237,563 pairs, 67 steps, loss 6.742, 11s
+  seq week-ahead fit: 105,719 customers, 436,851 pairs, 104 steps, loss 6.856, 19s
+  seq week-ahead fit: 105,719 customers, 436,851 pairs, 104 steps, loss 6.696, 19s
+  seq week-ahead fit: 102,212 customers, 410,109 pairs, 100 steps, loss 6.880, 19s
+  seq week-ahead fit: 102,212 customers, 410,109 pairs, 100 steps, loss 6.723, 19s
+  seq week-ahead fit: 76,443 customers, 271,448 pairs, 75 steps, loss 6.866, 14s
+  seq week-ahead fit: 76,443 customers, 271,448 pairs, 75 steps, loss 6.698, 13s
+  seq week-ahead fit: 68,302 customers, 232,577 pairs, 67 steps, loss 6.861, 12s
+  seq week-ahead fit: 68,302 customers, 232,577 pairs, 67 steps, loss 6.677, 12s
+  seq week-ahead fit: 69,631 customers, 235,847 pairs, 68 steps, loss 6.847, 13s
+  seq week-ahead fit: 69,631 customers, 235,847 pairs, 68 steps, loss 6.676, 13s
+  seq week-ahead fit: 72,483 customers, 243,999 pairs, 71 steps, loss 6.825, 13s
+  seq week-ahead fit: 72,483 customers, 243,999 pairs, 71 steps, loss 6.652, 11s
+  seq week-ahead fit: 74,436 customers, 259,639 pairs, 73 steps, loss 6.835, 13s
+  seq week-ahead fit: 74,436 customers, 259,639 pairs, 73 steps, loss 6.655, 12s
+  seq week-ahead fit: 67,122 customers, 233,096 pairs, 66 steps, loss 6.798, 13s
+  seq week-ahead fit: 67,122 customers, 233,096 pairs, 66 steps, loss 6.625, 11s
+  seq week-ahead fit: 64,645 customers, 215,816 pairs, 64 steps, loss 6.767, 12s
+  seq week-ahead fit: 64,645 customers, 215,816 pairs, 64 steps, loss 6.584, 10s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.733, 11s
+  seq week-ahead fit: 65,143 customers, 208,736 pairs, 64 steps, loss 6.520, 10s
+  candidates 2020-08-26: 18,154,105 rows in 92s
+  seq week-ahead fit: 72,052 customers, 230,173 pairs, 71 steps, loss 6.676, 18s
+  seq week-ahead fit: 72,052 customers, 230,173 pairs, 71 steps, loss 6.475, 8s
+  seq week-ahead fit: 72,052 customers, 230,173 pairs, 71 steps, loss 6.678, 14s
+  seq week-ahead fit: 72,052 customers, 230,173 pairs, 71 steps, loss 6.478, 13s
+  seq week-ahead fit: 72,052 customers, 230,173 pairs, 71 steps, loss 6.680, 13s
+  seq week-ahead fit: 72,052 customers, 230,173 pairs, 71 steps, loss 6.477, 14s
+  seq week-ahead fit: 72,052 customers, 230,173 pairs, 71 steps, loss 6.680, 13s
+  seq week-ahead fit: 72,052 customers, 230,173 pairs, 71 steps, loss 6.479, 12s
+  train week 4: 1,803,558 rows, pos rate 0.0294
+  candidates 2020-09-02: 17,019,645 rows in 81s
+  seq week-ahead fit: 67,953 customers, 214,748 pairs, 67 steps, loss 6.735, 22s
+  seq week-ahead fit: 67,953 customers, 214,748 pairs, 67 steps, loss 6.518, 13s
+  seq week-ahead fit: 67,953 customers, 214,748 pairs, 67 steps, loss 6.737, 16s
+  seq week-ahead fit: 67,953 customers, 214,748 pairs, 67 steps, loss 6.521, 17s
+  seq week-ahead fit: 67,953 customers, 214,748 pairs, 67 steps, loss 6.745, 14s
+  seq week-ahead fit: 67,953 customers, 214,748 pairs, 67 steps, loss 6.524, 13s
+  seq week-ahead fit: 67,953 customers, 214,748 pairs, 67 steps, loss 6.738, 13s
+  seq week-ahead fit: 67,953 customers, 214,748 pairs, 67 steps, loss 6.525, 14s
+  train week 3: 1,695,277 rows, pos rate 0.0296
+  candidates 2020-09-09: 16,646,569 rows in 96s
+  seq week-ahead fit: 64,553 customers, 204,787 pairs, 64 steps, loss 6.758, 23s
+  seq week-ahead fit: 64,553 customers, 204,787 pairs, 64 steps, loss 6.537, 10s
+  seq week-ahead fit: 64,553 customers, 204,787 pairs, 64 steps, loss 6.755, 12s
+  seq week-ahead fit: 64,553 customers, 204,787 pairs, 64 steps, loss 6.538, 11s
+  seq week-ahead fit: 64,553 customers, 204,787 pairs, 64 steps, loss 6.763, 11s
+  seq week-ahead fit: 64,553 customers, 204,787 pairs, 64 steps, loss 6.537, 10s
+  seq week-ahead fit: 64,553 customers, 204,787 pairs, 64 steps, loss 6.766, 11s
+  seq week-ahead fit: 64,553 customers, 204,787 pairs, 64 steps, loss 6.547, 10s
+  train week 2: 1,665,534 rows, pos rate 0.0293
+  candidates 2020-09-16: 15,508,872 rows in 86s
+  seq week-ahead fit: 61,305 customers, 191,002 pairs, 60 steps, loss 6.797, 23s
+  seq week-ahead fit: 61,305 customers, 191,002 pairs, 60 steps, loss 6.586, 11s
+  seq week-ahead fit: 61,305 customers, 191,002 pairs, 60 steps, loss 6.802, 12s
+  seq week-ahead fit: 61,305 customers, 191,002 pairs, 60 steps, loss 6.581, 11s
+  seq week-ahead fit: 61,305 customers, 191,002 pairs, 60 steps, loss 6.803, 16s
+  seq week-ahead fit: 61,305 customers, 191,002 pairs, 60 steps, loss 6.580, 17s
+  seq week-ahead fit: 61,305 customers, 191,002 pairs, 60 steps, loss 6.797, 27s
+  seq week-ahead fit: 61,305 customers, 191,002 pairs, 60 steps, loss 6.581, 20s
+  sources (recall/cands per cust) wk1: all 0.2210/225  rep 0.0395/50  pair 0.0866/71  pop 0.0557/40  pop_age 0.0490/30  pc 0.0445/15  trend 0.0182/20  pt 0.0000/0  emb 0.0133/18  seq 0.0899/36  clip 0.0000/0
+  train week 1: 1,551,135 rows, pos rate 0.0304
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  ranker fit: 6,715,504 rows in 230s
+  top gain: seq_rel 0.311  rep_days 0.150  seq_score 0.080  a_dec 0.055  a_n1w 0.045  pc_n 0.032  seq_rank 0.025  c_dep_share 0.023  a_trend 0.019  a_n4w 0.018  pair_n 0.018  a_age 0.017
+  candidates 2020-09-23: 6,181,088 rows in 57s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 40,000/1,371,980 customers (115s)
+  candidates 2020-09-23: 6,158,216 rows in 43s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 80,000/1,371,980 customers (201s)
+  candidates 2020-09-23: 6,165,352 rows in 38s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 120,000/1,371,980 customers (281s)
+  candidates 2020-09-23: 6,178,064 rows in 41s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 160,000/1,371,980 customers (365s)
+  candidates 2020-09-23: 6,161,465 rows in 57s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 200,000/1,371,980 customers (500s)
+  candidates 2020-09-23: 6,164,120 rows in 46s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 240,000/1,371,980 customers (593s)
+  candidates 2020-09-23: 6,184,901 rows in 44s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 280,000/1,371,980 customers (681s)
+  candidates 2020-09-23: 6,139,108 rows in 39s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 320,000/1,371,980 customers (764s)
+  candidates 2020-09-23: 6,140,536 rows in 45s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 360,000/1,371,980 customers (853s)
+  candidates 2020-09-23: 6,160,642 rows in 63s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 400,000/1,371,980 customers (966s)
+  candidates 2020-09-23: 6,162,420 rows in 60s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 440,000/1,371,980 customers (1067s)
+  candidates 2020-09-23: 6,169,666 rows in 53s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 480,000/1,371,980 customers (1164s)
+  candidates 2020-09-23: 6,166,332 rows in 52s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 520,000/1,371,980 customers (1261s)
+  candidates 2020-09-23: 6,155,541 rows in 55s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 560,000/1,371,980 customers (1361s)
+  candidates 2020-09-23: 6,159,982 rows in 39s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 600,000/1,371,980 customers (1443s)
+  candidates 2020-09-23: 6,157,100 rows in 38s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 640,000/1,371,980 customers (1518s)
+  candidates 2020-09-23: 6,180,009 rows in 29s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 680,000/1,371,980 customers (1584s)
+  candidates 2020-09-23: 6,147,653 rows in 26s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 720,000/1,371,980 customers (1644s)
+  candidates 2020-09-23: 6,172,926 rows in 27s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 760,000/1,371,980 customers (1707s)
+  candidates 2020-09-23: 6,189,922 rows in 27s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 800,000/1,371,980 customers (1770s)
+  candidates 2020-09-23: 6,178,482 rows in 24s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 840,000/1,371,980 customers (1830s)
+  candidates 2020-09-23: 6,167,091 rows in 24s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 880,000/1,371,980 customers (1891s)
+  candidates 2020-09-23: 6,127,767 rows in 32s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 920,000/1,371,980 customers (1960s)
+  candidates 2020-09-23: 6,140,775 rows in 27s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 960,000/1,371,980 customers (2023s)
+  candidates 2020-09-23: 6,174,626 rows in 33s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,000,000/1,371,980 customers (2093s)
+  candidates 2020-09-23: 6,173,309 rows in 24s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,040,000/1,371,980 customers (2155s)
+  candidates 2020-09-23: 6,147,686 rows in 30s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,080,000/1,371,980 customers (2222s)
+  candidates 2020-09-23: 6,147,923 rows in 28s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,120,000/1,371,980 customers (2288s)
+  candidates 2020-09-23: 6,158,846 rows in 25s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,160,000/1,371,980 customers (2348s)
+  candidates 2020-09-23: 6,140,840 rows in 25s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,200,000/1,371,980 customers (2411s)
+  candidates 2020-09-23: 6,156,379 rows in 24s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,240,000/1,371,980 customers (2469s)
+  candidates 2020-09-23: 6,156,240 rows in 20s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,280,000/1,371,980 customers (2523s)
+  candidates 2020-09-23: 6,152,982 rows in 21s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,320,000/1,371,980 customers (2578s)
+  candidates 2020-09-23: 6,157,012 rows in 19s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,360,000/1,371,980 customers (2633s)
+  candidates 2020-09-23: 1,861,424 rows in 12s
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:969: UserWarning: Found 'eval_at' in params. Will use it instead of 'eval_at' argument
+  _log_warning(f"Found '{alias}' in params. Will use it instead of 'eval_at' argument")
+  inference 1,371,980/1,371,980 customers (2656s)
+  seq worker peak rss 2.65 GB
+wrote /Users/eirikalb/.cache/hm/kaggle_sub/autoresearch/hm/submission.csv (1,371,980 rows)
+---
+map12:            nan
+map12_2020-09-23: nan
+cand_recall:      nan
+n_cands:          0.0
+wall_seconds:     5809.7
+peak_rss_gb:      4.4
+n_target:         1371980
+mode:             submit
+sample:           1.0

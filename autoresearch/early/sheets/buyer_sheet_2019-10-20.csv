@@ -1,0 +1,236 @@
+article_id,product,department,colour,launched,days_of_sales,photo,units_so_far,p_winner,p10,p50,p90,target_stock,top_reasons
+767607001,Glove Malte,Accessories,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/076/0767607001.jpg,1,0.304,3,30,70,35,+ share bought online; + product type; - sales vs similar launches
+801584002,Beanie Niklas,Accessories,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0801584002.jpg,3,0.198,1,15,35,18,+ share bought online; - product type; + sales vs similar launches
+742746002,Necktube Charlie,Accessories,Dark Grey,2019-10-19,2,/Users/eirikalb/.cache/hm/images/074/0742746002.jpg,1,0.145,3,17,39,20,+ share bought online; + product type; - sales vs similar launches
+730901004,Beanie Otto,Accessories,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/073/0730901004.jpg,1,0.056,0,6,23,7,+ share bought online; + product photo; - revenue so far
+799661001,Beanie Christmas Fairisle,Accessories,Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/079/0799661001.jpg,1,0.027,0,5,20,7,- share bought online; - product type; - pattern
+845860001,SACKO 2PCS SET,Baby Boy Jersey Fancy,Light Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/084/0845860001.jpg,4,0.198,7,34,53,38,+ share bought online; + days with sales; + number of buyers
+833924001,JANNE TROUSER,Baby Boy Jersey Fancy,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0833924001.jpg,2,0.099,2,13,40,16,+ days with sales; - share bought online; + pattern
+768927002,Holly sweater,Baby Boy Knitwear,Grey,2019-10-20,1,/Users/eirikalb/.cache/hm/images/076/0768927002.jpg,1,0.113,6,27,55,31,+ share bought online; - colour; - sales vs similar launches
+837685002,Shangela trouser,Baby Boy Woven,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0837685002.jpg,1,0.406,4,18,41,22,+ share bought online; - photo style; - wx sun
+799935002,Kelly dress,Baby Girl Jersey Fancy,Light Pink,2019-10-20,1,/Users/eirikalb/.cache/hm/images/079/0799935002.jpg,1,0.315,5,23,46,26,+ share bought online; + product photo; + earlier colours' sales
+820135001,Lava fancy,Baby Girl Knitwear,Light Pink,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0820135001.jpg,1,0.366,4,14,45,18,+ share bought online; - product photo; + index group
+820135003,Lava fancy,Baby Girl Knitwear,Dark Blue,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0820135003.jpg,1,0.074,1,7,25,9,- share bought online; + product photo; - index group
+734919010,Zion jacket,Baby Girl Outdoor,Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/073/0734919010.jpg,2,0.315,0,6,15,8,+ product photo; + sales vs similar launches; - launch weekday
+777669004,Endre dress,Baby Girl Woven,Pink,2019-10-20,1,/Users/eirikalb/.cache/hm/images/077/0777669004.jpg,1,0.113,8,23,48,26,+ share bought online; + product photo; - pattern
+794201001,2PCS Fleece PJ,Baby Nightwear,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0794201001.jpg,1,0.093,1,7,20,9,- days with sales; - share bought online; + earlier colours' sales
+794201002,2PCS Fleece PJ,Baby Nightwear,Light Pink,2019-10-20,1,/Users/eirikalb/.cache/hm/images/079/0794201002.jpg,1,0.068,0,5,12,6,- share bought online; + earlier colours' sales; + product photo
+774024001,Max MC boot,Baby Shoes,Light Orange,2019-10-19,2,/Users/eirikalb/.cache/hm/images/077/0774024001.jpg,1,0.111,1,10,21,11,- product type; - colour; + product photo
+751793007,Terry socks 3p,Baby Socks,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/075/0751793007.jpg,1,0.124,1,10,25,12,+ share bought online; + colour; + product type
+734027008,5P LS T-SHIRT SOLID,Baby basics,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/073/0734027008.jpg,1,0.111,0,5,16,6,+ product photo; + colour; - earlier colours' sales
+761717001,Aquaria clutch,Bags,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/076/0761717001.jpg,8,0.406,42,191,334,213,+ share bought online; + number of buyers; + sales trend over the days seen
+761717002,Aquaria clutch,Bags,Light Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/076/0761717002.jpg,2,0.07,34,110,259,131,+ share bought online; - sales vs similar launches; - number of buyers
+787716001,W Laila wallet on chain,Bags,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0787716001.jpg,1,0.032,17,55,121,65,- product type; + share bought online; - launch weekday
+316085013,Peggy polo,Basic 1,Dark Yellow,2019-10-20,1,/Users/eirikalb/.cache/hm/images/031/0316085013.jpg,4,0.05,88,254,425,281,+ product type; + best earlier colour's sales; + sales vs similar launches
+803461002,Tonx stud waist,Belts,Grey,2019-10-19,2,/Users/eirikalb/.cache/hm/images/080/0803461002.jpg,4,0.117,9,60,129,70,- colour; + product photo; + sales vs similar launches
+837576001,Chance rhinestone waist,Belts,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/083/0837576001.jpg,2,0.036,7,44,100,52,- product photo; - section; - launch weekday
+837580001,Brianna pearl waist,Belts,Dark Orange,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0837580001.jpg,3,0.03,8,52,99,60,- number of buyers; - sales vs similar launches; - units sold so far
+789407005,Sagat Slim Blazer,Blazer S&T,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0789407005.jpg,5,0.366,14,38,103,46,+ share bought online; + sales vs similar launches; - price
+640539013,Paula,Blouse,Dark Green,2019-10-18,3,/Users/eirikalb/.cache/hm/images/064/0640539013.jpg,10,0.406,148,505,826,557,+ share bought online; + sales vs similar launches; + colour
+697054056,Despacito,Blouse,Greenish Khaki,2019-10-18,3,/Users/eirikalb/.cache/hm/images/069/0697054056.jpg,86,0.119,120,648,1178,729,- share bought online; + sales vs similar launches; + product photo
+789303003,Julie,Blouse,Light Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/078/0789303003.jpg,9,0.119,203,629,1067,699,+ share bought online; + product photo; - units last day
+810671002,Stairway blouse,Blouse,Light Beige,2019-10-20,1,/Users/eirikalb/.cache/hm/images/081/0810671002.jpg,2,0.113,68,351,682,400,- share bought online; + product photo; - launch weekday
+782874004,Blake,Blouse,Dark Green,2019-10-18,3,/Users/eirikalb/.cache/hm/images/078/0782874004.jpg,53,0.086,163,619,985,679,- share bought online; + sales vs similar launches; + units last day
+789304003,Snake,Blouse,Greenish Khaki,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0789304003.jpg,7,0.074,177,518,850,572,+ share bought online; + product photo; + sales vs similar launches
+789309002,Benita,Blouse,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0789309002.jpg,3,0.05,109,315,757,375,+ share bought online; - section; - number of buyers
+828830001,H2 Rosemary shirtdress,Campaigns,Greenish Khaki,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0828830001.jpg,59,0.406,41,236,600,284,+ sales vs similar launches; + units sold so far; + number of buyers
+830360001,H2 Carnation solid,Campaigns,Dark Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0830360001.jpg,3,0.035,8,68,237,88,- sales vs similar launches; - colour; - number of buyers
+843477002,DIV Fancy pants HM+,Divided+,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/084/0843477002.jpg,6,0.03,8,36,145,48,- product photo; - number of buyers; - launch weekday
+821663002,J Panther,Dress,Dark Green,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0821663002.jpg,9,0.266,321,960,1626,1065,+ share bought online; + price vs the department; + pattern
+821663005,J Panther,Dress,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0821663005.jpg,2,0.117,155,738,1060,792,+ share bought online; + product photo; - sales vs similar launches
+824821001,PC Waterfall,Dress,Off White,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0824821001.jpg,1,0.111,94,567,1188,656,+ share bought online; - sales vs similar launches; + product photo
+824821003,PC Waterfall,Dress,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0824821003.jpg,11,0.086,203,774,1425,873,+ price vs the department; + price; + sales vs similar launches
+839672002,PC J Silver,Dress,Dark Green,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0839672002.jpg,1,0.082,51,387,953,463,+ share bought online; - days with sales; - sales vs similar launches
+787285005,Magic,Dress,Beige,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0787285005.jpg,1,0.068,122,473,858,532,+ share bought online; - sales vs similar launches; + product photo
+812683016,Notting Hill,Dress,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0812683016.jpg,9,0.064,134,447,824,504,- share bought online; + product photo; + number of buyers
+807329001,Scorpio,Dress,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0807329001.jpg,18,0.056,92,323,704,377,- share bought online; + sales vs similar launches; - price
+821683002,Sparkle,Dress,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0821683002.jpg,11,0.05,78,253,594,299,- pattern; + sales vs similar launches; - product photo
+788006001,J Blossom lace,Dress,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0788006001.jpg,7,0.041,82,279,503,314,- share bought online; - price; + pattern
+824752001,PC Freedom,Dress,Dark Green,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0824752001.jpg,4,0.041,60,220,479,257,+ share bought online; - pattern; - product photo
+788006002,J Blossom lace,Dress,Dark Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0788006002.jpg,2,0.03,28,113,365,142,- sales vs similar launches; - share bought online; - sales trend over the days seen
+824774001,PC Champagne,Dress,Light Beige,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0824774001.jpg,1,0.011,12,71,249,91,- share bought online; - sales vs similar launches; - sales trend over the days seen
+788106005,Tao party dress,Dresses,Dark Blue,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0788106005.jpg,3,0.041,62,245,678,299,+ share bought online; - pattern; + sales trend over the days seen
+842360001,Veton dress party,Dresses,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/084/0842360001.jpg,2,0.041,20,184,549,229,+ share bought online; - sales vs similar launches; + product photo
+798826001,Bebe dress,Dresses DS,Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0798826001.jpg,7,0.035,32,108,282,130,+ price vs the department; - share bought online; + price
+798048001,RC KAFKA SS MUSCLE,EQ H&M Man,White,2019-10-19,2,/Users/eirikalb/.cache/hm/images/079/0798048001.jpg,1,0.111,1,9,18,11,+ pattern; + earlier colours' sales; - price vs the department
+691735007,RC FORTUNA TEE,EQ H&M Man,Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/069/0691735007.jpg,1,0.047,0,6,13,7,- product photo; - launch weekday; + colour
+700765005,Charlotte Unpadded Wire,Expressive Lingerie,Dark Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/070/0700765005.jpg,14,0.119,75,252,581,297,- share bought online; + sales vs similar launches; - product photo
+795536001,Chrissie brazilian dotnet,Expressive Lingerie,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/079/0795536001.jpg,6,0.113,71,298,602,342,+ sales vs similar launches; - share bought online; - product type
+767317001,Chrissie chicago wireless push,Expressive Lingerie,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/076/0767317001.jpg,2,0.067,39,218,503,257,- pattern; - share bought online; + product photo
+776041001,Holly brazilian w tie ribbons,Expressive Lingerie,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0776041001.jpg,4,0.064,59,248,466,281,+ share bought online; - days with sales; - product type
+776041002,Holly brazilian w tie ribbons,Expressive Lingerie,Dark Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0776041002.jpg,5,0.064,62,199,443,233,+ share bought online; - product photo; - product type
+772662001,Holly suspenderbelt,Expressive Lingerie,Dark Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/077/0772662001.jpg,2,0.041,43,157,439,192,+ share bought online; - sales vs similar launches; - product type
+795536002,Chrissie brazilian dotnet,Expressive Lingerie,Dark Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/079/0795536002.jpg,4,0.041,61,204,470,241,- share bought online; - product photo; + price vs the department
+769061004,Chrissie softbra high apex.,Expressive Lingerie,Dark Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/076/0769061004.jpg,5,0.035,37,132,384,163,- share bought online; - product photo; + product type
+821374001,CC shaped X-mas,Girls Small Acc/Bags,Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/082/0821374001.jpg,1,0.036,0,9,25,11,- product photo; - product type; + earlier colours' sales
+766085006,H-band Joyce,Girls Small Acc/Bags,Beige,2019-10-20,1,/Users/eirikalb/.cache/hm/images/076/0766085006.jpg,1,0.027,0,6,20,8,+ product photo; - earlier colours' sales; - best earlier colour's sales
+756099004,Pinnochio Beanie,Gloves/Hats,Yellowish Brown,2019-10-20,1,/Users/eirikalb/.cache/hm/images/075/0756099004.jpg,1,0.113,18,64,152,76,+ product photo; + share bought online; - product type
+707235003,ragnarök,Jacket Smart,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/070/0707235003.jpg,1,0.068,0,7,36,10,+ price vs the department; - product type; - earlier colours' sales
+802897002,Bansky dress,Jersey,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0802897002.jpg,14,0.406,49,214,458,249,- price vs the department; + sales vs similar launches; + number of buyers
+817574002,Siv Crew,Jersey,Dark Beige,2019-10-19,2,/Users/eirikalb/.cache/hm/images/081/0817574002.jpg,3,0.366,13,43,89,50,+ share bought online; - colour; + sales vs similar launches
+817579001,Twist dress velvet,Jersey,Dark Green,2019-10-19,2,/Users/eirikalb/.cache/hm/images/081/0817579001.jpg,3,0.111,9,35,82,41,+ sales trend over the days seen; - price vs the department; + colour
+794389002,Ficus dress,Jersey,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0794389002.jpg,14,0.086,112,397,648,438,- share bought online; - product photo; + sales vs similar launches
+774039006,Sport HAVANA tights,Jersey,Dark Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0774039006.jpg,6,0.075,9,34,75,40,+ sales vs similar launches; - product type; - product photo
+808819002,ED Jason top,Jersey,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/080/0808819002.jpg,1,0.047,4,32,61,36,+ product photo; - launch weekday; - sales vs similar launches
+778064029,Claudine,Jersey Basic,Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/077/0778064029.jpg,1,0.113,34,208,543,252,+ share bought online; + product photo; + price vs the department
+237347055,Theron (1),Jersey Basic,Grey,2019-10-20,1,/Users/eirikalb/.cache/hm/images/023/0237347055.jpg,2,0.05,36,152,374,181,+ share bought online; - colour; - product photo
+791664001,Waverly hoodie(1),Jersey Basic,Off White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0791664001.jpg,2,0.035,11,103,228,121,- price vs the department; - product photo; - share bought online
+521062007,Printed Hood 29.99,Jersey Fancy,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/052/0521062007.jpg,1,0.035,3,25,91,33,- share bought online; - days with sales; - sales vs similar launches
+808706001,Nigel Zip Through Pile 34.99:-,Jersey Fancy,Light Beige,2019-10-19,2,/Users/eirikalb/.cache/hm/images/080/0808706001.jpg,2,0.011,4,19,63,24,- share bought online; + product photo; - product type
+829977002,Joli Party tee,Jersey fancy,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0829977002.jpg,8,0.284,251,943,1545,1039,+ share bought online; + price vs the department; + product photo
+829977004,Joli Party tee,Jersey fancy,White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0829977004.jpg,2,0.141,162,503,1197,597,+ share bought online; + price vs the department; + product photo
+733101004,Patricia,Jersey fancy,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/073/0733101004.jpg,4,0.119,139,535,1005,606,+ share bought online; + product photo; + pattern
+820671003,Carmen top,Jersey fancy,Dark Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0820671003.jpg,4,0.119,219,713,1235,795,+ share bought online; + price vs the department; - colour
+799429001,Nikki body,Jersey fancy,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0799429001.jpg,1,0.035,16,177,586,225,+ share bought online; - days with sales; + product photo
+789081002,Mimosa Body,Jersey fancy,Dark Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0789081002.jpg,2,0.02,5,40,187,54,- price vs the department; - share bought online; - product photo
+816494003,PQ ANNA SWEAT TIGHTS,Jersey/Knitwear Premium,Dark Green,2019-10-19,2,/Users/eirikalb/.cache/hm/images/081/0816494003.jpg,1,0.025,4,25,57,29,- sales vs similar launches; + product photo; - sales trend over the days seen
+836231001,Xmas Flirty Jingle hoop,Jewellery,Gold,2019-10-19,2,/Users/eirikalb/.cache/hm/images/083/0836231001.jpg,3,0.06,17,75,195,91,- product photo; + sales vs similar launches; + share bought online
+834002002,Cool Babben earring,Jewellery,Silver,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0834002002.jpg,8,0.056,27,69,221,87,- share bought online; + sales vs similar launches; + number of buyers
+837205001,Flirty Henny ring pk,Jewellery,Gold,2019-10-19,2,/Users/eirikalb/.cache/hm/images/083/0837205001.jpg,2,0.05,18,75,145,85,- share bought online; + product photo; + sales trend over the days seen
+841679001,Cool Doug earring,Jewellery,Dark Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/084/0841679001.jpg,1,0.05,8,59,134,70,+ share bought online; - colour; - sales vs similar launches
+837754001,Cool Bronx earring,Jewellery,Gold,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0837754001.jpg,3,0.03,16,74,209,91,- share bought online; + product photo; - product type
+837165001,Class Penny hoop pk,Jewellery,Gold,2019-10-20,1,/Users/eirikalb/.cache/hm/images/083/0837165001.jpg,1,0.027,5,35,122,45,- share bought online; + product photo; - sales vs similar launches
+837275001,Class Figaro hoop,Jewellery Extended,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0837275001.jpg,8,0.406,20,57,142,69,+ sales vs similar launches; + days with sales; + product photo
+837290001,Flirty Rosie earring,Jewellery Extended,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/083/0837290001.jpg,4,0.111,10,36,111,45,+ sales vs similar launches; + sales trend over the days seen; - share bought online
+837962001,Cool Babzon Earring,Jewellery Extended,Gold,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0837962001.jpg,1,0.035,3,23,75,29,+ product photo; - days with sales; - sales vs similar launches
+838092001,XMAS Hairpin pk,Jewellery Extended,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/083/0838092001.jpg,1,0.025,1,20,41,23,- product photo; - sales vs similar launches; - sales trend over the days seen
+732986004,BOW TIE SB,Kids Boy Big Acc,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/073/0732986004.jpg,4,0.366,1,10,21,12,+ sales vs similar launches; + share bought online; - earlier colours' sales
+751641001,BEANIE KNIT CITY,Kids Boy Big Acc,Grey,2019-10-19,2,/Users/eirikalb/.cache/hm/images/075/0751641001.jpg,1,0.08,1,12,18,13,+ share bought online; - product type; + earlier colours' sales
+739833012,SIMPSONS HOOD TP,Kids Boy Jersey Fancy,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/073/0739833012.jpg,2,0.266,6,29,71,35,+ share bought online; + product photo; - days with sales
+796066005,SHANE REVERSABLE SEQUINS,Kids Boy Jersey Fancy,Dark Blue,2019-10-19,2,/Users/eirikalb/.cache/hm/images/079/0796066005.jpg,2,0.111,6,26,54,30,+ share bought online; + sales trend over the days seen; - price vs the department
+746303004,BINX HOOD,Kids Boy Jersey Fancy,Dark Blue,2019-10-19,2,/Users/eirikalb/.cache/hm/images/074/0746303004.jpg,1,0.08,4,21,52,25,+ share bought online; - price vs the department; + earlier colours' sales
+787359001,COLE SET,Kids Boy Jersey Fancy,Dark Blue,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0787359001.jpg,1,0.041,0,5,33,7,- share bought online; + earlier colours' sales; - product photo
+696991031,TP Paddington Sweater,Kids Boy Knitwear,Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/069/0696991031.jpg,1,0.036,0,3,21,5,- share bought online; - earlier colours' sales; - product photo
+753280002,SB Mountain water resist Pants,Kids Boy Outdoor,Dark Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/075/0753280002.jpg,1,0.047,0,4,8,4,- product photo; - sales vs similar launches; + price vs the department
+485552010,Lenny velour l/l SB,Kids Boy UW/NW,Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/048/0485552010.jpg,1,0.113,1,11,24,13,+ product type; - product photo; - launch weekday
+496632001,JOJJO beanie,Kids Girl Big Acc,Grey,2019-10-19,2,/Users/eirikalb/.cache/hm/images/049/0496632001.jpg,1,0.011,0,0,1,0,- product photo; - photo style; - revenue so far
+739802017,LEGGINGS FANCY,Kids Girl Denim,Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/073/0739802017.jpg,1,0.047,0,2,13,3,- share bought online; - product photo; - earlier colours' sales
+835501001,MONICA FANCY dress,Kids Girl Jersey Basic,Dark Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0835501001.jpg,1,0.406,1,9,18,10,+ share bought online; + product photo; - pattern
+620216058,MALAGA legging,Kids Girl Jersey Basic,Dark Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/062/0620216058.jpg,1,0.113,0,3,12,4,- share bought online; + product photo; - product type
+771876006,Angel dress,Kids Girl Jersey Fancy,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/077/0771876006.jpg,1,0.366,2,23,46,27,+ share bought online; + colour; + earlier colours' sales
+815105002,Aurora fancy bag,Kids Girl Jersey Fancy,White,2019-10-20,1,/Users/eirikalb/.cache/hm/images/081/0815105002.jpg,1,0.162,3,17,46,21,+ share bought online; - product photo; + earlier colours' sales
+745462015,OLIVIA dress,Kids Girl Knitwear,Dark Pink,2019-10-20,1,/Users/eirikalb/.cache/hm/images/074/0745462015.jpg,1,0.315,5,24,59,29,+ share bought online; + price vs the department; + earlier colours' sales
+740640008,DETROIT sweater,Kids Girl Knitwear,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/074/0740640008.jpg,1,0.111,1,12,37,15,+ share bought online; - pattern; + index group
+740641003,DETROIT skirt,Kids Girl Knitwear,Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/074/0740641003.jpg,2,0.093,4,17,31,19,+ share bought online; + days with sales; - product type
+757511001,Func. MOUNTAIN snow pants,Kids Girl Outdoor,Dark Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/075/0757511001.jpg,1,0.067,0,1,5,1,- product photo; + earlier colours' sales; - launch weekday
+749839005,Func. DOTTY water repel jacket,Kids Girl Outdoor,Dark Blue,2019-10-19,2,/Users/eirikalb/.cache/hm/images/074/0749839005.jpg,1,0.03,0,1,4,1,- share bought online; - product photo; + earlier colours' sales
+824874001,Hilma waterproof SG,Kids Girl Shoes,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/082/0824874001.jpg,1,0.136,1,6,15,7,+ product photo; - price vs the department; + colour
+772570002,CASSIM ROLLNECK MERINO,Knitwear,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0772570002.jpg,10,0.406,33,93,332,120,+ sales vs similar launches; + share bought online; + days with sales
+775996020,Alex sweater,Knitwear,Light Orange,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0775996020.jpg,72,0.406,52,415,885,482,+ sales vs similar launches; + share bought online; + product photo
+794620002,Johan Rollerneck,Knitwear,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/079/0794620002.jpg,6,0.366,17,51,106,59,+ sales vs similar launches; + sales trend over the days seen; - section
+795885004,Luke mockneck,Knitwear,Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0795885004.jpg,2,0.186,20,225,586,271,+ share bought online; + product photo; - sales vs similar launches
+773977002,Calum cableknit r-neck,Knitwear,Dark Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/077/0773977002.jpg,1,0.145,14,41,87,48,+ share bought online; - price vs the department; + colour
+744340003,Sander polo structure,Knitwear,Light Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/074/0744340003.jpg,2,0.119,3,14,46,18,- days with sales; + price vs the department; + price
+794620001,Johan Rollerneck,Knitwear,Light Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0794620001.jpg,4,0.119,14,51,90,57,+ share bought online; + days with sales; + sales vs similar launches
+773977003,Calum cableknit r-neck,Knitwear,Yellowish Brown,2019-10-19,2,/Users/eirikalb/.cache/hm/images/077/0773977003.jpg,1,0.111,8,35,65,39,+ share bought online; - sales vs similar launches; - colour
+792096002,ASTER co/cash rollerneck,Knitwear,Dark Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/079/0792096002.jpg,1,0.085,2,12,47,16,+ colour; + earlier colours' sales; + photo style
+771501005,Claus jaquard,Knitwear,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/077/0771501005.jpg,1,0.08,6,31,68,36,+ share bought online; - sales vs similar launches; + price vs the department
+788455009,Bling bling,Knitwear,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0788455009.jpg,1,0.08,51,442,986,518,+ share bought online; - sales vs similar launches; - pattern
+811913007,Kamchatka,Knitwear,Beige,2019-10-19,2,/Users/eirikalb/.cache/hm/images/081/0811913007.jpg,6,0.08,70,307,816,373,- share bought online; + pattern; + price vs the department
+750397014,NEW Golden retriver TVP X-mas,Knitwear,White,2019-10-19,2,/Users/eirikalb/.cache/hm/images/075/0750397014.jpg,1,0.074,9,104,339,131,+ share bought online; - sales vs similar launches; - pattern
+794793003,Tambov,Knitwear,Dark Green,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0794793003.jpg,13,0.056,164,453,970,527,+ share bought online; + colour; + pattern
+821031002,Jiminy,Knitwear,Off White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0821031002.jpg,16,0.056,143,444,931,514,+ share bought online; - price vs the department; - price
+755574007,Ripley R-neck,Knitwear,Dark Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/075/0755574007.jpg,1,0.049,8,34,80,40,+ share bought online; + price vs the department; - colour
+786850003,BEE twist crewneck,Knitwear,Dark Beige,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0786850003.jpg,1,0.047,1,9,43,13,- earlier colours' sales; - best earlier colour's sales; - photo style
+786850004,BEE twist crewneck,Knitwear,Dark Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0786850004.jpg,1,0.032,1,8,34,10,- earlier colours' sales; - best earlier colour's sales; - product photo
+773977001,Calum cableknit r-neck,Knitwear,Light Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0773977001.jpg,1,0.03,4,33,72,39,- share bought online; - days with sales; - sales vs similar launches
+819404001,Kram,Knitwear,Light Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0819404001.jpg,6,0.03,91,335,681,385,- pattern; - units sold so far; + product photo
+781327002,Theresa cable sweater,Knitwear,Off White,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0781327002.jpg,1,0.028,2,57,277,78,- sales vs similar launches; + product photo; - share bought online
+800419001,TY FAIRISLE SWEATER,Knitwear,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/080/0800419001.jpg,1,0.027,5,25,90,32,- share bought online; - pattern; - launch weekday
+834749001,Elina,Knitwear,Light Beige,2019-10-19,2,/Users/eirikalb/.cache/hm/images/083/0834749001.jpg,15,0.025,58,272,610,319,- share bought online; + sales vs similar launches; - price vs the department
+689998004,ORANGE half zip,Knitwear,Dark Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/068/0689998004.jpg,2,0.019,1,6,28,8,+ days with sales; - price vs the department; - earlier colours' sales
+800422002,NEWPORT SHAWL COLLAR,Knitwear,Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0800422002.jpg,1,0.019,5,22,58,26,- share bought online; - days with sales; - sales vs similar launches
+806412003,Papillon funnelneck.,Knitwear,White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0806412003.jpg,1,0.019,1,45,187,60,+ product photo; - sales vs similar launches; - days with sales
+772572002,ROGAN MERINO CARDIGAN,Knitwear,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0772572002.jpg,1,0.01,4,16,57,21,- share bought online; - product type; - days with sales
+787561003,OPHELIA bralette,Ladies Sport Bras,Dark Grey,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0787561003.jpg,1,0.032,16,63,190,78,+ price vs the department; - launch weekday; - share bought online
+817970001,ADA set,Newborn,White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0817970001.jpg,2,0.406,12,50,99,57,+ share bought online; + days with sales; + product type
+789576001,MICA body dress,Newborn,Dark Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0789576001.jpg,1,0.185,7,31,74,37,+ share bought online; - product photo; + product type
+787032002,CURT cardigan,Newborn,Off White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/078/0787032002.jpg,2,0.056,2,15,42,18,- share bought online; + days with sales; - product type
+834752001,I LOVE family giftset,Newborn,Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/083/0834752001.jpg,1,0.035,1,7,22,9,- share bought online; - days with sales; + product type
+817269002,ORVAR set VELOUR,Newborn,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0817269002.jpg,1,0.012,0,4,15,5,- share bought online; - days with sales; - earlier colours' sales
+770345002,Flossi Robe (J),Nightwear,White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0770345002.jpg,9,0.186,56,225,580,272,+ share bought online; + product photo; + sales vs similar launches
+790383007,Fleece trs (J),Nightwear,Dark Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0790383007.jpg,16,0.141,59,253,522,292,+ sales vs similar launches; + share bought online; + number of buyers
+792557002,Jasmine Sl-set (W),Nightwear,Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0792557002.jpg,4,0.035,25,86,231,105,- colour; - share bought online; - number of buyers
+770351002,Nina Trs FLANNEL (W),Nightwear,White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0770351002.jpg,2,0.019,13,59,162,72,- product photo; - sales vs similar launches; - share bought online
+818806002,OL Dog quilted coat,Other items,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0818806002.jpg,10,0.138,6,41,81,47,+ product photo; + colour; + sales vs similar launches
+740211002,Woodstock puffer,Outdoor/Blazers,Dark Yellow,2019-10-19,2,/Users/eirikalb/.cache/hm/images/074/0740211002.jpg,1,0.05,25,101,276,123,+ share bought online; - sales vs similar launches; + product type
+771118010,MC Tea blazer dress,Outwear,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0771118010.jpg,56,0.406,42,162,409,194,- units sold so far; - garment group; - psib n
+661794005,Flamingo,Outwear,Dark Green,2019-10-18,3,/Users/eirikalb/.cache/hm/images/066/0661794005.jpg,7,0.075,56,171,351,198,- share bought online; + sales vs similar launches; + best earlier colour's sales
+806477001,Baloo Hood Padded,Outwear,Dark Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0806477001.jpg,2,0.03,13,73,186,88,- share bought online; - sales vs similar launches; + price vs the department
+782132001,Rudd WL PQ boot,Premium Quality,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0782132001.jpg,1,0.047,6,33,79,39,+ product photo; - sales vs similar launches; - launch weekday
+782412001,Gina PQ pump,Premium Quality,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/078/0782412001.jpg,3,0.035,3,27,95,35,- product type; + sales vs similar launches; + product photo
+796275006,Novelty Knits,Projects,Green,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0796275006.jpg,1,0.141,2,11,31,14,- days with sales; + colour; + product photo
+796275005,Novelty Knits,Projects,Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0796275005.jpg,2,0.093,2,9,32,12,+ days with sales; - product photo; + number of buyers
+757903015,Bengal Scarf,Scarves,Dark Green,2019-10-20,1,/Users/eirikalb/.cache/hm/images/075/0757903015.jpg,3,0.113,43,202,368,228,+ share bought online; - launch weekday; + sales vs similar launches
+750652002,STELLAN PARTY SHIRT,Shirt,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/075/0750652002.jpg,1,0.406,5,42,107,50,- share bought online; - days with sales; + product photo
+695325012,Moss Viscose Shirt,Shirt,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/069/0695325012.jpg,1,0.366,5,29,103,37,+ share bought online; + price vs the department; - launch month
+750652001,STELLAN PARTY SHIRT,Shirt,White,2019-10-20,1,/Users/eirikalb/.cache/hm/images/075/0750652001.jpg,2,0.113,4,29,81,36,- share bought online; + sales vs similar launches; + colour
+821029003,Sony LS Oxf Bandcollar,Shirt,Dark Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/082/0821029003.jpg,2,0.047,5,36,70,41,- launch weekday; - product photo; - units per buyer
+600229026,Cage Slim Easy Iron,Shirt S&T,Dark Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/060/0600229026.jpg,1,0.366,3,17,74,23,- units sold so far; - garment group; - psib n
+782813001,Tommy Sneaker,Shoes,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/078/0782813001.jpg,2,0.03,0,5,18,6,- days with sales; - product type; + product photo
+585861014,Paco loafer,Shoes / Boots inactive from s5,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/058/0585861014.jpg,1,0.406,0,3,13,4,- units sold so far; - garment group; - psib n
+408649008,Fun Chenille 2p Lounge sock,Shopbasket Socks,Light Pink,2019-10-18,3,/Users/eirikalb/.cache/hm/images/040/0408649008.jpg,7,0.086,31,132,251,150,+ share bought online; - pattern; + sales vs similar launches
+520427011,X-mas Pattern 5p socks,Shopbasket Socks,White,2019-10-19,2,/Users/eirikalb/.cache/hm/images/052/0520427011.jpg,2,0.08,33,129,281,151,+ share bought online; - sales vs similar launches; + product photo
+226959009,Astaire 1p Overknee,Shopbasket Socks,Dark Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/022/0226959009.jpg,4,0.074,27,118,289,141,+ product photo; - product type; - earlier colours' sales
+807215001,Zaina,Skirt,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0807215001.jpg,12,0.406,158,618,984,677,+ share bought online; + sales vs similar launches; + product photo
+805406004,Mia,Skirt,Light Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0805406004.jpg,13,0.093,105,379,667,424,+ sales vs similar launches; - product photo; + share bought online
+818247001,HEATHER SKIRT S.0,Skirts,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/081/0818247001.jpg,4,0.366,99,391,652,432,+ share bought online; - pattern; + sales vs similar launches
+777743001,Greta Rhinestone,Skirts,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/077/0777743001.jpg,1,0.043,32,158,479,196,- share bought online; - launch weekday; - sales vs similar launches
+824501001,wallet chain mamba,Small Accessories,Silver,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0824501001.jpg,2,0.406,6,17,39,20,+ share bought online; + days with sales; - product photo
+822416001,Necklace 2-pack Schaaij,Small Accessories,Silver,2019-10-20,1,/Users/eirikalb/.cache/hm/images/082/0822416001.jpg,1,0.036,1,4,17,6,- product photo; - share bought online; + product type
+822290002,Tie Tiko Paisly 55mm,Small Accessories,Dark Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0822290002.jpg,1,0.011,0,2,9,3,- share bought online; - pattern; - product photo
+781787001,Sarek sneaker,Sneakers,White,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0781787001.jpg,1,0.315,19,115,319,141,- units sold so far; - garment group; - psib n
+701134016,1pk XMAS,Socks Wall,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/070/0701134016.jpg,3,0.093,10,104,245,124,+ share bought online; - sales vs similar launches; + days with sales
+701057005,1pk boot sock,Socks Wall,Dark Blue,2019-10-18,3,/Users/eirikalb/.cache/hm/images/070/0701057005.jpg,4,0.07,11,87,207,103,+ share bought online; - price vs the department; - best earlier colour's sales
+826760001,D2 PE - MARGOT BEANIE2,Take Care External,Greyish Beige,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0826760001.jpg,1,0.366,2,15,25,17,- units sold so far; - garment group; - psib n
+621086002,TC Sewing Kit,Take care,White,2019-10-19,2,/Users/eirikalb/.cache/hm/images/062/0621086002.jpg,1,0.117,0,5,18,7,- product photo; + revenue so far; + pattern
+738103001,TC DETERGENT BLACK (1),Take care,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/073/0738103001.jpg,1,0.113,0,10,34,13,- product photo; + photo style; - revenue so far
+775675001,TC Deco patches Pineapple kit,Take care,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/077/0775675001.jpg,1,0.036,0,6,21,8,- pattern; + price vs the department; - photo style
+794520001,Plus seam at back 1p tights,Tights basic,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0794520001.jpg,7,0.093,2,58,154,71,- share bought online; + days with sales; - product type
+761339003,Kim mesh tee,Tops Fancy Jersey,Dark Purple,2019-10-19,2,/Users/eirikalb/.cache/hm/images/076/0761339003.jpg,6,0.145,89,388,576,419,+ share bought online; + sales vs similar launches; - pattern
+792521002,Snipe LS,Tops Fancy Jersey,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0792521002.jpg,3,0.064,28,152,354,180,+ share bought online; - days with sales; - pattern
+828305002,Monsoon Party LS OL,Tops Fancy Jersey,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0828305002.jpg,5,0.035,27,119,299,143,- share bought online; - pattern; + product photo
+792521003,Snipe LS,Tops Fancy Jersey,Light Pink,2019-10-19,2,/Users/eirikalb/.cache/hm/images/079/0792521003.jpg,3,0.03,12,84,263,105,+ share bought online; - colour; - sales trend over the days seen
+809333002,AQUARIUS HOOD,Tops Fancy Jersey,White,2019-10-19,2,/Users/eirikalb/.cache/hm/images/080/0809333002.jpg,1,0.011,5,30,132,40,- sales vs similar launches; - share bought online; - sales trend over the days seen
+691300006,Kiruna Polo Neck,Tops Knitwear,Dark Blue,2019-10-19,2,/Users/eirikalb/.cache/hm/images/069/0691300006.jpg,1,0.05,23,171,393,201,+ share bought online; - sales vs similar launches; - pattern
+789808001,Skylar Chunky Sweater,Tops Knitwear,Off White,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0789808001.jpg,2,0.041,35,129,350,157,+ share bought online; - sales vs similar launches; + product photo
+781592002,ESME BLOUSE,Tops Woven,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/078/0781592002.jpg,12,0.406,136,436,756,486,+ share bought online; + sales vs similar launches; + number of buyers
+781592003,ESME BLOUSE,Tops Woven,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0781592003.jpg,3,0.084,60,212,391,240,+ share bought online; + pattern; - price vs the department
+781592001,ESME BLOUSE,Tops Woven,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/078/0781592001.jpg,2,0.08,53,217,415,246,+ share bought online; - sales trend over the days seen; - sales vs similar launches
+761665005,FOXY BLOUSE,Tops Woven,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/076/0761665005.jpg,2,0.074,40,187,424,220,+ share bought online; - sales vs similar launches; + sales trend over the days seen
+689365036,BROADWAY S.0,Tops Woven,Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/068/0689365036.jpg,8,0.064,39,189,432,223,- share bought online; + sales vs similar launches; + best earlier colour's sales
+802815001,EDIE BLOUSE,Tops Woven,Silver,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0802815001.jpg,3,0.03,35,147,308,170,+ share bought online; - pattern; - sales vs similar launches
+802433003,KATE BLOUSE,Tops Woven,Dark Green,2019-10-19,2,/Users/eirikalb/.cache/hm/images/080/0802433003.jpg,1,0.011,7,59,238,78,- share bought online; - sales vs similar launches; - sales trend over the days seen
+816578001,Witch tuxedo trouser,Trouser,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0816578001.jpg,18,0.406,99,349,719,402,- share bought online; + sales vs similar launches; + days with sales
+805323002,Bow PU trouser,Trouser,Greyish Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0805323002.jpg,21,0.075,81,342,703,395,+ sales vs similar launches; - product photo; + number of buyers
+753737014,Twenty HW tapered,Trouser,Dark Green,2019-10-19,2,/Users/eirikalb/.cache/hm/images/075/0753737014.jpg,2,0.05,70,326,922,400,- sales vs similar launches; + product photo; - share bought online
+540701011,Bella Biker Leggings,Trousers,Dark Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/054/0540701011.jpg,2,0.03,12,63,242,82,- sales vs similar launches; - number of buyers; - colour
+675662031,Robin 5pk Fancy,Underwear Jersey,Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/067/0675662031.jpg,2,0.315,3,38,94,45,- units sold so far; - garment group; - psib n
+811380001,PQ EVA BLOUSE,Woven Premium,Dark Green,2019-10-19,2,/Users/eirikalb/.cache/hm/images/081/0811380001.jpg,3,0.366,5,19,54,23,+ sales trend over the days seen; + colour; + sales vs similar launches
+811953002,PQ JOLENE WOOL COAT,Woven Premium,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0811953002.jpg,3,0.198,7,26,58,30,+ product type; + days with sales; + product photo
+811388001,PQ ROCO TRS,Woven Premium,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/081/0811388001.jpg,3,0.08,4,22,65,28,- sales trend over the days seen; + price vs the department; + sales vs similar launches
+816350001,PQ CARLO COAT,Woven Premium,Dark Green,2019-10-20,1,/Users/eirikalb/.cache/hm/images/081/0816350001.jpg,1,0.067,3,16,41,19,- sales vs similar launches; - product type; - launch weekday
+811399001,PQ DIDI TRS,Woven Premium,Dark Green,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0811399001.jpg,2,0.03,2,16,37,19,- days with sales; - sales vs similar launches; + colour
+831068001,Benita blouse,Woven Tops,Dark Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/083/0831068001.jpg,1,0.124,6,38,78,44,+ share bought online; - product photo; - sales vs similar launches
+790564005,ED Twenty HW paperbag trs,Woven bottoms,Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/079/0790564005.jpg,1,0.064,7,52,120,62,- days with sales; - sales vs similar launches; - number of buyers
+771612003,ED Dallas shirt.,Woven top,Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/077/0771612003.jpg,5,0.119,44,126,284,148,+ share bought online; + price vs the department; - pattern
+819082003,ED Nottinghill dress,Woven top,Dark Beige,2019-10-18,3,/Users/eirikalb/.cache/hm/images/081/0819082003.jpg,10,0.075,33,111,221,128,- colour; - share bought online; + days with sales
+747533003,SKINNY LINED,Young Boy Denim,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/074/0747533003.jpg,1,0.068,3,22,59,27,+ colour; - best earlier colour's sales; - earlier colours' sales
+753031006,NOAH fancy hood TP,Young Boy Jersey Fancy,Light Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/075/0753031006.jpg,2,0.119,12,38,81,44,+ share bought online; + days with sales; - colour
+753031020,NOAH fancy hood TP,Young Boy Jersey Fancy,White,2019-10-18,3,/Users/eirikalb/.cache/hm/images/075/0753031020.jpg,1,0.064,6,27,90,34,+ share bought online; - days with sales; + colour
+828015002,KNUT pile hood,Young Boy Jersey Fancy,Light Grey,2019-10-19,2,/Users/eirikalb/.cache/hm/images/082/0828015002.jpg,1,0.05,3,23,71,28,- share bought online; + earlier colours' sales; - colour
+787185004,SOLNA crewneck,Young Boy Jersey Fancy,Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/078/0787185004.jpg,1,0.035,4,25,56,29,+ share bought online; + product photo; - days with sales
+743359006,Pete crewneck TP,Young Boy Knitwear,Dark Red,2019-10-18,3,/Users/eirikalb/.cache/hm/images/074/0743359006.jpg,5,0.406,2,15,44,19,+ days with sales; + sales vs similar launches; - share bought online
+754216001,Merry x-mas TP,Young Boy Knitwear,Grey,2019-10-18,3,/Users/eirikalb/.cache/hm/images/075/0754216001.jpg,1,0.138,2,17,45,20,+ share bought online; - colour; - sales vs similar launches
+754138004,Casablanca blazer TP,Young Boy Shirt,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/075/0754138004.jpg,1,0.03,0,9,32,11,- price vs the department; - share bought online; - pattern
+749653001,Slipper Burger,Young Boy Shoes,Orange,2019-10-18,3,/Users/eirikalb/.cache/hm/images/074/0749653001.jpg,3,0.406,6,18,46,22,+ share bought online; + days with sales; + sales vs similar launches
+787060002,SKINNY ANKL FRONT SLIT - CN,Young Girl Denim,Black,2019-10-20,1,/Users/eirikalb/.cache/hm/images/078/0787060002.jpg,1,0.113,1,17,60,22,- share bought online; - earlier colours' sales; + colour
+808240003,Vanja blouse,Young Girl Dresses,Light Pink,2019-10-18,3,/Users/eirikalb/.cache/hm/images/080/0808240003.jpg,4,0.406,14,36,65,41,+ share bought online; + days with sales; + sales vs similar launches
+761105003,ES Cleo shirtdress,Young Girl Dresses,Dark Blue,2019-10-20,1,/Users/eirikalb/.cache/hm/images/076/0761105003.jpg,1,0.092,2,11,40,14,- share bought online; + product photo; + pattern
+759628004,Agnes blouse,Young Girl Dresses,Red,2019-10-19,2,/Users/eirikalb/.cache/hm/images/075/0759628004.jpg,4,0.084,1,17,42,20,- share bought online; + sales vs similar launches; - product photo
+793660002,Wendy wrap dress,Young Girl Dresses,Dark Red,2019-10-20,1,/Users/eirikalb/.cache/hm/images/079/0793660002.jpg,1,0.043,0,7,28,10,- share bought online; - best earlier colour's sales; - sales vs similar launches
+760143004,TULIP LS 2P,Young Girl Jersey Basic,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/076/0760143004.jpg,1,0.111,2,14,50,18,+ share bought online; + price vs the department; - earlier colours' sales
+820229001,LILLY fancy dress,Young Girl Jersey Basic,Black,2019-10-18,3,/Users/eirikalb/.cache/hm/images/082/0820229001.jpg,4,0.056,2,16,52,20,- pattern; - days with sales; - share bought online
+747404001,GLORIA fancy swettis,Young Girl Jersey Fancy,Light Pink,2019-10-18,3,/Users/eirikalb/.cache/hm/images/074/0747404001.jpg,1,0.064,1,9,40,13,- share bought online; - product photo; - days with sales
+801299001,Hannah heel BG,Young Girl Shoes,Black,2019-10-19,2,/Users/eirikalb/.cache/hm/images/080/0801299001.jpg,1,0.074,0,5,15,6,- product type; + earlier colours' sales; + colour
+561307029,STINA 5PACK boxer,Young Girl UW/NW,Light Pink,2019-10-18,3,/Users/eirikalb/.cache/hm/images/056/0561307029.jpg,2,0.03,3,18,48,22,+ days with sales; - product photo; - best earlier colour's sales

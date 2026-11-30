@@ -1,0 +1,110 @@
+E22: the full model (a30e8be) on window 2019-10-01, with a random half of its launches with a photo re-photographed (as if from a new brand); training launches keep their own photos. W0 = before launch, W1/W2 = after 1/2 days. 'Picks' = the restyled half's share of each department's predicted top 10% (its share of the true top 10% is the fair value). Shift = mean change of the restyled half's photo network output (img_mlp) / ridge score vs the 'orig' run, in SD of the orig run's test values.
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 50.4% / 50.4% / 45.7% (46.5%) | 0.537 / 0.544 / 0.608 | 0.528 / 0.522 / 0.593 |
+| flip | -0.05 | -0.89 | 50.4% / 47.8% / 47.8% (46.5%) | 0.540 / 0.552 / 0.591 | 0.517 / 0.539 / 0.581 |
+| white_bg | -3.44 | -5.46 | 0.9% / 0.9% / 1.7% (46.5%) | 0.388 / 0.521 / 0.562 | 0.500 / 0.528 / 0.583 |
+| beige_bg | -2.11 | -3.89 | 4.3% / 4.3% / 10.0% (46.5%) | 0.449 / 0.549 / 0.605 | 0.510 / 0.537 / 0.602 |
+| dark_bg | -2.98 | -5.45 | 0.9% / 1.3% / 4.8% (46.5%) | 0.429 / 0.441 / 0.498 | 0.527 / 0.558 / 0.605 |
+| zoom_in | +0.03 | -0.52 | 53.0% / 51.7% / 47.4% (46.5%) | 0.507 / 0.527 / 0.585 | 0.505 / 0.563 / 0.586 |
+| zoom_out | -0.04 | -0.41 | 50.9% / 47.4% / 43.0% (46.5%) | 0.503 / 0.583 / 0.589 | 0.523 / 0.575 / 0.601 |
+| warm | -1.01 | -2.57 | 22.2% / 24.3% / 23.0% (46.5%) | 0.503 / 0.571 / 0.600 | 0.557 / 0.574 / 0.627 |
+| cool | -1.10 | -2.74 | 24.8% / 25.7% / 25.2% (46.5%) | 0.512 / 0.540 / 0.599 | 0.527 / 0.546 / 0.631 |
+| lowres | -0.45 | -1.73 | 39.1% / 33.9% / 35.7% (46.5%) | 0.554 / 0.565 / 0.615 | 0.538 / 0.536 / 0.602 |
+
+Same, with PROBE_DROP_WHITE = True (the photo probes fitted without the old-stock white-background training photos; E15c):
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 51.3% / 50.4% / 45.7% (46.5%) | 0.483 / 0.530 / 0.622 | 0.513 / 0.544 / 0.602 |
+| white_bg | +0.14 | -0.88 | 10.4% / 15.7% / 21.3% (46.5%) | 0.399 / 0.526 / 0.618 | 0.500 / 0.568 / 0.583 |
+| beige_bg | +0.00 | -1.08 | 16.1% / 22.2% / 26.1% (46.5%) | 0.472 / 0.536 / 0.588 | 0.500 / 0.581 / 0.577 |
+| dark_bg | +0.44 | -0.18 | 12.6% / 15.7% / 23.0% (46.5%) | 0.443 / 0.564 / 0.575 | 0.505 / 0.582 / 0.580 |
+| warm | -0.14 | -1.11 | 17.0% / 21.3% / 27.0% (46.5%) | 0.483 / 0.575 / 0.621 | 0.506 / 0.595 / 0.592 |
+| cool | -0.17 | -1.60 | 13.5% / 17.8% / 24.3% (46.5%) | 0.428 / 0.507 / 0.598 | 0.501 / 0.581 / 0.586 |
+| lowres | -0.22 | -0.76 | 43.5% / 42.6% / 40.9% (46.5%) | 0.486 / 0.538 / 0.577 | 0.526 / 0.526 / 0.541 |
+
+Same, with PROBE_DROP_WHITE = True (the photo probes fitted without the old-stock white-background training photos; E15c) and without the 8 PCA dimensions of the photo:
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 51.3% / 50.0% / 47.0% (46.5%) | 0.501 / 0.560 / 0.617 | 0.504 / 0.558 / 0.571 |
+| white_bg | +0.14 | -0.88 | 41.3% / 42.6% / 41.3% (46.5%) | 0.506 / 0.536 / 0.577 | 0.503 / 0.554 / 0.570 |
+| beige_bg | +0.00 | -1.08 | 39.6% / 40.0% / 38.7% (46.5%) | 0.504 / 0.518 / 0.607 | 0.499 / 0.541 / 0.587 |
+| dark_bg | +0.44 | -0.18 | 53.5% / 50.9% / 50.4% (46.5%) | 0.496 / 0.526 / 0.613 | 0.489 / 0.526 / 0.584 |
+| warm | -0.14 | -1.11 | 36.5% / 40.4% / 36.1% (46.5%) | 0.562 / 0.555 / 0.628 | 0.499 / 0.563 / 0.599 |
+| cool | -0.17 | -1.60 | 38.7% / 40.0% / 37.4% (46.5%) | 0.501 / 0.553 / 0.611 | 0.506 / 0.541 / 0.601 |
+| lowres | -0.22 | -0.76 | 42.6% / 43.0% / 41.3% (46.5%) | 0.466 / 0.543 / 0.627 | 0.494 / 0.538 / 0.561 |
+
+E24 fix 'align' (as shipped otherwise):
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 50.9% / 51.7% / 44.8% (46.5%) | 0.538 / 0.528 / 0.612 | 0.535 / 0.544 / 0.595 |
+| white_bg | -0.06 | -0.16 | 50.4% / 44.8% / 46.1% (46.5%) | 0.494 / 0.522 / 0.580 | 0.501 / 0.553 / 0.605 |
+| beige_bg | -0.06 | -0.17 | 46.1% / 48.7% / 45.2% (46.5%) | 0.516 / 0.528 / 0.593 | 0.524 / 0.530 / 0.608 |
+| dark_bg | -0.11 | -0.19 | 45.7% / 44.8% / 42.6% (46.5%) | 0.472 / 0.541 / 0.571 | 0.522 / 0.549 / 0.617 |
+| warm | -0.03 | -0.08 | 44.8% / 47.4% / 43.9% (46.5%) | 0.507 / 0.558 / 0.580 | 0.509 / 0.537 / 0.591 |
+| cool | -0.02 | -0.08 | 49.6% / 46.5% / 46.5% (46.5%) | 0.456 / 0.531 / 0.585 | 0.482 / 0.532 / 0.594 |
+| lowres | -0.06 | -0.07 | 46.1% / 45.7% / 44.8% (46.5%) | 0.549 / 0.555 / 0.579 | 0.535 / 0.523 / 0.614 |
+
+E24 fix 'align100' (as shipped otherwise):
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 50.0% / 49.1% / 46.1% (46.5%) | 0.492 / 0.559 / 0.607 | 0.502 / 0.533 / 0.593 |
+| white_bg | -0.05 | -0.05 | 51.3% / 46.1% / 46.1% (46.5%) | 0.480 / 0.525 / 0.578 | 0.498 / 0.553 / 0.597 |
+| beige_bg | -0.08 | -0.17 | 44.8% / 47.0% / 43.5% (46.5%) | 0.519 / 0.522 / 0.562 | 0.524 / 0.534 / 0.630 |
+| dark_bg | -0.12 | -0.17 | 45.2% / 44.8% / 41.3% (46.5%) | 0.468 / 0.539 / 0.562 | 0.529 / 0.548 / 0.614 |
+| warm | -0.07 | -0.06 | 42.2% / 46.5% / 43.9% (46.5%) | 0.500 / 0.566 / 0.592 | 0.514 / 0.567 / 0.594 |
+| cool | -0.03 | -0.03 | 48.7% / 47.0% / 45.7% (46.5%) | 0.456 / 0.530 / 0.584 | 0.487 / 0.533 / 0.596 |
+| lowres | -0.10 | -0.02 | 43.9% / 43.0% / 43.0% (46.5%) | 0.525 / 0.549 / 0.572 | 0.529 / 0.541 / 0.615 |
+
+E24 fix 'alignskew' (as shipped otherwise):
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 53.0% / 50.4% / 46.1% (46.5%) | 0.564 / 0.517 / 0.615 | 0.518 / 0.537 / 0.593 |
+| white_bg | -0.03 | +0.05 | 49.6% / 47.8% / 43.5% (46.5%) | 0.451 / 0.546 / 0.590 | 0.530 / 0.572 / 0.607 |
+| beige_bg | -0.05 | -0.14 | 44.3% / 48.3% / 44.3% (46.5%) | 0.500 / 0.524 / 0.601 | 0.526 / 0.544 / 0.598 |
+| dark_bg | -0.09 | -0.05 | 43.9% / 43.9% / 42.2% (46.5%) | 0.522 / 0.521 / 0.582 | 0.511 / 0.547 / 0.614 |
+| warm | -0.03 | +0.04 | 46.1% / 46.5% / 41.7% (46.5%) | 0.478 / 0.520 / 0.594 | 0.521 / 0.552 / 0.582 |
+| cool | -0.02 | +0.00 | 46.5% / 48.7% / 47.0% (46.5%) | 0.445 / 0.511 / 0.578 | 0.490 / 0.534 / 0.584 |
+| lowres | -0.05 | +0.01 | 46.1% / 45.7% / 45.2% (46.5%) | 0.560 / 0.550 / 0.580 | 0.535 / 0.533 / 0.607 |
+
+E24 fix 'aligndept' (as shipped otherwise):
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 50.0% / 47.8% / 45.7% (46.5%) | 0.506 / 0.546 / 0.597 | 0.514 / 0.536 / 0.591 |
+| white_bg | -0.06 | +0.07 | 47.4% / 47.4% / 45.7% (46.5%) | 0.485 / 0.528 / 0.588 | 0.513 / 0.571 / 0.573 |
+| beige_bg | -0.07 | -0.14 | 45.2% / 47.8% / 44.3% (46.5%) | 0.492 / 0.532 / 0.551 | 0.547 / 0.553 / 0.596 |
+| dark_bg | -0.12 | -0.03 | 45.2% / 45.7% / 41.7% (46.5%) | 0.472 / 0.543 / 0.561 | 0.529 / 0.560 / 0.585 |
+| warm | -0.03 | +0.05 | 44.3% / 47.0% / 44.8% (46.5%) | 0.507 / 0.553 / 0.580 | 0.499 / 0.534 / 0.592 |
+| cool | -0.04 | +0.01 | 47.8% / 46.5% / 44.3% (46.5%) | 0.459 / 0.541 / 0.589 | 0.500 / 0.569 / 0.596 |
+| lowres | -0.06 | -0.04 | 45.2% / 45.7% / 43.5% (46.5%) | 0.550 / 0.555 / 0.580 | 0.534 / 0.527 / 0.617 |
+
+E24 fix 'proj8' (as shipped otherwise):
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 50.9% / 47.4% / 43.9% (46.5%) | 0.533 / 0.584 / 0.644 | 0.540 / 0.563 / 0.592 |
+| white_bg | -1.89 | -3.30 | 8.7% / 11.3% / 12.2% (46.5%) | 0.440 / 0.471 / 0.551 | 0.531 / 0.560 / 0.612 |
+| beige_bg | +0.19 | +0.08 | 57.4% / 51.7% / 49.1% (46.5%) | 0.539 / 0.589 / 0.612 | 0.533 / 0.561 / 0.588 |
+| dark_bg | +0.09 | -0.17 | 53.9% / 49.6% / 47.0% (46.5%) | 0.523 / 0.536 / 0.572 | 0.517 / 0.545 / 0.591 |
+| warm | +0.08 | +0.25 | 48.3% / 48.3% / 44.3% (46.5%) | 0.559 / 0.571 / 0.616 | 0.516 / 0.552 / 0.617 |
+| cool | +0.06 | +0.27 | 49.1% / 47.8% / 45.2% (46.5%) | 0.501 / 0.557 / 0.626 | 0.498 / 0.544 / 0.599 |
+| lowres | -0.05 | +0.02 | 43.5% / 43.0% / 42.2% (46.5%) | 0.503 / 0.563 / 0.618 | 0.528 / 0.579 / 0.627 |
+
+E24 fix 'proj16' (as shipped otherwise):
+
+| Photo change (restyled half) | photo network shift (SD) | ridge score shift (SD) | restyled half's share of the department picks, W0 / W1 / W2 (fair) | units captured inside the restyled half, W0 / W1 / W2 | units captured, whole window W0 / W1 / W2 |
+|---|---|---|---|---|---|
+| orig | +0.00 | +0.00 | 50.4% / 51.7% / 44.3% (46.5%) | 0.538 / 0.611 / 0.652 | 0.494 / 0.610 / 0.621 |
+| white_bg | -1.86 | -3.22 | 8.7% / 9.6% / 11.3% (46.5%) | 0.490 / 0.549 / 0.580 | 0.560 / 0.594 / 0.591 |
+| beige_bg | +0.17 | +0.30 | 57.4% / 53.5% / 50.0% (46.5%) | 0.563 / 0.561 / 0.625 | 0.525 / 0.592 / 0.622 |
+| dark_bg | +0.02 | -0.13 | 52.6% / 49.1% / 45.7% (46.5%) | 0.492 / 0.530 / 0.589 | 0.505 / 0.588 / 0.632 |
+| warm | +0.08 | -0.11 | 46.1% / 49.6% / 46.1% (46.5%) | 0.538 / 0.626 / 0.665 | 0.534 / 0.611 / 0.637 |
+| cool | -0.05 | +0.10 | 46.1% / 47.0% / 45.7% (46.5%) | 0.486 / 0.587 / 0.630 | 0.509 / 0.576 / 0.621 |
+| lowres | -0.05 | -0.12 | 45.2% / 44.3% / 42.2% (46.5%) | 0.557 / 0.578 / 0.649 | 0.554 / 0.581 / 0.632 |

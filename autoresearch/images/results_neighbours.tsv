@@ -1,0 +1,5 @@
+exp	score	within_dept_spearman	units_captured	windows_ahead_of_ridge	windows_ahead_of_network	note
+E23	knn5 / knn20 / knn50 (plain mean)	0.234 / 0.227 / 0.202	0.462 / 0.463 / 0.454	4/7 / 3/7 / 3/7	2/7 / 1/7 / 2/7	same dept, other products, outcome complete before the window
+E23	knnw5 / knnw20 / knnw50 (similarity^4 weighted)	0.242 / 0.241 / 0.233	0.466 / 0.470 / 0.472	4/7 / 4/7 / 5/7	2/7 / 2/7 / 2/7	weighted slightly better than plain
+E23	ridge probe / photo network (image only)	0.234 / 0.296	0.462 / 0.504	- / 5/7	2/7 / -	time-respecting, same pool
+E23	blends: ridge+knnw20 / network+knnw20 / network+ridge	0.287 / 0.310 / 0.298	0.501 / 0.530 / 0.494	6/7 / 7/7 / 4/7	2/7 / 5/7 / 4/7	neighbours add to the photo-only network standalone; inside the full model they added nothing (E11a: W0 -0.002..-0.006, W>=1 +0.0007)

@@ -1,0 +1,116 @@
+
+window 2020-04-01: scorers trained on 45680 launches (1547 with a pure-white background, median units 0 vs 33)
+  5579 test launches; re-embedded 'orig' vs stored embedding cosine: median 1.0000, min 0.9990
+  mlp image: trained 15 epochs
+  mlp image+text: trained 19 epochs
+  shift = mean score change in SD of the original score; stab = within-dept Spearman with the original; acc = within-dept Spearman with units; top25 = share of the dept's predicted top 25% won by a random restyled half (fair 50%); mixed acc = accuracy of that mixed ranking, raw | z-scored within style x dept (all-original acc in the orig row)
+  ridge a10:
+    orig      shift  +0.00  stab 1.000  acc 0.228  top25 50.2%  mixed acc 0.228 | 0.228
+    flip      shift  -0.94  stab 0.813  acc 0.205  top25 21.5%  mixed acc 0.188 | 0.217
+    white_bg  shift  -7.19  stab 0.586  acc 0.140  top25  0.0%  mixed acc 0.095 | 0.184
+    beige_bg  shift  -4.91  stab 0.674  acc 0.160  top25  0.0%  mixed acc 0.094 | 0.194
+    dark_bg   shift  -7.11  stab 0.408  acc 0.096  top25  0.0%  mixed acc 0.084 | 0.162
+    zoom_in   shift  -0.46  stab 0.742  acc 0.176  top25 38.9%  mixed acc 0.191 | 0.201
+    zoom_out  shift  -0.37  stab 0.777  acc 0.191  top25 36.4%  mixed acc 0.202 | 0.209
+  mlp image:
+    orig      shift  +0.00  stab 1.000  acc 0.279  top25 50.2%  mixed acc 0.279 | 0.279
+    flip      shift  -0.20  stab 0.772  acc 0.242  top25 49.3%  mixed acc 0.256 | 0.260
+    white_bg  shift  -4.81  stab 0.190  acc 0.040  top25  0.6%  mixed acc 0.088 | 0.156
+    beige_bg  shift  -3.18  stab 0.389  acc 0.125  top25  4.1%  mixed acc 0.118 | 0.204
+    dark_bg   shift  -3.94  stab 0.221  acc 0.053  top25  1.2%  mixed acc 0.088 | 0.163
+    zoom_in   shift  -0.06  stab 0.815  acc 0.263  top25 48.9%  mixed acc 0.271 | 0.271
+    zoom_out  shift  -0.26  stab 0.762  acc 0.240  top25 45.2%  mixed acc 0.254 | 0.259
+  mlp image+text:
+    orig      shift  +0.00  stab 1.000  acc 0.284  top25 50.1%  mixed acc 0.284 | 0.284
+    flip      shift  -0.16  stab 0.809  acc 0.244  top25 47.8%  mixed acc 0.261 | 0.262
+    white_bg  shift  -4.06  stab 0.221  acc 0.017  top25  0.5%  mixed acc 0.069 | 0.143
+    beige_bg  shift  -2.13  stab 0.406  acc 0.089  top25  8.8%  mixed acc 0.130 | 0.181
+    dark_bg   shift  -2.95  stab 0.239  acc 0.040  top25  1.8%  mixed acc 0.097 | 0.161
+    zoom_in   shift  -0.10  stab 0.845  acc 0.260  top25 49.0%  mixed acc 0.267 | 0.270
+    zoom_out  shift  -0.15  stab 0.817  acc 0.240  top25 44.5%  mixed acc 0.260 | 0.262
+  mlp image, no white-bg train:
+    orig      shift  +0.00  stab 1.000  acc 0.273  top25 49.6%  mixed acc 0.273 | 0.273
+    flip      shift  -0.21  stab 0.791  acc 0.233  top25 45.1%  mixed acc 0.251 | 0.254
+    white_bg  shift  -0.03  stab 0.568  acc 0.179  top25 53.8%  mixed acc 0.218 | 0.224
+    beige_bg  shift  -0.34  stab 0.523  acc 0.179  top25 44.7%  mixed acc 0.214 | 0.226
+    dark_bg   shift  +0.74  stab 0.451  acc 0.133  top25 75.2%  mixed acc 0.179 | 0.203
+    zoom_in   shift  -0.00  stab 0.813  acc 0.244  top25 47.3%  mixed acc 0.258 | 0.257
+    zoom_out  shift  -0.37  stab 0.733  acc 0.240  top25 40.9%  mixed acc 0.251 | 0.258
+  mlp image (seed 1):
+    orig      shift  +0.00  stab 1.000  acc 0.277  top25 50.3%  mixed acc 0.277 | 0.277
+    flip      shift  -0.31  stab 0.752  acc 0.243  top25 43.0%  mixed acc 0.256 | 0.260
+    white_bg  shift  -4.57  stab 0.153  acc 0.009  top25  0.5%  mixed acc 0.075 | 0.142
+    beige_bg  shift  -3.18  stab 0.293  acc 0.065  top25  3.4%  mixed acc 0.099 | 0.167
+    dark_bg   shift  -3.11  stab 0.200  acc 0.043  top25  1.9%  mixed acc 0.098 | 0.160
+    zoom_in   shift  -0.06  stab 0.794  acc 0.245  top25 49.7%  mixed acc 0.260 | 0.259
+    zoom_out  shift  -0.32  stab 0.723  acc 0.231  top25 43.2%  mixed acc 0.246 | 0.252
+  mlp image, no white-bg train (seed 1):
+    orig      shift  +0.00  stab 1.000  acc 0.271  top25 50.2%  mixed acc 0.271 | 0.271
+    flip      shift  -0.23  stab 0.822  acc 0.257  top25 42.8%  mixed acc 0.259 | 0.262
+    white_bg  shift  -0.29  stab 0.583  acc 0.199  top25 41.4%  mixed acc 0.229 | 0.234
+    beige_bg  shift  -0.76  stab 0.484  acc 0.175  top25 30.1%  mixed acc 0.205 | 0.222
+    dark_bg   shift  +0.31  stab 0.417  acc 0.138  top25 58.6%  mixed acc 0.197 | 0.205
+    zoom_in   shift  -0.11  stab 0.845  acc 0.264  top25 44.6%  mixed acc 0.266 | 0.267
+    zoom_out  shift  -0.28  stab 0.761  acc 0.245  top25 43.5%  mixed acc 0.257 | 0.261
+  mlp image+text, no white-bg train:
+    orig      shift  +0.00  stab 1.000  acc 0.283  top25 50.6%  mixed acc 0.283 | 0.283
+    flip      shift  -0.25  stab 0.839  acc 0.270  top25 45.0%  mixed acc 0.271 | 0.274
+    white_bg  shift  -0.33  stab 0.646  acc 0.196  top25 42.7%  mixed acc 0.229 | 0.236
+    beige_bg  shift  -0.57  stab 0.644  acc 0.206  top25 31.3%  mixed acc 0.226 | 0.242
+    dark_bg   shift  +0.13  stab 0.518  acc 0.155  top25 53.4%  mixed acc 0.212 | 0.217
+    zoom_in   shift  -0.11  stab 0.850  acc 0.265  top25 46.2%  mixed acc 0.271 | 0.272
+    zoom_out  shift  -0.25  stab 0.810  acc 0.253  top25 44.0%  mixed acc 0.262 | 0.266
+
+mean over windows:
+                                                shift_sd  rank_stab  accuracy  top25_share_half  mixed_acc  mixed_acc_z
+scorer                                style                                                                            
+ridge a10                             orig         0.000      1.000     0.228             0.502      0.228        0.228
+                                      flip        -0.937      0.813     0.205             0.215      0.188        0.217
+                                      white_bg    -7.188      0.586     0.140             0.000      0.095        0.184
+                                      beige_bg    -4.913      0.674     0.160             0.000      0.094        0.194
+                                      dark_bg     -7.112      0.408     0.096             0.000      0.084        0.162
+                                      zoom_in     -0.457      0.742     0.176             0.389      0.191        0.201
+                                      zoom_out    -0.374      0.777     0.191             0.364      0.202        0.209
+mlp image                             orig         0.000      1.000     0.279             0.502      0.279        0.279
+                                      flip        -0.202      0.772     0.242             0.493      0.256        0.260
+                                      white_bg    -4.809      0.190     0.040             0.006      0.088        0.156
+                                      beige_bg    -3.180      0.389     0.125             0.041      0.118        0.204
+                                      dark_bg     -3.939      0.221     0.053             0.012      0.088        0.163
+                                      zoom_in     -0.065      0.815     0.263             0.489      0.271        0.271
+                                      zoom_out    -0.255      0.762     0.240             0.452      0.254        0.259
+mlp image+text                        orig         0.000      1.000     0.284             0.501      0.284        0.284
+                                      flip        -0.158      0.809     0.244             0.478      0.261        0.262
+                                      white_bg    -4.063      0.221     0.017             0.005      0.069        0.143
+                                      beige_bg    -2.131      0.406     0.089             0.088      0.130        0.181
+                                      dark_bg     -2.946      0.239     0.040             0.018      0.097        0.161
+                                      zoom_in     -0.096      0.845     0.260             0.490      0.267        0.270
+                                      zoom_out    -0.153      0.817     0.240             0.445      0.260        0.262
+mlp image, no white-bg train          orig         0.000      1.000     0.273             0.496      0.273        0.273
+                                      flip        -0.212      0.791     0.233             0.451      0.251        0.254
+                                      white_bg    -0.029      0.568     0.179             0.538      0.218        0.224
+                                      beige_bg    -0.337      0.523     0.179             0.447      0.214        0.226
+                                      dark_bg      0.739      0.451     0.133             0.752      0.179        0.203
+                                      zoom_in     -0.000      0.813     0.244             0.473      0.258        0.257
+                                      zoom_out    -0.367      0.733     0.240             0.409      0.251        0.258
+mlp image (seed 1)                    orig         0.000      1.000     0.277             0.503      0.277        0.277
+                                      flip        -0.312      0.752     0.243             0.430      0.256        0.260
+                                      white_bg    -4.569      0.153     0.009             0.005      0.075        0.142
+                                      beige_bg    -3.178      0.293     0.065             0.034      0.099        0.167
+                                      dark_bg     -3.110      0.200     0.043             0.019      0.098        0.160
+                                      zoom_in     -0.057      0.794     0.245             0.497      0.260        0.259
+                                      zoom_out    -0.323      0.723     0.231             0.432      0.246        0.252
+mlp image, no white-bg train (seed 1) orig         0.000      1.000     0.271             0.502      0.271        0.271
+                                      flip        -0.229      0.822     0.257             0.428      0.259        0.262
+                                      white_bg    -0.287      0.583     0.199             0.414      0.229        0.234
+                                      beige_bg    -0.758      0.484     0.175             0.301      0.205        0.222
+                                      dark_bg      0.305      0.417     0.138             0.586      0.197        0.205
+                                      zoom_in     -0.114      0.845     0.264             0.446      0.266        0.267
+                                      zoom_out    -0.275      0.761     0.245             0.435      0.257        0.261
+mlp image+text, no white-bg train     orig         0.000      1.000     0.283             0.506      0.283        0.283
+                                      flip        -0.247      0.839     0.270             0.450      0.271        0.274
+                                      white_bg    -0.331      0.646     0.196             0.427      0.229        0.236
+                                      beige_bg    -0.569      0.644     0.206             0.313      0.226        0.242
+                                      dark_bg      0.130      0.518     0.155             0.534      0.212        0.217
+                                      zoom_in     -0.106      0.850     0.265             0.462      0.271        0.272
+                                      zoom_out    -0.247      0.810     0.253             0.440      0.262        0.266
+rss_peak 1.66 GB

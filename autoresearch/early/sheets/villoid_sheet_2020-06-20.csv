@@ -1,0 +1,185 @@
+article_id,product,department,colour,launched,days_of_sales,photo,units_so_far,p_winner,p10,p50,p90,target_stock,target_stock_poisson,top_reasons
+841992001,AK TIBBY Trousers,AK Bottoms,Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/084/0841992001.jpg,2,0.218,0,1,3,1,1,+ days with sales; + sales trend over the days seen; + department
+865575001,AK Pineapple culottes,AK Bottoms,Light Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0865575001.jpg,3,0.05,0,1,2,1,1,- product photo; + sales vs similar launches; + days with sales
+878602001,AK Aires dress,AK Dresses & Outdoor,Light Pink,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0878602001.jpg,2,0.112,0,1,4,1,2,- colour; - pattern; - section
+878602002,AK Aires dress,AK Dresses & Outdoor,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/087/0878602002.jpg,1,0.099,0,1,4,1,1,- product photo; - section; - pattern
+628722005,AK Dre polo dress,AK Dresses & Outdoor,Greenish Khaki,2020-06-19,2,/Users/eirikalb/.cache/hm/images/062/0628722005.jpg,2,0.074,0,1,4,1,1,+ product photo; - price vs the department; - best earlier colour's sales
+846713008,Cap John Application,Accessories,Light Purple,2020-06-20,1,/Users/eirikalb/.cache/hm/images/084/0846713008.jpg,1,0.183,0,0,1,0,0,- units sold so far; - garment group; - psib n
+808812003,TVP Abbe shorts,Baby Boy Woven,Dark Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/080/0808812003.jpg,1,0.092,0,0,1,0,0,- colour; + product photo; - price vs the department
+828921001,Oslo shorts,Baby Boy Woven,Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/082/0828921001.jpg,1,0.055,0,0,1,0,0,- product photo; + product type; + earlier colours' sales
+756209004,Maui Straw Bag,Bags,Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/075/0756209004.jpg,1,0.151,0,1,3,1,1,- product photo; + earlier colours' sales; + section
+850523002,PQ/PU Mist shopper,Bags,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/085/0850523002.jpg,1,0.113,0,1,3,1,1,- product photo; + colour; - product type
+852458002,PQ/PU Olivia cross bag,Bags,Dark Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/085/0852458002.jpg,1,0.034,0,1,2,1,1,- colour; + product photo; - section
+806388010,Therese tee,Basic 1,Light Purple,2020-06-18,3,/Users/eirikalb/.cache/hm/images/080/0806388010.jpg,15,0.218,1,6,24,8,12,+ best earlier colour's sales; + earlier colours' sales; + days with sales
+868059004,Jacy tanktop,Basic 1,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0868059004.jpg,2,0.168,0,5,17,7,9,+ product photo; + colour; + product type
+852746004,Kate HW shorts,Basic 1,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/085/0852746004.jpg,1,0.083,0,3,9,3,4,+ product photo; + colour; - pattern
+755575007,Lotta tank,Basic 1,Light Orange,2020-06-19,2,/Users/eirikalb/.cache/hm/images/075/0755575007.jpg,1,0.074,0,2,6,3,4,- product photo; - colour; + earlier colours' sales
+880358003,Coli ruffle dress,Basic 1,Dark Grey,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0880358003.jpg,1,0.043,0,1,7,2,2,- product photo; + earlier colours' sales; - colour
+902286001,Atlanta metal hip,Belts,Gold,2020-06-20,1,/Users/eirikalb/.cache/hm/images/090/0902286001.jpg,1,0.046,0,1,7,2,2,- pattern; - colour; + department
+868167002,Ophelia smock top,Blouse,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/086/0868167002.jpg,1,0.183,0,1,8,2,3,+ product photo; + colour; + product type
+880195002,Heartbreak top,Blouse,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0880195002.jpg,1,0.133,0,5,18,7,9,+ product photo; + pattern; + colour
+877273002,Grace,Blouse,Light Pink,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0877273002.jpg,1,0.113,0,5,13,6,6,+ product photo; - colour; + pattern
+840607007,Nicole,Blouse,Off White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/084/0840607007.jpg,1,0.055,0,1,6,2,2,- product photo; - earlier colours' sales; - section
+870772003,Twix dress,Blouse & Dress,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0870772003.jpg,3,0.119,0,2,6,2,3,+ sales trend over the days seen; + colour; + sales vs similar launches
+904452005,Alfie tunic shirt,Blouse & Dress,Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/090/0904452005.jpg,1,0.07,0,1,4,1,2,+ price vs the department; - product photo; - sales vs similar launches
+888700006,Sunny kaftan(1),Blouse & Dress,Pink,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0888700006.jpg,1,0.046,0,1,5,2,2,- product type; + price vs the department; - product photo
+906449001,Roundabout skirt,Blouse & Dress,Light Orange,2020-06-19,2,/Users/eirikalb/.cache/hm/images/090/0906449001.jpg,1,0.036,0,1,3,1,1,- product photo; + price vs the department; - photo style
+888035002,Cheddar blouse,Blouse & Dress,Light Yellow,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0888035002.jpg,2,0.034,0,1,3,1,1,- pattern; - price vs the department; - colour
+868544001,SF Caprio blk short sleeve,Campaigns,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0868544001.jpg,1,0.075,0,1,6,2,2,- product photo; - sales vs similar launches; - colour
+860896001,CE Bon bon blouse,Conscious Exclusive,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0860896001.jpg,3,0.218,0,0,1,0,0,+ days with sales; - pattern; + sales vs similar launches
+862386002,CE Biaritz dress,Conscious Exclusive,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0862386002.jpg,1,0.075,0,0,2,0,0,- days with sales; + pattern; - sales vs similar launches
+867966003,S. Skinny HW Ankle Star Consc,Denim Trousers,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/086/0867966003.jpg,1,0.183,0,3,12,4,5,+ wx rain; + price vs the department; - colour
+893286001,DIV+ Mel dress,Divided+,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/089/0893286001.jpg,1,0.132,0,1,7,2,2,+ product photo; + product type; - pattern
+893294001,DIV+ Cycling shorts HW,Divided+,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/089/0893294001.jpg,1,0.086,0,1,6,2,2,+ product photo; - price vs the department; + product type
+763544007,DIV Loris Denim Jacket,Divided+,Light Pink,2020-06-19,2,/Users/eirikalb/.cache/hm/images/076/0763544007.jpg,1,0.074,0,1,4,1,2,- product type; + section; - colour
+834794001,Oriane Dress,Dress,Green,2020-06-19,2,/Users/eirikalb/.cache/hm/images/083/0834794001.jpg,1,0.202,0,3,14,5,6,+ product photo; + price vs the department; + section
+899002001,Picasso,Dress,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/089/0899002001.jpg,1,0.183,0,6,19,7,8,+ product photo; + colour; + department
+899002003,Picasso,Dress,Off White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/089/0899002003.jpg,1,0.133,0,5,19,7,7,+ product photo; + section; + colour
+806916008,Janeiro Dress,Dress,Light Green,2020-06-19,2,/Users/eirikalb/.cache/hm/images/080/0806916008.jpg,2,0.107,0,5,14,6,6,+ product photo; - colour; + price vs the department
+906909001,Alcy dress,Dress,Light Beige,2020-06-20,1,/Users/eirikalb/.cache/hm/images/090/0906909001.jpg,1,0.092,0,3,13,4,5,+ colour; - product photo; + pattern
+880731001,Sonoran Kaftan,Dress,Light Beige,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0880731001.jpg,1,0.086,0,3,13,4,5,- product photo; + colour; + photo style
+862167006,Flounce,Dress,Light Purple,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0862167006.jpg,1,0.075,0,3,9,4,4,- product photo; + price vs the department; + colour
+782742001,Rosa Pleated Dress,Dress,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/078/0782742001.jpg,1,0.074,0,3,12,4,4,+ product photo; - earlier colours' sales; - best earlier colour's sales
+859401001,Lenny lace dress,Dress,Light Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/085/0859401001.jpg,1,0.07,0,2,7,3,3,+ colour; - pattern; + price vs the department
+875049001,GP Cindy,Dress,Light Pink,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0875049001.jpg,1,0.055,0,3,12,4,4,+ product photo; - photo style; - price
+897689001,Rainbow dress,Dress,Light Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/089/0897689001.jpg,1,0.05,0,1,5,1,2,- price vs the department; - price; + colour
+881496002,Bellissima,Dress,Light Yellow,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0881496002.jpg,1,0.046,0,2,8,3,3,- colour; - product photo; + price vs the department
+861558002,Meringue,Dress,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/086/0861558002.jpg,1,0.038,0,1,7,2,3,- earlier colours' sales; - best earlier colour's sales; - section
+900235003,Ally s/l shirt dress,Dresses,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/090/0900235003.jpg,3,0.168,1,7,20,9,11,+ product photo; + sales vs similar launches; + colour
+860489001,NEW Jill,Dresses,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/086/0860489001.jpg,2,0.152,0,6,18,7,9,+ colour; + product photo; + number of buyers
+836625003,ROBYN speed 2 dress-w,Dresses,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/083/0836625003.jpg,1,0.096,0,4,13,5,6,+ product photo; + colour; - photo style
+863665004,Jenkins dress,Dresses,Yellow,2020-06-20,1,/Users/eirikalb/.cache/hm/images/086/0863665004.jpg,1,0.083,0,4,14,5,6,+ product photo; + photo style; + section
+829145007,SS London dress,Dresses,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/082/0829145007.jpg,1,0.071,0,4,12,5,5,- pattern; + product photo; + psib any
+838920006,Collins midi dress,Dresses,Yellow,2020-06-18,3,/Users/eirikalb/.cache/hm/images/083/0838920006.jpg,1,0.05,0,2,9,3,4,- product photo; + earlier colours' sales; - sales vs similar launches
+843846002,Biker dress,Dresses,Beige,2020-06-19,2,/Users/eirikalb/.cache/hm/images/084/0843846002.jpg,1,0.038,0,2,8,2,3,- product photo; - earlier colours' sales; - best earlier colour's sales
+831269004,Pippy dress,Dresses,Light Pink,2020-06-19,2,/Users/eirikalb/.cache/hm/images/083/0831269004.jpg,2,0.036,0,1,6,2,2,- product photo; - earlier colours' sales; - colour
+700758017,Charlotte Padded Soft Bra H&E,Expressive Lingerie,Light Pink,2020-06-18,3,/Users/eirikalb/.cache/hm/images/070/0700758017.jpg,3,0.07,0,4,11,5,4,- product photo; - pattern; + sales vs similar launches
+890195003,Romana Sandal,Flats,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/089/0890195003.jpg,2,0.202,0,4,12,5,6,+ colour; + sales vs similar launches; + number of buyers
+890195001,Romana Sandal,Flats,Light Beige,2020-06-19,2,/Users/eirikalb/.cache/hm/images/089/0890195001.jpg,1,0.112,0,3,8,3,4,- product photo; + colour; + price vs the department
+808619001,Aziza slip-in,Flats,Yellow,2020-06-18,3,/Users/eirikalb/.cache/hm/images/080/0808619001.jpg,2,0.065,0,2,6,2,3,- product photo; + days with sales; + product type
+857097001,York espadrille,Heels,Dark Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/085/0857097001.jpg,2,0.107,0,2,9,3,4,+ days with sales; + sales vs similar launches; - colour
+855311002,Aya heel,Heels,Light Pink,2020-06-20,1,/Users/eirikalb/.cache/hm/images/085/0855311002.jpg,2,0.083,0,1,7,2,2,- colour; - product photo; + sales vs similar launches
+878456001,Barnet espadrille,Heels,Dark Orange,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0878456001.jpg,1,0.046,0,2,8,3,2,+ product photo; - colour; - colour tone
+879989006,MOON LACE STRAP TOP (MAKE C/O),Jersey,Dark Green,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0879989006.jpg,1,0.183,0,5,12,6,6,+ product photo; + colour; + product type
+879139001,Malin Wrap Dress,Jersey,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0879139001.jpg,1,0.133,0,0,3,0,1,+ product photo; - department; + photo style
+879157001,Lee rib SS,Jersey,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0879157001.jpg,1,0.133,0,0,2,0,1,+ product photo; - earlier colours' sales; + colour
+860372002,Franka top,Jersey,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/086/0860372002.jpg,1,0.112,0,0,2,0,1,- price vs the department; + colour; + product photo
+572797047,ESSENTIAL TANKTOP LACE TVP,Jersey,Light Pink,2020-06-19,2,/Users/eirikalb/.cache/hm/images/057/0572797047.jpg,1,0.096,0,4,7,4,4,- product photo; + psib any; + product type
+906393002,Alicia,Jersey,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/090/0906393002.jpg,2,0.092,0,3,9,4,4,- price vs the department; + colour; + photo style
+888026001,Argentina dress,Jersey,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0888026001.jpg,1,0.086,0,4,11,5,5,+ product photo; + price vs the department; - psib any
+852488001,Sandy LS dress (J),Jersey,Dark Blue,2020-06-19,2,/Users/eirikalb/.cache/hm/images/085/0852488001.jpg,1,0.074,0,0,2,0,1,- product photo; + price vs the department; - department's normal level for the month
+809947002,SUSS + conscious,Jersey,Dark Grey,2020-06-18,3,/Users/eirikalb/.cache/hm/images/080/0809947002.jpg,1,0.063,0,1,3,1,2,- product photo; - earlier colours' sales; + colour
+833000002,ED Giulia Seamless top,Jersey,Light Beige,2020-06-20,1,/Users/eirikalb/.cache/hm/images/083/0833000002.jpg,1,0.055,0,0,2,0,0,- product photo; + colour; + section
+893062002,Colada dress,Jersey,Dark Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/089/0893062002.jpg,1,0.046,0,1,6,2,2,- product photo; + price vs the department; - psib any
+554598086,Nora T-shirt,Jersey Basic,White,2020-06-18,3,/Users/eirikalb/.cache/hm/images/055/0554598086.jpg,5,0.127,1,12,29,14,11,+ colour; + product photo; + sales vs similar launches
+863937010,Vanessa rib,Jersey Basic,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/086/0863937010.jpg,1,0.107,0,5,16,7,9,+ product type; + colour; + earlier colours' sales
+554598083,Nora T-shirt,Jersey Basic,Beige,2020-06-20,1,/Users/eirikalb/.cache/hm/images/055/0554598083.jpg,1,0.083,0,7,13,8,6,+ psib any; - product photo; - earlier colours' sales
+879298003,Tabia dress,Jersey Basic,Grey,2020-06-18,3,/Users/eirikalb/.cache/hm/images/087/0879298003.jpg,1,0.05,0,4,11,5,4,- sales vs similar launches; - price vs the department; - days with sales
+895993003,Dag Tank,Jersey Basic,Grey,2020-06-19,2,/Users/eirikalb/.cache/hm/images/089/0895993003.jpg,1,0.043,0,3,9,4,4,+ product type; - best earlier colour's sales; - earlier colours' sales
+736769042,Parker tanktop,Jersey Fancy,Light Orange,2020-06-18,3,/Users/eirikalb/.cache/hm/images/073/0736769042.jpg,2,0.218,0,0,1,0,0,- units sold so far; - garment group; - psib n
+663463005,Ace Shorts,Jersey Fancy,Beige,2020-06-19,2,/Users/eirikalb/.cache/hm/images/066/0663463005.jpg,1,0.202,0,0,2,0,0,- product photo; - sales trend over the days seen; + section
+877172002,BIARITZZ SHIRT,Jersey Fancy,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0877172002.jpg,2,0.086,0,1,4,1,1,- price vs the department; + number of buyers; + pattern
+878080001,Luciana linen top,Jersey fancy,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/087/0878080001.jpg,1,0.151,0,6,20,8,9,+ product photo; + price vs the department; + product type
+832458001,CS Dorotea top,Jersey fancy,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/083/0832458001.jpg,1,0.099,0,3,14,5,5,+ price vs the department; - earlier colours' sales; - best earlier colour's sales
+883015001,Dreamer dress,Jersey fancy,Light Pink,2020-06-18,3,/Users/eirikalb/.cache/hm/images/088/0883015001.jpg,4,0.09,0,3,11,4,5,+ sales vs similar launches; - product photo; + number of buyers
+717679012,Gisele Body,Jersey fancy,Greenish Khaki,2020-06-19,2,/Users/eirikalb/.cache/hm/images/071/0717679012.jpg,1,0.074,0,3,12,4,5,- product type; + best earlier colour's sales; + earlier colours' sales
+865917002,Jasmine tee,Jersey fancy,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/086/0865917002.jpg,1,0.074,0,3,12,4,5,+ price vs the department; - pattern; - product photo
+848438002,Break-up Dress,Jersey fancy,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/084/0848438002.jpg,1,0.071,0,3,9,4,4,- price vs the department; + product photo; - product type
+863599002,Samson,Jersey fancy,White,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0863599002.jpg,1,0.063,0,2,14,3,4,+ price vs the department; - earlier colours' sales; - best earlier colour's sales
+882120002,Cherish body,Jersey fancy,Light Turquoise,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0882120002.jpg,1,0.046,0,3,6,3,3,- colour; + price vs the department; + pattern
+832860002,CS Mette DRess,Jersey fancy,Dark Green,2020-06-19,2,/Users/eirikalb/.cache/hm/images/083/0832860002.jpg,1,0.036,0,1,5,2,2,- price vs the department; - earlier colours' sales; - product photo
+819233001,Flirty Lolly necklace,Jewellery Extended,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/081/0819233001.jpg,2,0.202,0,0,3,1,1,+ product type; + sales trend over the days seen; + product photo
+625114032,SB Cliff vest TP,Kids Boy Outdoor,Dark Yellow,2020-06-19,2,/Users/eirikalb/.cache/hm/images/062/0625114032.jpg,1,0.202,0,0,0,0,0,- pattern; + psib any; + colour
+801856003,SB Bobby TP,Kids Boy Outdoor,Yellow,2020-06-19,2,/Users/eirikalb/.cache/hm/images/080/0801856003.jpg,1,0.074,0,0,0,0,0,+ pattern; - psib any; - colour
+813060009,Princeton ls shirt (TVP),Kids Boy Shirt,Light Beige,2020-06-19,2,/Users/eirikalb/.cache/hm/images/081/0813060009.jpg,1,0.202,0,0,1,0,0,+ colour; - price vs the department; - temperature
+866119006,Princeton LOGG ss shirt (TVP),Kids Boy Shirt,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0866119006.jpg,1,0.05,0,0,1,0,0,+ product photo; - colour; - section
+854407001,Jacob Blinking Low Sneaker SB,Kids Boy Shoes,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/085/0854407001.jpg,1,0.202,0,0,1,0,0,- units sold so far; - garment group; - psib n
+765441001,Uma headband,Knit & Woven,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/076/0765441001.jpg,1,0.074,0,1,3,1,1,+ colour; + product photo; - earlier colours' sales
+901333001,Zeus knitted dress,Knitwear,Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/090/0901333001.jpg,1,0.218,0,1,5,1,1,+ price vs the department; - product type; - price
+845428004,Frank,Knitwear,Light Yellow,2020-06-19,2,/Users/eirikalb/.cache/hm/images/084/0845428004.jpg,1,0.202,0,1,8,2,3,- units sold so far; - garment group; - psib n
+894939001,Samantha dress,Knitwear,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/089/0894939001.jpg,1,0.075,0,2,10,3,4,+ colour; - sales vs similar launches; - photo style
+866171003,Kick Flip bikini top,Ladies Sport Acc,Yellow,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0866171003.jpg,1,0.099,0,1,4,1,1,+ product photo; - days with sales; + pattern
+769748013,HEAVEN shaping HW tight,Ladies Sport Bottoms,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/076/0769748013.jpg,3,0.202,1,14,35,17,18,+ product photo; + colour; + section
+852381002,CINDY hotpants,Ladies Sport Bottoms,Beige,2020-06-20,1,/Users/eirikalb/.cache/hm/images/085/0852381002.jpg,1,0.083,0,4,12,5,5,+ product photo; + product type; - psib any
+720125043,SUPREME RW tights,Ladies Sport Bottoms,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/072/0720125043.jpg,2,0.06,0,2,8,3,4,- product photo; + sales trend over the days seen; + number of buyers
+875350001,Lana seamless bralette,Ladies Sport Bras,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0875350001.jpg,1,0.113,0,6,16,8,8,+ product photo; + colour; + section
+754238023,Karin padded sport bra,Ladies Sport Bras,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/075/0754238023.jpg,1,0.074,0,4,10,5,5,+ best earlier colour's sales; - product type; + earlier colours' sales
+875350002,Lana seamless bralette,Ladies Sport Bras,Yellowish Brown,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0875350002.jpg,1,0.046,0,3,11,4,4,- colour; - psib any; - sales vs similar launches
+687635019,Sigge Shorts,Light Basic Jersey,Dark Beige,2020-06-20,1,/Users/eirikalb/.cache/hm/images/068/0687635019.jpg,1,0.183,0,1,4,1,1,+ best earlier colour's sales; + pattern; + wx rain
+892076001,LE 2 Tulip Gold Price Kaftan,Limited Edition,Gold,2020-06-19,2,/Users/eirikalb/.cache/hm/images/089/0892076001.jpg,2,0.074,0,0,2,0,0,+ sales trend over the days seen; - pattern; - product photo
+872636001,Celia n-shirt (W),Nightwear,Light Blue,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0872636001.jpg,2,0.074,0,3,7,3,3,- product type; - wx sun; + sales vs similar launches
+861769001,Beryl tshirt nslip BRIDAL (J),Nightwear,White,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0861769001.jpg,1,0.063,0,1,5,2,2,- price vs the department; - product type; + product photo
+876231001,Celia Culotte Set (W),Nightwear,Light Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0876231001.jpg,1,0.055,0,2,7,3,3,- product photo; + price vs the department; - psib any
+838245003,Dover rain jacket,Outdoor/Blazers,Yellow,2020-06-18,3,/Users/eirikalb/.cache/hm/images/083/0838245003.jpg,1,0.05,0,0,3,1,1,- product photo; - earlier colours' sales; + product type
+823112001,Tilde PQ semi-boot,Premium Quality,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/082/0823112001.jpg,1,0.096,0,1,4,1,2,+ product photo; - product type; - earlier colours' sales
+811871002,Caroline Jumpsuit,Projects Dresses,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/081/0811871002.jpg,1,0.135,0,3,8,3,4,+ product photo; + earlier colours' sales; + best earlier colour's sales
+868734002,Grad Lula Offshoulder,Projects Dresses,Dark Pink,2020-06-19,2,/Users/eirikalb/.cache/hm/images/086/0868734002.jpg,1,0.112,0,2,9,3,4,+ department; + earlier colours' sales; + product type
+871377002,New Holloway Dress,Projects Dresses,Light Blue,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0871377002.jpg,1,0.074,0,1,7,2,3,+ product photo; + colour; - temperature
+847209001,OC Martina,Projects Dresses,Light Turquoise,2020-06-20,1,/Users/eirikalb/.cache/hm/images/084/0847209001.jpg,1,0.034,0,0,3,0,1,- product photo; - colour; - garment group
+703761010,Ania paperbag trousers,Projects Woven Bottoms,Light Pink,2020-06-18,3,/Users/eirikalb/.cache/hm/images/070/0703761010.jpg,1,0.075,0,0,5,1,2,+ product photo; - earlier colours' sales; - days with sales
+870977001,Kiwi Trousers,Projects Woven Bottoms,Beige,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0870977001.jpg,1,0.06,0,1,5,2,2,- product photo; - colour; - sales trend over the days seen
+870967002,Rafael ruffel,Projects Woven Bottoms,Off White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0870967002.jpg,1,0.043,0,1,5,1,2,- pattern; + colour; - photo style
+847081001,Mette Blouse,Projects Woven Tops,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/084/0847081001.jpg,1,0.202,0,1,4,1,1,- units sold so far; - garment group; - psib n
+501619026,Victory regular voile shirt,Shirt,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/050/0501619026.jpg,1,0.183,0,0,2,0,1,- product photo; + pattern; - price vs the department
+823095001,Nat ls linnen stripe,Shirt,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/082/0823095001.jpg,1,0.063,0,0,1,0,0,- colour; + section; + earlier colours' sales
+845086001,Gemini Runner,Shoes,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/084/0845086001.jpg,1,0.218,0,0,1,0,0,- units sold so far; - garment group; - psib n
+688728022,Inga hipster shopbasket 7p,Shopbasket Lingerie,Light Blue,2020-06-19,2,/Users/eirikalb/.cache/hm/images/068/0688728022.jpg,1,0.202,0,4,8,4,4,- units sold so far; - garment group; - psib n
+878987008,Wave relaxed new,Shorts,Light Beige,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0878987008.jpg,1,0.202,0,1,3,1,1,+ colour; - product photo; - pattern
+884405002,Lola ol RW Denim Shorts,Shorts,Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0884405002.jpg,1,0.133,0,3,12,4,6,- best earlier colour's sales; + product photo; + product type
+860411003,Alice HW Twill Shorts,Shorts,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/086/0860411003.jpg,1,0.113,0,5,12,6,6,+ product photo; + best earlier colour's sales; + earlier colours' sales
+876444001,Sky HW Woven Skorts,Shorts,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0876444001.jpg,1,0.06,0,2,11,3,4,- product photo; - sales trend over the days seen; - department
+892280003,San fran HW destroy,Shorts,Light Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/089/0892280003.jpg,1,0.055,0,6,19,8,8,- price vs the department; + product photo; - psib any
+860411004,Alice HW Twill Shorts,Shorts,Light Pink,2020-06-20,1,/Users/eirikalb/.cache/hm/images/086/0860411004.jpg,1,0.043,0,4,10,5,4,+ best earlier colour's sales; + product photo; + earlier colours' sales
+880793001,Mille linen premium shorts,Shorts & Skirts,Dark Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0880793001.jpg,2,0.055,0,3,7,3,3,- wx sun; + sales vs similar launches; - best earlier colour's sales
+865888002,Tracy skirt,Skirt,Light Beige,2020-06-20,1,/Users/eirikalb/.cache/hm/images/086/0865888002.jpg,1,0.183,0,3,8,4,4,+ colour; - sales vs similar launches; + wx rain
+899570001,Colette,Skirt,White,2020-06-18,3,/Users/eirikalb/.cache/hm/images/089/0899570001.jpg,1,0.099,0,2,9,3,4,+ product photo; + colour; + earlier colours' sales
+861600003,Henri,Skirt,Off White,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0861600003.jpg,1,0.05,0,1,6,2,2,- product photo; - earlier colours' sales; - best earlier colour's sales
+878462001,Paradis emb. anglais,Skirt,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0878462001.jpg,2,0.034,0,1,6,2,2,- product photo; + colour; - pattern
+877466001,Anne Pleated Skirt,Skirts,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0877466001.jpg,1,0.113,0,3,13,5,6,+ colour; + product photo; + pattern
+824832001,Kaia Party,Skirts,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/082/0824832001.jpg,1,0.083,0,3,11,4,5,+ colour; + product photo; + department
+805917001,Dylan Sneaker,Sneakers,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/080/0805917001.jpg,2,0.202,0,2,7,2,3,+ colour; + sales vs similar launches; - price vs the department
+783707112,1pk Fun,Socks Wall,Light Yellow,2020-06-19,2,/Users/eirikalb/.cache/hm/images/078/0783707112.jpg,1,0.112,0,0,2,0,1,- colour; + psib any; + product type
+676592001,LF Elderflower Blouse,Special Collection,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/067/0676592001.jpg,1,0.202,0,0,1,0,0,- units sold so far; - garment group; - psib n
+886662001,SC D2 - GRETA bikini btm,Studio Collection,Other Green,2020-06-19,2,/Users/eirikalb/.cache/hm/images/088/0886662001.jpg,1,0.074,0,0,2,1,1,- colour; - price vs the department; + wx rain
+853394002,Flamma linen blazer,Suit,Pink,2020-06-18,3,/Users/eirikalb/.cache/hm/images/085/0853394002.jpg,1,0.063,0,1,6,2,2,- product photo; - sales vs similar launches; - days with sales
+882993001,Hilma sunglasses,Sunglasses,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0882993001.jpg,1,0.086,0,1,4,1,1,+ product photo; + pattern; - section
+559616013,Timeless Push Triangle(1),Swimwear,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/055/0559616013.jpg,1,0.151,1,12,29,14,15,+ product photo; + psib any; + price vs the department
+559630027,Timeless Triangle Top,Swimwear,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/055/0559630027.jpg,5,0.12,1,14,28,16,15,+ best earlier colour's sales; + sales vs similar launches; + psib any
+730645009,TOM SUPER FANCY,Swimwear,Dark Green,2020-06-19,2,/Users/eirikalb/.cache/hm/images/073/0730645009.jpg,1,0.112,0,1,3,1,1,+ colour; - pattern; + product photo
+810419009,Timeless Tanga,Swimwear,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/081/0810419009.jpg,5,0.099,1,12,30,15,14,+ price vs the department; + sales vs similar launches; + earlier colours' sales
+894140005,Calvin Clean Banana brief,Swimwear,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/089/0894140005.jpg,1,0.096,1,12,25,14,14,+ product photo; + price vs the department; + department's normal level for the month
+866269002,Honey Bee Padded Bra,Swimwear,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/086/0866269002.jpg,1,0.075,0,6,22,8,10,+ product photo; + price vs the department; - days with sales
+876276001,Queenie shape swimsuit,Swimwear,Black,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0876276001.jpg,4,0.074,1,9,21,10,12,- price vs the department; + product type; + product photo
+812363009,X-Tina Long Top,Swimwear,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/081/0812363009.jpg,1,0.07,0,5,16,6,9,- product photo; - earlier colours' sales; - days with sales
+719629018,BRAD FANCY,Swimwear,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/071/0719629018.jpg,1,0.05,0,0,2,1,1,- price vs the department; - product photo; - earlier colours' sales
+853391002,Mini cheeky tanga,Swimwear,Dark Pink,2020-06-19,2,/Users/eirikalb/.cache/hm/images/085/0853391002.jpg,1,0.038,0,3,11,4,4,- product photo; - section; - photo style
+578752002,PLUS Heavy Plain 2 p,Tights basic,Dark Red,2020-06-18,3,/Users/eirikalb/.cache/hm/images/057/0578752002.jpg,2,0.218,0,0,3,0,1,- units sold so far; - garment group; - psib n
+880238006,Daisy tee,Tops Fancy Jersey,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0880238006.jpg,1,0.183,0,3,9,3,5,+ product photo; + colour; + section
+880238005,Daisy tee,Tops Fancy Jersey,Light Purple,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0880238005.jpg,1,0.133,0,3,8,4,4,+ colour; + price vs the department; + product type
+880322003,Bird ss,Tops Fancy Jersey,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0880322003.jpg,1,0.133,0,3,10,3,4,+ product photo; + colour; + section
+872278002,Olive tank,Tops Fancy Jersey,Red,2020-06-18,3,/Users/eirikalb/.cache/hm/images/087/0872278002.jpg,3,0.12,0,3,7,3,4,- product photo; + sales vs similar launches; + days with sales
+878502003,Barley tee,Tops Fancy Jersey,Green,2020-06-18,3,/Users/eirikalb/.cache/hm/images/087/0878502003.jpg,1,0.09,0,2,6,2,3,- days with sales; + department's normal level for the month; - pattern
+903914001,Jordyn body,Tops Fancy Jersey,Light Pink,2020-06-20,1,/Users/eirikalb/.cache/hm/images/090/0903914001.jpg,1,0.055,0,1,6,2,2,- product photo; - colour; - product type
+859208005,Capuccino ss,Tops Fancy Jersey,Light Pink,2020-06-20,1,/Users/eirikalb/.cache/hm/images/085/0859208005.jpg,1,0.034,0,1,4,1,1,- product photo; - price vs the department; - earlier colours' sales
+839284007,Gaga Rouching Tank,Tops Knitwear,White,2020-06-20,1,/Users/eirikalb/.cache/hm/images/083/0839284007.jpg,1,0.132,0,1,6,1,2,+ colour; - psib any; - product photo
+696594018,ANGELICA S.0,Tops Woven,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/069/0696594018.jpg,1,0.151,0,3,10,4,5,+ product photo; + colour; + psib any
+713699005,MOLLY OFF SHOULDER,Tops Woven,Light Beige,2020-06-18,3,/Users/eirikalb/.cache/hm/images/071/0713699005.jpg,1,0.099,0,1,7,2,3,+ product photo; - earlier colours' sales; + colour
+880599002,TESSA TIERED BLOUSE,Tops Woven,Light Pink,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0880599002.jpg,1,0.046,0,1,6,2,2,- product photo; + product type; - colour
+831560002,SPEED P5 CARMEL BLOUSE,Tops Woven,Red,2020-06-18,3,/Users/eirikalb/.cache/hm/images/083/0831560002.jpg,1,0.034,0,1,4,1,2,- product photo; - product type; - section
+825129001,EAGLE linen trousers,Trouser,Dark Blue,2020-06-19,2,/Users/eirikalb/.cache/hm/images/082/0825129001.jpg,1,0.202,0,0,1,0,0,+ price vs the department; + pattern; + earlier colours' sales
+843614009,Jamie Skinny Cropped Trs Pid,Trouser,Black,2020-06-18,3,/Users/eirikalb/.cache/hm/images/084/0843614009.jpg,2,0.099,0,1,5,1,1,- product photo; + colour; - days with sales
+525500032,Mike Slim Jogger,Trouser,Greenish Khaki,2020-06-18,3,/Users/eirikalb/.cache/hm/images/052/0525500032.jpg,1,0.075,0,0,2,0,0,- colour; + product photo; - sales vs similar launches
+779612006,Andy check skinny trs,Trouser,Dark Blue,2020-06-19,2,/Users/eirikalb/.cache/hm/images/077/0779612006.jpg,1,0.074,0,0,1,0,0,- price vs the department; - pattern; - earlier colours' sales
+448509030,Perrie Slim Mom Denim TRS,Trousers,Blue,2020-06-19,2,/Users/eirikalb/.cache/hm/images/044/0448509030.jpg,1,0.107,0,4,14,5,6,+ product photo; + best earlier colour's sales; + psib any
+873706011,Terry skirt,Trousers & Skirt,Yellowish Brown,2020-06-19,2,/Users/eirikalb/.cache/hm/images/087/0873706011.jpg,1,0.112,0,1,6,1,2,+ product photo; + pattern; - colour
+873706012,Terry skirt,Trousers & Skirt,Dark Green,2020-06-18,3,/Users/eirikalb/.cache/hm/images/087/0873706012.jpg,1,0.09,0,1,6,1,2,- days with sales; + price vs the department; - colour tone
+906449004,Roundabout skirt,Trousers & Skirt,Turquoise,2020-06-19,2,/Users/eirikalb/.cache/hm/images/090/0906449004.jpg,1,0.074,0,1,5,2,2,- product photo; + earlier colours' sales; + colour
+844970001,PQ TANJA COTTON SHIRT,Woven Premium,White,2020-06-19,2,/Users/eirikalb/.cache/hm/images/084/0844970001.jpg,2,0.202,0,0,2,1,1,+ product photo; + colour; + sales vs similar launches
+836274001,Dundee Belted,Woven Tops,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/083/0836274001.jpg,1,0.218,0,0,2,0,0,+ product photo; + price vs the department; - department's normal level for the month
+886085001,Phenix Denim Tencel Dress,Woven Tops,Dark Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/088/0886085001.jpg,1,0.092,0,0,2,0,0,+ product photo; + price vs the department; + photo style
+881311001,Nora Blouse,Woven Tops,Dark Blue,2020-06-18,3,/Users/eirikalb/.cache/hm/images/088/0881311001.jpg,2,0.075,0,0,1,0,0,+ product photo; - days with sales; + sales vs similar launches
+794868001,Anne dress,Woven Tops,Pink,2020-06-18,3,/Users/eirikalb/.cache/hm/images/079/0794868001.jpg,1,0.034,0,0,2,0,0,- product photo; - price vs the department; + section
+876805001,ED Acacia sl lace top,Woven top,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/087/0876805001.jpg,1,0.133,0,2,7,2,3,+ product photo; + colour; + wx rain
+711145004,Waterloo Casual Blazer,Young Boy Shirt,Light Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/071/0711145004.jpg,1,0.092,0,0,1,0,0,- price vs the department; - product photo; + pattern
+717583006,Fries & Ties s/s shirt,Young Boy Shirt,Black,2020-06-20,1,/Users/eirikalb/.cache/hm/images/071/0717583006.jpg,1,0.055,0,0,1,0,0,- pattern; + product photo; - earlier colours' sales
+720629004,Waterloo WD trousers,Young Boy Trouser,Light Blue,2020-06-20,1,/Users/eirikalb/.cache/hm/images/072/0720629004.jpg,1,0.183,0,0,1,0,0,- units sold so far; - garment group; - psib n

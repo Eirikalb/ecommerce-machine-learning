@@ -1,0 +1,9 @@
+commit	mean_score	w1_uc	w2_uc	w3_uc	w1_wc	w0_uc	peak_rss_gb	wall_s	status	description
+c1f50e8	0.710692	0.6802	0.7045	0.7314	0.4646	0.6089	1.70	14.4	keep	re-baseline: 97dc2ea train file under within-group metric (5 seeds)
+1d5f367	0.713196	0.6866	0.7105	0.7335	0.4687	0.6089	1.49	31.4	discard	bag of 3 tweedie models per W
+e46ee47	0.712194	0.6883	0.7158	0.7340	0.4687	0.6089	1.69	15.0	discard	group-balanced sample weights (1 / group mean target)
+7c526c0	0.714244	0.6942	0.7113	0.7332	0.4776	0.6089	1.51	13.3	discard	standing in winner group: units vs same-group launches in last 7 days
+28ecbce	0.714802	0.7003	0.7088	0.7321	0.4817	0.6089	1.76	32.3	discard	combo: group standing + bag of 3
+d0f43e1	0.715483	0.6961	0.7165	0.7339	0.4727	0.6089	1.90	29.6	discard	combo: group standing + bag of 3 + group-balanced weights
+267123d	0.714923	0.7003	0.7058	0.7357	0.4833	0.6089	1.40	15.5	discard	extra_trees=True
+b3c5a5d	0.717477	0.7017	0.7150	0.7329	0.4825	0.6089	1.28	15.7	keep	combo: extra_trees + group standing

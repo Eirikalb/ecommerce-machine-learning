@@ -1,0 +1,35 @@
+E34 self-test (newart): 795 replica launches first sold 2019-10-01 .. 2019-10-14, as of 2019-10-18. Run A: stored master. Run B: the launches removed from articles.parquet, their master columns given in the launch table.
+
+--- A stored master ---
+ship.py score: 795 launches (2019-10-01 .. 2019-10-14), as of 2019-10-18; configuration: photos ridge + PCA 8
+  1 launches have no stored photo embedding and --photos is not given: scored without photo features
+  E34: planned launch price used for 0 of 795 launches without launch-day sales
+  SCORED 795 launches (795 with sales before the as-of day); 21447 training launches; split 0s, total 62s; photo features W>=1 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score'] W0 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score']; rss_peak 0.98 GB
+  scores -> /Users/eirikalb/git/ecommerce-machine-learning/.claude/worktrees/images-v3-f88f7c/autoresearch/early/.ship/selftest_newart/A/scores.csv
+  checks:
+    coverage: 99.9% of 795 launches with a photo embedding, 99.9% with a description
+    photo-score drift (mean photo score of the launches vs the training launches, in SD; weekly training cohorts of the last year ranged -0.53 .. +0.39):
+      (all): 794 launches, +0.47 SD (standard error 0.03)
+      house: 794 launches, +0.47 SD (standard error 0.03)
+    brand share of the department picks (top 10% per department) vs share of launches:
+      house prelaunch: 795 launches = 100.0%, picks 100.0% (ratio 1.00)
+      house now: 795 launches = 100.0%, picks 100.0% (ratio 1.00)
+  time: embed 0s, photo_file 6s, model 64s, total 70s; peak memory of any step 1.07 GB
+
+--- B master from the launch table ---
+ship.py score: 795 launches (2019-10-01 .. 2019-10-14), as of 2019-10-18; configuration: photos ridge + PCA 8
+  1 launches have no stored photo embedding and --photos is not given: scored without photo features
+  E34: planned launch price used for 0 of 795 launches without launch-day sales
+  SCORED 795 launches (795 with sales before the as-of day); 21447 training launches; split 0s, total 61s; photo features W>=1 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score'] W0 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score']; rss_peak 0.95 GB
+  scores -> /Users/eirikalb/git/ecommerce-machine-learning/.claude/worktrees/images-v3-f88f7c/autoresearch/early/.ship/selftest_newart/B/scores.csv
+  checks:
+    coverage: 99.9% of 795 launches with a photo embedding, 99.9% with a description
+    photo-score drift (mean photo score of the launches vs the training launches, in SD; weekly training cohorts of the last year ranged -0.53 .. +0.39):
+      (all): 794 launches, +0.47 SD (standard error 0.03)
+      house: 794 launches, +0.47 SD (standard error 0.03)
+    brand share of the department picks (top 10% per department) vs share of launches:
+      house prelaunch: 795 launches = 100.0%, picks 100.0% (ratio 1.00)
+      house now: 795 launches = 100.0%, picks 100.0% (ratio 1.00)
+  time: embed 0s, photo_file 6s, model 63s, total 70s; peak memory of any step 1.08 GB
+
+largest difference of the four forecasts, A vs B: 0.00e+00 (identical)

@@ -1,0 +1,1361 @@
+<title>Villoid retention case</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of numbered chapters, each a claim + an interactive exhibit; a buyer's line-sheet feel (tags, mono figures). */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --ink: #141c26;
+  --ink2: #4a5360;
+  --muted: #7d858f;
+  --grid: #e2e5e8;
+  --axis: #c3c8cd;
+  --line: rgba(20,28,38,0.10);
+  --model: #2a78d6;
+  --model-soft: #dbe8f8;
+  --naive: #eb6834;
+  --naive-soft: #fbe3d8;
+  --good: #006300;
+  --tag: #eef1ee;
+  --f-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1317; --surface: #161b21; --ink: #eef1f3; --ink2: #b8c0c8; --muted: #8a929b;
+    --grid: #252c33; --axis: #3a424a; --line: rgba(255,255,255,0.10);
+    --model: #3987e5; --model-soft: #1b2c42; --naive: #d95926; --naive-soft: #3a2219;
+    --good: #0ca30c; --tag: #1d242b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1317; --surface: #161b21; --ink: #eef1f3; --ink2: #b8c0c8; --muted: #8a929b;
+  --grid: #252c33; --axis: #3a424a; --line: rgba(255,255,255,0.10);
+  --model: #3987e5; --model-soft: #1b2c42; --naive: #d95926; --naive-soft: #3a2219;
+  --good: #0ca30c; --tag: #1d242b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 860px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+.prose { max-width: 66ch; color: var(--ink2); display: grid; gap: 12px; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.model { color: var(--model); } .naive { color: var(--naive); }
+
+/* Hero */
+.hero { padding-block: 56px 28px; display: grid; gap: 20px; }
+.hero h1 { font-size: clamp(36px, 6.4vw, 64px); line-height: 1.02; font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--model); }
+.hero .lede { font-size: 19px; color: var(--ink2); max-width: 60ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: 12px; background: var(--tag); border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; color: var(--ink2); }
+
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-block: 8px 0; }
+.fact { background: var(--surface); padding: 18px 18px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.fact .big { font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1.05; }
+.fact .what { font-size: 14px; color: var(--ink2); }
+@media (max-width: 640px) { .facts { grid-template-columns: 1fr; } }
+
+/* Chapters */
+.chapter { padding-block: 48px 8px; border-top: 1px solid var(--line); margin-top: 40px; display: grid; gap: 18px; }
+.chapter > header { display: grid; gap: 8px; }
+.chapter h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; font-weight: 700; }
+.chapter h3 { font-size: 19px; font-weight: 700; }
+
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; display: grid; gap: 12px; position: relative; min-width: 0; }
+figcaption { font-size: 13.5px; color: var(--muted); max-width: 70ch; }
+.fig-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; justify-content: space-between; }
+.fig-title { font-family: var(--f-display); font-weight: 700; font-size: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.sw.dot { width: 10px; height: 10px; border-radius: 50%; }
+.sw.dash { height: 0; border-top: 2px dashed var(--muted); background: none; }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+svg .lbl { fill: var(--ink2); }
+svg .lbl-ink { fill: var(--ink); font-weight: 500; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .s-model { stroke: var(--model); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .s-naive { stroke: var(--naive); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+svg .d-model { fill: var(--model); stroke: var(--surface); stroke-width: 2; }
+svg .d-naive { fill: var(--naive); stroke: var(--surface); stroke-width: 2; }
+svg .b-model { fill: var(--model); }
+svg .b-naive { fill: var(--naive); }
+svg .b-muted { fill: var(--axis); }
+svg .ref { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 4 4; fill: none; }
+svg .hl { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+svg .cross { stroke: var(--axis); stroke-width: 1; }
+svg .band { fill: var(--tag); }
+
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; max-width: 240px; z-index: 5; transform: translate(-50%, calc(-100% - 12px)); white-space: nowrap; }
+.tip b { font-weight: 600; }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+.ctl { display: grid; gap: 6px; min-width: 0; }
+.ctl > label, .ctl > .lab { font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink2); padding: 7px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, input:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+input[type="range"] { width: 220px; max-width: 100%; accent-color: var(--model); }
+input[type="number"] { font: inherit; font-family: var(--f-mono); font-size: 15px; width: 120px; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 6px; background: var(--bg); color: var(--ink); }
+
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ro { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.ro .k { font-size: 12.5px; color: var(--muted); }
+.ro .v { font-family: var(--f-display); font-weight: 700; font-size: 24px; }
+.ro.win { background: var(--model-soft); border-color: transparent; }
+@media (max-width: 560px) { .readout { grid-template-columns: 1fr; } }
+
+/* Calculator */
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+@media (max-width: 720px) { .calc { grid-template-columns: 1fr; } }
+.calc .inputs { display: grid; gap: 16px; align-content: start; }
+.calc .out { background: var(--ink); color: var(--bg); border-radius: 10px; padding: 20px; display: grid; gap: 14px; align-content: start; }
+.calc .out .eyebrow { color: color-mix(in srgb, var(--bg) 65%, transparent); }
+.calc .out .hero-num { font-family: var(--f-display); font-weight: 800; font-size: clamp(40px, 7vw, 58px); line-height: 1; }
+.calc .out .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; border-top: 1px solid color-mix(in srgb, var(--bg) 18%, transparent); padding-top: 8px; }
+.calc .out .row span:last-child { font-family: var(--f-mono); }
+.note { font-size: 13px; color: var(--muted); }
+.calc .out .note { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+
+.diagram { overflow-x: auto; }
+.diagram svg { min-width: 740px; width: 100%; height: auto; display: block; }
+.diagram svg text { font-family: var(--f-body); font-size: 13px; fill: var(--ink2); }
+.diagram svg .t-head { font-family: var(--f-display); font-weight: 700; font-size: 14px; fill: var(--ink); }
+.diagram svg .t-lane { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); letter-spacing: 0.06em; }
+.diagram svg .t-arrow { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+.diagram svg .box { fill: var(--bg); stroke: var(--axis); stroke-width: 1; }
+.diagram svg .box-model { fill: var(--model-soft); stroke: var(--model); stroke-width: 1.5; }
+.diagram svg .arr { stroke: var(--ink2); stroke-width: 1.5; fill: none; }
+.diagram svg .arrhead { fill: var(--ink2); }
+
+.qgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .qgrid { grid-template-columns: 1fr; } }
+.q { display: grid; gap: 8px; align-content: start; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; color: var(--ink); text-decoration: none; min-width: 0; }
+.q:hover { border-color: var(--model); }
+.q:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+.q strong { font-family: var(--f-display); font-size: 18px; line-height: 1.25; font-weight: 700; }
+.q .qmeta { font-size: 13.5px; color: var(--muted); }
+.q .qans { font-size: 14.5px; color: var(--ink); border-top: 1px solid var(--line); padding-top: 8px; }
+.q .qans::before { content: "Answer → "; color: var(--model); font-weight: 600; }
+.intro h3 { margin-top: 6px; }
+.diagram svg text[text-anchor] { }
+ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; color: var(--ink2); max-width: 66ch; }
+ol.steps strong, ul.list strong { color: var(--ink); }
+ul.list { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink2); max-width: 66ch; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 500; }
+td.num { white-space: nowrap; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+details summary { cursor: pointer; font-size: 14px; color: var(--ink2); }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ro .v, .calc .out .hero-num { transition: color .2s; }
+}
+
+:root { --ds-hm: #6250d6; --ds-vl: #1baf7a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ds-hm: #9085e9; --ds-vl: #199e70; } }
+:root[data-theme="dark"] { --ds-hm: #9085e9; --ds-vl: #199e70; }
+.abstract { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; max-width: 78ch; }
+.abstract p { color: var(--ink2); font-size: 15.5px; }
+.abstract strong { color: var(--ink); font-weight: 600; }
+.formula { font-family: var(--f-mono); font-size: 13.5px; line-height: 1.7; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; overflow-x: auto; color: var(--ink); }
+.formula .fl { display: inline-block; min-width: 132px; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; }
+.formula.small { font-size: 12.5px; }
+.formula sub { font-size: 0.75em; }
+.tcap { caption-side: top; text-align: left; font-family: var(--f-display); font-weight: 700; font-size: 15px; padding-bottom: 8px; color: var(--ink); }
+td.num, th.num { text-align: right; }
+tr.missing td { color: var(--muted); font-style: italic; }
+tr.hl-row td { background: var(--model-soft); }
+tr.tot td { font-weight: 600; border-top: 1px solid var(--axis); }
+table.toy { font-size: 13px; }
+table.toy td, table.toy th { padding: 5px 8px; }
+h4 { font-family: var(--f-display); font-size: 15px; margin: 4px 0 0; }
+svg .s-hm { stroke: var(--ds-hm); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-vl { stroke: var(--ds-vl); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-hm { fill: var(--ds-hm); stroke: var(--surface); stroke-width: 2; }
+svg .d-vl { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 2; }
+svg .b-soft { fill: var(--model-soft); stroke: var(--model); stroke-width: 1; }
+.chapter > h3 { margin-top: 6px; }
+
+:root { --g1: #184f95; --g2: #3987e5; --g3: #86b6ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g1: #b7d3f6; --g2: #5598e7; --g3: #256abf; } }
+:root[data-theme="dark"] { --g1: #b7d3f6; --g2: #5598e7; --g3: #256abf; }
+svg .s-g1 { stroke: var(--g1); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-g2 { stroke: var(--g2); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-g3 { stroke: var(--g3); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-g1 { fill: var(--g1); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-g2 { fill: var(--g2); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-g3 { fill: var(--g3); stroke: var(--surface); stroke-width: 1.5; }
+svg .b-g1 { fill: var(--g1); }
+svg .b-g3 { fill: var(--g3); }
+tr.grp td { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 14px; }
+figure > .legend { margin-top: -4px; }
+
+svg .s-on { stroke: var(--ds-hm); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .s-st { stroke: var(--ds-vl); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .d-on { fill: var(--ds-hm); stroke: var(--surface); stroke-width: 1.5; }
+svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
+
+svg .b-g2 { fill: var(--g2); }
+.slots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 560px) { .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.slot { font: inherit; font-family: var(--f-mono); font-size: 14px; padding: 10px 0; border: 1px solid var(--axis); border-radius: 6px; background: var(--bg); color: var(--ink2); cursor: pointer; }
+.slot[aria-pressed="true"] { background: var(--model); border-color: var(--model); color: #fff; font-weight: 600; }
+.slot:focus-visible { outline: 2px solid var(--model); outline-offset: 2px; }
+#fig-map .fig-head .ctl { display: flex; align-items: center; gap: 10px; }
+</style>
+<div class="wrap">
+
+<section class="hero" aria-labelledby="h-hero">
+  <div class="tags"><span class="tag">Villoid Labs</span><span class="tag">Case 2 of 3 · Retention</span><span class="tag">Backtest on 31.8M H&amp;M purchases</span><span class="tag">As of 29 Nov 2026</span></div>
+  <h1 id="h-hero">Which customers is Villoid about to lose, <em>and which are worth keeping?</em></h1>
+  <p class="lede">A research case on churn and customer value. Who will stop buying, whose leaving costs money, and when does contacting them pay? We answer from two years of H&amp;M purchases and a Villoid-sized copy of them, and say plainly what the data cannot answer.</p>
+  <div class="abstract">
+    <div class="eyebrow">Abstract</div>
+    <p>On six dates from October 2019 to July 2020, we predict which of the customers who bought in the last 180 days will not buy in the next 56. A gradient-boosted model scores a PR-AUC of <strong>0.830</strong>, against <strong>0.770</strong> for the RFM regression that is standard practice, and it is ahead on every date, including four dates never used in development. The model is not the main lever, though. Rank customers by <strong>expected lost value</strong> (churn probability × recent spend), and a list of 5% of customers reaches <strong>21% of the spend at risk</strong>. The same 5% chosen by churn risk alone reaches 3.5%, less than a random list.</p>
+    <p>At Villoid's size (online only, 2% of customers), a message to that list earns about <strong>€3.7k of gross margin per 1,000 contacts</strong> if it wins back 10% of the customers who would have lapsed. A €5 voucher pays only above a 6.0% win-back, and never on a whole segment. Replayed over a full year with the operating rules, a second-purchase email to new customers, email only to customers who have opted in, and an assumed 35% of sales returned, the programme comes to <strong>about 4 to 6 MNOK a year</strong> on Villoid's 2025 accounts at a 10% win-back. Nobody in the data was contacted, so the win-back rate is an assumption. The first year's job is to measure it with holdouts (§6). Part of the signal is H&amp;M's own marketing (§2.5); §10 sets out what operating it would need.</p>
+  </div>
+  <div class="facts">
+    <div class="fact"><div class="big model">46%</div><div class="what">of a year's revenue comes from the top 10% of customers (H&amp;M)</div></div>
+    <div class="fact"><div class="big">21%</div><div class="what">of the spend at risk is reached by contacting the right 5% of customers</div></div>
+    <div class="fact"><div class="big naive">6.0%</div><div class="what">win-back a €5 voucher needs to pay for itself on that list, at Villoid's size</div></div>
+  </div>
+</section>
+
+<section class="chapter" id="question" aria-labelledby="h1">
+  <header><div class="eyebrow">§1 · The question</div><h2 id="h1">Who will stop buying, whose leaving costs money, and when does it pay to act?</h2></header>
+  <div class="prose">
+    <p>Most of a fashion e-tailer's customers buy a few times a year, and many never come back after their first or second order. A retention programme tries to reach people before they drift away: an email with new arrivals in their taste, a reminder, sometimes a voucher. Whether it pays turns on three questions. <strong>Who is about to stop?</strong> <strong>Whose leaving costs money?</strong> And <strong>what does contacting them change?</strong> Purchase data can answer the first two. The third needs experiments, because nobody in this data was knowingly contacted or held out.</p>
+    <p><strong>Definitions.</strong> On a date T, the <strong>active base</strong> is every customer with a purchase in the 180 days before T. A customer in it <strong>churns</strong> if they make no purchase in the 56 days after T. Eight weeks is short enough to act on, and long enough that 83% of regular customers buy within it (§2.2). The study scores six dates from October 2019 to July 2020, four of them during COVID. Every model sees only data from before its date.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 1 · One scoring date, and the six dates of the backtest</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 900 250" role="img" aria-label="At date T, customers who bought in the 180 days before form the active base; those who do not buy in the 56 days after churn. Six dates from October 2019 to July 2020, four after the COVID lockdowns began.">
+        <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
+        <rect class="box" x="40" y="30" width="470" height="92" rx="8"/>
+        <text class="t-head" x="58" y="56">180 days before T: what we know</text>
+        <text x="58" y="80">who bought (the active base), what, when, how much,</text>
+        <text x="58" y="100">online or in store; attributes; their neighbours</text>
+        <line x1="530" y1="16" x2="530" y2="136" stroke="currentColor" style="stroke:var(--ink)" stroke-width="2"/>
+        <text class="t-head" x="530" y="152" text-anchor="middle">T</text>
+        <rect class="box-model" x="550" y="30" width="310" height="92" rx="8"/>
+        <text class="t-head" x="568" y="56">56 days after T: the outcome</text>
+        <text x="568" y="80">buys again → retained</text>
+        <text x="568" y="100">no purchase → churned</text>
+        <text class="t-lane" x="40" y="186">THE SIX SCORING DATES</text>
+        <line class="arr" x1="40" y1="214" x2="860" y2="214"/>
+        <rect x="487" y="200" width="373" height="28" rx="4" style="fill:var(--naive-soft)"/>
+        <text class="t-arrow" x="853" y="196" text-anchor="end">COVID from mid-March 2020</text>
+        <g>
+          <circle cx="90" cy="214" r="6" style="fill:var(--model)"/><text x="90" y="244" text-anchor="middle">22 Oct 2019</text>
+          <circle cx="240" cy="214" r="6" style="fill:var(--model)"/><text x="240" y="244" text-anchor="middle">17 Dec 2019</text>
+          <circle cx="390" cy="214" r="6" style="fill:var(--model)"/><text x="390" y="244" text-anchor="middle">11 Feb 2020</text>
+          <circle cx="540" cy="214" r="6" style="fill:var(--model)"/><text x="540" y="244" text-anchor="middle">7 Apr 2020</text>
+          <circle cx="690" cy="214" r="6" style="fill:var(--model)"/><text x="690" y="244" text-anchor="middle">2 Jun 2020</text>
+          <circle cx="830" cy="214" r="6" style="fill:var(--model)"/><text x="830" y="244" text-anchor="middle">28 Jul 2020</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Each date has its own active base (about 0.7M customers at H&amp;M, 10k to 12k in the Villoid-sized copy). A model for a date is trained only on earlier dates whose 56-day outcomes had already ended.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="data" aria-labelledby="h2">
+  <header><div class="eyebrow">§2 · The data</div><h2 id="h2">In H&amp;M's data, a tenth of customers bring nearly half the revenue, and most of the rest buy once or twice a year.</h2></header>
+  <div class="prose">
+    <p>Villoid's own data was not available, so the study uses H&amp;M's public sales log. Everything in this section is computed from it, across all channels. Euro figures start in §5, on the Villoid-sized copy.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 1 · What the data holds, and what it does not</caption>
+      <thead><tr><th>What</th><th>In the data</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Purchases</strong></td><td>31.8M purchase lines: customer, article, day, price, online or store</td><td>Sep 2018 – Sep 2020. Prices are rescaled, so H&amp;M amounts appear here only as shares or indices.</td></tr>
+        <tr><td><strong>Customers</strong></td><td>1.37M, with age, postal code, club status and newsletter flag</td><td>A snapshot from the end of the data, not as of each date</td></tr>
+        <tr><td><strong>Articles</strong></td><td>105k, with product type, department, colour, pattern, description and photo</td><td></td></tr>
+        <tr class="missing"><td>Returns and refunds</td><td>not in the data</td><td>Value here is gross spend; net value is unknown</td></tr>
+        <tr class="missing"><td>Email and app engagement</td><td>not in the data</td><td>Opens, clicks, sessions, unsubscribes</td></tr>
+        <tr class="missing"><td>Contact history</td><td>not in the data</td><td>Who was sent what, and when; without it no effect of contact can be measured</td></tr>
+        <tr class="missing"><td>Margins, costs, ad spend</td><td>not in the data</td><td>Assumed from §5 on, and stated where used</td></tr>
+        <tr class="missing"><td>Browsing and service contacts</td><td>not in the data</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.1 How unequal customers are</h3>
+  <div class="two">
+    <figure>
+      <div class="fig-head"><div class="fig-title">Figure 2 · Share of a year's revenue from the top customers</div>
+        <div class="legend"><span><i class="sw" style="background:var(--ds-hm)"></i>H&amp;M</span><span><i class="sw dash"></i>Equal spend</span></div></div>
+      <svg class="chart" id="c-lorenz" viewBox="0 0 400 300" role="img" aria-label="The top 1% of customers bring 11% of 12-month revenue, the top 10% 46%, the top 20% 64% and the top half 89%."></svg>
+      <figcaption>993,492 customers with a purchase between 24 Sep 2019 and 22 Sep 2020, sorted by 12-month spend. Gini 0.61.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <caption class="tcap">Table 2 · Purchase days per customer in the year</caption>
+        <tbody>
+          <tr><td>One purchase day</td><td class="num">34% of customers, 8% of revenue</td></tr>
+          <tr><td>25th percentile</td><td class="num">1</td></tr>
+          <tr><td><strong>Median</strong></td><td class="num"><strong>2</strong></td></tr>
+          <tr><td>Mean</td><td class="num">4.4</td></tr>
+          <tr><td>75th percentile</td><td class="num">5</td></tr>
+          <tr><td>90th percentile</td><td class="num">10</td></tr>
+          <tr><td>12 or more purchase days</td><td class="num">8% of customers, 33% of revenue</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:8px">A purchase day is a day with at least one purchase; several items on one day count once.</p>
+    </div>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 3 · Share of customers and of revenue, by purchase days in the year</div>
+      <div class="legend"><span><i class="sw dot" style="background:var(--axis)"></i>Share of customers</span><span><i class="sw dot" style="background:var(--g1)"></i>Share of revenue</span></div></div>
+    <svg class="chart" id="c-pdays" viewBox="0 0 800 280" role="img" aria-label="Customers with one purchase day are 34% of the base and bring 8% of revenue; those with 6 to 11 purchase days are 17% and bring 30%; 12 to 23 days, 6.5% and 23%; 24 or more, 1.3% and 10%."></svg>
+    <figcaption>Same customers as Figure 2. A third buy on one day a year; the 8% who buy on 12 or more days bring a third of revenue.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>What this means for retention.</strong> A churn rate on its own says little, because most churners are one-off buyers who were never going to be worth much. What matters is who among the valuable customers stops, and how much revenue leaves with them. That is why §3 ranks customers by value at risk, not by risk.</p>
+  </div>
+
+  <h3>2.2 How often people come back</h3>
+  <div class="prose">
+    <p>The median gap between two purchase days is <strong>27 days</strong> (10th to 90th percentile: 3 to 160 days). 54% of gaps are within a month and 8% are longer than half a year. Gaps shrink with frequency: the median gap is 91 days for customers with 2–3 purchase days a year, 30 for 6–11, and 12 for 12 or more.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 4 · Share who buy again within d days of a purchase</div>
+      <div class="seg" role="group" aria-label="Window" id="ret-win"><button type="button" data-v="pre" aria-pressed="true">Before COVID</button><button type="button" data-v="main" aria-pressed="false">Main window</button></div></div>
+    <div class="legend" id="ret-legend"></div>
+    <svg class="chart" id="c-ret" viewBox="0 0 800 300" role="img" aria-label="Within 56 days of a purchase, 36% of customers buying for the first time in 180 days come back, 56% of those with 2 to 3 purchase days and 83% of those with 4 or more (before COVID)."></svg>
+    <figcaption id="cap-ret"></figcaption>
+  </figure>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 5 · 56-day churn by how often, and how long, customers have bought</div>
+      <div class="seg" role="group" aria-label="Group by" id="churn-by"><button type="button" data-v="frequency" aria-pressed="true">Purchase days in the year</button><button type="button" data-v="tenure" aria-pressed="false">Tenure</button></div></div>
+    <svg class="chart" id="c-churn" viewBox="0 0 800 300" role="img" aria-label="Churn is 86% for customers with one purchase day in the year, 73% for 2 to 3, 59% for 4 to 5, 43% for 6 to 11, 22% for 12 to 23 and 7% for 24 or more."></svg>
+    <figcaption id="cap-churn"></figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Reading.</strong> Here churn is the normal state for half the base. 86% of customers with one purchase day, and about 80% of those in their first six months, do not buy in the next eight weeks. A model that flags them is right, and of little use. Across the six dates, 56–63% of the active base churns.</p>
+  </div>
+
+  <h3>2.3 A valuable customer next to one who lapses</h3>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 3 · Customer profiles on 24 Sep 2019 (before COVID, so 182 days of follow-up)</caption>
+      <thead><tr><th></th><th class="num">Top 10% by 12-month spend</th><th class="num">Middle (40th–60th pct)</th><th class="num">Lapsed (no purchase in 182 days)</th><th class="num">All active</th></tr></thead>
+      <tbody>
+        <tr><td>Share of active customers / of revenue</td><td class="num">10% / 44%</td><td class="num">20% / 11%</td><td class="num">35% / 16%</td><td class="num">100%</td></tr>
+        <tr class="grp"><td colspan="5">How they buy</td></tr>
+        <tr><td>Purchase days in the year (median)</td><td class="num"><strong>14</strong></td><td class="num">4</td><td class="num"><strong>2</strong></td><td class="num">4</td></tr>
+        <tr><td>Items per purchase day</td><td class="num">6.1</td><td class="num">3.7</td><td class="num">3.7</td><td class="num">3.7</td></tr>
+        <tr><td>Online share of items</td><td class="num">84%</td><td class="num">53%</td><td class="num">70%</td><td class="num">69%</td></tr>
+        <tr><td>Departments bought (median)</td><td class="num"><strong>28</strong></td><td class="num">8</td><td class="num"><strong>3</strong></td><td class="num">7</td></tr>
+        <tr><td>Items bought on discount</td><td class="num">35%</td><td class="num">41%</td><td class="num">36%</td><td class="num">38%</td></tr>
+        <tr class="grp"><td colspan="5">How they started</td></tr>
+        <tr><td>First order: items</td><td class="num"><strong>10.9</strong></td><td class="num">5.0</td><td class="num"><strong>3.9</strong></td><td class="num">3.9</td></tr>
+        <tr><td>First order entirely on markdown</td><td class="num">17%</td><td class="num">25%</td><td class="num">30%</td><td class="num">30%</td></tr>
+        <tr><td>Tenure, median days</td><td class="num">352</td><td class="num">288</td><td class="num">157</td><td class="num">280</td></tr>
+        <tr><td>First seen within the data (new)</td><td class="num">7%</td><td class="num">47%</td><td class="num"><strong>73%</strong></td><td class="num">50%</td></tr>
+        <tr class="grp"><td colspan="5">Who they are, and where they are heading</td></tr>
+        <tr><td>Median age</td><td class="num">33</td><td class="num">31</td><td class="num">32</td><td class="num">31</td></tr>
+        <tr><td>Newsletter "regularly"</td><td class="num">44%</td><td class="num">40%</td><td class="num">31%</td><td class="num">39%</td></tr>
+        <tr><td>Last 90 days vs earlier purchase rate (established customers)</td><td class="num">0.94×</td><td class="num">0.92×</td><td class="num"><strong>0.75×</strong></td><td class="num">0.94×</td></tr>
+        <tr><td>No purchase in the next 56 days</td><td class="num">22%</td><td class="num">61%</td><td class="num">100%</td><td class="num">59%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="list">
+    <li><strong>Valuable customers buy often, across many departments and mostly online.</strong> They also started with big, full-price first orders: 11 items, 17% entirely on markdown, against 4 items and 30% for lapsers. Age barely differs. So does the department mix: two thirds of every group's items are Ladieswear.</li>
+    <li><strong>Lapsers are mostly new.</strong> 73% were first seen within the data, with a median tenure of 157 days, so much of the lapse problem is the second-purchase problem. 21% of new customers buy again within four weeks and 49% within six months (median 38 days). One still waiting at day 14 has a 22% chance of buying in the next 56 days; at day 56 it is 16%, at day 112 12%. There is no cliff, so the nudge belongs in weeks 2–6.</li>
+    <li><strong>Established customers slow down before they lapse.</strong> Among customers buying since before December 2018, lapsers' last 90 days ran at 0.75× their earlier purchase rate (0.70× in spend). The others ran at 0.92–0.94×.</li>
+  </ul>
+
+  <h3>2.4 Is there a warning slope?</h3>
+  <div class="prose">
+    <p>If lapsers faded visibly before stopping, a simple trigger would catch them. We compare the weekly spend of the 253,563 customers who lapsed after 24 Sep 2019 with 297,180 who bought again within 56 days. The retained are reweighted so both groups have the same 12-month spend and purchase frequency.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 6 · Weekly spend in the year before the date, lapsed against matched retained</div>
+      <div class="seg" role="group" aria-label="Customers" id="wk-grp"><button type="button" data-v="all active" aria-pressed="true">All active</button><button type="button" data-v="top 20% by 12-month spend" aria-pressed="false">Top 20% by spend</button></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--naive)"></i>Lapsed</span><span><i class="sw" style="background:var(--model)"></i>Retained, matched</span></div>
+    <svg class="chart" id="c-week" viewBox="0 0 800 300" role="img" aria-label="The two groups track each other for most of the year; in the last eight weeks lapsers spend 0.59 times their level of weeks 26 to 9, matched retained customers 0.90 times."></svg>
+    <figcaption id="cap-week"></figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Yes, but it comes late and it is shallow.</strong> In the last 8 weeks lapsers spent 0.59× their level of weeks 26–9, against 0.90× for matched retained customers. Among the top 20% by spend the figures are 0.58× and 0.75×. The overlap is large: 69% of lapsers made no purchase in the last 8 weeks, but so did 56% of the matched retained (top 20%: 52% against 38%). Silence alone is a weak alarm. On H&amp;M, a list ranked by expected lost value reached €10.2k of value per 1,000 active customers, against €5.5k for a silence trigger contacting as many (at a €40 basket).</p>
+    <p>Contrast this with case 1. There, a product's first days shape its whole season. Here, the fade before a lapse is gentle, and many who stay share it.</p>
+  </div>
+
+  <h3>2.5 Whose signal is it?</h3>
+  <div class="prose">
+    <p>In case 1, H&amp;M's own reaction to early winners (store rollout, on-site promotion) shaped the sales the model learned from. Retention data has the same problem. H&amp;M runs a club and a newsletter, and its emails reach the subscribers. If subscribers come back more, how much of that is their intent, and how much is H&amp;M's marketing?</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 7 · Bought again within 56 days, at the same purchase frequency</div>
+      <div class="seg" role="group" aria-label="Flag" id="flag-k"><button type="button" data-v="news" aria-pressed="true">Newsletter</button><button type="button" data-v="club" aria-pressed="false">Club status</button></div></div>
+    <div class="legend" id="flag-legend"></div>
+    <svg class="chart" id="c-flag" viewBox="0 0 800 280" role="img" aria-label="Newsletter subscribers return 3 to 4 points more often than non-subscribers within every purchase-frequency band."></svg>
+    <figcaption id="cap-flag"></figcaption>
+  </figure>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 8 · What the churn model's gain comes from</div>
+      <div class="legend"><span><i class="sw dot" style="background:var(--naive)"></i>Shaped at least partly by H&amp;M's own actions</span><span><i class="sw dot" style="background:var(--axis)"></i>Customer behaviour</span></div></div>
+    <svg class="chart" id="c-gain" viewBox="0 0 800 330" role="img" aria-label="Recency, frequency and spend carry 56% of the model's split gain and the lifetime model 29%; inputs H&amp;M partly shapes carry about 10% together."></svg>
+    <figcaption>Share of the model's split gain by input group, mean over the six dates' models. The orange groups together carry 10%.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Promotions.</strong> In the most discounted quarter of weeks, the weekly return rate is 1.10× that of the least discounted quarter (correlation +0.35, before COVID). Sales coincide with season ends, so season and promotion cannot be told apart.</p>
+    <p><strong>What this means.</strong> Where H&amp;M already emails subscribers, the model learns that subscribers return, and some of that is the email. A model-driven campaign would then partly re-target an effect H&amp;M already pays for. The flags were worth only +0.0018 PR-AUC, and the value ranking rests on recency, frequency and spend, so the list barely depends on them. Read the flags' share as an upper bound on intent. Separating intent from treatment needs three things: a randomised holdout on every wave, a log of who was contacted when, and point-in-time CRM flags (§6, §10).</p>
+  </div>
+</section>
+
+<section class="chapter" id="method" aria-labelledby="h3">
+  <header><div class="eyebrow">§3 · Method</div><h2 id="h3">Predict who will lapse, then rank by how much revenue would leave with them.</h2></header>
+  <div class="prose">
+    <p>The method has two steps. A model predicts each active customer's probability of churning, P(churn). The contact list is then ranked by <strong>expected lost value</strong>, which weighs that probability by what the customer usually spends.</p>
+  </div>
+  <div class="formula">
+    <div><span class="fl">Active base</span> customers with at least one purchase in [T − 180 days, T)</div>
+    <div><span class="fl">Churn</span> no purchase in [T, T + 56 days)</div>
+    <div><span class="fl">Usual spend</span> s = spend in the 180 days before T × 56 ÷ 180</div>
+    <div><span class="fl">Expected lost</span> ELV = P(churn) × s</div>
+    <div><span class="fl">Value at risk</span> V = Σ s over the customers who actually churn</div>
+    <div><span class="fl">List reach</span> share of V held by the customers on the list</div>
+    <div><span class="fl">PR-AUC</span> area under the precision–recall curve for churn; a random ranking scores the churn rate</div>
+  </div>
+  <div class="prose">
+    <p><strong>The model.</strong> LightGBM gradient-boosted trees with dropout boosting (DART), trained on earlier dates' bases and outcomes. The inputs:</p>
+  </div>
+  <ul class="list">
+    <li>recency, frequency and spend over several windows;</li>
+    <li>the output of a BG/NBD lifetime model, a four-parameter "purchase rate plus dropout" model from 2005, fitted without labels;</li>
+    <li>the historical churn rate at the customer's postal code;</li>
+    <li>age, and the club and newsletter flags;</li>
+    <li>what they buy: department mix, favourite departments fading from the assortment, discount share;</li>
+    <li>whether they bought in the same season last year;</li>
+    <li>how often earlier buyers of the same products churned;</li>
+    <li>the market's state on the date.</li>
+  </ul>
+  <div class="prose">
+    <p>A second model predicts 56-day spend.</p>
+    <p><strong>Baselines.</strong> A recency rule (rank by days since the last purchase), an RFM logistic regression (standard practice), and BG/NBD alone.</p>
+    <p><strong>Evaluation.</strong> Each of the six dates is scored once, with models trained only on outcomes known before it. Bootstrap intervals per date are about ±0.001 PR-AUC. A change was kept only if it raised the six-date mean by at least 0.0005.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 9 · From purchases to a contact list, on one date</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 980 330" role="img" aria-label="Purchases, customer attributes, articles, neighbours and the market feed features; one model predicts P(churn) and another 56-day spend; expected lost value is their product; the top 5% by it form the list, of which 10% are held out at random.">
+        <defs><marker id="ah9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
+        <text class="t-lane" x="20" y="22">1 · BEFORE T</text><text class="t-lane" x="290" y="22">2 · TWO MODELS</text><text class="t-lane" x="560" y="22">3 · RANK</text><text class="t-lane" x="790" y="22">4 · LIST</text>
+        <rect class="box" x="20" y="34" width="220" height="270" rx="8"/>
+        <text x="36" y="62">Purchases: recency,</text><text x="36" y="82">frequency, spend</text>
+        <text x="36" y="114">BG/NBD lifetime model</text>
+        <text x="36" y="146">Age, club, newsletter</text>
+        <text x="36" y="178">What they buy, discounts</text>
+        <text x="36" y="210">Postal-code neighbours</text>
+        <text x="36" y="242">Co-buyers of their products</text>
+        <text x="36" y="274">Market state on the date</text>
+        <rect class="box-model" x="290" y="54" width="210" height="96" rx="8"/>
+        <text class="t-head" x="306" y="80">Churn model</text><text x="306" y="102">LightGBM, DART</text><text x="306" y="124">→ P(churn)</text>
+        <rect class="box" x="290" y="188" width="210" height="96" rx="8"/>
+        <text class="t-head" x="306" y="214">Spend model</text><text x="306" y="236">LightGBM</text><text x="306" y="258">→ predicted 56-day spend</text>
+        <rect class="box-model" x="560" y="120" width="180" height="96" rx="8"/>
+        <text class="t-head" x="576" y="146">Expected lost value</text><text x="576" y="168">P(churn) × usual</text><text x="576" y="188">56-day spend</text>
+        <rect class="box" x="790" y="84" width="170" height="70" rx="8"/><text class="t-head" x="806" y="112">Contact: top 5%</text><text x="806" y="134">90% of the list</text>
+        <rect class="box" x="790" y="184" width="170" height="70" rx="8"/><text class="t-head" x="806" y="212">Hold out</text><text x="806" y="234">10%, at random</text>
+        <line class="arr" x1="240" y1="102" x2="286" y2="102" marker-end="url(#ah9)"/>
+        <line class="arr" x1="240" y1="236" x2="286" y2="236" marker-end="url(#ah9)"/>
+        <line class="arr" x1="500" y1="102" x2="556" y2="150" marker-end="url(#ah9)"/>
+        <line class="arr" x1="500" y1="236" x2="556" y2="190" marker-end="url(#ah9)"/><text class="t-arrow" x="506" y="270">budgets, levels</text>
+        <line class="arr" x1="740" y1="150" x2="786" y2="122" marker-end="url(#ah9)"/>
+        <line class="arr" x1="740" y1="186" x2="786" y2="216" marker-end="url(#ah9)"/>
+      </svg>
+    </div>
+    <figcaption>The ranking uses the churn model and the customer's usual spend; the spend model sets budgets and the money level. The holdout is what later measures whether contact changes anything (§6).</figcaption>
+  </figure>
+
+  <h3>3.1 A worked example: six customers, two contacts</h3>
+  <figure id="fig-toy">
+    <div class="fig-head"><div class="fig-title">Table 4 · Which two customers to contact</div>
+      <div class="seg" role="group" aria-label="Rank by" id="toy-rank"><button type="button" data-v="p" aria-pressed="true">Rank by P(churn)</button><button type="button" data-v="elv" aria-pressed="false">Rank by expected lost value</button></div></div>
+    <div class="table-wrap">
+      <table class="toy" id="toy-table">
+        <thead><tr><th>Customer</th><th>Who</th><th class="num">P(churn)</th><th class="num">Usual 56-day spend</th><th class="num">Expected lost value</th><th class="num">Rank</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="readout" id="toy-out"></div>
+    <figcaption>Made-up customers, to show the arithmetic. Ranking by risk fills the list with cheap, near-certain churners. Ranking by value finds the customers whose leaving costs money, but more of them would have bought anyway, and that is what makes vouchers expensive (§5).</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="results" aria-labelledby="h4">
+  <header><div class="eyebrow">§4 · Results</div><h2 id="h4">The model beats standard practice on every date, but the ranking by value does most of the work.</h2></header>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 10 · Churn PR-AUC, mean of six dates</div>
+      <div class="seg" role="group" aria-label="Scale" id="lad-scale"><button type="button" data-v="hm" aria-pressed="true">H&amp;M</button><button type="button" data-v="vl" aria-pressed="false">Villoid size</button></div></div>
+    <svg class="chart" id="c-ladder" viewBox="0 0 800 290" role="img" aria-label="At H&amp;M: recency rule 0.725, RFM logistic regression 0.770, BG/NBD alone 0.803, trees on RFM 0.810, final model 0.830."></svg>
+    <figcaption id="cap-ladder"></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 5 · What moved the score, in order of size (H&amp;M)</caption>
+      <thead><tr><th>Step</th><th class="num">PR-AUC</th><th>What it adds</th></tr></thead>
+      <tbody>
+        <tr class="hl-row"><td>Lifetime model as an input (BG/NBD)</td><td class="num">+0.007</td><td>A 2005 model fitted in two seconds without labels; alone it beats the RFM regression (0.803)</td></tr>
+        <tr><td>Neighbours</td><td class="num">+0.003</td><td>The historical churn rate at the same, very granular postal code: households and buildings shop, and leave, together</td></tr>
+        <tr><td>Customer attributes</td><td class="num">+0.003</td><td>Age and club and newsletter flags (§2.5)</td></tr>
+        <tr><td>What people buy</td><td class="num">+0.002</td><td>Customers whose favourite department is fading from the assortment, and bargain hunters, churn more</td></tr>
+        <tr><td>Same season last year</td><td class="num">+0.001</td><td>Whether the customer bought in this window a year ago</td></tr>
+        <tr><td>Dropout boosting (DART)</td><td class="num">+0.0009</td><td>The only model-side change that helped</td></tr>
+        <tr><td>Market state on the date</td><td class="num">+0.0008</td><td>Online share and sales against a year earlier; +0.003 at the June 2020 reopening</td></tr>
+        <tr><td>Co-buyers</td><td class="num">+0.0006</td><td>How much more often past buyers of the same products churned</td></tr>
+        <tr class="missing"><td>Did not help</td><td class="num">≤ +0.0003</td><td>Photo-based taste (CLIP), purchase-sequence features, stacking with survival models, separate models for new and loyal customers (−0.003), bigger models, tuning, more data, one model that predicts lost value directly instead of P(churn) × spend (−0.3 to −0.9 points of list reach)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p><strong>Checked on dates the research never used.</strong> On four fresh Fridays between November 2019 and May 2020, with nothing tuned on them, the model still leads the RFM regression by <strong>+0.055</strong> PR-AUC on H&amp;M (+0.036 to +0.076; +0.060 on the six test dates). On the Villoid-sized copy the lead is +0.039 to +0.046 per sample. The 5% list still reaches 20.7% of the value at risk. Of the kept steps, only the postal-code neighbours (+0.0037) and the customer attributes (+0.0024) clearly carry over. Same season last year, dropout boosting and the market state come out within noise, so their logged gains are unconfirmed. A simpler model without those three was tested against thresholds written down in advance and rejected: it lost 0.0019 on the six dates. Every headline number on this page also reproduces exactly (17 of 17) from a fresh copy of the code.</p>
+    <p>At about 0.83, purchase data runs out of signal. More must come from new data: engagement, returns, service contacts (§8). <strong>Drift is small.</strong> A model left unrefitted for 40 weeks loses only 0.002 PR-AUC; a lockdown costs 2–3 times that. So: score weekly with fresh features, and refit monthly and at once after a shock. The churn <em>level</em> moves with the market (on average 3.3 points off, 6.5 at the reopening), so budgets should take it from the plan, not the model. On the fresh dates the level missed by up to 11 points across the lockdown; §10.1 sets out how to budget for that.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 11 · Share of the value at risk reached by a list, Villoid size</div>
+      <div class="seg" role="group" aria-label="List size" id="reach-k"><button type="button" data-v="0" aria-pressed="true">5% of customers</button><button type="button" data-v="1" aria-pressed="false">10%</button></div></div>
+    <svg class="chart" id="c-reach" viewBox="0 0 800 300" role="img" aria-label="A 5% list ranked by expected lost value reaches 20.5% of the value at risk; ranked by P(churn) alone, 2.6%; random, 4.7%."></svg>
+    <figcaption>Mean of six dates on the Villoid-sized copy; across five disjoint samples the model's 5% list reaches 20.3–20.6%. At H&amp;M's full size the same 5% list reaches 21%, P(churn) alone 3.5%, random 5%.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>The biggest lever is whom you contact.</strong> Ranked by P(churn), the list fills with one-off, low-spend buyers. 93% of them do churn, but together they hold 2.6% of the value at risk, less than a random list. Ranked by expected lost value, the same number of contacts reaches 20.5%, eight times as much. It costs nothing: it re-sorts the same predictions. At Villoid's size, BG/NBD × recent spend gives the same list. The gradient-boosted model's extra accuracy matters for budgets and calibration, not for whom to contact. Replayed over a full year, BG/NBD × recent spend earns the same money as the full model (within ±1% on every sample) and refits in a quarter of a second instead of 44 seconds. Start with it.</p>
+  </div>
+</section>
+
+<section class="chapter" id="money" aria-labelledby="h5">
+  <header><div class="eyebrow">§5 · From ranking to money</div><h2 id="h5">A message to the value list earns about €3.7k per 1,000 contacts at a 10% win-back. A voucher needs 6%, and never pays on a whole segment.</h2></header>
+  <div class="prose">
+    <p>The money turns on one number the data cannot give: the <strong>win-back rate</strong> w, the share of would-be churners on the list that the contact keeps. Everything here is at Villoid's size, on the online-only 2% copy. It uses H&amp;M's prices at a fixed scale (€409 per data unit, a mean basket of €49), a 50% gross margin and a 56-day horizon.</p>
+  </div>
+  <div class="formula">
+    <div><span class="fl">Per 1,000 contacts</span> C = would-be churners on the list; V = their value at risk (€); m = 50% margin</div>
+    <div><span class="fl">Message</span> net = w · V · m &nbsp;(a message costs about nothing)</div>
+    <div><span class="fl">Voucher of v €</span> net = w · V · m − v · [(1,000 − C) + w · C] &nbsp;(redeemed by everyone on the list who buys, including the 1,000 − C who would have bought anyway)</div>
+    <div><span class="fl">Break-even</span> w* = v · (1,000 − C) ÷ (V · m − v · C)</div>
+    <div><span class="fl">Value list</span> C = 587, V = €74,758 · message at w = 10%: 0.10 × 74,758 × 0.5 = <strong>€3,738</strong></div>
+    <div><span class="fl"></span> €5 voucher: 3,738 − 5 × (413 + 58.7) ≈ <strong>€1,380</strong> · break-even w* = 5 × 413 ÷ (37,379 − 2,935) = <strong>6.0%</strong></div>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 12 · Try it: what a list is worth per 1,000 contacts</div></div>
+    <div class="calc">
+      <div class="inputs">
+        <div class="ctl"><span class="lab" id="lab-mlist">Ranked by</span>
+          <div class="seg" role="group" aria-labelledby="lab-mlist" id="m-list"><button type="button" data-v="elv" aria-pressed="true">Expected lost value</button><button type="button" data-v="spend" aria-pressed="false">Top spend</button><button type="button" data-v="rand" aria-pressed="false">Random</button><button type="button" data-v="rec" aria-pressed="false">Recency</button><button type="button" data-v="p" aria-pressed="false">P(churn)</button></div></div>
+        <div class="ctl"><span class="lab" id="lab-moffer">Offer</span>
+          <div class="seg" role="group" aria-labelledby="lab-moffer" id="m-offer"><button type="button" data-v="0" aria-pressed="true">Message</button><button type="button" data-v="5" aria-pressed="false">€5 voucher</button><button type="button" data-v="10" aria-pressed="false">€10 voucher</button></div></div>
+        <div class="ctl"><label for="m-w">Win-back rate: <span id="m-wv" class="mono">10%</span></label><input type="range" id="m-w" min="0" max="30" step="1" value="10"></div>
+        <p class="note">Win-back: share of the list's would-be churners whom the contact keeps. Unknown until a holdout measures it.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <div class="eyebrow">Net gross margin per 1,000 contacts</div>
+        <div class="hero-num" id="m-net">€3,738</div>
+        <div class="row"><span>Would-be churners on the list</span><span id="m-c">587</span></div>
+        <div class="row"><span>Their value at risk</span><span id="m-v">€74,758</span></div>
+        <div class="row"><span>Margin recovered</span><span id="m-rec">€3,738</span></div>
+        <div class="row"><span>Voucher cost</span><span id="m-cost">€0</span></div>
+        <div class="row"><span>Break-even win-back</span><span id="m-be">–</span></div>
+        <div class="row"><span>Per wave of 544 contacts</span><span id="m-wave">€2,033</span></div>
+        <div class="note" id="m-work"></div>
+      </div>
+    </div>
+    <figcaption>Villoid-sized copy, means of six dates; the list is 5% of the base. Five samples put the value list's message figure at €3.68k–3.80k at 10% and the €5 break-even at 5.9–6.2%.</figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 6 · Whole segments, each contacted in full (Villoid size, per 1,000 customers)</caption>
+      <thead><tr><th>Segment</th><th class="num">Customers</th><th class="num">Churn</th><th class="num">Message at 10%</th><th class="num">€5 voucher break-even</th></tr></thead>
+      <tbody>
+        <tr class="hl-row"><td><strong>Value list (top 5% by expected lost value)</strong></td><td class="num">544 a wave</td><td class="num">59%</td><td class="num"><strong>€3,738</strong> (3,684–3,795)</td><td class="num"><strong>6.0%</strong> (5.9–6.2%)</td></tr>
+        <tr><td>Loyal, full price</td><td class="num">1,633</td><td class="num">37%</td><td class="num">€1,349 (1,296–1,399)</td><td class="num">27% (26–29%)</td></tr>
+        <tr><td>Occasional, active</td><td class="num">2,098</td><td class="num">66%</td><td class="num">€1,071 (1,037–1,073)</td><td class="num">23% (23–24%)</td></tr>
+        <tr><td>Loyal, deal-seeking</td><td class="num">872</td><td class="num">35%</td><td class="num">€960 (960–1,054)</td><td class="num">41% (36–41%)</td></tr>
+        <tr><td>Occasional, lapsing</td><td class="num">2,561</td><td class="num">73%</td><td class="num">€897 (896–909)</td><td class="num">25% (24–25%)</td></tr>
+        <tr><td>New</td><td class="num">1,816</td><td class="num">84%</td><td class="num">€665 (636–666)</td><td class="num">32% (32–36%)</td></tr>
+        <tr><td>One-off</td><td class="num">1,900</td><td class="num">88%</td><td class="num">€605 (585–614)</td><td class="num">37% (35–41%)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>Ranges are across five disjoint 2% samples. Messages pay everywhere. A voucher sent to a whole segment needs a 23–41% win-back to break even, which no plausible message achieves: most of the segment would have bought anyway, and they redeem it too. The value list is the only place a voucher can pay. A 10%-of-basket voucher on its heavy spenders needs a 22.8% win-back (one sample).</p>
+    <p><strong>So:</strong> send messages to the value list, and hold vouchers back until a holdout shows the win-back at the top of the list clears the break-even. How deep should the list go? A contact pays while expected lost value × w × m exceeds its cost. In the pipeline demo (§6.1) the list's expected lost value ran from €74 to €36 per customer over three waves (one sample).</p>
+    <p><strong>Net of returns.</strong> The data has no returns. With an assumed 35% of recovered spend returned, the €5 voucher on the value list needs a 9.9% win-back instead of 6.0%. If returns rise with basket size, it needs 13.3%, and the 5% list reaches 16% of the net value at risk instead of 20%.</p>
+  </div>
+  <h3>5.1 The second-purchase email</h3>
+  <div class="prose">
+    <p>Most lapsers are new customers (§2.3), so the study added a second email: on day 14, to new customers who have not bought again. Each such contact holds about €97 of value at risk (€93–99 across samples). That is flat from day 14 to day 70, but day 14 reaches the most customers before they drift. A €5 voucher here breaks even at a 2.1% win-back, if a nudged customer is worth as much as one who returns unprompted, which is optimistic.</p>
+    <p><strong>What to show.</strong> The best 12 items for the second basket are 4 from the customer's first order, 4 other colours of those styles and 4 department best sellers: MAP@12 0.034, and 11% of returners buy at least one of them. The site's best sellers alone score a tenth of that. Bought-together items and visually similar items do no better than best sellers at this size. The same mix wins on a premium-shaped customer base.</p>
+    <p><strong>Does an early second purchase make a better customer?</strong> New customers who came back in days 15–70 spent €159 over the next year, against €68 for comparable customers who had not come back by day 70, matched on first basket and month. This is an association, not an effect. It bounds how much a nudged second purchase could be worth beyond 56 days; following both arms of the nudge test for 12 months would measure it.</p>
+  </div>
+</section>
+
+<section class="chapter" id="measure" aria-labelledby="h6">
+  <header><div class="eyebrow">§6 · Measuring it</div><h2 id="h6">The win-back has to be measured, and at Villoid's size that takes months, not weeks.</h2></header>
+  <div class="prose">
+    <p>Every figure in §5 rests on an assumed win-back. The only way to learn it is to hold out a random part of each list and compare who comes back. A two-sided test at 5% with 80% power, on the value list (churn 59%), needs <strong>4,450 customers per arm</strong> to detect a 5% win-back, 1,118 for 10% and 280 for 20%. A wave holds 544. Measuring on spend instead of the return rate needs about 4× more customers, because spend is so spread out.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 13 · Weeks until a lift is detectable, Villoid size</div>
+      <div class="seg" role="group" aria-label="Lift" id="meas-lift"><button type="button" data-v="2pt" aria-pressed="false">2 points</button><button type="button" data-v="5pt" aria-pressed="true">5 points</button><button type="button" data-v="10pt" aria-pressed="false">10 points</button></div></div>
+    <div class="legend"><span><i class="sw dot" style="background:var(--model)"></i>50/50 test</span><span><i class="sw dot" style="background:var(--naive)"></i>10% holdout</span><span><i class="sw dash"></i>a quarter, a year</span></div>
+    <svg class="chart" id="c-meas" viewBox="0 0 800 330" role="img" aria-label="A 5-point lift is detectable in 3 to 13 weeks per segment with a 50/50 split and in 8 to 36 weeks with a 10% holdout."></svg>
+    <figcaption>Lift = percentage points more of the contacted customers buying again within 56 days. Segments are contacted once every 4 weeks (the 28-day cap), the value list weekly. The same customers recur, and their outcomes are correlated, so these weeks are lower bounds. The axis is logarithmic.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>What follows.</strong> A 2-point lift per segment cannot be measured in reasonable time at this size: 17–82 weeks with a 50/50 split, one to four years with a 10% holdout. Big, decisive differences (a voucher against a plain message, a message against nothing) of 5 points or more show in 3–13 weeks per segment with a 50/50 test, and in 5 weeks on the value list. So use time-limited 50/50 experiments for decisions, and a persistent 10% holdout, pooled over the year, for the programme's total effect. Make the return rate the outcome, not spend.</p>
+    <p><strong>When to send:</strong> an even 4-weekly rhythm is as good as any. Picking the year's best 13 weeks with hindsight adds about 1%, and picking them by the model's predicted value loses 4.5%, because waves bunch up against the 28-day cap. A wave is worth about a third more per contact in December than in May, but season and sales can't be told apart.</p>
+    <p><strong>The day-14 nudge is easier to test.</strong> About 120 new customers a week are still waiting at day 14, and 18% of them would buy within 56 days anyway. A 50/50 test reads a 10-point lift by week 12 and a 5-point lift by week 25.</p>
+  </div>
+
+  <h3>6.1 A weekly pipeline, run three times</h3>
+  <div class="prose">
+    <p>To find what breaks, the research loop ran the list end to end for three weeks on the Villoid copy. Each run fits on data before the date (about 23 seconds) and scores 11.8k active customers. It drops anyone listed in the last 28 days, ranks by expected lost value and takes 5%. A stable hash of the customer id holds out 10%. It writes the lists and logs aggregates only.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 7 · Three weekly waves, summer 2020 (Villoid-sized copy)</caption>
+      <thead><tr><th>Wave</th><th class="num">Active</th><th class="num">Capped</th><th class="num">List</th><th class="num">Treated / holdout</th><th class="num">Expected lost value on the list</th><th class="num">Share of all expected lost value</th></tr></thead>
+      <tbody>
+        <tr><td>30 Jun 2020</td><td class="num">11,826</td><td class="num">0</td><td class="num">592</td><td class="num">522 / 70</td><td class="num">€43.8k</td><td class="num"><strong>21.4%</strong></td></tr>
+        <tr><td>7 Jul 2020</td><td class="num">11,871</td><td class="num">588</td><td class="num">594</td><td class="num">530 / 64</td><td class="num">€26.5k</td><td class="num">12.9%</td></tr>
+        <tr><td>14 Jul 2020</td><td class="num">11,829</td><td class="num">1,178</td><td class="num">592</td><td class="num">524 / 68</td><td class="num">€21.1k</td><td class="num">10.2%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol class="steps">
+    <li><strong>Cap both arms.</strong> The first version capped only treated customers, so last week's holdout came back at the top of this week's list: 21% of it, 0.68 standard deviations richer in expected lost value. Rules must apply to everyone listed, before the split.</li>
+    <li><strong>A cap pushes later waves down the ranking.</strong> With a weekly 5% list and a 28-day cap, the list's share of the value at risk fell from 21% to 13% to 10% in three weeks. Size the list to the cap: a monthly 5% list, or a weekly 1.25% one.</li>
+    <li><strong>One wave measures nothing.</strong> In this A/A backtest nobody was contacted. Holdout-minus-treated churn still came out at +6.4, +2.4 and +5.2 points, each with a standard error of about 6 points.</li>
+    <li><strong>Take the level from the plan.</strong> Predicted churn for the base was 65%, realised 71–72% in summer 2020. The ranking held, but a budget built on the raw level would have been 7 points off.</li>
+  </ol>
+</section>
+
+<section class="chapter" id="acq" aria-labelledby="h7">
+  <header><div class="eyebrow">§7 · Acquisition</div><h2 id="h7">For new customers, report the order value to the ad platforms. Each krone then buys up to 1.6 times the 6-month value.</h2></header>
+  <div class="prose">
+    <p>Retention starts at acquisition. Performance-marketing platforms can bid for conversion value instead of conversions, so which value should Villoid report? At a new customer's first order, the loop predicted 6-month value from five inputs: the basket, age, postal-code neighbours, how earlier buyers of the same products came back, and the acquisition day. It trained only on earlier cohorts whose outcome had ended.</p>
+    <p>The first order is 56% of 6-month value at Villoid's size (53% at H&amp;M), and 8.2% of new customers buy again within 7 days. At this size the order value itself predicts 6-month value better than a learned model (rank correlation 0.77 against 0.75): there are too few customers to learn the repeat part.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 14 · 6-month value bought per krone, against flat bids</div>
+      <div class="seg" role="group" aria-label="Auction" id="bid-k"><button type="button" data-v="c" aria-pressed="true">Constant cost per acquisition</button><button type="button" data-v="d" aria-pressed="false">Diminishing returns</button></div></div>
+    <svg class="chart" id="c-bid" viewBox="0 0 800 280" role="img" aria-label="With constant cost per acquisition, bidding on the first order's value buys 1.58 times the 6-month value per krone of flat bids, restating at day 7 1.68 times, and perfect foresight 3.0 times."></svg>
+    <figcaption id="cap-bid"></figcaption>
+  </figure>
+  <div class="prose">
+    <p>The truth lies between the two settings, and the auction decides where. Restating the value at day 7 adds +0.07 to +0.10 per krone at constant cost, and +0.03 with diminishing returns. Some signals known at the first order work as bid modifiers. At H&amp;M, repeat value is 1.5× average after a big first basket (5+ items or top-quarter spend). It is 0.8× when every item was on markdown, and 0.8× for customers acquired on peak sale days.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 15 · Cumulative gross margin per new customer, by acquisition quarter</div>
+      <div class="seg" role="group" aria-label="Acquisition cost" id="pay-cac"><button type="button" data-v="100" aria-pressed="false">CAC 100 NOK</button><button type="button" data-v="200" aria-pressed="false">200</button><button type="button" data-v="400" aria-pressed="true">400</button></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>2019 Q1</span><span><i class="sw" style="background:var(--g2)"></i>2019 Q2</span><span><i class="sw" style="background:var(--g3)"></i>2019 Q3</span><span><i class="sw dash"></i>Acquisition cost</span></div>
+    <svg class="chart" id="c-pay" viewBox="0 0 800 300" role="img" aria-label="Customers acquired in 2019 Q1 reach 930 NOK of gross margin after 12 months, Q2 767 and Q3 613; a 400 NOK acquisition cost is paid back in month 2, 3 and 5."></svg>
+    <figcaption id="cap-pay"></figcaption>
+  </figure>
+  <div class="prose">
+    <p>Value bidding pulls payback forward. At a 400 NOK acquisition cost, flat bids pay back in month 4–6, and value bids at constant cost in month 1. Once value bidding raises the cost per click (CAC +4–6%), payback comes in month 2–4. Test it with a geographic split scored on 6-month value per krone, not on first-order ROAS.</p>
+  </div>
+</section>
+
+<section class="chapter" id="better" aria-labelledby="h8">
+  <header><div class="eyebrow">§8 · What better data would add</div><h2 id="h8">Engagement data would sharpen who lapses and make vouchers pay. Uplift modelling is worth less at this size.</h2></header>
+  <div class="prose">
+    <p>Two simulations on the Villoid copy put a price on data and methods Villoid does not have yet. They are not results about real engagement data or real campaign responses. They parallel case 1's simulated views signal.</p>
+  </div>
+  <h3>8.1 Email and app engagement</h3>
+  <div class="prose">
+    <p>Each customer gets a synthetic engagement score, known on the date and correlated r with whether they buy in the next 56 days. It is added to the churn model, which is then refitted on all six dates.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 16 · With a simulated engagement signal of strength r</div>
+      <div class="seg" role="group" aria-label="Signal" id="eng-r"><button type="button" data-v="0" aria-pressed="false">None (today)</button><button type="button" data-v="1" aria-pressed="false">Weak, r = 0.2</button><button type="button" data-v="2" aria-pressed="true">Moderate, 0.4</button><button type="button" data-v="3" aria-pressed="false">Strong, 0.6</button></div></div>
+    <div class="readout" id="eng-out" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+    <div class="two">
+      <svg class="chart" id="c-eng1" viewBox="0 0 400 240" role="img" aria-label="Share of the value at risk reached by a 5% list: 20.5% without engagement, 21.6%, 23.3% and 26.6% with weak, moderate and strong signals."></svg>
+      <svg class="chart" id="c-eng2" viewBox="0 0 400 240" role="img" aria-label="Win-back a 5-euro voucher needs: 6.0% without engagement, 5.2%, 3.9% and 2.2% with weak, moderate and strong signals."></svg>
+    </div>
+    <figcaption>Simulated on the Villoid-sized copy. For the moderate signal, five samples give +0.049 to +0.053 PR-AUC, +€411 to +€552 per 1,000 contacts at 10%, and a break-even of 3.8–4.2%. The weak and strong rows are one sample.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Engagement sharpens who will lapse far more than whose lapse costs money.</strong> PR-AUC rises by up to 0.10, but the list's reach only from 20.5% to 26.6%: spend dominates the value ranking, and engagement does not change spend. <strong>The bigger effect is on incentives.</strong> With engagement, the list holds fewer people who would buy anyway. A €5 voucher then breaks even at a 3.9% win-back (moderate signal) or 2.2% (strong) instead of 6.0%. Engagement data is what would make vouchers worth testing, and email platforms usually log opens and clicks already.</p>
+  </div>
+  <h3>8.2 Uplift targeting</h3>
+  <div class="prose">
+    <p>The list ranks who will lapse, not whom a message would change. The simulation gives messages effects averaging +3 points of 56-day return probability, in three plausible shapes. <strong>Mid-risk:</strong> the undecided move most, sure churners and sure stayers not at all. <strong>Risk:</strong> the more at risk, the more it helps. <strong>Sleeping dogs:</strong> mid-risk, and the most loyal are put off. Responsiveness that nothing observed explains is added on top.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 17 · Extra margin per 1,000 contacts of a 10% list, by how it is ranked</div>
+      <div class="seg" role="group" aria-label="Effect shape" id="up-shape"><button type="button" data-v="mid-risk" aria-pressed="true">Mid-risk</button><button type="button" data-v="risk" aria-pressed="false">Risk</button><button type="button" data-v="sleeping dogs" aria-pressed="false">Sleeping dogs</button></div></div>
+    <svg class="chart" id="c-up1" viewBox="0 0 800 240" role="img" aria-label="Under mid-risk effects, ranking by P(churn) earns 67 euros per 1,000 contacts, random 586, expected lost value 2,095, the best model on risk and value 2,421 and the true uplift 2,717."></svg>
+    <div class="fig-title" style="font-size:14px">Learning an uplift model from randomised waves (whole base split 50/50 every 4 weeks)</div>
+    <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>Model of the right shape (quadratic in risk)</span><span><i class="sw" style="background:var(--g3)"></i>Flexible model (30 cells)</span><span><i class="sw dash"></i>Today's list, best possible</span></div>
+    <svg class="chart" id="c-up2" viewBox="0 0 800 260" role="img" aria-label="A model of the right shape matches today's list within one or two waves; a flexible model needs about eight waves in the mid-risk case."></svg>
+    <figcaption id="cap-up"></figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Ranking by P(churn) alone is the costly mistake.</strong> Under every shape it does worse than random, because the surest churners are cheap and rarely respond. Ranking by expected lost value already reaches 77–87% of the oracle. A model on risk and value could add €0–326 per 1,000 contacts. At the 12,600 contacts a year that a 10% list every 4 weeks actually sends under the 28-day cap, that is up to €3.2k of margin a year. Learning it needs randomised history. With only the operating 10% holdout on a 10% list, control data accrues about 50× slower than in this simulation: years, not weeks. These are lower bounds, since the simulation treats the same customers' repeated outcomes as independent. Choosing the action per customer (nothing, an email, a voucher or paid social) adds money only once each customer's response to contact is known. Until then, emailing the value list is as good as any policy.</p>
+    <p><strong>Read together:</strong> for Villoid, engagement data is the cheaper and surer gain. Build uplift modelling later, from the 50/50 experiments the measurement plan already calls for.</p>
+  </div>
+</section>
+
+<section class="chapter" id="worth" aria-labelledby="h9">
+  <header><div class="eyebrow">§9 · What it is worth to Villoid</div><h2 id="h9">On 2025 accounts, about 4 to 6 MNOK a year at a 10% win-back, once consent and returns are counted.</h2></header>
+  <div class="prose">
+    <p>Villoid's 2025 revenue was 518.1 MNOK, with a gross margin of 47.2%. The study replayed a full year on the Villoid-sized copy: 52 weekly scorings, five samples, the operating rules of §6.1, and each customer-day of lost spend counted once. It runs two emails: the 5% value list every 4 weeks with a 28-day cap on both arms, and the day-14 second-purchase email (§5.1). Customers on both are counted once. Then three realities are applied:</p>
+  </div>
+  <ol class="steps">
+    <li><strong>Consent.</strong> Only customers with the newsletter flag, 38% of the active base, are emailed. The flag is a stand-in for consent, not a consent record.</li>
+    <li><strong>Returns.</strong> 35% of recovered spend comes back, an assumption until returns are logged.</li>
+    <li><strong>The rest.</strong> Customers without consent can be reached only through paid social, at an assumed €1 per reached customer, and only where that pays.</li>
+  </ol>
+  <div class="prose">
+    <p>The result is a share of net revenue at a 50% margin. Applied to Villoid's revenue (taken as net of returns) and its 47.2% margin:</p>
+  </div>
+  <div class="formula">
+    <div><span class="fl">Extra margin</span> = revenue × share of net revenue × 47.2 ÷ 50</div>
+    <div><span class="fl">Email, consented</span> = 518.1 MNOK × 0.86% × 0.944 = <strong>4.2 MNOK</strong> at a 10% win-back</div>
+    <div><span class="fl">+ paid social</span> = 518.1 MNOK × 1.31% × 0.944 = <strong>6.4 MNOK</strong> at a 10% win-back</div>
+    <div><span class="fl">Ceiling</span> = 518.1 MNOK × 2.41% × 0.944 = 11.8 MNOK: everyone emailable, no returns</div>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 18 · Try it: margin a year at Villoid</div></div>
+    <div class="calc">
+      <div class="inputs">
+        <div class="ctl"><span class="lab" id="lab-vw">Win-back rate</span>
+          <div class="seg" role="group" aria-labelledby="lab-vw" id="v-w"><button type="button" data-v="0" aria-pressed="false">5%</button><button type="button" data-v="1" aria-pressed="true">10%</button><button type="button" data-v="2" aria-pressed="false">20%</button></div></div>
+        <div class="ctl"><span class="lab" id="lab-vreach">Who is reached</span>
+          <div class="seg" role="group" aria-labelledby="lab-vreach" id="v-reach"><button type="button" data-v="email" aria-pressed="true">Consented, by email</button><button type="button" data-v="social" aria-pressed="false">+ paid social at €1</button><button type="button" data-v="ceil" aria-pressed="false">Ceiling</button></div></div>
+        <div class="ctl"><label for="v-rev">Revenue, MNOK</label><input type="number" id="v-rev" value="518.1" step="0.1" min="0"></div>
+        <div class="ctl"><label for="v-gm">Gross margin, %</label><input type="number" id="v-gm" value="47.2" step="0.1" min="0" max="100"></div>
+        <p class="note">Win-back: the share of would-be lapsers an email keeps. Nobody knows it until a holdout measures it, so the money is shown at three rates.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <div class="eyebrow">Gross margin kept per year</div>
+        <div class="hero-num" id="v-out">4.2 MNOK</div>
+        <div class="row"><span>Share of net revenue (50% margin)</span><span id="v-share">0.86%</span></div>
+        <div class="row"><span>On the Villoid-sized copy</span><span id="v-eur">€14.8k a year</span></div>
+        <div class="row"><span>Share of 2025 EBIT (47.6 MNOK)</span><span id="v-ebit">9%</span></div>
+        <div class="row"><span>Working</span><span id="v-form"></span></div>
+        <div class="note" id="v-note">Two emails, net of an assumed 35% returns, consented customers only.</div>
+      </div>
+    </div>
+    <figcaption>Five samples move these by a few percent; the win-back, consent and returns move them far more. If returns rise with basket size at the same 35% average, the year is about 9% lower.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Why this differs from the first version of this page, which said 2.4 MNOK.</strong> That version had one list every 8 weeks, to everyone, with no second-purchase email and no returns. A full-year replay with the 28-day cap shows a 4-weekly list doesn't double count customers. Together with the day-14 email, that raises the total; consent and returns bring it back down.</p>
+    <p><strong>In context.</strong> The buying case is worth 2.6–8.1 MNOK a year (case 1), so retention is of the same order. None of it can be booked until a holdout measures the win-back.</p>
+  </div>
+  <ul class="list">
+    <li><strong>What would raise it:</strong>
+      <ul>
+        <li>more consent: customers without the newsletter flag hold 64% of the value at risk. Each extra consented customer is worth about €2.2 a year at a 10% win-back (€1.1 at 5%, €4.4 at 20%), whether new opt-ins look like today's flagged customers or not. Raising consent from 38% to 60% takes the programme from 0.86% to about 1.4% of net revenue;</li>
+        <li>a measured win-back above 10%;</li>
+        <li>lower returns: at 25% instead of 35%, the year is about 15% higher;</li>
+        <li>email engagement data, worth about €2.6k a year on the copy (simulated).</li>
+      </ul></li>
+    <li><strong>A premium customer base,</strong> with larger baskets and longer gaps, is worth more per contact: €5.0k–6.0k per 1,000 against €3.7k. Judge it on 6 months, not 56 days. Counting consent, 35% returns and channel costs, a premium-shaped base brings 1.2–2.3% of net revenue at a 10% win-back (one sample), against 0.9–1.3% for the standard copy.</li>
+    <li><strong>Customers gone 6–12 months</strong> could get a quarterly win-back email to their top tenth. If they respond like active customers, it is worth about 0.35% of net revenue at 10%, about 1.7 MNOK. Test it once the two main emails run.</li>
+    <li><strong>Value-based bidding</strong> buys 1.13–1.29× the 6-month value per krone of acquisition spend under diminishing returns (§7). Villoid's ad spend is not known here.</li>
+  </ul>
+</section>
+
+<section class="chapter" id="ops" aria-labelledby="h10">
+  <header><div class="eyebrow">§10 · From research to operations</div><h2 id="h10">This is research, not a system: what it would take to run retention at Villoid.</h2></header>
+  <div class="prose">
+    <p>The study had two years of purchases, a customer snapshot and article attributes. A retailer deciding with this needs much more. H&amp;M itself decides with data that is not public: engagement, consent, campaign costs, returns, customer lifetime values, and the return on ad spend by channel. The research gives the ranking and the arithmetic of when contact pays. Operating it needs consent, costs, a contact log and, above all, holdout history.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 8 · What the study had, and what operating needs</caption>
+      <thead><tr><th>Area</th><th>The study had</th><th>Needed</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Email and app engagement</strong></td><td>A newsletter flag and a club status, both a Sep-2020 snapshot</td><td>Opens, clicks, app sessions, unsubscribes and bounces per customer and send, point in time</td><td>The earliest warning before purchases stop; the purchase-only model tops out at 0.83 and cannot see loyal customers who stop (0.24–0.35). An unsubscribe ends the channel whatever the score.</td></tr>
+        <tr><td><strong>Consent and contact caps</strong></td><td>Nothing; everyone assumed reachable (37% hold the newsletter flag)</td><td>Consent per channel and purpose with its date, global suppressions, a frequency cap shared with every campaign</td><td>Without consent the list cannot be contacted. A shared cap changes who is left: in the demo a 28-day cap alone cut the list's share of the value at risk from 21% to 10% in three weeks.</td></tr>
+        <tr><td><strong>Campaign and incentive cost</strong></td><td>Assumed: messages free, a €5 voucher redeemed by everyone who buys</td><td>Cost per send by channel (email, SMS, push, paid retargeting), voucher face value, redemption and stacking rules</td><td>Break-even rates hinge on these (6.0% on the value list, 23–41% on segments). The cost per contact sets how deep the list goes.</td></tr>
+        <tr class="hl-row"><td><strong>Uplift: treatment and control history</strong></td><td>None; nobody was knowingly contacted or held out</td><td>Every send with its arm, offer and channel; then uplift models</td><td>The model ranks who will lapse, not who can be won back. Until this exists every euro rests on an assumed win-back, and the newsletter gap cannot be split into intent and H&amp;M's own emails.</td></tr>
+        <tr><td><strong>ROAS and acquisition cost by channel</strong></td><td>None; CAC assumed at 100 / 200 / 400 NOK</td><td>CPC, CPA, conversions and spend by channel, campaign and audience; attribution windows</td><td>Sets where between 1.2× and 1.6× value bidding lands, and the payback month</td></tr>
+        <tr><td><strong>Returns and refunds</strong></td><td>None; value = gross spend</td><td>Returns per order line, refunds, exchanges</td><td>Fashion return rates are high: net value, and the value to bid on, can be far below gross spend, and serial returners would rank as valuable</td></tr>
+        <tr><td><strong>Service contacts</strong></td><td>None</td><td>Complaints, delivery failures, contact reasons, satisfaction</td><td>A failed delivery or an unresolved complaint is a likely direct cause of lapse that no purchase pattern shows, and a reason to call, not email</td></tr>
+        <tr><td><strong>CRM loop</strong></td><td>CSV lists from a script</td><td>Scores and lists pushed to the CRM or email tool, the contact log written back, readouts joined automatically after 56 days</td><td>Without the loop the holdout cannot be read, the model trains on outcomes its own campaigns changed, and nobody notices drift</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 19 · The operating loop, run weekly or monthly</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 980 300" role="img" aria-label="Data with consent and the contact log feeds scoring; rules apply the consent and a cap to both arms; the list is ranked and split into contacted and holdout; sends are logged; 56 days later the readout pools lift, and the model is refitted monthly from the logged outcomes.">
+        <defs><marker id="ah19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
+        <rect class="box" x="20" y="40" width="160" height="96" rx="8"/><text class="t-head" x="36" y="66">1 · Data</text><text x="36" y="88">purchases, returns,</text><text x="36" y="106">engagement, consent,</text><text x="36" y="124">contact log</text>
+        <rect class="box-model" x="215" y="40" width="160" height="96" rx="8"/><text class="t-head" x="231" y="66">2 · Score</text><text x="231" y="88">P(churn), spend,</text><text x="231" y="106">expected lost value,</text><text x="231" y="124">three reasons</text>
+        <rect class="box" x="410" y="40" width="160" height="96" rx="8"/><text class="t-head" x="426" y="66">3 · Rules</text><text x="426" y="88">consent per channel,</text><text x="426" y="106">cap on both arms,</text><text x="426" y="124">shared frequency cap</text>
+        <rect class="box" x="605" y="40" width="160" height="96" rx="8"/><text class="t-head" x="621" y="66">4 · Rank and split</text><text x="621" y="88">top by value,</text><text x="621" y="106">10% holdout by a</text><text x="621" y="124">stable hash</text>
+        <rect class="box" x="800" y="40" width="160" height="96" rx="8"/><text class="t-head" x="816" y="66">5 · Send and log</text><text x="816" y="88">message or offer;</text><text x="816" y="106">who, when, channel,</text><text x="816" y="124">offer, arm</text>
+        <rect class="box-model" x="605" y="190" width="355" height="80" rx="8"/><text class="t-head" x="621" y="216">6 · Read out after 56 days</text><text x="621" y="238">return rate, contacted vs holdout, pooled over waves;</text><text x="621" y="256">margin with its interval; arm balance</text>
+        <rect class="box" x="215" y="190" width="355" height="80" rx="8"/><text class="t-head" x="231" y="216">7 · Learn</text><text x="231" y="238">refit monthly and after shocks; level from the plan;</text><text x="231" y="256">uplift model once 50/50 history exists</text>
+        <line class="arr" x1="180" y1="88" x2="211" y2="88" marker-end="url(#ah19)"/>
+        <line class="arr" x1="375" y1="88" x2="406" y2="88" marker-end="url(#ah19)"/>
+        <line class="arr" x1="570" y1="88" x2="601" y2="88" marker-end="url(#ah19)"/>
+        <line class="arr" x1="765" y1="88" x2="796" y2="88" marker-end="url(#ah19)"/>
+        <line class="arr" x1="880" y1="136" x2="880" y2="186" marker-end="url(#ah19)"/>
+        <line class="arr" x1="605" y1="230" x2="574" y2="230" marker-end="url(#ah19)"/>
+        <path class="arr" d="M215,230 H100 V140" marker-end="url(#ah19)"/><text class="t-arrow" x="108" y="186">outcomes</text><text class="t-arrow" x="108" y="200">feed back</text>
+      </svg>
+    </div>
+    <figcaption>Steps 3, 5 and 6 are the parts the research could not test: they need consent data, a contact log and real sends.</figcaption>
+  </figure>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 20 · A first year, in four phases</div></div>
+    <div class="diagram">
+      <svg viewBox="0 0 980 270" role="img" aria-label="Phase 0 builds the data plumbing; phase 1 sends messages to a monthly value list with a persistent holdout; phase 2 runs 50/50 tests and a second-purchase programme; phase 3 adds uplift models and value-based bidding. Gates between phases check the contact log, the holdout and a measured win-back.">
+        <text class="t-lane" x="20" y="22">WEEKS 0–6</text><text class="t-lane" x="262" y="22">MONTHS 2–4</text><text class="t-lane" x="504" y="22">MONTHS 4–9</text><text class="t-lane" x="746" y="22">MONTHS 9–12+</text>
+        <rect class="box" x="20" y="34" width="214" height="170" rx="8"/><text class="t-head" x="36" y="60">0 · Plumbing</text><text x="36" y="84">purchase feed</text><text x="36" y="106">consent per channel</text><text x="36" y="128">contact log written back</text><text x="36" y="150">returns per order line</text>
+        <rect class="box-model" x="262" y="34" width="214" height="170" rx="8"/><text class="t-head" x="278" y="60">1 · Messages only</text><text x="278" y="84">monthly 5% value list</text><text x="278" y="106">(BG/NBD × spend is enough)</text><text x="278" y="128">persistent 10% holdout</text><text x="278" y="150">A/A check, monthly report</text>
+        <rect class="box" x="504" y="34" width="214" height="170" rx="8"/><text class="t-head" x="520" y="60">2 · Decisive tests</text><text x="520" y="84">50/50: message vs none</text><text x="520" y="106">voucher vs message, top</text><text x="520" y="128">second purchase, weeks 2–6</text><text x="520" y="150">engagement features</text>
+        <rect class="box" x="746" y="34" width="214" height="170" rx="8"/><text class="t-head" x="762" y="60">3 · Optimise</text><text x="762" y="84">uplift model from 50/50</text><text x="762" y="106">value bids, geo test</text><text x="762" y="128">net value after returns</text><text x="762" y="150">list depth from costs</text>
+        <text class="t-arrow" x="248" y="232" text-anchor="middle">G1</text><text class="t-arrow" x="490" y="232" text-anchor="middle">G2</text><text class="t-arrow" x="732" y="232" text-anchor="middle">G3</text>
+        <line class="hl" x1="248" y1="34" x2="248" y2="216" style="stroke:var(--ink2)"/><line class="hl" x1="490" y1="34" x2="490" y2="216" style="stroke:var(--ink2)"/><line class="hl" x1="732" y1="34" x2="732" y2="216" style="stroke:var(--ink2)"/>
+        <text x="20" y="258">G1: lists and contact log join on customer id · G2: arms balanced, holdout kept, level calibrated · G3: a measured win-back; vouchers only above break-even</text>
+      </svg>
+    </div>
+    <figcaption>A proposal built from the study's findings, not a plan it tested. Timings assume the data already exists in Villoid's systems and only needs joining.</figcaption>
+  </figure>
+  <ul class="list">
+    <li><strong>Report monthly:</strong> volume (waves, listed, treated, held out, suppressed); ranking quality (the list's share of the value at risk, normally 20–21%); predicted against realised churn level; the pooled return rate, contacted vs holdout, with its interval; money with the interval's ends; running experiments; arm balance (standardised differences under 0.1).</li>
+    <li><strong>Read out 56 days after each wave, and do not stop a test early:</strong> at these sizes early stopping mostly picks up noise.</li>
+    <li><strong>Keep customer ids out of analysis exports:</strong> lists stay in the CRM; logs hold aggregates.</li>
+  </ul>
+  <h3>10.1 Budgeting for a market shift</h3>
+  <div class="prose">
+    <p>Who belongs on the list does not depend on the churn level, but what the list is worth does. On the fresh dates the planned level was 7–11 points off in the COVID windows. So budget a range, not a point.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 9 · What a churn level away from the plan does, Villoid size (five samples, 10% win-back, 35% returns)</caption>
+      <thead><tr><th style="min-width:160px">True level vs plan</th><th class="num">Value at risk per 8-week window</th><th class="num">5% list, margin a year</th><th class="num">Customers a €1 contact pays for, per wave</th></tr></thead>
+      <tbody>
+        <tr><td>10 points lower</td><td class="num">€100k (−21%)</td><td class="num">€9.8k (−23%)</td><td class="num">1,029</td></tr>
+        <tr><td>5 points lower</td><td class="num">€112k (−11%)</td><td class="num">€11.2k (−12%)</td><td class="num">1,333</td></tr>
+        <tr class="hl-row"><td><strong>As planned</strong></td><td class="num"><strong>€126k</strong></td><td class="num"><strong>€12.7k</strong></td><td class="num"><strong>1,678</strong></td></tr>
+        <tr><td>5 points higher</td><td class="num">€140k (+12%)</td><td class="num">€14.3k (+13%)</td><td class="num">2,050</td></tr>
+        <tr><td>10 points higher</td><td class="num">€156k (+24%)</td><td class="num">€16.1k (+26%)</td><td class="num">2,437</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="list">
+    <li><strong>Plan from the market, carry the ±10-point rows.</strong> Take the level from the market nowcast, or from the same weeks last year. On the fresh dates the market nowcast missed by 3.3 points on average, against 5.0 for the raw model.</li>
+    <li><strong>Re-check one week into each window.</strong> If the share of the base that has bought again is more than 3 points off the plan, re-plan the window's value at risk and the size of any paid list. On H&amp;M that fired in 7 of 41 weeks and caught 4 of the 12 big misses.</li>
+    <li><strong>It does not catch a shock.</strong> At the lockdown the first week still looked like the plan, so the range is the real protection. The paid-contact list moves from about 1,000 to 2,400 customers a wave across ±10 points.</li>
+  </ul>
+</section>
+
+<section class="chapter" id="limits" aria-labelledby="h11">
+  <header><div class="eyebrow">§11 · Limitations</div><h2 id="h11">What this study cannot tell Villoid.</h2></header>
+  <ul class="list">
+    <li><strong>Nobody was contacted.</strong> Every euro figure rests on an assumed win-back. The data shows who lapses, not whom a message would keep.</li>
+    <li><strong>Loyal customers who simply stop are nearly invisible.</strong> Among customers with 12+ purchase days and top-20% spend (8–9% of the base, churn 12–21%), the model's PR-AUC is 0.24–0.35. Shrinking baskets, lengthening gaps and narrowing departments add nothing; their last months look like stayers'.</li>
+    <li><strong>Single-purchase newcomers</strong> are 23% of the base and churn 86%. The model can barely tell them apart (ROC-AUC 0.65), so the second-purchase programme is a product question, not a modelling one.</li>
+    <li><strong>Gross, not net.</strong> Returns are not in the data. The money in §9 assumes 35%; serial returners would rank as valuable.</li>
+    <li><strong>Who ends up on the list.</strong> No group is contacted at more than twice its share of the active base. Customers under 25, over 60 and in their first 13 weeks get about half their share, and those with the placeholder postal code about a third, because they spend less. Monitor the list's make-up in production.</li>
+    <li><strong>Consent is a proxy.</strong> The newsletter flag (38% of active customers) stands in for email consent. Customers without it hold 64% of the value at risk.</li>
+    <li><strong>Snapshot attributes.</strong> Club and newsletter flags are from September 2020, not from each date (§2.5).</li>
+    <li><strong>Channel skew at H&amp;M.</strong> Customers who buy mostly in store hold 22% of the value at risk but get 4% of the value list. Villoid is online only, so this matters less there.</li>
+    <li><strong>The churn level moves with the market:</strong> 3.3 points off on average, 6.5 at the June 2020 reopening.</li>
+    <li><strong>H&amp;M is not Villoid.</strong> The copy keeps H&amp;M customers' habits and prices, and the scaling in §9 assumes Villoid's customers spread and lapse the same way. Premium multi-brand customers may buy less often, in larger baskets.</li>
+  </ul>
+</section>
+
+<footer>
+  <div>Data: H&amp;M Personalized Fashion Recommendations (Kaggle), purchases September 2018 – September 2020. Villoid figures: 2025 income statement, provided by the author. Money at Villoid's size uses the online-only 2% copy of the customers at €409 per data price unit; ranges are across five disjoint 2% samples.</div>
+  <div>Reproduction: 17 of 17 headline numbers re-run exactly from a fresh copy of the code (REPRO_CASE.md). Reports and reproduce commands: <span class="mono">CASE_OUTLINE.md</span>, <span class="mono">REPORT.md</span>, <span class="mono">MODEL_CARD.md</span>, <span class="mono">RETENTION_PIPELINE.md</span>, <span class="mono">MEASUREMENT_PLAN.md</span> and <span class="mono">BIDDING_SPEC.md</span> on branch <span class="mono">claude/churn-v3-fbd311</span>.</div>
+  <div>Other cases: <a href="https://claude.ai/artifact/Edd6x5SxsHowFMsT1YLqvc" target="_blank" rel="noopener">case 1, early winners (buying)</a> · <a href="https://claude.ai/artifact/3WFmt71ZpDbAbSqwBaDXBY" target="_blank" rel="noopener">case 3, the recommender (technical)</a>.</div>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const txt = (parent, x, y, s, attrs = {}) => { const t = el("text", Object.assign({ x, y }, attrs), parent); t.textContent = s; return t; };
+  const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+  const pct = v => v.toFixed(1) + "%";
+  const sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+
+  function tipFor(svg) {
+    const fig = svg.closest("figure") || svg.parentElement;
+    let t = fig.querySelector(":scope > .tip");
+    if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; fig.appendChild(t); }
+    return {
+      show(html, sx, sy) {
+        const r = svg.getBoundingClientRect(), fr = fig.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+        const px = r.left - fr.left + sx / vb.width * r.width, py = r.top - fr.top + sy / vb.height * r.height;
+        t.innerHTML = html; t.hidden = false;
+        const half = t.offsetWidth / 2, lo = half + 4, hi = fig.clientWidth - half - 4;
+        t.style.left = Math.max(lo, Math.min(hi, px)) + "px"; t.style.top = py + "px";
+      },
+      hide() { t.hidden = true; }
+    };
+  }
+  function yAxis(g, ys, ticks, x0, x1, fmt) {
+    ticks.forEach(v => { el("line", { x1: x0, x2: x1, y1: ys(v), y2: ys(v), class: "grid" }, g); txt(g, x0 - 8, ys(v) + 4, fmt(v), { "text-anchor": "end" }); });
+  }
+  function hoverZones(svg, g, xs, n, y0, y1, onEnter, onLeave) {
+    const step = n > 1 ? (xs(1) - xs(0)) : 40;
+    for (let i = 0; i < n; i++) {
+      const r = el("rect", { x: xs(i) - step / 2, y: y0, width: step, height: y1 - y0, fill: "transparent", tabindex: 0 }, g);
+      r.addEventListener("mouseenter", () => onEnter(i)); r.addEventListener("focus", () => onEnter(i));
+      r.addEventListener("mouseleave", onLeave); r.addEventListener("blur", onLeave);
+    }
+  }
+
+  const D = {"lorenz": [[0.0, 0.0], [1.0, 0.02], [2.0, 0.06], [3.0, 0.11], [4.0, 0.16], [5.0, 0.22], [6.0, 0.29], [7.0, 0.37], [8.0, 0.45], [9.0, 0.53], [10.0, 0.62], [11.0, 0.72], [12.0, 0.83], [13.0, 0.94], [14.0, 1.05], [15.0, 1.17], [16.0, 1.3], [17.0, 1.43], [18.0, 1.57], [19.0, 1.72], [20.0, 1.87], [21.0, 2.03], [22.0, 2.2], [23.0, 2.37], [24.0, 2.56], [25.0, 2.75], [26.0, 2.95], [27.0, 3.15], [28.0, 3.37], [29.0, 3.59], [30.0, 3.82], [31.0, 4.06], [32.0, 4.31], [33.0, 4.57], [34.0, 4.84], [35.0, 5.12], [36.0, 5.4], [37.0, 5.7], [38.0, 6.01], [39.0, 6.33], [40.0, 6.67], [41.0, 7.01], [42.0, 7.37], [43.0, 7.74], [44.0, 8.12], [45.0, 8.52], [46.0, 8.93], [47.0, 9.35], [48.0, 9.79], [49.0, 10.24], [50.0, 10.71], [51.0, 11.2], [52.0, 11.7], [53.0, 12.22], [54.0, 12.76], [55.0, 13.31], [56.0, 13.89], [57.0, 14.48], [58.0, 15.09], [59.0, 15.73], [60.0, 16.39], [61.0, 17.07], [62.0, 17.77], [63.0, 18.5], [64.0, 19.25], [65.0, 20.03], [66.0, 20.84], [67.0, 21.68], [68.0, 22.55], [69.0, 23.45], [70.0, 24.38], [71.0, 25.35], [72.0, 26.35], [73.0, 27.4], [74.0, 28.48], [75.0, 29.61], [76.0, 30.78], [77.0, 32.0], [78.0, 33.27], [79.0, 34.6], [80.0, 35.98], [81.0, 37.43], [82.0, 38.94], [83.0, 40.52], [84.0, 42.18], [85.0, 43.93], [86.0, 45.76], [87.0, 47.7], [88.0, 49.75], [89.0, 51.93], [90.0, 54.24], [91.0, 56.71], [92.0, 59.37], [93.0, 62.25], [94.0, 65.38], [95.0, 68.84], [96.0, 72.69], [97.0, 77.08], [98.0, 82.24], [99.0, 88.74], [100.0, 100.0]], "pdays": [["1", 34.4, 7.8], ["2", 16.3, 7.5], ["3", 10.7, 7.4], ["4–5", 13.8, 13.9], ["6–11", 17.0, 30.3], ["12–23", 6.5, 23.0], ["24+", 1.3, 10.0]], "ret": {"main": {"one-time (first in a year)": [9.3, 13.0, 15.9, 18.3, 20.5, 22.3, 23.9, 25.5, 27.1, 28.5, 29.8, 31.0, 32.2, 33.2, 34.2, 35.2, 36.2, 37.2, 38.0, 38.9, 39.7, 40.5, 41.3, 42.0, 42.7, 43.4, 43.4], "occasional (2–5 a year)": [12.4, 18.8, 24.0, 28.7, 32.8, 36.5, 39.7, 42.7, 45.6, 48.2, 50.4, 52.5, 54.5, 56.4, 58.1, 59.8, 61.3, 62.8, 64.1, 65.4, 66.7, 67.9, 68.9, 69.9, 70.8, 71.8, 71.8], "loyal (6+ a year)": [25.4, 39.2, 49.3, 57.2, 63.3, 68.1, 72.0, 75.2, 78.0, 80.3, 82.3, 84.0, 85.5, 86.8, 87.9, 88.9, 89.8, 90.7, 91.4, 92.0, 92.6, 93.2, 93.6, 94.1, 94.4, 94.8, 94.8]}, "pre-covid check": {"first in 180 days": [12.3, 17.7, 21.9, 25.5, 28.9, 31.8, 34.2, 36.5, 38.6, 40.5, 42.2, 43.7, 45.2, 46.5, 47.7, 48.7, 49.7, 50.6, 51.4, 52.2, 53.0, 53.7, 54.4, 55.1, 55.8, 56.5, 56.5], "2–3 in 180 days": [15.9, 24.7, 31.7, 38.0, 43.6, 48.2, 52.1, 55.6, 58.9, 61.7, 64.1, 66.2, 68.2, 70.0, 71.4, 72.8, 74.0, 75.1, 76.0, 76.9, 77.7, 78.5, 79.2, 79.9, 80.6, 81.3, 81.3], "4+ in 180 days": [30.2, 45.8, 56.8, 65.1, 71.5, 76.3, 79.9, 82.9, 85.4, 87.3, 88.8, 90.1, 91.2, 92.1, 92.9, 93.5, 94.0, 94.5, 94.9, 95.3, 95.6, 95.9, 96.1, 96.4, 96.6, 96.8, 96.8]}}, "churn": {"frequency": [["1", 22.7, 86.3, 83.9, 87.8], ["2–3", 25.3, 72.6, 67.4, 75.9], ["4–5", 16.4, 59.4, 52.2, 64.4], ["6–11", 23.7, 43.4, 35.7, 49.6], ["12–23", 10.0, 22.0, 16.1, 27.5], ["24+", 2.0, 7.2, 4.4, 9.8]], "tenure": [["< 30 days", 4.1, 78.7, 75.2, 81.3], ["30–90", 8.4, 81.9, 79.6, 84.1], ["90–180", 14.1, 82.2, 79.8, 84.3], ["180–365", 19.2, 61.8, 55.0, 68.4], ["365+ (incl. before the data)", 54.2, 49.3, 39.8, 54.4]]}, "weekly": {"all active": {"lapsed": {"s": [0.975, 0.613, 0.769, 0.725, 0.879, 0.673, 0.629, 0.621, 1.041, 0.544, 0.591, 0.597, 0.664, 0.475, 0.534, 0.695, 0.568, 0.612, 0.596, 0.567, 0.528, 0.751, 0.639, 0.65, 0.668, 0.75, 1.346, 1.532, 1.405, 1.4, 1.726, 1.764, 1.236, 1.413, 1.523, 1.607, 1.391, 1.453, 2.251, 2.036, 1.498, 1.255, 1.237, 1.375, 0.921, 0.919, 0.955, 0.827, 0.802, 0.969, 0.945, 0.861], "last8": 0.59, "none8": 0.694}, "retained (matched)": {"s": [0.918, 0.573, 0.715, 0.68, 0.869, 0.644, 0.579, 0.591, 1.035, 0.495, 0.52, 0.547, 0.671, 0.475, 0.545, 0.655, 0.542, 0.589, 0.573, 0.552, 0.539, 0.74, 0.624, 0.672, 0.653, 0.722, 1.156, 1.352, 1.133, 1.197, 1.486, 1.536, 1.079, 1.312, 1.394, 1.52, 1.23, 1.388, 2.133, 1.992, 1.495, 1.303, 1.363, 1.512, 1.099, 1.078, 1.219, 1.105, 1.111, 1.492, 1.498, 1.65], "last8": 0.902, "none8": 0.558}}, "top 20% by 12-month spend": {"lapsed": {"s": [1.24, 0.801, 1.116, 1.023, 1.108, 0.933, 0.885, 0.899, 1.297, 0.761, 0.812, 0.815, 0.788, 0.605, 0.684, 0.992, 0.828, 0.821, 0.811, 0.725, 0.695, 0.886, 0.835, 0.862, 0.928, 1.007, 1.311, 1.351, 1.315, 1.286, 1.502, 1.668, 1.07, 1.152, 1.235, 1.349, 1.157, 1.212, 1.811, 1.518, 1.182, 0.936, 0.9, 0.988, 0.648, 0.752, 0.798, 0.625, 0.704, 0.843, 0.809, 0.725], "last8": 0.579, "none8": 0.521}, "retained (matched)": {"s": [1.265, 0.753, 1.05, 0.973, 1.18, 0.93, 0.841, 0.843, 1.37, 0.687, 0.733, 0.749, 0.823, 0.63, 0.74, 1.003, 0.786, 0.838, 0.809, 0.779, 0.749, 0.943, 0.841, 0.937, 0.923, 0.987, 1.276, 1.386, 1.195, 1.309, 1.395, 1.525, 1.051, 1.319, 1.213, 1.324, 1.123, 1.279, 1.806, 1.524, 1.168, 1.011, 0.965, 1.088, 0.902, 0.85, 0.928, 0.808, 0.825, 1.168, 1.061, 1.154], "last8": 0.754, "none8": 0.377}}}, "flags": {"club": {"ACTIVE": [96.21, 40.8, 40.2], "PRE-CREATE": [3.52, 11.4, 24.9], "missing": [0.25, 23.6, 33.2], "LEFT CLUB": [0.03, 17.3, 20.0]}, "news": {"NONE": [60.16, 36.3, 38.5], "Regularly": [38.59, 45.9, 42.1], "missing": [1.21, 12.5, 25.2], "Monthly": [0.04, 25.5, 27.0]}}, "gain": {"recency, frequency, spend": 56.4, "channel": 1.8, "lifetime model (BG/NBD)": 28.7, "discount share and price level": 0.9, "assortment mix (incl. favourite department fading)": 2.6, "age": 1.0, "H&M's club and newsletter flags": 2.5, "same season last year": 0.9, "products' past buyers": 2.1, "market state": 1.1, "postal code": 2.0}, "gapdate": [["2019-10-22", 30.5, 9.7], ["2019-12-17", 31.6, 10.7], ["2020-02-11", 26.4, 4.8], ["2020-04-07", 22.2, 8.6], ["2020-06-02", 31.0, 12.9], ["2020-07-28", 28.1, 10.9]]};
+  const clear = svg => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+  const hov = (node, tip, html, x, y) => { const on = () => tip.show(html, x, y); node.addEventListener("mouseenter", on); node.addEventListener("focus", on); node.addEventListener("mouseleave", tip.hide); node.addEventListener("blur", tip.hide); };
+  const barV = (x, y, w, y0) => { const r = Math.max(0, Math.min(3, (y0 - y) / 2, w / 2)); return `M${x},${y0} V${y + r} q0,-${r} ${r},-${r} H${x + w - r} q${r},0 ${r},${r} V${y0} Z`; };
+  const barH = (x0, y, w, h) => { const r = Math.max(0, Math.min(3, w / 2, h / 2)); return `M${x0},${y} H${x0 + w - r} q${r},0 ${r},${r} V${y + h - r} q0,${r} -${r},${r} H${x0} Z`; };
+  const eur = v => (v < 0 ? "−€" : "€") + Math.round(Math.abs(v)).toLocaleString("en");
+  function seg(id, fn) {
+    const bs = document.querySelectorAll("#" + CSS.escape(id) + " button");
+    bs.forEach(b => b.addEventListener("click", () => { bs.forEach(o => o.setAttribute("aria-pressed", o === b)); fn(b.dataset.v); }));
+  }
+  function legend(id, items) {
+    document.getElementById(id).innerHTML = items.map(([c, n]) => `<span><i class="sw" style="background:var(--${c})"></i>${n}</span>`).join("");
+  }
+
+  /* Generic line chart with a crosshair */
+  function lineChart(svg, cfg) {
+    clear(svg);
+    const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height, m = cfg.m, xv = cfg.xv;
+    const xs = cfg.xlog ? (v => m.l + (Math.log(v) - Math.log(cfg.x[0])) / (Math.log(cfg.x[1]) - Math.log(cfg.x[0])) * (W - m.l - m.r)) : lin(cfg.x[0], cfg.x[1], m.l, W - m.r);
+    const ys = lin(cfg.y[0], cfg.y[1], H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    if (cfg.band) {
+      el("rect", { x: xs(cfg.band[0]), y: m.t, width: xs(cfg.band[1]) - xs(cfg.band[0]), height: H - m.b - m.t, class: "band" }, g);
+      txt(g, (xs(cfg.band[0]) + xs(cfg.band[1])) / 2, m.t + 14, cfg.band[2], { "text-anchor": "middle", class: "lbl-ink" });
+    }
+    yAxis(g, ys, cfg.yt, m.l, W - m.r, cfg.fmt);
+    cfg.xt.forEach(v => txt(g, xs(v), H - m.b + 16, cfg.xfmt ? cfg.xfmt(v) : v, { "text-anchor": "middle" }));
+    if (cfg.xlabel) txt(g, (m.l + W - m.r) / 2, H - 4, cfg.xlabel, { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    (cfg.vlines || []).forEach(r => { el("line", { x1: xs(r.x), x2: xs(r.x), y1: m.t, y2: H - m.b, class: "ref" }, g); txt(g, xs(r.x) + 6, m.t + 12, r.label, { class: "lbl" }); });
+    (cfg.refs || []).forEach(r => { el("line", { x1: m.l, x2: W - m.r, y1: ys(r.y), y2: ys(r.y), class: "ref" }, g); txt(g, r.left ? m.l + 6 : W - m.r - 4, ys(r.y) - 6, r.label, { "text-anchor": r.left ? "start" : "end", class: "lbl" }); });
+    cfg.series.forEach(s => {
+      el("polyline", { points: s.v.map((v, i) => xs(xv[i]) + "," + ys(v)).join(" "), class: "s-" + s.c }, g);
+      if (cfg.dots) s.v.forEach((v, i) => el("circle", { cx: xs(xv[i]), cy: ys(v), r: 4, class: "d-" + s.c }, g));
+      if (s.label) txt(g, xs(xv[xv.length - 1]) + 8, ys(s.v[s.v.length - 1]) + 4 + (s.dy || 0), s.label, { class: "lbl" });
+    });
+    const cross = el("line", { class: "cross", y1: m.t, y2: H - m.b }, g); cross.style.display = "none";
+    xv.forEach((x, i) => {
+      const a = i ? (xs(xv[i - 1]) + xs(x)) / 2 : xs(x) - 12, b = i < xv.length - 1 ? (xs(x) + xs(xv[i + 1])) / 2 : xs(x) + 12;
+      const r = el("rect", { x: a, y: m.t, width: Math.max(1, b - a), height: H - m.b - m.t, fill: "transparent", tabindex: 0 }, g);
+      const on = () => {
+        cross.style.display = ""; cross.setAttribute("x1", xs(x)); cross.setAttribute("x2", xs(x));
+        tip.show(`<b>${cfg.tipTitle(i)}</b><br>` + cfg.series.map(s => `${s.name}: ${cfg.tipFmt(s.v[i])}`).join("<br>"), xs(x), ys(Math.max(...cfg.series.map(s => s.v[i]))));
+      };
+      const off = () => { cross.style.display = "none"; tip.hide(); };
+      r.addEventListener("mouseenter", on); r.addEventListener("focus", on); r.addEventListener("mouseleave", off); r.addEventListener("blur", off);
+    });
+    return { xs, ys, g };
+  }
+
+  /* Horizontal bars */
+  function hbars(svg, cfg) {
+    clear(svg);
+    const vb = svg.viewBox.baseVal, W = vb.width, m = cfg.m, n = cfg.rows.length, step = (vb.height - m.t - m.b) / n, bh = Math.min(26, step - 8);
+    const xs = lin(0, cfg.max, m.l, W - m.r), g = el("g", {}, svg), tip = tipFor(svg);
+    (cfg.xt || []).forEach(v => { el("line", { x1: xs(v), x2: xs(v), y1: m.t - 4, y2: vb.height - m.b, class: "grid" }, g); txt(g, xs(v), vb.height - m.b + 14, cfg.xfmt(v), { "text-anchor": "middle" }); });
+    if (cfg.ref) { el("line", { x1: xs(cfg.ref.x), x2: xs(cfg.ref.x), y1: m.t - 4, y2: vb.height - m.b, class: "ref" }, g); txt(g, xs(cfg.ref.x) + 5, m.t - 8, cfg.ref.label, { class: "lbl" }); }
+    cfg.rows.forEach((r, i) => {
+      const y = m.t + i * step + (step - bh) / 2, w = Math.max(2, xs(r.v) - xs(0));
+      txt(g, m.l - 10, y + bh / 2 + 4, r.label, { "text-anchor": "end", class: r.strong ? "lbl-ink" : "lbl" });
+      const b = el("path", { d: barH(xs(0), y, w, bh), class: r.cls, tabindex: 0 }, g);
+      txt(g, xs(0) + w + 8, y + bh / 2 + 4, r.text, { class: r.strong ? "lbl-ink" : "lbl" });
+      if (r.tip) hov(b, tip, r.tip, xs(0) + w, y);
+    });
+    el("line", { x1: xs(0), x2: xs(0), y1: m.t - 4, y2: vb.height - m.b, class: "axis" }, g);
+  }
+
+  /* §2 Figure 2: Lorenz, top customers' share */
+  (function lorenz() {
+    const L = D.lorenz.map(p => p[1]);                     // bottom-up, at 0..100%
+    const top = x => 100 - L[100 - x];
+    const X = []; for (let x = 0; x <= 100; x += 1) X.push(x);
+    const svg = document.getElementById("c-lorenz"), W = 400, H = 300, m = { l: 44, r: 14, t: 12, b: 40 };
+    const xs = lin(0, 100, m.l, W - m.r), ys = lin(0, 100, H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    yAxis(g, ys, [0, 25, 50, 75, 100], m.l, W - m.r, v => v + "%");
+    [0, 25, 50, 75, 100].forEach(v => txt(g, xs(v), H - m.b + 16, v + "%", { "text-anchor": "middle" }));
+    txt(g, (m.l + W - m.r) / 2, H - 4, "share of customers, biggest spenders first", { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    el("line", { x1: xs(0), y1: ys(0), x2: xs(100), y2: ys(100), class: "ref" }, g);
+    el("polyline", { points: X.map(x => xs(x) + "," + ys(top(x))).join(" "), class: "s-hm" }, g);
+    [1, 10, 20, 50].forEach(x => {
+      const v = top(x), d = el("circle", { cx: xs(x), cy: ys(v), r: x === 10 ? 6 : 4.5, class: "d-hm", tabindex: 0 }, g);
+      hov(d, tip, `Top ${x}% of customers bring ${v.toFixed(0)}% of revenue`, xs(x), ys(v));
+    });
+    txt(g, xs(10) + 10, ys(top(10)) + 18, "top 10% → 46%", { class: "lbl-ink" });
+    txt(g, xs(50) + 8, ys(top(50)) + 18, "top half → 89%", { class: "lbl-ink" });
+  })();
+
+  /* §2 Figure 3: purchase days, customers vs revenue */
+  (function pdays() {
+    const svg = document.getElementById("c-pdays"), W = 800, H = 280, m = { l: 52, r: 16, t: 18, b: 48 };
+    const g = el("g", {}, svg), tip = tipFor(svg), n = D.pdays.length, band = (W - m.l - m.r) / n, ys = lin(0, 40, H - m.b, m.t);
+    yAxis(g, ys, [0, 10, 20, 30, 40], m.l, W - m.r, v => v + "%");
+    D.pdays.forEach(([lab, cu, rv], i) => {
+      const bw = Math.min(30, (band - 24) / 2), x0 = m.l + i * band + band / 2 - bw - 2;
+      [[cu, "b-muted", "of customers"], [rv, "b-g1", "of revenue"]].forEach(([v, cls], j) => {
+        const x = x0 + j * (bw + 4), y = ys(v);
+        const b = el("path", { d: barV(x, y, bw, H - m.b), class: cls, tabindex: 0 }, g);
+        txt(g, x + bw / 2, y - 6, v.toFixed(v < 10 ? 1 : 0) + "%", { "text-anchor": "middle", class: j ? "lbl-ink" : "lbl" });
+        hov(b, tip, `<b>${lab} purchase day${lab === "1" ? "" : "s"}</b><br>${cu.toFixed(1)}% of customers<br>${rv.toFixed(1)}% of revenue`, x + bw / 2, y);
+      });
+      txt(g, m.l + i * band + band / 2, H - m.b + 18, lab, { "text-anchor": "middle", class: "lbl" });
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    txt(g, (m.l + W - m.r) / 2, H - 6, "purchase days in the 12 months", { "text-anchor": "middle" });
+  })();
+
+  /* §2 Figure 4: return curves */
+  const RET = {
+    pre: { d: D.ret["pre-covid check"], keys: ["4+ in 180 days", "2–3 in 180 days", "first in 180 days"], names: ["4 or more purchase days in the 180 days before", "2–3", "First purchase in 180 days"], short: ["4+", "2–3", "first in 180 days"],
+           cap: "Purchase days from 19 Mar to 24 Jun 2019, grouped by purchase days in the 180 days before: first in 180 days (192k), 2–3 (325k), 4 or more (794k). Within 56 days 36%, 56% and 83% come back; within 182 days 56%, 81% and 97%." },
+    main: { d: D.ret["main"], keys: ["loyal (6+ a year)", "occasional (2–5 a year)", "one-time (first in a year)"], names: ["6 or more purchase days in the year before", "2–5", "First purchase in a year"], short: ["6+ a year", "2–5", "first in a year"],
+            cap: "Purchase days from 20 Sep 2019 to 24 Mar 2020, grouped by purchase days in the year before: first in a year (203k), 2–5 (556k), 6 or more (1.40M). The follow-up of later purchases runs into the spring 2020 lockdown, so the curves sit lower: 26%, 43% and 75% at 56 days." }
+  };
+  function drawRet(k) {
+    const r = RET[k], xv = []; for (let d = 7; d <= 182; d += 7) xv.push(d);
+    const cs = ["g1", "g2", "g3"];
+    legend("ret-legend", r.names.map((n, i) => [cs[i], n]));
+    lineChart(document.getElementById("c-ret"), {
+      m: { l: 52, r: 140, t: 14, b: 40 }, xv, x: [0, 182], xt: [0, 28, 56, 91, 182], y: [0, 100], yt: [0, 25, 50, 75, 100], fmt: v => v + "%",
+      xlabel: "days after a purchase", vlines: [{ x: 56, label: "56 days" }], tipTitle: i => `Within ${xv[i]} days`, tipFmt: v => v.toFixed(0) + "%",
+      series: r.keys.map((key, i) => ({ name: r.short[i], c: cs[i], v: r.d[key].slice(0, xv.length), label: r.short[i] }))
+    });
+    document.getElementById("cap-ret").textContent = r.cap;
+  }
+  seg("ret-win", drawRet); drawRet("pre");
+
+  /* §2 Figure 5: churn by band, with range over dates */
+  const CHURN_CAP = {
+    frequency: "Six dates pooled; whiskers show the range across the dates. Bands count purchase days in the 365 days before the date. Below each bar: its share of the active base.",
+    tenure: "Six dates pooled; whiskers show the range across the dates. Tenure counts from the first purchase in the data, so 365+ includes customers who were buying before it starts."
+  };
+  function drawChurn(k) {
+    const rows = D.churn[k], svg = document.getElementById("c-churn"); clear(svg);
+    const W = 800, H = 300, m = { l: 52, r: 16, t: 18, b: 66 }, n = rows.length, band = (W - m.l - m.r) / n;
+    const g = el("g", {}, svg), tip = tipFor(svg), ys = lin(0, 100, H - m.b, m.t);
+    yAxis(g, ys, [0, 25, 50, 75, 100], m.l, W - m.r, v => v + "%");
+    const lab = k === "frequency" ? (s => s + (s === "1" ? " day" : " days")) : (s => s.replace(" (incl. before the data)", "").replace(" days", " d"));
+    rows.forEach(([b, share, ch, lo, hi], i) => {
+      const w = Math.min(64, band - 30), x = m.l + i * band + (band - w) / 2, y = ys(ch);
+      const p = el("path", { d: barV(x, y, w, H - m.b), class: "b-g2", tabindex: 0 }, g);
+      el("line", { x1: x + w / 2, x2: x + w / 2, y1: ys(hi), y2: ys(lo), style: "stroke:var(--ink);stroke-width:1.5" }, g);
+      el("line", { x1: x + w / 2 - 6, x2: x + w / 2 + 6, y1: ys(hi), y2: ys(hi), style: "stroke:var(--ink);stroke-width:1.5" }, g);
+      el("line", { x1: x + w / 2 - 6, x2: x + w / 2 + 6, y1: ys(lo), y2: ys(lo), style: "stroke:var(--ink);stroke-width:1.5" }, g);
+      txt(g, x + w / 2, ys(hi) - 7, ch.toFixed(0) + "%", { "text-anchor": "middle", class: "lbl-ink" });
+      txt(g, x + w / 2, H - m.b + 18, lab(b), { "text-anchor": "middle", class: "lbl" });
+      txt(g, x + w / 2, H - m.b + 34, share.toFixed(0) + "% of base", { "text-anchor": "middle" });
+      hov(p, tip, `<b>${lab(b)}</b><br>${share.toFixed(1)}% of the base<br>Churn ${ch.toFixed(1)}% (dates: ${lo.toFixed(0)}–${hi.toFixed(0)}%)`, x + w / 2, y);
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    txt(g, (m.l + W - m.r) / 2, H - 6, k === "frequency" ? "purchase days in the year before the date" : "days since the first purchase in the data", { "text-anchor": "middle" });
+    document.getElementById("cap-churn").textContent = CHURN_CAP[k];
+  }
+  seg("churn-by", drawChurn); drawChurn("frequency");
+
+  /* §2 Figure 6: weekly curves before the date */
+  const WK_CAP = {
+    "all active": "253,563 lapsed against 297,180 retained (bought within 56 days), reweighted to the lapsed group's 12-month spend decile × purchase-day band. Index 1 = the lapsed group's average week. The peak 14 weeks before is H&M's summer sale (mid-June 2019). Because both groups have the same 12-month spend, a lower end must be balanced by a higher start, so the early gap is partly the matching.",
+    "top 20% by 12-month spend": "Top 20% by 12-month spend: 13,081 lapsed against 102,948 retained, matched the same way. Last 8 weeks against weeks 26–9: 0.58× against 0.75×; no purchase in the last 8 weeks: 52% against 38%."
+  };
+  function drawWeek(k) {
+    const d = D.weekly[k], xv = []; for (let i = 0; i < 52; i++) xv.push(i - 52);
+    lineChart(document.getElementById("c-week"), {
+      m: { l: 52, r: 16, t: 18, b: 40 }, xv, x: [-52.5, -0.5], xt: [-52, -39, -26, -13, -1], xfmt: v => -v, y: [0, 2.4], yt: [0, 0.5, 1, 1.5, 2], fmt: v => v.toFixed(1),
+      xlabel: "weeks before 24 Sep 2019", band: [-8.5, -0.5, "last 8 weeks"], tipTitle: i => `${52 - i} week${52 - i === 1 ? "" : "s"} before`, tipFmt: v => v.toFixed(2),
+      series: [{ name: "Lapsed", c: "naive", v: d["lapsed"].s }, { name: "Retained, matched", c: "model", v: d["retained (matched)"].s }]
+    });
+    document.getElementById("cap-week").textContent = WK_CAP[k];
+  }
+  seg("wk-grp", drawWeek); drawWeek("all active");
+
+  /* §2 Figure 7: return rate by band, by flag */
+  const FLAG = {
+    news: { a: "Regularly", b: "NONE", an: "Newsletter subscribers", bn: "Not subscribed",
+            cap: "Six dates pooled. Subscribers return 45.9% of the time against 36.3% raw; at the same purchase frequency, 42.1% against 38.5%. They are ahead by 3–4 points in every band: part intent (they opted in), part H&M's emails reaching them. Nothing in the data separates the two." },
+    club: { a: "ACTIVE", b: "PRE-CREATE", an: "Active club members", bn: "Pre-created accounts (3.5% of the base)",
+            cap: "Six dates pooled. Active members return 40.8% of the time against 11.4% for pre-created accounts; at the same frequency, 40.2% against 24.9%. The gap holds across the dates (+30.5 points in Oct 2019, +28.1 in Jul 2020), so it is not just a record of later lapses written into the September 2020 snapshot. The 466 who left the club are a different story: 75% last bought before March 2020, so their status probably follows their lapse." }
+  };
+  const FLAG_BY = { news: { a: [17.2, 29.9, 42.5, 58.3, 82.2], b: [12.6, 26.3, 39.5, 55.4, 78.6] }, club: { a: [14.4, 28.1, 40.9, 56.7, 80.5], b: [6.4, 13.1, 23.4, 35.6, 65.5] } };
+  function drawFlag(k) {
+    const f = FLAG[k], v = FLAG_BY[k], svg = document.getElementById("c-flag"); clear(svg);
+    legend("flag-legend", [["g1", f.an], ["axis", f.bn]]);
+    const W = 800, H = 280, m = { l: 52, r: 16, t: 18, b: 48 }, BK = ["1", "2–3", "4–5", "6–11", "12+"], band = (W - m.l - m.r) / BK.length;
+    const g = el("g", {}, svg), tip = tipFor(svg), ys = lin(0, 100, H - m.b, m.t);
+    yAxis(g, ys, [0, 25, 50, 75, 100], m.l, W - m.r, x => x + "%");
+    BK.forEach((lab, i) => {
+      const bw = Math.min(40, (band - 30) / 2), x0 = m.l + i * band + band / 2 - bw - 2;
+      [[v.a[i], "b-g1"], [v.b[i], "b-muted"]].forEach(([val, cls], j) => {
+        const x = x0 + j * (bw + 4), y = ys(val), b = el("path", { d: barV(x, y, bw, H - m.b), class: cls, tabindex: 0 }, g);
+        txt(g, x + bw / 2, y - 6, val.toFixed(0) + "%", { "text-anchor": "middle", class: j ? "lbl" : "lbl-ink" });
+        hov(b, tip, `<b>${lab} purchase day${lab === "1" ? "" : "s"} in the year</b><br>${f.an}: ${v.a[i].toFixed(1)}%<br>${f.bn}: ${v.b[i].toFixed(1)}%`, x + bw / 2, y);
+      });
+      txt(g, m.l + i * band + band / 2, H - m.b + 18, lab, { "text-anchor": "middle", class: "lbl" });
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    txt(g, (m.l + W - m.r) / 2, H - 6, "purchase days in the year before the date", { "text-anchor": "middle" });
+    document.getElementById("cap-flag").textContent = f.cap;
+  }
+  seg("flag-k", drawFlag); drawFlag("news");
+
+  /* §2 Figure 8: model gain by group */
+  (function gain() {
+    const NAMES = { "recency, frequency, spend": "Recency, frequency, spend", "lifetime model (BG/NBD)": "Lifetime model (BG/NBD)", "assortment mix (incl. favourite department fading)": "Assortment mix, fading favourites",
+      "H&M's club and newsletter flags": "Club and newsletter flags", "products' past buyers": "Co-buyers of their products", "postal code": "Postal-code neighbours", "channel": "Online or store",
+      "market state": "Market state on the date", "age": "Age", "discount share and price level": "Discount share, price level", "same season last year": "Same season last year" };
+    const HM = new Set(["H&M's club and newsletter flags", "assortment mix (incl. favourite department fading)", "products' past buyers", "market state", "discount share and price level", "same season last year"]);
+    const rows = Object.entries(D.gain).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: NAMES[k] || k, v, text: v.toFixed(1) + "%", cls: HM.has(k) ? "b-naive" : "b-muted", strong: HM.has(k),
+      tip: `<b>${NAMES[k] || k}</b><br>${v.toFixed(1)}% of the split gain${HM.has(k) ? "<br>shaped at least partly by H&amp;M" : ""}` }));
+    hbars(document.getElementById("c-gain"), { m: { l: 250, r: 70, t: 8, b: 22 }, max: 60, xt: [0, 20, 40, 60], xfmt: v => v + "%", rows });
+  })();
+
+  /* §3 Table 4: toy ranking */
+  (function toy() {
+    const C = [["A", "One-off, first order three months ago", 0.92, 9], ["B", "One-off, bought on sale", 0.88, 14], ["C", "Occasional, three days a year", 0.70, 37],
+               ["D", "Regular, slowing down", 0.45, 187], ["E", "Regular, steady", 0.15, 280], ["F", "Occasional", 0.60, 25]].map(r => ({ id: r[0], who: r[1], p: r[2], s: r[3], elv: r[2] * r[3] }));
+    const tot = C.reduce((a, c) => a + c.elv, 0), tb = document.querySelector("#toy-table tbody"), out = document.getElementById("toy-out");
+    function draw(k) {
+      const order = [...C].sort((a, b) => k === "p" ? b.p - a.p : b.elv - a.elv), rank = new Map(order.map((c, i) => [c.id, i + 1])), pick = order.slice(0, 2);
+      tb.innerHTML = C.map(c => `<tr class="${rank.get(c.id) <= 2 ? "hl-row" : ""}"><td><strong>${c.id}</strong></td><td>${c.who}</td><td class="num">${c.p.toFixed(2)}</td><td class="num">€${c.s}</td><td class="num">€${c.elv.toFixed(1)}</td><td class="num">${rank.get(c.id) <= 2 ? "<strong>" + rank.get(c.id) + " · contact</strong>" : rank.get(c.id)}</td></tr>`).join("");
+      const val = pick.reduce((a, c) => a + c.elv, 0), ch = pick.reduce((a, c) => a + c.p, 0);
+      out.innerHTML = `<div class="ro ${k === "elv" ? "win" : ""}"><span class="k">Expected lost value on the list</span><span class="v">€${val.toFixed(0)} · ${(100 * val / tot).toFixed(0)}%</span></div>` +
+        `<div class="ro"><span class="k">Expected churners on the list</span><span class="v">${ch.toFixed(2)} of 2</span></div>` +
+        `<div class="ro"><span class="k">Would buy anyway (would redeem a voucher)</span><span class="v">${(2 - ch).toFixed(2)} of 2</span></div>`;
+    }
+    seg("toy-rank", draw); draw("p");
+  })();
+
+  /* §4 Figure 10: PR-AUC dot plot */
+  const LAD = {
+    hm: { base: 0.59, rows: [["Recency rule", 0.725], ["RFM logistic regression (standard practice)", 0.770], ["BG/NBD lifetime model alone", 0.803], ["Gradient-boosted trees on basic RFM", 0.810], ["Final model", 0.830, 1]],
+          cap: "Full H&M, mean of six dates; a random ranking scores the churn rate, about 0.59. The model leads RFM by +0.049 to +0.092 on each date (paired intervals about ±0.001): 0.828 against 0.777 before COVID, 0.830 against 0.767 during it. At the June 2020 reopening RFM fell to 0.717 and the model held at 0.810." },
+    vl: { base: 0.68, rows: [["Recency rule", 0.774], ["RFM logistic regression (standard practice)", 0.814], ["BG/NBD lifetime model alone", 0.837], ["Final model", 0.852, 1]],
+          cap: "Villoid-sized copy (online only, 2% of customers, 10–12k in the base per date), where churn is higher, about 0.68. The model leads RFM by +0.037 (five samples: +0.036 to +0.042), with every date's interval above zero. BG/NBD alone gets most of the way: postal-code and co-buyer statistics add nothing at this size." }
+  };
+  function drawLad(k) {
+    const d = LAD[k], svg = document.getElementById("c-ladder"); clear(svg);
+    const W = 800, H = 290, m = { l: 300, r: 60, t: 16, b: 34 }, n = d.rows.length + 1, step = (H - m.t - m.b) / n;
+    const xs = lin(0.55, 0.9, m.l, W - m.r), g = el("g", {}, svg), tip = tipFor(svg);
+    [0.6, 0.7, 0.8, 0.9].forEach(v => { el("line", { x1: xs(v), x2: xs(v), y1: m.t, y2: H - m.b, class: "grid" }, g); txt(g, xs(v), H - m.b + 16, v.toFixed(1), { "text-anchor": "middle" }); });
+    el("line", { x1: xs(d.base), x2: xs(d.base), y1: m.t, y2: H - m.b, class: "ref" }, g);
+    const rows = [["Random ranking (= the churn rate)", d.base, 2]].concat(d.rows);
+    rows.forEach(([lab, v, kind], i) => {
+      const y = m.t + i * step + step / 2;
+      txt(g, m.l - 12, y + 4, lab, { "text-anchor": "end", class: kind === 1 ? "lbl-ink" : "lbl" });
+      if (kind !== 2) el("line", { x1: xs(d.base), x2: xs(v), y1: y, y2: y, style: "stroke:var(--axis);stroke-width:2" }, g);
+      const c = el("circle", { cx: xs(v), cy: y, r: kind === 1 ? 8 : 6, class: kind === 1 ? "d-model" : kind === 2 ? "d-naive" : "d-g3", tabindex: 0 }, g);
+      txt(g, xs(v) + 14, y + 4, (kind === 2 ? "≈ " : "") + v.toFixed(kind === 2 ? 2 : 3), { class: kind === 1 ? "lbl-ink" : "lbl" });
+      hov(c, tip, `<b>${lab}</b><br>PR-AUC ${v.toFixed(3)}${kind === 2 ? "" : `<br>${(v - d.base >= 0 ? "+" : "") + (v - d.base).toFixed(3)} over random`}`, xs(v), y);
+    });
+    document.getElementById("cap-ladder").textContent = d.cap;
+  }
+  seg("lad-scale", drawLad); drawLad("hm");
+
+  /* §4 Figure 11: list reach */
+  const REACH = [["Expected lost value, final model", [20.5, 33.0], "b-model", 1], ["Expected lost value, BG/NBD", [20.5, 33.1], "b-g2"], ["Expected lost value, RFM regression", [19.9, 32.6], "b-g2"],
+                 ["Top recent spend", [14.9, 27.2], "b-g3"], ["Random", [4.7, 9.9], "b-muted"], ["Recency", [3.6, 7.7], "b-muted"], ["P(churn) alone, final model", [2.6, 5.4], "b-naive"]];
+  function drawReach(k) {
+    const j = +k, size = j ? 10 : 5;
+    hbars(document.getElementById("c-reach"), { m: { l: 260, r: 60, t: 8, b: 22 }, max: 40, xt: [0, 10, 20, 30, 40], xfmt: v => v + "%",
+      rows: REACH.map(([lab, v, cls, s]) => ({ label: lab, v: v[j], text: v[j].toFixed(1) + "%", cls, strong: !!s, tip: `<b>${lab}</b><br>A ${size}% list reaches ${v[j].toFixed(1)}% of the value at risk<br>${(v[j] / size).toFixed(1)}× a random share` })) });
+  }
+  seg("reach-k", drawReach); drawReach("0");
+
+  /* §5 Figure 12: money calculator */
+  (function money() {
+    const LISTS = { elv: [587, 74758, "expected lost value"], spend: [273, 54187, "top recent spend"], rand: [679, 18785, "random"], rec: [829, 13148, "recency"], p: [929, 9407, "P(churn)"] };
+    let list = "elv", v = 0;
+    const w = document.getElementById("m-w"), $ = id => document.getElementById(id), M = 0.5;
+    function calc() {
+      const [C, V] = LISTS[list], wr = +w.value / 100, rec = wr * V * M, cost = v * ((1000 - C) + wr * C), net = rec - cost;
+      $("m-wv").textContent = w.value + "%";
+      $("m-net").textContent = (net >= 0 ? "+" : "") + eur(net);
+      $("m-c").textContent = C.toLocaleString("en"); $("m-v").textContent = eur(V); $("m-rec").textContent = eur(rec); $("m-cost").textContent = v ? eur(cost) : "€0";
+      const den = V * M - v * C, be = v ? (den > 0 ? v * (1000 - C) / den : Infinity) : 0;
+      $("m-be").textContent = !v ? "any win-back pays" : (be > 1 ? "never (above 100%)" : (100 * be).toFixed(1) + "%");
+      $("m-wave").textContent = (net >= 0 ? "+" : "") + eur(net * 0.544);
+      $("m-work").textContent = v ? `${wr.toFixed(2)} × ${V.toLocaleString("en")} × 0.5 − ${v} × (${1000 - C} + ${wr.toFixed(2)} × ${C}) = ${eur(net)}` : `${wr.toFixed(2)} × ${V.toLocaleString("en")} × 0.5 = ${eur(net)}`;
+    }
+    seg("m-list", k => { list = k; calc(); }); seg("m-offer", k => { v = +k; calc(); }); w.addEventListener("input", calc); calc();
+  })();
+
+  /* §6 Figure 13: weeks to detect a lift */
+  const MEAS_ROWS = ["New (1,816 · churn 84%)", "One-off (1,900 · 88%)", "Loyal, full price (1,633 · 37%)", "Loyal, deal-seeking (872 · 35%)", "Occasional, lapsing (2,561 · 73%)", "Occasional, active (2,098 · 66%)", "Value list, weekly (~592 · 61%)"];
+  const MEAS = { "2pt": [[64.5, 23.2], [48.4, 17.4], [124.3, 44.8], [227.3, 81.8], [67.0, 24.1], [93.2, 33.5], [87.5, 31.5]],
+                 "5pt": [[10.3, 3.7], [7.7, 2.8], [19.9, 7.2], [36.4, 13.1], [10.7, 3.9], [14.9, 5.4], [14.0, 5.0]],
+                 "10pt": [[2.6, 0.9], [1.9, 0.7], [5.0, 1.8], [9.1, 3.3], [2.7, 1.0], [3.7, 1.3], [3.5, 1.3]] };
+  function drawMeas(k) {
+    const d = MEAS[k], svg = document.getElementById("c-meas"); clear(svg);
+    const W = 800, H = 330, m = { l: 250, r: 40, t: 22, b: 36 }, n = d.length, step = (H - m.t - m.b) / n;
+    const lo = 0.5, hi = 260, xs = v => m.l + (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * (W - m.l - m.r);
+    const g = el("g", {}, svg), tip = tipFor(svg);
+    [1, 4, 13, 52, 104, 208].forEach(v => { el("line", { x1: xs(v), x2: xs(v), y1: m.t, y2: H - m.b, class: v === 13 || v === 52 ? "ref" : "grid" }, g); txt(g, xs(v), H - m.b + 16, v, { "text-anchor": "middle" }); });
+    txt(g, xs(13) + 4, m.t - 8, "a quarter", { class: "lbl" }); txt(g, xs(52) + 4, m.t - 8, "a year", { class: "lbl" });
+    txt(g, (m.l + W - m.r) / 2, H - 4, "weeks until detectable (log scale)", { "text-anchor": "middle" });
+    d.forEach(([h10, h50], i) => {
+      const y = m.t + i * step + step / 2;
+      if (i === n - 1) el("line", { x1: 20, x2: W - m.r, y1: y - step / 2, y2: y - step / 2, class: "grid" }, g);
+      txt(g, m.l - 12, y + 4, MEAS_ROWS[i], { "text-anchor": "end", class: i === n - 1 ? "lbl-ink" : "lbl" });
+      el("line", { x1: xs(h50), x2: xs(h10), y1: y, y2: y, style: "stroke:var(--axis);stroke-width:2" }, g);
+      const a = el("circle", { cx: xs(h50), cy: y, r: 6, class: "d-model", tabindex: 0 }, g), b = el("circle", { cx: xs(h10), cy: y, r: 6, class: "d-naive", tabindex: 0 }, g);
+      const html = `<b>${MEAS_ROWS[i]}</b><br>${k.replace("pt", "")}-point lift<br>50/50 test: ${h50.toFixed(1)} weeks<br>10% holdout: ${h10.toFixed(1)} weeks`;
+      hov(a, tip, html, xs(h50), y); hov(b, tip, html, xs(h10), y);
+    });
+  }
+  seg("meas-lift", drawMeas); drawMeas("5pt");
+
+  /* §7 Figure 14: bidding */
+  const BID = { c: { v: [1.58, 1.68, 3.00], hm: [1.44, 1.51, 2.98], cap: "Constant cost per acquisition: every audience costs the same per new customer. Villoid-sized copy, 3,176 new customers from October 2019 to March 2020, sending a calibrated expected 6-month value per first-order band. Five samples: 1.51–1.63× at day 0 and 1.59–1.71× at day 7." },
+                d: { v: [1.26, 1.29, 1.73], hm: [1.19, 1.22, 1.71], cap: "Diminishing returns: an audience's acquisitions grow with the square root of its spend, so shifting money to valuable audiences costs more per customer. Five samples: 1.26–1.29× at day 7. Even perfect foresight buys only 1.7×." } };
+  function drawBid(k) {
+    const d = BID[k], svg = document.getElementById("c-bid"); clear(svg);
+    const W = 800, H = 280, m = { l: 52, r: 16, t: 18, b: 48 }, L = ["First order's value (day 0)", "Restated at day 7", "Perfect foresight"], band = (W - m.l - m.r) / 3;
+    const g = el("g", {}, svg), tip = tipFor(svg), ys = lin(0, 3.2, H - m.b, m.t);
+    yAxis(g, ys, [0, 1, 2, 3], m.l, W - m.r, v => v + "×");
+    d.v.forEach((v, i) => {
+      const w = Math.min(120, band - 80), x = m.l + i * band + (band - w) / 2, y = ys(v);
+      const b = el("path", { d: barV(x, y, w, H - m.b), class: i === 2 ? "b-muted" : i === 1 ? "b-model" : "b-g2", tabindex: 0 }, g);
+      txt(g, x + w / 2, y - 7, v.toFixed(2) + "×", { "text-anchor": "middle", class: "lbl-ink" });
+      txt(g, x + w / 2, H - m.b + 18, L[i], { "text-anchor": "middle", class: "lbl" });
+      hov(b, tip, `<b>${L[i]}</b><br>Villoid size: ${v.toFixed(2)}×<br>H&amp;M: ${d.hm[i].toFixed(2)}×`, x + w / 2, y);
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: ys(1), y2: ys(1), class: "ref" }, g);
+    txt(g, m.l + 1.5 * band, ys(1) - 6, "flat bids = 1.0×", { "text-anchor": "middle", class: "lbl" });
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    txt(g, (m.l + W - m.r) / 2, H - 6, "conversion value sent to the ad platform", { "text-anchor": "middle" });
+    document.getElementById("cap-bid").textContent = d.cap;
+  }
+  seg("bid-k", drawBid); drawBid("c");
+
+  /* §7 Figure 15: payback */
+  function drawPay(k) {
+    const cac = +k, PB = { 100: [1, 1, 1], 200: [1, 1, 1], 400: [2, 3, 5] }[cac];
+    lineChart(document.getElementById("c-pay"), {
+      m: { l: 60, r: 80, t: 16, b: 40 }, xv: [1, 2, 3, 6, 9, 12], x: [0.5, 12.5], xt: [1, 2, 3, 6, 9, 12], y: [0, 1000], yt: [0, 250, 500, 750, 1000], fmt: v => v, dots: true,
+      xlabel: "month since the first order", refs: [{ y: cac, label: `CAC ${cac} NOK` }], tipTitle: i => `Month ${[1, 2, 3, 6, 9, 12][i]}`, tipFmt: v => v + " NOK",
+      series: [{ name: "2019 Q1", c: "g1", v: [352, 408, 472, 650, 808, 930], label: "Q1" }, { name: "2019 Q2", c: "g2", v: [363, 399, 451, 549, 639, 767], label: "Q2" }, { name: "2019 Q3", c: "g3", v: [297, 328, 362, 428, 515, 613], label: "Q3" }]
+    });
+    document.getElementById("cap-pay").textContent = (cac === 400 ? `At ${cac} NOK, Q1 pays back in month ${PB[0]}, Q2 in month ${PB[1]} and Q3 in month ${PB[2]}. ` : `At ${cac} NOK every cohort pays back in month 1: the first order's margin covers it. `) +
+      "Villoid-sized copy at the same price scale, 50% margin before returns and shipping, so real payback comes later. Five samples: Q1 pays back 400 NOK in month 2–3 (12-month margin 867–930 NOK), Q3 in month 4–6 (593–668 NOK). The acquisition cost is assumed, not measured.";
+  }
+  seg("pay-cac", drawPay); drawPay("400");
+
+  /* §8 Figure 16: engagement simulation */
+  (function eng() {
+    const E = { ap: [0.852, 0.866, 0.904, 0.949], r5: [20.5, 21.6, 23.3, 26.6], msg: [3738, 3940, 4251, 4851], be: [6.0, 5.2, 3.9, 2.2] }, R = ["none", "0.2", "0.4", "0.6"];
+    function small(svg, vals, sel, max, ticks, fmt, title) {
+      clear(svg); const W = 400, H = 240, m = { l: 44, r: 10, t: 30, b: 36 }, band = (W - m.l - m.r) / 4, ys = lin(0, max, H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+      txt(g, m.l, 14, title, { class: "lbl-ink" });
+      yAxis(g, ys, ticks, m.l, W - m.r, fmt);
+      vals.forEach((v, i) => {
+        const w = band - 26, x = m.l + i * band + 13, y = ys(v), b = el("path", { d: barV(x, y, w, H - m.b), class: i === sel ? "b-model" : "b-soft", tabindex: 0 }, g);
+        txt(g, x + w / 2, y - 6, fmt(v), { "text-anchor": "middle", class: i === sel ? "lbl-ink" : "lbl" });
+        txt(g, x + w / 2, H - m.b + 16, i ? "r = " + R[i] : "today", { "text-anchor": "middle", class: "lbl" });
+        hov(b, tip, `<b>${i ? "r = " + R[i] : "No engagement signal"}</b><br>${title}: ${fmt(v)}`, x + w / 2, y);
+      });
+      el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    }
+    function draw(k) {
+      const i = +k, dd = (a, f) => i ? ` <span class="note">(${a[i] - a[0] >= 0 ? "+" : "−"}${f(Math.abs(a[i] - a[0]))})</span>` : "";
+      document.getElementById("eng-out").innerHTML =
+        `<div class="ro"><span class="k">Churn PR-AUC</span><span class="v">${E.ap[i].toFixed(3)}${dd(E.ap, v => v.toFixed(3))}</span></div>` +
+        `<div class="ro"><span class="k">5% list reaches</span><span class="v">${E.r5[i].toFixed(1)}%${dd(E.r5, v => v.toFixed(1))}</span></div>` +
+        `<div class="ro"><span class="k">Message at 10%, per 1,000</span><span class="v">€${(E.msg[i] / 1000).toFixed(1)}k${dd(E.msg, v => "€" + Math.round(v))}</span></div>` +
+        `<div class="ro ${i ? "win" : ""}"><span class="k">€5 voucher break-even</span><span class="v">${E.be[i].toFixed(1)}%</span></div>`;
+      small(document.getElementById("c-eng1"), E.r5, i, 30, [0, 10, 20, 30], v => v.toFixed(1).replace(".0", "") + "%", "Share of value at risk, 5% list");
+      small(document.getElementById("c-eng2"), E.be, i, 7, [0, 2, 4, 6], v => v.toFixed(1) + "%", "Win-back a €5 voucher needs");
+    }
+    seg("eng-r", draw); draw("2");
+  })();
+
+  /* §8 Figure 17: uplift simulation */
+  const UP = {"mid-risk": {"P(churn)": 67.1, "expected lost value": 2094.6, "best model on risk and value": 2421.1, "true uplift (oracle)": 2717.0, "random": 585.6, "cells, 1 waves": 1887.5, "quadratic, 1 waves": 2277.4, "cells, 2 waves": 1918.6, "quadratic, 2 waves": 2314.2, "cells, 4 waves": 2089.3, "quadratic, 4 waves": 2365.6, "cells, 8 waves": 2180.5, "quadratic, 8 waves": 2375.4, "cells, 16 waves": 2263.1, "quadratic, 16 waves": 2398.4, "cells, 32 waves": 2294.5, "quadratic, 32 waves": 2405.6, "cells, 64 waves": 2312.4, "quadratic, 64 waves": 2409.7, "base_size": 10880.3, "negative_share": 0.0}, "risk": {"P(churn)": 226.3, "expected lost value": 1363.5, "best model on risk and value": 1363.5, "true uplift (oracle)": 1572.4, "random": 401.0, "cells, 1 waves": 975.8, "quadratic, 1 waves": 1198.0, "cells, 2 waves": 968.7, "quadratic, 2 waves": 1232.7, "cells, 4 waves": 1073.1, "quadratic, 4 waves": 1284.0, "cells, 8 waves": 1116.1, "quadratic, 8 waves": 1301.0, "cells, 16 waves": 1203.7, "quadratic, 16 waves": 1334.2, "cells, 32 waves": 1246.7, "quadratic, 32 waves": 1341.6, "cells, 64 waves": 1275.2, "quadratic, 64 waves": 1349.7, "base_size": 10880.3, "negative_share": 0.0}, "sleeping dogs": {"P(churn)": 73.1, "expected lost value": 1968.2, "best model on risk and value": 2173.4, "true uplift (oracle)": 2441.3, "random": 496.5, "cells, 1 waves": 1443.9, "quadratic, 1 waves": 1951.2, "cells, 2 waves": 1452.5, "quadratic, 2 waves": 2020.2, "cells, 4 waves": 1591.0, "quadratic, 4 waves": 2124.1, "cells, 8 waves": 1689.1, "quadratic, 8 waves": 2132.8, "cells, 16 waves": 1741.4, "quadratic, 16 waves": 2164.4, "cells, 32 waves": 1789.5, "quadratic, 32 waves": 2167.8, "cells, 64 waves": 1806.0, "quadratic, 64 waves": 2170.3, "base_size": 10880.3, "negative_share": 0.0}};
+  const UP_CAP = {
+    "mid-risk": "Mid-risk effects. Today's list earns €2,095 per 1,000 contacts, 77% of the oracle's €2,717, and the best model on risk and value €2,421. Five samples: today's list €2,095–2,180, the best model ahead by €304–339. A model of the right shape beats today's list after one wave; the flexible model needs about 8 waves (32 weeks).",
+    "risk": "Effects that grow with risk. Here today's list already is the best a model on risk and value can do: €1,363, 87% of the oracle's €1,572. Learned models approach it from below. One sample.",
+    "sleeping dogs": "Sleeping dogs: mid-risk effects, and 2.2% of customers, the most loyal, are put off by contact. Today's list earns €1,968 (81% of the oracle's €2,441), the best model on risk and value €2,173. Five samples: today's list €1,929–2,025, the best model ahead by €194–221. The right-shaped model closes most of the gap within four waves (16 weeks); the flexible one never matches today's list within 64 waves."
+  };
+  function niceTicks(a, b, n) { const span = b - a, step0 = span / n, p = Math.pow(10, Math.floor(Math.log10(step0))), step = [1, 2, 2.5, 5, 10].map(s => s * p).find(s => span / s <= n) || p * 10; const t = []; for (let v = Math.floor(a / step) * step; v <= Math.ceil(b / step) * step + 1e-9; v += step) t.push(Math.round(v)); return t; }
+  function drawUp(k) {
+    const u = UP[k], orc = u["true uplift (oracle)"];
+    const R = [["P(churn) alone", u["P(churn)"], "b-naive"], ["Random", u["random"], "b-muted"], ["Expected lost value (today's list)", u["expected lost value"], "b-model", 1], ["Best model on risk and value", u["best model on risk and value"], "b-g2"], ["True uplift (oracle)", orc, "b-g3"]];
+    hbars(document.getElementById("c-up1"), { m: { l: 260, r: 110, t: 8, b: 22 }, max: 3000, xt: [0, 1000, 2000, 3000], xfmt: v => "€" + v.toLocaleString("en"),
+      rows: R.map(([lab, v, cls, s]) => ({ label: lab, v, cls, strong: !!s, text: `€${Math.round(v).toLocaleString("en")} · ${Math.round(100 * v / orc)}%`, tip: `<b>${lab}</b><br>€${Math.round(v).toLocaleString("en")} per 1,000 contacts<br>${Math.round(100 * v / orc)}% of the oracle` })) });
+    const waves = [1, 2, 4, 8, 16, 32, 64], q = waves.map(w => u[`quadratic, ${w} waves`]), c = waves.map(w => u[`cells, ${w} waves`]);
+    const today = u["expected lost value"], best = u["best model on risk and value"];
+    const all = q.concat(c, [today, best]), lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.12;
+    const yt = niceTicks(lo - pad, hi + pad, 4);
+    lineChart(document.getElementById("c-up2"), {
+      m: { l: 64, r: 170, t: 14, b: 40 }, xv: waves, xlog: true, x: [0.8, 80], xt: waves, y: [yt[0], yt[yt.length - 1]], yt, fmt: v => "€" + v.toLocaleString("en"), dots: true,
+      xlabel: "randomised 4-week waves of history (log scale)", refs: [{ y: today, label: "" }, { y: best, label: "" }], tipTitle: i => `${waves[i]} wave${waves[i] > 1 ? "s" : ""} (${waves[i] * 4} weeks)`, tipFmt: v => "€" + Math.round(v).toLocaleString("en"),
+      series: [{ name: "Right shape", c: "g1", v: q }, { name: "Flexible", c: "g3", v: c }]
+    });
+    const svg = document.getElementById("c-up2"), vb = svg.viewBox.baseVal, ys = lin(yt[0], yt[yt.length - 1], vb.height - 40, 14), g2 = svg.querySelector("g");
+    const close = Math.abs(ys(today) - ys(best)) < 14;
+    txt(g2, vb.width - 165, ys(best) + 4 - (close ? 7 : 0), close ? "today's list = best" : "best on risk and value", { class: "lbl" });
+    if (!close) txt(g2, vb.width - 165, ys(today) + 4, "today's list", { class: "lbl" });
+    document.getElementById("cap-up").textContent = UP_CAP[k];
+  }
+  seg("up-shape", drawUp); drawUp("mid-risk");
+
+  /* §9 Figure 18: worth to Villoid (PAGE_FIGURES rows 11, 12, 14; CASE_NUMBERS §9, §12) */
+  (function worth() {
+    const SH = { email: [0.43, 0.86, 1.73], social: [0.47, 1.31, 3.49], ceil: [1.20, 2.41, 4.82] };
+    const EUR = { email: [7.4, 14.8, 29.6], social: [8.0, 22.5, 59.7], ceil: [31.7, 63.6, 127.3] };
+    const NOTE = { email: "Two emails, net of an assumed 35% returns, consented customers only.",
+                   social: "As before, plus paid social at €1 per reached customer for those without consent, only where it pays.",
+                   ceil: "Upper bound: everyone emailable and no returns. A share of gross revenue, applied to reported revenue." };
+    let wi = 1, reach = "email";
+    const $ = id => document.getElementById(id), rev = $("v-rev"), gm = $("v-gm");
+    const f1 = v => v.toLocaleString("en", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    function calc() {
+      const R = Math.max(0, +rev.value || 0), m = Math.max(0, Math.min(100, +gm.value || 0)), sh = SH[reach][wi], out = R * sh / 100 * m / 50;
+      $("v-out").textContent = f1(out) + " MNOK";
+      $("v-share").textContent = sh.toFixed(2) + "%";
+      $("v-eur").textContent = "€" + EUR[reach][wi].toFixed(1) + "k a year";
+      $("v-ebit").textContent = Math.round(out / 47.6 * 100) + "%";
+      $("v-form").textContent = `${f1(R)} × ${sh.toFixed(2)}% × ${m.toFixed(1)} ÷ 50`;
+      $("v-note").textContent = NOTE[reach];
+    }
+    seg("v-w", k => { wi = +k; calc(); }); seg("v-reach", k => { reach = k; calc(); });
+    [rev, gm].forEach(i => i.addEventListener("input", calc)); calc();
+  })();
+
+})();
+</script>

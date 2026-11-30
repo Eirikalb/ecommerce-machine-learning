@@ -1,0 +1,39 @@
+E13a transfer to an unseen index group: mean over the 7 windows (G's departments with >= 30 launches)
+units captured / winners caught; W=0 random = 0.10 winners caught
+| Held-out group | Model | Before launch | Day 1 |
+|---|---|---|---|
+| Ladieswear | random | 0.335 / 0.100 | 0.335 / 0.100 |
+| Ladieswear | in-brand (trained with the group's own history) | 0.574 / 0.263 | 0.604 / 0.274 |
+| Ladieswear | full model, transferred | 0.456 / 0.166 | 0.528 / 0.211 |
+| Ladieswear | image + text + price, transferred | 0.437 / 0.154 | 0.497 / 0.204 |
+| Ladieswear | image + text + price + catalogue attributes, transferred | 0.455 / 0.157 | 0.532 / 0.221 |
+| Ladieswear | full model + the group's last 3 months of launches | 0.520 / 0.213 | 0.557 / 0.240 |
+| Ladieswear | full model + the group's last 6 months of launches | 0.554 / 0.252 | 0.586 / 0.257 |
+| Ladieswear | naive (day-1 units) | - | 0.502 / 0.192 |
+| Divided | random | 0.317 / 0.100 | 0.317 / 0.100 |
+| Divided | in-brand (trained with the group's own history) | 0.559 / 0.282 | 0.563 / 0.293 |
+| Divided | full model, transferred | 0.489 / 0.213 | 0.486 / 0.212 |
+| Divided | image + text + price, transferred | 0.439 / 0.171 | 0.485 / 0.212 |
+| Divided | image + text + price + catalogue attributes, transferred | 0.451 / 0.191 | 0.504 / 0.239 |
+| Divided | full model + the group's last 3 months of launches | 0.478 / 0.227 | 0.549 / 0.274 |
+| Divided | full model + the group's last 6 months of launches | 0.528 / 0.267 | 0.539 / 0.286 |
+| Divided | naive (day-1 units) | - | 0.481 / 0.206 |
+| Menswear | random | 0.320 / 0.100 | 0.320 / 0.100 |
+| Menswear | in-brand (trained with the group's own history) | 0.665 / 0.389 | 0.681 / 0.360 |
+| Menswear | full model, transferred | 0.411 / 0.188 | 0.457 / 0.187 |
+| Menswear | image + text + price, transferred | 0.376 / 0.107 | 0.426 / 0.154 |
+| Menswear | image + text + price + catalogue attributes, transferred | 0.388 / 0.123 | 0.424 / 0.145 |
+| Menswear | naive (day-1 units) | - | 0.444 / 0.238 |
+  Ladieswear full per window W0 uc: 0.461 0.484 0.497 0.468 0.385 0.381 0.518   W1 uc: 0.576 0.517 0.559 0.474 0.402 0.588 0.579
+  Ladieswear imgtext per window W0 uc: 0.438 0.409 0.431 0.390 0.439 0.418 0.535   W1 uc: 0.454 0.478 0.502 0.536 0.398 0.543 0.569
+  Ladieswear imgattr per window W0 uc: 0.443 0.426 0.490 0.467 0.421 0.430 0.507   W1 uc: 0.494 0.491 0.578 0.574 0.503 0.538 0.543
+  Ladieswear full_h3 per window W0 uc: 0.576 0.513 0.537 0.501 0.461 0.506 0.544   W1 uc: 0.652 0.544 0.561 0.583 0.459 0.543 0.558
+  Ladieswear full_h6 per window W0 uc: 0.576 0.563 0.573 0.535 0.484 0.571 0.575   W1 uc: 0.633 0.630 0.597 0.584 0.487 0.605 0.568
+  Divided full per window W0 uc: 0.393 0.517 0.459 0.592 0.524 0.475 0.465   W1 uc: 0.409 0.569 0.533 0.541 0.511 0.459 0.377
+  Divided imgtext per window W0 uc: 0.349 0.515 0.433 0.480 0.454 0.394 0.447   W1 uc: 0.400 0.530 0.488 0.553 0.415 0.505 0.505
+  Divided imgattr per window W0 uc: 0.392 0.460 0.380 0.475 0.360 0.549 0.538   W1 uc: 0.471 0.575 0.568 0.546 0.366 0.530 0.476
+  Divided full_h3 per window W0 uc: 0.474 0.452 0.419 0.609 0.415 0.542 0.435   W1 uc: 0.539 0.665 0.512 0.614 0.560 0.520 0.435
+  Divided full_h6 per window W0 uc: 0.526 0.565 0.499 0.614 0.577 0.446 0.468   W1 uc: 0.516 0.567 0.519 0.603 0.561 0.536 0.472
+  Menswear full per window W0 uc: 0.724 0.354 0.374 0.367 0.305 0.483 0.273   W1 uc: 0.566 0.464 0.695 0.355 0.212 0.540 0.365
+  Menswear imgtext per window W0 uc: 0.391 0.531 0.481 0.355 0.201 0.496 0.176   W1 uc: 0.444 0.580 0.533 0.396 0.205 0.476 0.349
+  Menswear imgattr per window W0 uc: 0.592 0.390 0.514 0.337 0.215 0.426 0.242   W1 uc: 0.487 0.609 0.540 0.369 0.223 0.506 0.236
