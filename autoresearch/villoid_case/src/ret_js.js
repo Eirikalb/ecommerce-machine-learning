@@ -107,9 +107,9 @@
   /* §2 Figure 4: return curves */
   const RET = {
     pre: { d: D.ret["pre-covid check"], keys: ["4+ in 180 days", "2–3 in 180 days", "first in 180 days"], names: ["4 or more purchase days in the 180 days before", "2–3", "First purchase in 180 days"], short: ["4+", "2–3", "first in 180 days"],
-           cap: "Purchase days from 19 Mar to 24 Jun 2019, grouped by purchase days in the 180 days before: first in 180 days (192k), 2–3 (325k), 4 or more (794k). Within 56 days 36%, 56% and 83% come back; within 182 days 56%, 81% and 97%." },
+           cap: "Curves cover purchase days from 19 Mar to 24 Jun 2019, grouped by purchase days in the 180 days before: first in 180 days (192k), 2–3 (325k) and 4 or more (794k). Within 56 days 36%, 56% and 83% come back, and within 182 days 56%, 81% and 97%." },
     main: { d: D.ret["main"], keys: ["loyal (6+ a year)", "occasional (2–5 a year)", "one-time (first in a year)"], names: ["6 or more purchase days in the year before", "2–5", "First purchase in a year"], short: ["6+ a year", "2–5", "first in a year"],
-            cap: "Purchase days from 20 Sep 2019 to 24 Mar 2020, grouped by purchase days in the year before: first in a year (203k), 2–5 (556k), 6 or more (1.40M). The follow-up of later purchases runs into the spring 2020 lockdown, so the curves sit lower: 26%, 43% and 75% at 56 days." }
+            cap: "Curves cover purchase days from 20 Sep 2019 to 24 Mar 2020, grouped by purchase days in the year before: first in a year (203k), 2–5 (556k) and 6 or more (1.40M). The follow-up of later purchases runs into the spring 2020 lockdown, so the curves are lower: 26%, 43% and 75% at 56 days." }
   };
   function drawRet(k) {
     const r = RET[k], xv = []; for (let d = 7; d <= 182; d += 7) xv.push(d);
@@ -126,8 +126,8 @@
 
   /* §2 Figure 5: churn by band, with range over dates */
   const CHURN_CAP = {
-    frequency: "Six dates pooled; whiskers show the range across the dates. Bands count purchase days in the 365 days before the date. Below each bar: its share of the active base.",
-    tenure: "Six dates pooled; whiskers show the range across the dates. Tenure counts from the first purchase in the data, so 365+ includes customers who were buying before it starts."
+    frequency: "Whiskers show the range across the six pooled dates. Bands count purchase days in the 365 days before the date. The figure below each bar is its share of the active base.",
+    tenure: "Whiskers show the range across the six pooled dates. Tenure counts from the first purchase in the data, so 365+ includes customers who were buying before the data starts."
   };
   function drawChurn(k) {
     const rows = D.churn[k], svg = document.getElementById("c-churn"); clear(svg);
@@ -154,8 +154,8 @@
 
   /* §2 Figure 6: weekly curves before the date */
   const WK_CAP = {
-    "all active": "253,563 lapsed against 297,180 retained (bought within 56 days), reweighted to the lapsed group's 12-month spend decile × purchase-day band. Index 1 = the lapsed group's average week. The peak 14 weeks before is H&M's summer sale (mid-June 2019). Because both groups have the same 12-month spend, a lower end must be balanced by a higher start, so the early gap is partly the matching.",
-    "top 20% by 12-month spend": "Top 20% by 12-month spend: 13,081 lapsed against 102,948 retained, matched the same way. Last 8 weeks against weeks 26–9: 0.58× against 0.75×; no purchase in the last 8 weeks: 52% against 38%."
+    "all active": "The chart compares 253,563 lapsed with 297,180 retained customers (who bought within 56 days), reweighted to the lapsed group's 12-month spend decile × purchase-day band. An index of 1 is the lapsed group's average week. The peak 14 weeks before is H&M's summer sale (mid-June 2019). Both groups have the same 12-month spend, so lower spend at the end must be balanced by higher spend at the start, and the early gap is partly due to the matching.",
+    "top 20% by 12-month spend": "Among the top 20% by 12-month spend, 13,081 lapsed are compared with 102,948 retained, matched the same way. In the last 8 weeks they spent 0.58× and 0.75× their level of weeks 26–9. Of the lapsed, 52% made no purchase in the last 8 weeks, against 38% of the retained."
   };
   function drawWeek(k) {
     const d = D.weekly[k], xv = []; for (let i = 0; i < 52; i++) xv.push(i - 52);
@@ -171,9 +171,9 @@
   /* §2 Figure 7: return rate by band, by flag */
   const FLAG = {
     news: { a: "Regularly", b: "NONE", an: "Newsletter subscribers", bn: "Not subscribed",
-            cap: "Six dates pooled. Subscribers return 45.9% of the time against 36.3% raw; at the same purchase frequency, 42.1% against 38.5%. They are ahead by 3–4 points in every band: part intent (they opted in), part H&M's emails reaching them. Nothing in the data separates the two." },
+            cap: "Six dates are pooled. Subscribers return 45.9% of the time against 36.3% for non-subscribers, and 42.1% against 38.5% at the same purchase frequency. They are ahead by 3–4 points in every band, partly from intent (they opted in) and partly from H&M's emails reaching them. Nothing in the data separates the two." },
     club: { a: "ACTIVE", b: "PRE-CREATE", an: "Active club members", bn: "Pre-created accounts (3.5% of the base)",
-            cap: "Six dates pooled. Active members return 40.8% of the time against 11.4% for pre-created accounts; at the same frequency, 40.2% against 24.9%. The gap holds across the dates (+30.5 points in Oct 2019, +28.1 in Jul 2020), so it is not just a record of later lapses written into the September 2020 snapshot. The 466 who left the club are a different story: 75% last bought before March 2020, so their status probably follows their lapse." }
+            cap: "Six dates are pooled. Active members return 40.8% of the time against 11.4% for pre-created accounts, and 40.2% against 24.9% at the same frequency. The gap holds across the dates (+30.5 points in Oct 2019, +28.1 in Jul 2020), so it does not only reflect later lapses recorded in the September 2020 snapshot. The 466 customers who left the club are different: 75% of them last bought before March 2020, so their status probably follows their lapse." }
   };
   const FLAG_BY = { news: { a: [17.2, 29.9, 42.5, 58.3, 82.2], b: [12.6, 26.3, 39.5, 55.4, 78.6] }, club: { a: [14.4, 28.1, 40.9, 56.7, 80.5], b: [6.4, 13.1, 23.4, 35.6, 65.5] } };
   function drawFlag(k) {
@@ -227,9 +227,9 @@
   /* §4 Figure 10: PR-AUC dot plot */
   const LAD = {
     hm: { base: 0.59, rows: [["Recency rule", 0.725], ["RFM logistic regression (standard practice)", 0.770], ["BG/NBD lifetime model alone", 0.803], ["Gradient-boosted trees on basic RFM", 0.810], ["Final model", 0.830, 1]],
-          cap: "Full H&M, mean of six dates; a random ranking scores the churn rate, about 0.59. The model leads RFM by +0.049 to +0.092 on each date (paired intervals about ±0.001): 0.828 against 0.777 before COVID, 0.830 against 0.767 during it. At the June 2020 reopening RFM fell to 0.717 and the model held at 0.810." },
+          cap: "Values are means of six dates on the full H&M data. A random ranking scores the churn rate, about 0.59. The model leads RFM by +0.049 to +0.092 on each date (paired intervals about ±0.001): 0.828 against 0.777 before COVID, and 0.830 against 0.767 during it. At the June 2020 reopening RFM fell to 0.717, while the model stayed at 0.810." },
     vl: { base: 0.68, rows: [["Recency rule", 0.774], ["RFM logistic regression (standard practice)", 0.814], ["BG/NBD lifetime model alone", 0.837], ["Final model", 0.852, 1]],
-          cap: "Villoid-sized copy (online only, 2% of customers, 10–12k in the base per date), where churn is higher, about 0.68. The model leads RFM by +0.037 (five samples: +0.036 to +0.042), with every date's interval above zero. BG/NBD alone gets most of the way: postal-code and co-buyer statistics add nothing at this size." }
+          cap: "Values are for the Villoid-sized copy (online only, 2% of customers, 10–12k in the base per date), where churn is higher, about 0.68. The model leads RFM by +0.037 (five samples: +0.036 to +0.042), and every date's interval is above zero. BG/NBD alone achieves most of the gain. Postal-code and co-buyer statistics add nothing at this size." }
   };
   function drawLad(k) {
     const d = LAD[k], svg = document.getElementById("c-ladder"); clear(svg);
@@ -304,8 +304,8 @@
   seg("meas-lift", drawMeas); drawMeas("5pt");
 
   /* §7 Figure 14: bidding */
-  const BID = { c: { v: [1.58, 1.68, 3.00], hm: [1.44, 1.51, 2.98], cap: "Constant cost per acquisition: every audience costs the same per new customer. Villoid-sized copy, 3,176 new customers from October 2019 to March 2020, sending a calibrated expected 6-month value per first-order band. Five samples: 1.51–1.63× at day 0 and 1.59–1.71× at day 7." },
-                d: { v: [1.26, 1.29, 1.73], hm: [1.19, 1.22, 1.71], cap: "Diminishing returns: an audience's acquisitions grow with the square root of its spend, so shifting money to valuable audiences costs more per customer. Five samples: 1.26–1.29× at day 7. Even perfect foresight buys only 1.7×." } };
+  const BID = { c: { v: [1.58, 1.68, 3.00], hm: [1.44, 1.51, 2.98], cap: "With constant cost per acquisition, every audience costs the same per new customer. The Villoid-sized copy has 3,176 new customers from October 2019 to March 2020, and the value sent is a calibrated expected 6-month value per first-order band. Five samples give 1.51–1.63× at day 0 and 1.59–1.71× at day 7." },
+                d: { v: [1.26, 1.29, 1.73], hm: [1.19, 1.22, 1.71], cap: "With diminishing returns, an audience's acquisitions grow with the square root of its spend, so shifting money to valuable audiences costs more per customer. Five samples give 1.26–1.29× at day 7. Even perfect foresight buys only 1.7×." } };
   function drawBid(k) {
     const d = BID[k], svg = document.getElementById("c-bid"); clear(svg);
     const W = 800, H = 280, m = { l: 52, r: 16, t: 18, b: 48 }, L = ["First order's value (day 0)", "Restated at day 7", "Perfect foresight"], band = (W - m.l - m.r) / 3;
@@ -334,8 +334,8 @@
       xlabel: "month since the first order", refs: [{ y: cac, label: `CAC ${cac} NOK` }], tipTitle: i => `Month ${[1, 2, 3, 6, 9, 12][i]}`, tipFmt: v => v + " NOK",
       series: [{ name: "2019 Q1", c: "g1", v: [352, 408, 472, 650, 808, 930], label: "Q1" }, { name: "2019 Q2", c: "g2", v: [363, 399, 451, 549, 639, 767], label: "Q2" }, { name: "2019 Q3", c: "g3", v: [297, 328, 362, 428, 515, 613], label: "Q3" }]
     });
-    document.getElementById("cap-pay").textContent = (cac === 400 ? `At ${cac} NOK, Q1 pays back in month ${PB[0]}, Q2 in month ${PB[1]} and Q3 in month ${PB[2]}. ` : `At ${cac} NOK every cohort pays back in month 1: the first order's margin covers it. `) +
-      "Villoid-sized copy at the same price scale, 50% margin before returns and shipping, so real payback comes later. Five samples: Q1 pays back 400 NOK in month 2–3 (12-month margin 867–930 NOK), Q3 in month 4–6 (593–668 NOK). The acquisition cost is assumed, not measured.";
+    document.getElementById("cap-pay").textContent = (cac === 400 ? `At ${cac} NOK, Q1 pays back in month ${PB[0]}, Q2 in month ${PB[1]} and Q3 in month ${PB[2]}. ` : `At ${cac} NOK every cohort pays back in month 1. The first order's margin covers the cost. `) +
+      "This uses the Villoid-sized copy at the same price scale and a 50% margin before returns and shipping, so real payback comes later. In five samples, Q1 pays back 400 NOK in month 2–3 (12-month margin 867–930 NOK), and Q3 in month 4–6 (593–668 NOK). The acquisition cost is assumed, not measured.";
   }
   seg("pay-cac", drawPay); drawPay("400");
 
@@ -370,9 +370,9 @@
   /* §8 Figure 17: uplift simulation */
   const UP = __UPLIFT__;
   const UP_CAP = {
-    "mid-risk": "Mid-risk effects. Today's list earns €2,095 per 1,000 contacts, 77% of the oracle's €2,717, and the best model on risk and value €2,421. Five samples: today's list €2,095–2,180, the best model ahead by €304–339. A model of the right shape beats today's list after one wave; the flexible model needs about 8 waves (32 weeks).",
-    "risk": "Effects that grow with risk. Here today's list already is the best a model on risk and value can do: €1,363, 87% of the oracle's €1,572. Learned models approach it from below. One sample.",
-    "sleeping dogs": "Sleeping dogs: mid-risk effects, and 2.2% of customers, the most loyal, are put off by contact. Today's list earns €1,968 (81% of the oracle's €2,441), the best model on risk and value €2,173. Five samples: today's list €1,929–2,025, the best model ahead by €194–221. The right-shaped model closes most of the gap within four waves (16 weeks); the flexible one never matches today's list within 64 waves."
+    "mid-risk": "With mid-risk effects, today's list earns €2,095 per 1,000 contacts, 77% of the oracle's €2,717, and the best model on risk and value earns €2,421. In five samples, today's list earns €2,095–2,180, and the best model €304–339 more. A model of the right shape beats today's list after one wave. The flexible model needs about 8 waves (32 weeks).",
+    "risk": "With effects that grow with risk, today's list is already as good as any model on risk and value: it earns €1,363, which is 87% of the oracle's €1,572. Learned models approach it from below. This is one sample.",
+    "sleeping dogs": "In the sleeping-dogs case, effects are mid-risk, but 2.2% of customers, the most loyal, are put off by contact. Today's list earns €1,968 (81% of the oracle's €2,441), and the best model on risk and value earns €2,173. In five samples, today's list earns €1,929–2,025, and the best model €194–221 more. The right-shaped model closes most of the gap within four waves (16 weeks). The flexible model does not match today's list within 64 waves."
   };
   function niceTicks(a, b, n) { const span = b - a, step0 = span / n, p = Math.pow(10, Math.floor(Math.log10(step0))), step = [1, 2, 2.5, 5, 10].map(s => s * p).find(s => span / s <= n) || p * 10; const t = []; for (let v = Math.floor(a / step) * step; v <= Math.ceil(b / step) * step + 1e-9; v += step) t.push(Math.round(v)); return t; }
   function drawUp(k) {

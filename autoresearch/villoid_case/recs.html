@@ -55,7 +55,7 @@ p { margin: 0; }
 
 /* Hero */
 .hero { padding-block: 56px 28px; display: grid; gap: 20px; }
-.hero h1 { font-size: clamp(36px, 6.4vw, 64px); line-height: 1.02; font-weight: 800; }
+.hero h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.18; font-weight: 700; }
 .hero h1 em { font-style: normal; color: var(--model); }
 .hero .lede { font-size: 19px; color: var(--ink2); max-width: 60ch; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -70,7 +70,11 @@ p { margin: 0; }
 /* Chapters */
 .chapter { padding-block: 48px 8px; border-top: 1px solid var(--line); margin-top: 40px; display: grid; gap: 18px; }
 .chapter > header { display: grid; gap: 8px; }
-.chapter h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; font-weight: 700; }
+.chapter h2 { font-size: clamp(22px, 3vw, 28px); line-height: 1.2; font-weight: 700; }
+.chapter .summary { font-size: 17px; color: var(--ink2); max-width: 68ch; margin: 0; }
+.byline { font-size: 15px; color: var(--muted); max-width: 70ch; margin: 0; }
+.abstract h2 { font-size: 19px; font-weight: 700; }
+.out-label { font-size: 14px; color: var(--muted); }
 .chapter h3 { font-size: 19px; font-weight: 700; }
 
 figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; display: grid; gap: 12px; position: relative; min-width: 0; }
@@ -106,7 +110,7 @@ svg .band { fill: var(--tag); }
 /* Controls */
 .controls { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
 .ctl { display: grid; gap: 6px; min-width: 0; }
-.ctl > label, .ctl > .lab { font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.ctl > label, .ctl > .lab { font-size: 13.5px; color: var(--muted); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); flex-wrap: wrap; }
 .seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink2); padding: 7px 12px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
@@ -164,7 +168,7 @@ ul.list { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--i
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 500; }
+th { font-size: 13.5px; color: var(--muted); font-weight: 600; }
 td.num { white-space: nowrap; }
 details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
 details summary { cursor: pointer; font-size: 14px; color: var(--ink2); }
@@ -180,7 +184,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line);
 .abstract p { color: var(--ink2); font-size: 15.5px; }
 .abstract strong { color: var(--ink); font-weight: 600; }
 .formula { font-family: var(--f-mono); font-size: 13.5px; line-height: 1.7; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; overflow-x: auto; color: var(--ink); }
-.formula .fl { display: inline-block; min-width: 132px; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; }
+.formula .fl { display: inline-block; min-width: 132px; color: var(--muted); font-size: 13px; }
 .formula.small { font-size: 12.5px; }
 .formula sub { font-size: 0.75em; }
 .tcap { caption-side: top; text-align: left; font-family: var(--f-display); font-weight: 700; font-size: 15px; padding-bottom: 8px; color: var(--ink); }
@@ -209,7 +213,7 @@ svg .d-g2 { fill: var(--g2); stroke: var(--surface); stroke-width: 1.5; }
 svg .d-g3 { fill: var(--g3); stroke: var(--surface); stroke-width: 1.5; }
 svg .b-g1 { fill: var(--g1); }
 svg .b-g3 { fill: var(--g3); }
-tr.grp td { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 14px; }
+tr.grp td { font-size: 13.5px; font-weight: 600; color: var(--muted); padding-top: 14px; }
 figure > .legend { margin-top: -4px; }
 
 svg .s-on { stroke: var(--ds-hm); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
@@ -229,20 +233,20 @@ svg .b-g2 { fill: var(--g2); }
 <div class="wrap">
 
 <section class="hero" aria-labelledby="h-hero">
-  <div class="tags"><span class="tag">Villoid Labs</span><span class="tag">Case 3 of 3 · Technical</span><span class="tag">H&amp;M Kaggle task, 3 test weeks</span><span class="tag">Kaggle hidden week: 0.0354</span><span class="tag">As of 30 Nov 2026</span></div>
-  <h1 id="h-hero">From 0.007 to 0.040: <em>building a fashion recommender</em>, step by step</h1>
-  <p class="lede">A technical case study. For every customer, pick the 12 products they will buy next week. We start from the simplest possible answer, climb one tested step at a time, and explain what each step taught. This is a demonstration of method, not a business case.</p>
+  <p class="byline">Case 3 of 3 for Villoid Labs, a technical case on recommendations. It is tested on three weeks of H&amp;M's Kaggle data and on Kaggle's hidden test week, where it scores 0.0354. Last updated 30 November 2026.</p>
+  <h1 id="h-hero">Building a product recommender on H&amp;M's Kaggle data, step by step</h1>
+  <p class="lede">This technical case study predicts the 12 products each customer will buy next week. It starts from the simplest answer, adds one tested step at a time and explains what each step showed. It demonstrates a method, not a business case.</p>
   <div class="abstract">
-    <div class="eyebrow">Abstract</div>
-    <p>On H&amp;M's public sales log, recommending last week's 12 best sellers to everyone scores a MAP@12 of <strong>0.007</strong>. Putting each customer's own recent purchases first lifts that to 0.025, and the original notebook's baseline reaches 0.026. A two-stage system, which gathers about 200 candidates per customer from eight sources and ranks them with LightGBM, reached <strong>0.036</strong> after a first autoresearch phase. A second phase added a sequence model of each customer's purchases, trained on exactly the task it is used for, and reached <strong>0.040</strong>, ahead in each of the three test weeks. On the notebook's own test week that is 0.041 against 0.027. The largest steps came from using all purchase history, from modelling purchases as a sequence, and from matching the training objective to the task. More candidates, bigger models and ensembles did not help.</p>
-    <p><strong>The objective test.</strong> Submitted late to the Kaggle competition and scored on its hidden test week, 23–29 September 2020, the system gets <strong>0.03536</strong> on the private leaderboard (0.03510 public). That would place it <strong>6th of 2,954 teams</strong>, 0.0026 behind the winner, from one laptop and one submission (§9).</p>
+    <h2>Abstract</h2>
+    <p>On H&amp;M's public sales log, recommending last week's 12 best sellers to everyone scores a MAP@12 of <strong>0.007</strong>. Putting each customer's own recent purchases first raises that to 0.025, and the original notebook's baseline reaches 0.026. A two-stage system, which gathers about 200 candidates per customer from eight sources and ranks them with LightGBM, reached <strong>0.036</strong> after a first autoresearch phase. A second phase added a sequence model of each customer's purchases, trained on exactly the task it is used for, and reached <strong>0.040</strong>, ahead in each of the three test weeks. On the notebook's own test week, it scores 0.041 against 0.027. The largest steps came from using all purchase history, from modelling purchases as a sequence, and from matching the training objective to the task. More candidates, bigger models and ensembles did not help.</p>
+    <p><strong>Kaggle's hidden test week gives an independent score.</strong> Submitted late and scored on that week, 23–29 September 2020, the system gets <strong>0.03536</strong> on the private leaderboard (0.03510 public). That would place it <strong>6th of 2,954 teams</strong>, 0.0026 behind the winner, with one laptop and one submission (section 9).</p>
   </div>
 </section>
 
 <section class="chapter" id="task" aria-labelledby="h1">
-  <header><div class="eyebrow">§1 · The task and the score</div><h2 id="h1">Twelve guesses per customer out of 100,000 products, scored by how high the right ones sit.</h2></header>
+  <header><h2 id="h1">1. The task and the score</h2><p class="summary">Each customer gets 12 guesses out of about 100,000 products, and the score rewards putting the products they actually buy near the top of the list.</p></header>
   <div class="prose">
-    <p>For each customer who buys something in the test week, the system lists 12 products. MAP@12 (mean average precision at 12) gives credit for every listed product the customer actually bought, and more credit the higher it sits. A customer who buys a product in position 1 and nothing else scores 1; nobody found scores 0. The score is the mean over all customers who bought that week.</p>
+    <p>For each customer who buys something in the test week, the system lists 12 products. MAP@12 (mean average precision at 12) gives credit for every listed product the customer actually bought, and more credit the higher it sits. A customer who buys only the product in position 1 scores 1. One with no listed purchases scores 0. The score is the mean over all customers who bought that week.</p>
   </div>
   <div class="formula">
     <div><span class="fl">Average precision</span> AP = (1 ÷ min(m, 12)) · Σ<sub>k = 1…12</sub> P(k) · hit(k)</div>
@@ -250,68 +254,68 @@ svg .b-g2 { fill: var(--g2); }
     <div><span class="fl">MAP@12</span> = mean of AP over every customer who bought in the week</div>
   </div>
   <figure id="fig-map">
-    <div class="fig-head"><div class="fig-title">Try it: one customer's list of 12</div>
+    <div class="fig-head"><div class="fig-title">Interactive example: scoring one customer's list of 12</div>
       <div class="ctl"><span class="lab" id="lab-m">Products the customer bought</span>
         <div class="seg" role="group" aria-labelledby="lab-m" id="map-m"><button type="button" data-m="1" aria-pressed="false">1</button><button type="button" data-m="2" aria-pressed="true">2</button><button type="button" data-m="3" aria-pressed="false">3</button><button type="button" data-m="4" aria-pressed="false">4</button></div></div></div>
     <div class="slots" id="map-slots" role="group" aria-label="Click positions in the list that the customer bought"></div>
     <div class="formula small" id="map-out"></div>
-    <figcaption>Click positions to mark them as bought. A typical H&amp;M customer buys two or three products in a week, from a catalogue of about 100,000, many of them new that week, so even good systems score in the low hundredths.</figcaption>
+    <figcaption>Click positions to mark them as bought. A typical H&amp;M customer buys two or three products in a week from a catalogue of about 100,000, many of them new that week. Even good systems therefore score in the low hundredths.</figcaption>
   </figure>
   <div class="prose">
-    <p><strong>What 0.04 means in practice.</strong> With the simplest list, last week's best sellers, 6.4% of buying customers find at least one thing they buy, and 2.3% of all purchases are in someone's list. Adding the customer's own recent purchases raises that to 10.6% and 4.1%. At the 0.038 stage of the final system, 5.6% of the week's purchases were in the customer's 12.</p>
+    <p>Hit rates show <strong>what 0.04 means in practice</strong>. With the simplest list, last week's best sellers, 6.4% of buying customers find at least one product they buy, and 2.3% of all purchases are in the buyer's list. Adding the customer's own recent purchases raises these to 10.6% and 4.1%. At the 0.038 stage of the final system, 5.6% of the week's purchases were in the customer's 12.</p>
   </div>
 </section>
 
 <section class="chapter" id="setup" aria-labelledby="h2">
-  <header><div class="eyebrow">§2 · Data and test</div><h2 id="h2">Three test weeks, each predicted only from what came before it.</h2></header>
+  <header><h2 id="h2">2. Data and test</h2><p class="summary">There are three test weeks, and each one is predicted only from the data before it.</p></header>
   <div class="prose">
     <p>The data is H&amp;M's public log: 31.8 million purchases by 1.37 million customers of 105,000 products, with product attributes, descriptions and photos, from September 2018 to September 2020. Each of three test weeks (starting 2 September, 9 September and 16 September 2020) is predicted using only purchases before it, then scored on the 70,000–75,000 customers who bought that week. The final score is the mean of the three weeks.</p>
-    <p><strong>A fixed harness.</strong> The scoring code, the split and a time and memory budget were frozen. An AI research loop could change only the prediction code, and kept a change only if the three-week mean rose by at least 0.0003 (0.00025 later) with no week collapsing. Every attempt, kept or not, was logged.</p>
-    <p><strong>Some purchases are out of reach.</strong> 3.8% of next week's purchases are products that had never sold before, so no history-based system can find them. 3.9% are repeat purchases of something the customer already bought, which are the easiest to find.</p>
+    <p><strong>The harness was fixed.</strong> The scoring code, the split and a time and memory budget were frozen. An AI research loop could change only the prediction code. It kept a change only if the three-week mean rose by at least 0.0003 (0.00025 later) and no week fell sharply. Every attempt, kept or not, was logged.</p>
+    <p><strong>Some purchases cannot be predicted.</strong> 3.8% of next week's purchases are products that had never sold before, so no history-based system can find them. 3.9% are repeat purchases of something the customer already bought, which are the easiest to find.</p>
   </div>
 </section>
 
 <section class="chapter" id="ladder" aria-labelledby="h3">
-  <header><div class="eyebrow">§3 · The ladder</div><h2 id="h3">Each rung, from a random guess to the final system, on the same three weeks.</h2></header>
+  <header><h2 id="h3">3. Results from simple rules to the final system</h2><p class="summary">Every system, from a random guess to the final one, is scored on the same three weeks.</p></header>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 1 · MAP@12, mean of three test weeks</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 1. MAP@12, mean of three test weeks</div></div>
     <svg class="chart" id="c-ladder" viewBox="0 0 800 330" role="img" aria-label="Random 0.0002, best sellers 0.0074, by age band 0.0087, own purchases then popular 0.0246, notebook baseline 0.0256, two-stage ranker 0.0360, final system 0.0401."></svg>
-    <figcaption>The first five rungs are simple rules scored with the same harness. The last two are the systems built by the research loop.</figcaption>
+    <figcaption>The first five systems are simple rules scored with the same harness. The last two were built by the research loop.</figcaption>
   </figure>
   <div class="prose">
-    <p>The biggest single jump is the cheapest: putting a customer's own recent purchases first, which more than triples the best-seller list. Fashion customers rebuy, and buy close variants of what they just bought. Everything after that is harder won: the next 0.015 took a two-stage system and about 110 experiments.</p>
+    <p>The largest single gain is also the cheapest. Putting a customer's own recent purchases first more than triples the best-seller score. Fashion customers rebuy and buy close variants of what they just bought. Later gains were harder. The next 0.015 took a two-stage system and about 110 experiments.</p>
   </div>
 </section>
 
 <section class="chapter" id="steps" aria-labelledby="h4">
-  <header><div class="eyebrow">§4 · Step by step</div><h2 id="h4">What each kept change was worth.</h2></header>
+  <header><h2 id="h4">4. Gain from each step</h2></header>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 2 · The kept steps, as a bridge</div>
+    <div class="fig-head"><div class="fig-title">Figure 2. Gain from each kept step</div>
       <div class="seg" role="group" aria-label="Phase" id="phase"><button type="button" data-p="1" aria-pressed="true">Phase 1: one week</button><button type="button" data-p="2" aria-pressed="false">Phase 2: three weeks</button></div></div>
     <svg class="chart" id="c-bridge" viewBox="0 0 800 320" role="img" aria-label="Phase 1 took the notebook baseline from 0.027 to 0.037 on one week; phase 2 took the system from 0.036 to 0.040 on three weeks."></svg>
     <figcaption id="cap-bridge"></figcaption>
   </figure>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 1 · The steps that mattered, and why</caption>
+      <caption class="tcap">Table 1. The steps that mattered, and why</caption>
       <thead><tr><th>Step</th><th class="num">Gain</th><th>What changed</th><th>Why it worked</th></tr></thead>
       <tbody>
         <tr><td>Two-stage ranker</td><td class="num">+0.002</td><td>Gather candidates by rules, then rank them with LightGBM LambdaRank on customer, product and pair features</td><td>Rules find plausible items; a learned ranker orders them per customer</td></tr>
-        <tr class="hl-row"><td>All purchase history</td><td class="num">+0.004</td><td>Look back two years instead of six weeks, for rebuys, pairs and features</td><td>Fashion habits are long: people rebuy basics and seasonal items a year apart</td></tr>
+        <tr class="hl-row"><td>All purchase history</td><td class="num">+0.004</td><td>Look back two years instead of six weeks, for rebuys, pairs and features</td><td>Customers rebuy basics and seasonal items a year apart</td></tr>
         <tr><td>Bought-together and style variants</td><td class="num">+0.002</td><td>Five partner items per purchase; other colours of the same style</td><td>The most efficient source per candidate is "same style, other colour"</td></tr>
         <tr><td>Decayed popularity and affinity</td><td class="num">+0.001</td><td>Time-weighted best sellers; each customer's share of spend by type, department, colour</td><td>Popularity fades in days; tastes are stable</td></tr>
-        <tr class="hl-row"><td>Sequence model (SASRec)</td><td class="num">+0.0008</td><td>A small transformer reads each customer's last 32 purchases; its score becomes a feature and a candidate source</td><td>Order matters: what you just bought predicts what comes next</td></tr>
-        <tr class="hl-row"><td>Week-ahead training</td><td class="num">+0.0012</td><td>Fine-tune the sequence model to score next week's basket, exactly as it is used, not the next single item</td><td>Train on the task you are scored on; items bought earlier in a week are not visible at prediction time</td></tr>
-        <tr><td>Popularity-free sequence scores</td><td class="num">+0.0002</td><td>Drop the log-popularity correction in the week-ahead loss</td><td>Other features carry popularity; a score free of it adds more</td></tr>
+        <tr class="hl-row"><td>Sequence model (SASRec)</td><td class="num">+0.0008</td><td>A small transformer reads each customer's last 32 purchases; its score becomes a feature and a candidate source</td><td>Purchase order matters: recent purchases predict the next ones</td></tr>
+        <tr class="hl-row"><td>Week-ahead training</td><td class="num">+0.0012</td><td>Fine-tune the sequence model to score next week's basket, exactly as it is used, not the next single item</td><td>Training matches the scored task; items bought earlier in a week are not visible at prediction time</td></tr>
+        <tr><td>Popularity-free sequence scores</td><td class="num">+0.0002</td><td>Drop the log-popularity correction in the week-ahead loss</td><td>Other features capture popularity; a score without it adds more</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
 <section class="chapter" id="system" aria-labelledby="h5">
-  <header><div class="eyebrow">§5 · How the final system works</div><h2 id="h5">Eight candidate sources, about 215 candidates per customer, one ranker.</h2></header>
+  <header><h2 id="h5">5. How the final system works</h2><p class="summary">The final system collects about 215 candidate products per customer from eight sources and ranks them with one model.</p></header>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 3 · The pipeline, run once per test week</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 3. The pipeline, run once per test week</div></div>
     <div class="diagram">
       <svg viewBox="0 0 980 380" role="img" aria-label="Eight candidate sources feed about 215 candidates per customer; features are computed for each customer-product pair, including the sequence model's score; a LightGBM LambdaRank ranker picks the top 12.">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
@@ -335,11 +339,11 @@ svg .b-g2 { fill: var(--g2); }
 </section>
 
 <section class="chapter" id="explain" aria-labelledby="h6">
-  <header><div class="eyebrow">§6 · Explainability</div><h2 id="h6">Where the score comes from, and where it is lost.</h2></header>
-  <h3>6.1 Which source finds what</h3>
+  <header><h2 id="h6">6. Explainability</h2></header>
+  <h3>6.1 What each candidate source finds</h3>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 2 · Candidate sources (week of 19 Aug 2020, the 0.038 stage)</caption>
+      <caption class="tcap">Table 2. Candidate sources (week of 19 Aug 2020, the 0.038 stage)</caption>
       <thead><tr><th>Source</th><th class="num">Finds (recall)</th><th class="num">Finds only here</th><th class="num">Bought items it puts in the top 12</th></tr></thead>
       <tbody>
         <tr><td>Bought together</td><td class="num">8.3%</td><td class="num">3.1%</td><td class="num">3.2%</td></tr>
@@ -354,38 +358,38 @@ svg .b-g2 { fill: var(--g2); }
     </table>
   </div>
   <div class="prose">
-    <p>Bought-together pairs and the sequence model find the most that nothing else finds. Low-recall sources still earn their place: removing them lowered the score three separate times, because the ranker uses them as context even when they rarely win.</p>
+    <p>Bought-together pairs and the sequence model find the most that nothing else finds. Low-recall sources are still useful. Removing them lowered the score three times, because the ranker uses them as context even when their items are rarely picked.</p>
   </div>
-  <h3>6.2 Who is easy to recommend for</h3>
+  <h3>6.2 Score by type of customer</h3>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 4 · MAP@12 by days since the customer's last purchase</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 4. MAP@12 by days since the customer's last purchase</div></div>
     <svg class="chart" id="c-recency" viewBox="0 0 800 280" role="img" aria-label="Customers who bought in the last 7 days score 0.081 and supply 47% of the total; those with no purchase in a year score 0.0075."></svg>
-    <figcaption>Week of 19 Aug 2020, scored with the system as it stood at the 0.038 stage (0.032 on that week). Grey labels give each group's share of the total score. Customers who bought in the last 7 days supply 47% of it.</figcaption>
+    <figcaption>The chart covers the week of 19 Aug 2020, with the system at the 0.038 stage (0.032 on that week). Grey labels give each group's share of the total score. Customers who bought in the last 7 days supply 47% of it.</figcaption>
   </figure>
-  <h3>6.3 The bottleneck is ranking, not finding</h3>
+  <h3>6.3 Where the ranker places the bought items</h3>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 5 · Where the ranker places the bought items it was given</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 5. Where the ranker places the bought items it was given</div></div>
     <svg class="chart" id="c-rank" viewBox="0 0 800 250" role="img" aria-label="Of bought items among the candidates, 30% are ranked in the top 12, 43% in the top 24, 61% in the top 50, 81% in the top 100."></svg>
-    <figcaption>Cumulative share of bought items that were among the candidates, by the rank they were given. Only those in the top 12 score.</figcaption>
+    <figcaption>The chart gives the cumulative share of bought candidates by the rank they were given. Only items in the top 12 count.</figcaption>
   </figure>
   <div class="prose">
-    <p>Of the bought items the candidate stage found, 70% were ranked below position 12. Better ranking, not more candidates, is where the remaining score sits. Three experiments that raised recall all lowered MAP. Two products are especially hard: items first sold in the last week are found only 9% of the time, and items never sold before cannot be found at all.</p>
+    <p>Of the bought items the candidate stage found, 70% were ranked below position 12. The remaining gain lies in better ranking rather than more candidates. Three experiments that raised recall all lowered MAP. Two kinds of product are especially hard: items first sold in the last week are found only 9% of the time, and items never sold before cannot be found at all.</p>
   </div>
 </section>
 
 <section class="chapter" id="lessons" aria-labelledby="h7">
-  <header><div class="eyebrow">§7 · What did not work</div><h2 id="h7">Most ideas failed, and the failures are as informative as the wins.</h2></header>
+  <header><h2 id="h7">7. What did not work</h2><p class="summary">Most of the ideas we tried did not improve the score.</p></header>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 3 · Rejected ideas</caption>
+      <caption class="tcap">Table 3. Rejected ideas</caption>
       <thead><tr><th>Idea</th><th class="num">Effect</th><th>Lesson</th></tr></thead>
       <tbody>
-        <tr><td>More candidates (sequence, popular, pruning variants)</td><td class="num">−0.0001 to −0.0003</td><td>Recall up, MAP down, three times: context beats coverage</td></tr>
+        <tr><td>More candidates (sequence, popular, pruning variants)</td><td class="num">−0.0001 to −0.0003</td><td>Recall rose and MAP fell three times; context matters more than coverage</td></tr>
         <tr><td>Bigger ranker (500 trees, more leaves)</td><td class="num">tie</td><td>Capacity is not the limit; features are</td></tr>
-        <tr><td>Ensembles: ranker + classifier, seed bags</td><td class="num">−0.0003 to tie</td><td>Twice the run time for nothing</td></tr>
+        <tr><td>Ensembles: ranker + classifier, seed bags</td><td class="num">−0.0003 to tie</td><td>Run time doubled with no gain</td></tr>
         <tr><td>Raw photo similarity (CLIP) as a source and feature</td><td class="num">tie</td><td>Photos help only inside the sequence model's item vectors</td></tr>
         <tr><td>Six label weeks instead of four</td><td class="num">−0.0003</td><td>Old weeks add volume but look unlike the target week; weight them down instead</td></tr>
-        <tr><td>Longer context, more epochs for the sequence model</td><td class="num">−0.0003</td><td>Its own training loss improved while MAP fell: the loss is not a usable screen</td></tr>
+        <tr><td>Longer context, more epochs for the sequence model</td><td class="num">−0.0003</td><td>Training loss improved while MAP fell, so it cannot be used to judge changes</td></tr>
         <tr><td>Three sequence-model seeds instead of two</td><td class="num">tie</td><td>Two is enough</td></tr>
       </tbody>
     </table>
@@ -393,19 +397,19 @@ svg .b-g2 { fill: var(--g2); }
 </section>
 
 <section class="chapter" id="notebook" aria-labelledby="h8">
-  <header><div class="eyebrow">§8 · Back to the original notebook</div><h2 id="h8">The notebook's own next steps were the right ones; the details were not obvious.</h2></header>
+  <header><h2 id="h8">8. Comparison with the original notebook</h2><p class="summary">The next steps proposed in the original notebook were the right ones, but getting the details right took many experiments.</p></header>
   <div class="prose">
-    <p>The project started with an exploration notebook that built three baselines and wrote down what to try next. Here is what the loop found for each of its claims.</p>
+    <p>The project started with an exploration notebook that built three baselines and listed what to try next. The table shows what the loop found for each claim.</p>
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 4 · The notebook's claims, tested</caption>
+      <caption class="tcap">Table 4. The notebook's claims, tested</caption>
       <thead><tr><th>The notebook said</th><th>What the loop found</th></tr></thead>
       <tbody>
-        <tr><td>"Last week's best sellers plus a customer's own recent purchases is a strong benchmark." (0.0261 on the last week)</td><td><strong>Confirmed.</strong> It is the biggest cheap step (0.0074 to 0.0246 on three weeks). Looking back two years instead of six weeks was then the biggest modelled step.</td></tr>
-        <tr><td>"Customers with no recent activity get generic lists." (0.043 with recent history against 0.008 without)</td><td><strong>Confirmed and sharpened.</strong> Customers who bought in the last 7 days score 0.081 and supply 47% of the score; no purchase in a year, 0.0075.</td></tr>
-        <tr><td>Next step 1: "a two-stage ranker, about 100 candidates per customer, LightGBM." (how top Kaggle entries were built)</td><td><strong>Built.</strong> It took one week from 0.027 to 0.037. About 200 candidates per customer beat pruning toward 100; adding more did not help.</td></tr>
-        <tr><td>Next step 2: "content embeddings for new articles, so brand-new products get neighbours from day one."</td><td><strong>Partly.</strong> Photo embeddings as a direct similarity added nothing. Fed into the sequence model's item vectors, they helped. New items are still the weak spot (9% found).</td></tr>
+        <tr><td>"Last week's best sellers plus a customer's own recent purchases is a strong benchmark." (0.0261 on the last week)</td><td><strong>Confirmed.</strong> It is the largest low-cost step (0.0074 to 0.0246 on three weeks). Looking back two years instead of six weeks was then the biggest modelled step.</td></tr>
+        <tr><td>"Customers with no recent activity get generic lists." (0.043 with recent history against 0.008 without)</td><td><strong>Confirmed.</strong> Customers who bought in the last 7 days score 0.081 and supply 47% of the score, against 0.0075 for those with no purchase in a year.</td></tr>
+        <tr><td>Next step 1: "a two-stage ranker, about 100 candidates per customer, LightGBM." (how top Kaggle entries were built)</td><td><strong>Built.</strong> It raised one week's score from 0.027 to 0.037. About 200 candidates per customer beat pruning toward 100; adding more did not help.</td></tr>
+        <tr><td>Next step 2: "content embeddings for new articles, so brand-new products get neighbours from day one."</td><td><strong>Partly.</strong> Photo embeddings as a direct similarity added nothing. Used inside the sequence model's item vectors, they helped. New items are still the weakest area (9% found).</td></tr>
         <tr><td>"This scores prediction, not uplift. Only a live A/B test measures what a ranker is worth."</td><td><strong>Still true.</strong> Nothing here measures whether a recommended product would have been bought anyway.</td></tr>
       </tbody>
     </table>
@@ -413,19 +417,19 @@ svg .b-g2 { fill: var(--g2); }
 </section>
 
 <section class="chapter" id="kaggle" aria-labelledby="h9">
-  <header><div class="eyebrow">§9 · The real test</div><h2 id="h9">On Kaggle's hidden test week the system scores 0.0354, which would rank 6th of 2,954 teams.</h2></header>
+  <header><h2 id="h9">9. Result on Kaggle's hidden test week</h2><p class="summary">On Kaggle's hidden test week the system scores 0.0354, which would rank 6th of 2,954 teams.</p></header>
   <div class="prose">
-    <p>Our three test weeks are scored by our own harness, so the 0.040 is not comparable with the competition. To get an objective number, the system was run exactly as the competition asks. It trained on every purchase up to 22 September 2020 and listed 12 products for each of the 1,371,980 customers for the week of 23–29 September, whose purchases Kaggle has never published. The file went in as a late submission, and Kaggle scored it against the hidden labels of both leaderboards. It was the only submission, so nothing was tuned on the leaderboard.</p>
+    <p>Our three test weeks are scored by our own harness, so the 0.040 is not comparable with the competition. To get an independent score, the system was run exactly as the competition asks. It trained on every purchase up to 22 September 2020 and listed 12 products for each of the 1,371,980 customers for the week of 23–29 September, whose purchases Kaggle has never published. The file was sent as a late submission, and Kaggle scored it against the hidden labels of both leaderboards. It was the only submission, so nothing was tuned on the leaderboard.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 6 · Private leaderboard, MAP@12 on the hidden week</div>
+    <div class="fig-head"><div class="fig-title">Figure 6. Private leaderboard, MAP@12 on the hidden week</div>
       <div class="legend"><span><i class="sw dot" style="background:var(--model)"></i>This system (late submission)</span><span><i class="sw dot" style="background:var(--axis)"></i>Competition teams</span></div></div>
     <svg class="chart" id="c-kaggle" viewBox="0 0 800 380" role="img" aria-label="The winning team scored 0.03792 and the fifth 0.03553; this system scores 0.03536, between the fifth and sixth teams; the hundredth team scored 0.02648 and the median team 0.02177."></svg>
-    <figcaption>The final leaderboard of 2,954 teams, read through Kaggle's API on 30 November 2026. Late submissions are scored but not placed on the leaderboard, so "6th" is where the score would sit. If the API's board is the public one rather than the private one, the public score of 0.03510 ranks 7th.</figcaption>
+    <figcaption>The final leaderboard of 2,954 teams was read through Kaggle's API on 30 November 2026. Late submissions are scored but not placed on the leaderboard, so "6th" is where the score would rank. If the API's board is the public one rather than the private one, the public score of 0.03510 ranks 7th.</figcaption>
   </figure>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 5 · The same system, scored four ways</caption>
+      <caption class="tcap">Table 5. The same system, scored four ways</caption>
       <thead><tr><th>Test</th><th class="num">Customers scored</th><th class="num">MAP@12</th></tr></thead>
       <tbody>
         <tr class="hl-row"><td><strong>Kaggle hidden week, 23–29 Sep 2020, private leaderboard</strong></td><td class="num">Kaggle's split</td><td class="num"><strong>0.03536</strong></td></tr>
@@ -437,21 +441,21 @@ svg .b-g2 { fill: var(--g2); }
     </table>
   </div>
   <ul class="list">
-    <li><strong>Why lower than 0.040:</strong> weeks differ in difficulty. The check week, which the research never scored, also came in lower for every method, and the system's lead over the strongest simple rule was if anything larger there: 1.8× against 1.7× on the three test weeks. The Kaggle week reads the same way: a harder week, not a sign of overfitting.</li>
-    <li><strong>How it ran on a laptop:</strong> 1.37 million customers × about 226 candidates is some 310 million scored pairs, more than 16 GB of memory holds. So predictions were made in chunks of 40,000 customers. A built-in check confirmed that every customer gets the same 12 products whichever chunk they are scored in (20,000 of 20,000 identical). The full run took about 1.6 hours.</li>
-    <li><strong>Which version:</strong> the research loop's best kept system when the run started (0.0408 on the three weeks). Its newest change adds about +0.0001 and was not yet confirmed.</li>
-    <li><strong>A fair reading:</strong> one laptop and an automated research loop reach the top 0.25% of a 2,954-team competition. That is not a claim it would have placed 6th at the time. The research ran years after the competition, with a two-stage recipe the field now knows well, and the AI agent behind the loop may have absorbed ideas from the winning teams' published write-ups.</li>
+    <li><strong>The Kaggle score is lower than 0.040</strong> because weeks differ in difficulty. The check week, which the research never scored, also came in lower for every method. The system's lead over the strongest simple rule was slightly larger there: 1.8× against 1.7× on the three test weeks. The lower Kaggle score likewise points to a harder week, not to overfitting.</li>
+    <li><strong>On a laptop, predictions were made in chunks.</strong> 1.37 million customers × about 226 candidates is about 310 million scored pairs, more than 16 GB of memory can hold. Each chunk held 40,000 customers. A built-in check confirmed that every customer gets the same 12 products whichever chunk they are scored in (20,000 of 20,000 identical). The full run took about 1.6 hours.</li>
+    <li><strong>The submitted version</strong> was the loop's best kept system when the run started (0.0408 on the three weeks). A newer change adds about +0.0001 and was not yet confirmed.</li>
+    <li>One laptop and an automated research loop reached <strong>the top 0.25%</strong> of a 2,954-team competition. This does not mean the system would have placed 6th at the time. The research ran years after the competition, with a two-stage method that is now well known, and the AI agent behind the loop may have absorbed ideas from the winning teams' published write-ups.</li>
   </ul>
 </section>
 
 <section class="chapter" id="context" aria-labelledby="h10">
-  <header><div class="eyebrow">§10 · Context and caveats</div><h2 id="h10">What the number does and does not show.</h2></header>
+  <header><h2 id="h10">10. Context and caveats</h2></header>
   <ul class="list">
-    <li><strong>Against Kaggle:</strong> §9 gives the objective number: 0.03536 on the hidden week, about 6th of 2,954. The winner scored 0.03792 with far larger candidate sets, many more models and much more compute.</li>
-    <li><strong>Hardware:</strong> everything ran on one laptop (16 GB of memory) within a 20-minute budget per full run, which ruled out the very large candidate sets and model ensembles the top teams used.</li>
-    <li><strong>Prediction, not uplift:</strong> a recommender that lists what a customer would have bought anyway scores well and earns nothing. Only an A/B test on revenue per visitor measures value.</li>
-    <li><strong>Purchases only:</strong> no clicks, views or basket adds. With them, a retailer could rank on what customers looked at today, which matters most for customers who are browsing but have not bought recently.</li>
-    <li><strong>For a retailer:</strong> the value sits with active customers (order confirmations, post-purchase email, return visits within a week). New arrivals are the gap; the early-winner case's pre-launch forecast is a natural way to seed them.</li>
+    <li><strong>Compared with Kaggle teams</strong>, the system scores 0.03536 on the hidden week, about 6th of 2,954 (section 9). The winner scored 0.03792 with far larger candidate sets, many more models and much more compute.</li>
+    <li><strong>Everything ran on one laptop</strong> (16 GB of memory) within a 20-minute budget per full run. This ruled out the very large candidate sets and model ensembles the top teams used.</li>
+    <li><strong>MAP measures prediction, not uplift.</strong> A recommender that lists what a customer would have bought anyway scores well and earns nothing. Only an A/B test on revenue per visitor measures value.</li>
+    <li><strong>Only purchases are recorded</strong>: no clicks, views or basket adds. With those signals, a retailer could rank on what customers looked at today, which matters most for customers who are browsing but have not bought recently.</li>
+    <li><strong>For a retailer, the value is with active customers</strong> (order confirmations, post-purchase email, return visits within a week). New arrivals are the gap. The early-winner case's pre-launch forecast could seed them.</li>
   </ul>
 </section>
 

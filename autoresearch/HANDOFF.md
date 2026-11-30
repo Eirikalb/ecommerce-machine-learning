@@ -221,7 +221,7 @@ In short:
 **Villoid's own figures:** only its 2025 income statement is used: revenue 518.1, cost of goods 273.7, gross margin
 244.4 MNOK (47.2%), EBIT 47.6 MNOK. Everything else comes from H&M data or is stated as an assumption.
 
-## 7. What is known (the short version)
+## 7. Findings so far
 
 - **Buying:**
   - Counting the first days' sales is a strong baseline. The model adds +0.11 of units captured at Villoid size, and

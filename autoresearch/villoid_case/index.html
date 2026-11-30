@@ -55,7 +55,7 @@ p { margin: 0; }
 
 /* Hero */
 .hero { padding-block: 56px 28px; display: grid; gap: 20px; }
-.hero h1 { font-size: clamp(36px, 6.4vw, 64px); line-height: 1.02; font-weight: 800; }
+.hero h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.18; font-weight: 700; }
 .hero h1 em { font-style: normal; color: var(--model); }
 .hero .lede { font-size: 19px; color: var(--ink2); max-width: 60ch; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -70,7 +70,11 @@ p { margin: 0; }
 /* Chapters */
 .chapter { padding-block: 48px 8px; border-top: 1px solid var(--line); margin-top: 40px; display: grid; gap: 18px; }
 .chapter > header { display: grid; gap: 8px; }
-.chapter h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; font-weight: 700; }
+.chapter h2 { font-size: clamp(22px, 3vw, 28px); line-height: 1.2; font-weight: 700; }
+.chapter .summary { font-size: 17px; color: var(--ink2); max-width: 68ch; margin: 0; }
+.byline { font-size: 15px; color: var(--muted); max-width: 70ch; margin: 0; }
+.abstract h2 { font-size: 19px; font-weight: 700; }
+.out-label { font-size: 14px; color: var(--muted); }
 .chapter h3 { font-size: 19px; font-weight: 700; }
 
 figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; display: grid; gap: 12px; position: relative; min-width: 0; }
@@ -106,7 +110,7 @@ svg .band { fill: var(--tag); }
 /* Controls */
 .controls { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
 .ctl { display: grid; gap: 6px; min-width: 0; }
-.ctl > label, .ctl > .lab { font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.ctl > label, .ctl > .lab { font-size: 13.5px; color: var(--muted); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); flex-wrap: wrap; }
 .seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink2); padding: 7px 12px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
@@ -164,7 +168,7 @@ ul.list { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--i
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 500; }
+th { font-size: 13.5px; color: var(--muted); font-weight: 600; }
 td.num { white-space: nowrap; }
 details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
 details summary { cursor: pointer; font-size: 14px; color: var(--ink2); }
@@ -180,7 +184,7 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line);
 .abstract p { color: var(--ink2); font-size: 15.5px; }
 .abstract strong { color: var(--ink); font-weight: 600; }
 .formula { font-family: var(--f-mono); font-size: 13.5px; line-height: 1.7; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; overflow-x: auto; color: var(--ink); }
-.formula .fl { display: inline-block; min-width: 132px; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; }
+.formula .fl { display: inline-block; min-width: 132px; color: var(--muted); font-size: 13px; }
 .formula.small { font-size: 12.5px; }
 .formula sub { font-size: 0.75em; }
 .tcap { caption-side: top; text-align: left; font-family: var(--f-display); font-weight: 700; font-size: 15px; padding-bottom: 8px; color: var(--ink); }
@@ -209,7 +213,7 @@ svg .d-g2 { fill: var(--g2); stroke: var(--surface); stroke-width: 1.5; }
 svg .d-g3 { fill: var(--g3); stroke: var(--surface); stroke-width: 1.5; }
 svg .b-g1 { fill: var(--g1); }
 svg .b-g3 { fill: var(--g3); }
-tr.grp td { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 14px; }
+tr.grp td { font-size: 13.5px; font-weight: 600; color: var(--muted); padding-top: 14px; }
 figure > .legend { margin-top: -4px; }
 
 svg .s-on { stroke: var(--ds-hm); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
@@ -221,23 +225,23 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
 <div class="wrap">
 
 <section class="hero" aria-labelledby="h-hero">
-  <div class="tags"><span class="tag">Villoid Labs</span><span class="tag">Case 1 of 3 · Buying</span><span class="tag">Backtest on 31.8M H&amp;M purchases</span><span class="tag">As of 29 Nov 2026</span></div>
-  <h1 id="h-hero">Can Villoid know what will sell <em>before the season tells it?</em></h1>
-  <p class="lede">A fashion e-tailer wins or loses most of its margin in buying: which new products to stock deeply, what to reorder and what to let go. This case asks how early the best sellers can be spotted, and what that is worth in kroner. Retention and personal recommendations are separate cases.</p>
+  <p class="byline">Case 1 of 3 for Villoid Labs, on buying. The analysis is a backtest on 31.8 million H&amp;M purchases. Last updated 30 November 2026.</p>
+  <h1 id="h-hero">Spotting best-selling new products early, and what that is worth to Villoid</h1>
+  <p class="lede">Most of a fashion e-tailer's margin is decided in buying: which new products to stock deeply, which to reorder and which to drop. This case asks how early the best sellers can be identified, and what that is worth in kroner. Retention and personal recommendations are separate cases.</p>
   <div class="abstract">
-    <div class="eyebrow">Abstract</div>
-    <p>We ask whether a product's first one to three days of sales, read together with its photo, description and price, can tell which launches will be its department's best sellers, and what that is worth in margin. On two years of H&amp;M sales and on a Villoid-sized copy of them (online only, 2% of customers), a gradient-boosted model finds <strong>62% of best sellers' future sales</strong> after 1–3 days against 53% for counting sales (<strong>47% against 36%</strong> at Villoid's size). Its day-1 call matches what counting reaches on day 5. In a product-by-product season simulation that follows each launch's real week-by-week sales under Villoid-like supplier terms, this is worth <strong>+2.2 to +2.8 points of gross margin</strong> when the model buys within departments, and +4.6 to +5.2 when it also sets the department budgets. On Villoid's 2025 accounts that is <strong>2.6 to 8.1 MNOK a year</strong> with a cautious version of the model, counting only the new launches the simulation covers (about a third of sales) and calibrated to Villoid's 47.2% gross margin. That assumes nothing is returned: if a quarter to a third of units come back, it is about <strong>1.4 to 7.2 MNOK</strong> (§9.1). Drop-ship terms raise the within-department gain to +5.3 points. The binding constraint is information, not modelling: a simulated product-views signal of moderate quality lifts the gain from +2.9 to +5.3 points with 2-week suppliers. It is research, not yet a system: §11 sets out what running it would take. Part of the early signal reflects H&amp;M's own reaction to early sales, through store rollout and on-site push, so the causal value needs an experiment to confirm.</p>
+    <h2>Abstract</h2>
+    <p>We test whether a product's first one to three days of sales, photo, description and price can predict its department's best sellers, and what that is worth in margin. On two years of H&amp;M sales and on a Villoid-sized copy of them (online only, 2% of customers), a gradient-boosted model finds <strong>62% of best sellers' future sales</strong> after 1–3 days against 53% for counting sales (<strong>47% against 36%</strong> at Villoid's size). Its ranking after day 1 is as good as counting's ranking on day 5. In a product-by-product season simulation with each launch's real week-by-week sales and Villoid-like supplier terms, the model adds <strong>+2.2 to +2.8 points of gross margin</strong> when it buys within departments, and +4.6 to +5.2 when it also sets the department budgets. On Villoid's 2025 accounts that is <strong>2.6 to 8.1 MNOK a year</strong> with a cautious version of the model, counting only the new launches the simulation covers (about a third of sales) and calibrated to Villoid's 47.2% gross margin. This assumes no returns; if a quarter to a third of units are returned, it is about <strong>1.4 to 7.2 MNOK</strong> (section 9.1). Drop-ship terms raise the within-department gain to +5.3 points. The main limit is information, not the model: a simulated product-views signal of moderate quality raises the gain from +2.9 to +5.3 points with 2-week suppliers. This is research, not a working system; section 11 describes what running it would require. Part of the early signal reflects H&amp;M's own reaction to early sales, through store rollout and on-site push, so an experiment is needed to confirm the causal value.</p>
   </div>
 </section>
 
 <section class="chapter" id="problem" aria-labelledby="h1">
-  <header><div class="eyebrow">§1 · The problem</div><h2 id="h1">Every new product is a bet placed before anyone has bought it.</h2></header>
+  <header><h2 id="h1">1. The problem</h2><p class="summary">Most of the stock for a new product is bought before the product has sold anything.</p></header>
   <div class="prose">
-    <p>Villoid spent <strong>274 MNOK on goods in 2025</strong>, 53% of its 518 MNOK revenue. Most of that stock is committed before a product goes on sale. Buy too deep in a product nobody wants and it ends at the outlet; buy too shallow in a hit and the sales are lost. A buyer can correct course with reorders, but only once sales show which products are winning, and the first days bring very few sales.</p>
-    <p>So the research question has two halves. <strong>Prediction:</strong> how early, and how well, can the best sellers be told apart from the rest? <strong>Decision:</strong> if stock follows that prediction, how much margin does it add once real constraints are in the way: stock bought ahead, suppliers that take weeks to deliver, and leftovers that sell at a loss?</p>
+    <p>Villoid spent <strong>274 MNOK on goods in 2025</strong>, 53% of its 518 MNOK revenue. Most of that stock is bought before a product goes on sale. Too much stock of a product that does not sell ends at the outlet, and too little stock of a product that sells well means lost sales. Reorders can correct this, but only after sales show which products sell well, and the first days bring very few sales.</p>
+    <p>The research question has two parts. The first is <strong>prediction</strong>: how early and how accurately the best sellers can be told apart from the rest. The second is the <strong>decision</strong>: how much margin is added when stock follows that prediction under real constraints, namely stock bought ahead, suppliers that take weeks to deliver, and leftovers that sell at a loss.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 1 · The life of a new product, and where a forecast can change a decision</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 1. Timeline of a new product, and the points where a forecast can change a decision</div></div>
     <div class="diagram">
       <svg viewBox="0 0 900 212" role="img" aria-label="Stock is bought before launch using a pre-launch forecast; after 1 to 3 days of sales an early forecast sets the reorder, which arrives 2 to 4 weeks later; the outcome scored is units sold in weeks 2 to 8.">
         <line x1="30" y1="110" x2="880" y2="110" class="arr"/>
@@ -257,18 +261,18 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
         <text class="t-head" x="640" y="160" text-anchor="middle">Weeks 2–8: what it really sells</text><text x="640" y="180" text-anchor="middle">median 31 units at H&amp;M</text><text x="640" y="198" text-anchor="middle">top 10% of its department = best seller</text>
       </svg>
     </div>
-    <figcaption>Not to scale. Median units are for H&amp;M launches from June 2019 to July 2020.</figcaption>
+    <figcaption>The timeline is not to scale. Median units are for H&amp;M launches from June 2019 to July 2020.</figcaption>
   </figure>
 </section>
 
 <section class="chapter" id="data" aria-labelledby="h2">
-  <header><div class="eyebrow">§2 · Data</div><h2 id="h2">What a best seller looks like in two years of H&amp;M sales, and how early it shows.</h2></header>
+  <header><h2 id="h2">2. Data</h2></header>
   <div class="prose">
     <p>Villoid's own data was not available, so the study uses H&amp;M's public sales log. Everything in this section is computed from it.</p>
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 1 · What the data holds, and what it lacks</caption>
+      <caption class="tcap">Table 1. What the data holds, and what it lacks</caption>
       <thead><tr><th>Table</th><th class="num">Rows</th><th>What each row holds</th><th>Used for</th></tr></thead>
       <tbody>
         <tr><td>Purchases</td><td class="num">31,788,324</td><td>Date, customer, product, price, channel (store or online). Sep 2018 – Sep 2020.</td><td>Launch dates, early sales, the outcome</td></tr>
@@ -280,20 +284,20 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </table>
   </div>
   <div class="prose">
-    <p><strong>The unit of analysis</strong> is a launch: a product's first sale between June 2019 and July 2020, with eight weeks of follow-up. That gives <strong>37,295 launches in 226 departments</strong>. Within each department we split them by weeks 2–8 units into <strong>best sellers</strong> (top 10%, 3,623 launches), the <strong>middle</strong> (10–50%, 14,972) and the <strong>bottom half</strong> (18,700).</p>
+    <p><strong>The unit of analysis</strong> is a launch: a product's first sale between June 2019 and July 2020, with eight weeks of follow-up. That gives <strong>37,295 launches in 226 departments</strong>. Within each department we split them by units sold in weeks 2–8 into <strong>best sellers</strong> (top 10%, 3,623 launches), the <strong>middle</strong> (10–50%, 14,972) and the <strong>bottom half</strong> (18,700).</p>
   </div>
 
-  <h3>2.1 How unequal launches are</h3>
+  <h3>2.1 How sales are spread across launches</h3>
   <div class="two">
     <figure>
-      <div class="fig-head"><div class="fig-title">Figure 2 · Share of a department's units sold by its top launches</div>
+      <div class="fig-head"><div class="fig-title">Figure 2. Share of a department's units sold by its top launches</div>
         <div class="legend"><span><i class="sw" style="background:var(--ds-hm)"></i>H&amp;M</span><span><i class="sw dash"></i>Equal sales</span></div></div>
       <svg class="chart" id="c-lorenz" viewBox="0 0 400 300" role="img" aria-label="The top 10% of a department's launches sell 32% of its units, and the top half 83%."></svg>
-      <figcaption>Launches sorted by weeks 2–8 units within each department, pooled over departments.</figcaption>
+      <figcaption>Launches are sorted by weeks 2–8 units within each department, then pooled.</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
-        <caption class="tcap">Table 2 · Units sold in weeks 2–8, per launch</caption>
+        <caption class="tcap">Table 2. Units sold in weeks 2–8, per launch</caption>
         <tbody>
           <tr><td>Bottom quarter (25th percentile)</td><td class="num">6</td></tr>
           <tr><td><strong>Median launch</strong></td><td class="num"><strong>31</strong></td></tr>
@@ -310,42 +314,42 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </div>
   </div>
   <div class="prose">
-    <p>The median best seller sells <strong>169 units</strong> in weeks 2–8, against 65 for a middle launch and 12 for the bottom half: a fourteen-fold spread inside the same department. The top 10% of launches sell 32% of a department's units and the top half 83%. The mean is four times the median, so a few products carry the season. That is what makes early spotting valuable: stock placed on the top tenth sells, stock spread evenly mostly does not.</p>
+    <p>The median best seller sells <strong>169 units</strong> in weeks 2–8, against 65 for a middle launch and 12 for a bottom-half launch, a fourteen-fold difference within the same department. The top 10% of launches sell 32% of a department's units and the top half 83%. The mean is four times the median, so a few products make up much of the season's sales. Identifying them early is therefore valuable: stock placed on the top tenth sells, and stock spread evenly mostly does not.</p>
   </div>
 
-  <h3>2.2 Best sellers build; flops fade</h3>
+  <h3>2.2 Weekly sales after launch</h3>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 3 · Units sold per week after launch, by outcome</div>
+    <div class="fig-head"><div class="fig-title">Figure 3. Units sold per week after launch, by outcome</div>
       <div class="seg" role="group" aria-label="Scale" id="life-mode"><button type="button" data-m="abs" aria-pressed="true">Units a week</button><button type="button" data-m="share" aria-pressed="false">Share of its own 16 weeks</button></div></div>
     <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>Best sellers (top 10%)</span><span><i class="sw" style="background:var(--g2)"></i>Middle (10–50%)</span><span><i class="sw" style="background:var(--g3)"></i>Bottom half</span></div>
     <svg class="chart" id="c-life" viewBox="0 0 800 270" role="img" aria-label="Best sellers climb from 45 units in week 1 to 70 in week 3 and fade slowly; the bottom half sells most in week 1, fades, and picks up again around weeks 9 to 12."></svg>
-    <figcaption>Mean per launch, for the 33,134 launches with at least 16 weeks of follow-up. Week 1 = the first seven days after the first sale. The shaded band is the outcome we predict.</figcaption>
+    <figcaption>Lines show the mean per launch, for the 33,134 launches with at least 16 weeks of follow-up. Week 1 is the first seven days after the first sale. The shaded band is the outcome we predict.</figcaption>
   </figure>
   <div class="prose">
-    <p>So no, one curve does not describe every launch. <strong>Best sellers build:</strong> 45 units in week 1, 70 by week 3, then a slow fade; 10.7% of their first 16 weeks' units come in week 3 alone. <strong>The bottom half does the opposite:</strong> its biggest week is the first, it fades to about 5 units a week, then picks up again in weeks 9–12, most likely clearance once prices are cut. The middle stays nearly flat. A launch's first week says little; the slope of its first two weeks says much more.</p>
+    <p>The three groups follow different curves. <strong>Best sellers grow</strong>: they sell 45 units in week 1, rise to 70 in week 3, then decline slowly; 10.7% of their first 16 weeks' units sell in week 3. <strong>The bottom half sells most in its first week</strong>, falls to about 5 units a week, then rises again in weeks 9–12, most likely from clearance once prices are cut. The middle stays nearly flat. A launch's first week says little, but the trend over its first two weeks says much more.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 4 · The first two weeks, day by day</div>
+    <div class="fig-head"><div class="fig-title">Figure 4. The first two weeks, day by day</div>
       <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>Best sellers</span><span><i class="sw" style="background:var(--g2)"></i>Middle</span><span><i class="sw" style="background:var(--g3)"></i>Bottom half</span></div></div>
     <svg class="chart" id="c-daily" viewBox="0 0 800 260" role="img" aria-label="On day 1 best sellers sell 6.3 units against 2.2 for the bottom half; by day 14 it is 10.1 against 1.1."></svg>
-    <figcaption>Mean units per launch per day. Day 1 is the launch day. The dip on day 2 is the same in every group.</figcaption>
+    <figcaption>Lines show mean units per launch per day. Day 1 is the launch day. The dip on day 2 is the same in every group.</figcaption>
   </figure>
   <div class="prose">
-    <p>On day 1 a best seller sells about three times as much as a bottom-half launch (6.3 against 2.2 units). By day 14 it sells nine times as much (10.1 against 1.1). On average the groups separate within days. For a single launch, though, the count is mostly noise:</p>
+    <p>On day 1 a best seller sells about three times as much as a bottom-half launch (6.3 against 2.2 units). By day 14 it sells nine times as much (10.1 against 1.1). On average the groups separate within days, but for a single launch the count is mostly noise.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 5 · Chance of becoming a best seller, by units sold in the first 3 days</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 5. Chance of becoming a best seller, by units sold in the first 3 days</div></div>
     <svg class="chart" id="c-signal" viewBox="0 0 800 290" role="img" aria-label="The chance rises from 5.9% for launches with 1 early sale to 21.8% for those with 20 or more, but half of all launches sold only one or two units."></svg>
     <figcaption>Every launch has at least one sale on day 1, because a launch is dated by its first sale. Grey labels under the bars give the share of launches in each group.</figcaption>
   </figure>
   <div class="prose">
-    <p>Half of all launches sold one or two units in their first three days, and from there the chance of becoming a best seller is only 6–8%. Within a department, the rank correlation between first-3-day units and weeks 2–8 units is <strong>0.28</strong>. <strong>21% of best sellers</strong> sold at most one unit in their first three days, the same as most flops. Counting sales cannot tell them apart; anything that does must come from the product itself and from who bought it.</p>
+    <p>Half of all launches sold one or two units in their first three days, and for these the chance of becoming a best seller is only 6–8%. Within a department, the rank correlation between first-3-day units and weeks 2–8 units is <strong>0.28</strong>. <strong>21% of best sellers</strong> sold at most one unit in their first three days, as did most flops. Counting sales cannot separate them; a method that can must use the product itself and who bought it.</p>
   </div>
 
-  <h3>2.3 What a best seller looks like</h3>
+  <h3>2.3 Attributes of best sellers</h3>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 3 · Profile of a launch, by outcome</caption>
+      <caption class="tcap">Table 3. Profile of a launch, by outcome</caption>
       <thead><tr><th></th><th class="num">Best sellers</th><th class="num">Middle</th><th class="num">Bottom half</th></tr></thead>
       <tbody>
         <tr><td>Launches</td><td class="num">3,623</td><td class="num">14,972</td><td class="num">18,700</td></tr>
@@ -362,18 +366,18 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </table>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 6 · Share of launches that become best sellers, by one attribute at a time</div>
+    <div class="fig-head"><div class="fig-title">Figure 6. Share of launches that become best sellers, by one attribute at a time</div>
       <div class="seg" role="group" aria-label="Attribute" id="feat"><button type="button" data-f="price" aria-pressed="true">Price vs department</button><button type="button" data-f="colours" aria-pressed="false">Colours of the style</button><button type="button" data-f="online" aria-pressed="false">Sold online</button><button type="button" data-f="colour" aria-pressed="false">Colour</button><button type="button" data-f="pattern" aria-pressed="false">Pattern</button><button type="button" data-f="month" aria-pressed="false">Launch month</button></div></div>
     <svg class="chart" id="c-feat" viewBox="0 0 800 290" role="img" aria-label="Best-seller rate by attribute; the dashed line is the 9.7% average."></svg>
     <figcaption id="cap-feat">Price is the launch's median price in its first eight weeks divided by its department's median launch price. The dashed line is the average, 9.7%.</figcaption>
   </figure>
   <div class="prose">
-    <p><strong>What stands out.</strong> Cheaper than the department's typical price: 12% become best sellers, against 5% for launches at more than 1.6 times it. Styles launched in three or more colours at once: 15–16%, twice the rate of a single colour (7.7%). Launches that sell in stores as well as online: 17–19%, against 6% for those sold almost only online. Black (1.4 times the average) and checks (1.6 times) over-index; light pink and stripes under-index. Launches in August to October do best.</p>
-    <p><strong>A caution.</strong> These are associations, not causes. Many reflect H&amp;M's own buying: a style launched in five colours, or sent to every store, is one the buyers already believed in and stocked deeply. For Villoid, the equivalents are how many colourways a brand offers, and how widely a product is placed on the site. The model uses such signals; §8 shows why tracking placement matters.</p>
+    <p><strong>Launches priced below the department's typical price</strong> become best sellers 12% of the time, against 5% for those above 1.6 times it. Styles launched in three or more colours at once reach 15–16%, twice the rate for a single colour (7.7%). Launches sold in stores as well as online reach 17–19%, against 6% for those sold almost only online. Black (1.4 times the average) and checks (1.6 times) become best sellers more often, and light pink and stripes less often. Launches in August to October do best.</p>
+    <p><strong>These are associations, not causes.</strong> Many reflect H&amp;M's own buying: a style launched in five colours, or sent to every store, is one its buyers already believed in and stocked deeply. For Villoid, the equivalents are how many colourways a brand offers and how widely a product is placed on the site. The model uses such signals; section 8 explains why placement should be tracked.</p>
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 4 · Real launches from one department: Kids Girl Jersey Fancy (752 launches, 75 best sellers)</caption>
+      <caption class="tcap">Table 4. Selected launches from one department, Kids Girl Jersey Fancy (752 launches, 75 best sellers)</caption>
       <thead><tr><th>Launch</th><th>Type, colour, pattern</th><th class="num">Price vs dept</th><th class="num">Colours</th><th class="num">Online</th><th class="num">Units, first 3 days</th><th class="num">Units, weeks 2–8</th></tr></thead>
       <tbody>
         <tr class="grp"><td colspan="7">Best sellers</td></tr>
@@ -393,23 +397,23 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </table>
   </div>
   <div class="prose">
-    <p>The highlighted rows are the problem in miniature. <strong>Mia L/S Tee</strong> sold one unit in its first three days and 62 afterwards; <strong>Alice tanktop</strong> sold three and then nothing. Counting ranks the flop above the best seller. Both are cheap and come in three colours, so price and range breadth do not separate them. Where they sold does: three quarters of the tee's units went through stores, while the tank top sold only online, most likely because it was never stocked in stores. Same department, same price band, opposite outcomes.</p>
+    <p>The highlighted rows show the problem. <strong>Mia L/S Tee</strong> sold one unit in its first three days and 62 afterwards; <strong>Alice tanktop</strong> sold three and then nothing. Counting ranks the tank top above the best seller. Both are cheap and come in three colours, so price and number of colours do not separate them. The sales channel does: three quarters of the tee's units were sold in stores, while the tank top sold only online, most likely because it was never stocked in stores.</p>
   </div>
 
-  <h3>2.4 Whose signal is it?</h3>
+  <h3>2.4 How much of the early signal comes from H&amp;M's own reaction</h3>
   <div class="prose">
-    <p>The climb in Figure 3 is not only customers discovering a product. H&amp;M reacts too. Splitting the same curves by channel shows where the extra sales come from.</p>
+    <p>The rise in Figure 3 does not come only from customers discovering a product; H&amp;M reacts too. Splitting the same curves by channel shows where the extra sales come from.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 7 · Units per launch per week, online and in stores</div>
+    <div class="fig-head"><div class="fig-title">Figure 7. Units per launch per week, online and in stores</div>
       <div class="seg" role="group" aria-label="Outcome group" id="chan-grp"><button type="button" data-g="best" aria-pressed="true">Best sellers</button><button type="button" data-g="middle" aria-pressed="false">Middle</button><button type="button" data-g="bottom" aria-pressed="false">Bottom half</button></div></div>
     <div class="legend"><span><i class="sw" style="background:var(--ds-hm)"></i>Online</span><span><i class="sw" style="background:var(--ds-vl)"></i>Stores</span></div>
     <svg class="chart" id="c-chan" viewBox="0 0 800 260" role="img" aria-label="Best sellers grow from week 1 to week 3 both online, from 38 to 57 units a week, and in stores, from 7 to 13; the bottom half falls online and stays flat in stores."></svg>
-    <figcaption>Mean per launch, the 33,134 launches with 16 weeks of follow-up. Note the scale changes between groups.</figcaption>
+    <figcaption>Lines show the mean per launch, for the 33,134 launches with 16 weeks of follow-up. The scale differs between groups.</figcaption>
   </figure>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 5 · Share of launches with at least one store sale</caption>
+      <caption class="tcap">Table 5. Share of launches with at least one store sale</caption>
       <thead><tr><th></th><th class="num">Week 1</th><th class="num">Weeks 2–3</th><th class="num">Change</th></tr></thead>
       <tbody>
         <tr class="hl-row"><td>Best sellers</td><td class="num">44%</td><td class="num">62%</td><td class="num">+17 points</td></tr>
@@ -419,20 +423,20 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </table>
   </div>
   <div class="prose">
-    <p><strong>Two reactions show up.</strong> <em>Store rollout:</em> best sellers reach more stores after week 1, while the bottom half never does. <em>Online push:</em> best sellers' online sales also rise by half from week 1 to week 3 (38 to 57 units a week), which store rollout cannot explain. That fits on-site placement: "new in" lists sorted by popularity, homepage slots, recommendations.</p>
-    <p><strong>What the data cannot separate:</strong> rollout planned before launch from rollout in reaction to sales; merchandisers from algorithms; and either from customers telling each other. That needs placement and stock data, which the data does not have.</p>
-    <p><strong>What it means for this study.</strong></p>
+    <p><strong>The data shows two reactions.</strong> <em>Store rollout</em> takes best sellers into more stores after week 1, but never the bottom half. Best sellers' online sales also rise by half from week 1 to week 3 (38 to 57 units a week), which store rollout cannot explain. This <em>online push</em> fits on-site placement, such as "new in" lists sorted by popularity, homepage slots and recommendations.</p>
+    <p><strong>The data cannot separate</strong> rollout planned before launch from rollout in reaction to sales, merchandisers from algorithms, or either from customers telling each other. That needs placement and stock data, which the dataset lacks.</p>
+    <p><strong>This has consequences for the study.</strong></p>
     <ol class="steps">
-      <li>The outcome is sales <em>under H&amp;M's own policy</em>. Some of what the model learns, such as how many colours launched together and early store presence, encodes H&amp;M's own confidence. To that extent it predicts the merchandiser as well as the customer.</li>
-      <li>Early sales look more predictive than they would on their own, because H&amp;M amplifies early winners.</li>
-      <li>The season simulation (§5) treats realised sales as fixed demand, so it partly credits the model for agreeing with H&amp;M. The money figures use the online-only Villoid-sized copy, which removes store rollout but not on-site placement.</li>
-      <li>Only an experiment measures the causal value: model-led reorders in randomly chosen departments, against the buyers' own calls (§11).</li>
+      <li>The outcome is sales <em>under H&amp;M's own policy</em>. Some of what the model learns, such as how many colours launched together and early store presence, encodes H&amp;M's own confidence. To that extent the model predicts the merchandiser as well as the customer.</li>
+      <li>Early sales look more predictive than they would on their own, because H&amp;M promotes products that sell well early.</li>
+      <li>The season simulation (section 5) treats realised sales as fixed demand, so it partly credits the model for agreeing with H&amp;M. The kroner figures use the online-only Villoid-sized copy, which removes store rollout but not on-site placement.</li>
+      <li>Only an experiment can measure the causal value, by comparing model-led reorders in randomly chosen departments with the buyers' own decisions (section 11).</li>
     </ol>
-    <h4>Putting numbers on it</h4>
+    <h4>Effect on the model's edge</h4>
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 6 · The model's edge over counting, with H&amp;M's reaction removed in different ways</caption>
+      <caption class="tcap">Table 6. The model's edge over counting, with H&amp;M's reaction removed in different ways</caption>
       <thead><tr><th>Test</th><th class="num">Edge (units captured)</th><th class="num">Periods ahead</th></tr></thead>
       <tbody>
         <tr><td>All channels (the main result)</td><td class="num">+0.089</td><td class="num">7 of 7</td></tr>
@@ -445,13 +449,13 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </table>
   </div>
   <div class="prose">
-    <p><strong>The edge is not mainly a forecast of H&amp;M's rollout.</strong> It barely moves when store sales are taken out of the outcome, and it grows when rolled-out launches are excluded. About 84% of it survives without the features that encode H&amp;M's own decisions. Rollout itself is fairly predictable from day-1 data (AUC 0.75), but that is not where the edge comes from. Where H&amp;M had already put a launch in stores by day 3, the edge shrinks to +0.029: the retailer's own early commitment already carries most of the signal. On-site placement remains untested, because it is not in the data.</p>
-    <p><strong>In margin at Villoid's size,</strong> dropping the features that encode H&amp;M's own decisions takes the gain from +2.8 to +2.5 points with 2-week suppliers, and from +2.2 to +2.1 with 4-week ones (real weekly sales, five samples). That conservative figure is the one to plan on (§9).</p>
+    <p><strong>The edge does not come mainly from forecasting H&amp;M's rollout.</strong> It changes little when store sales are removed from the outcome, and it grows when rolled-out launches are excluded. About 84% of it remains without the features that encode H&amp;M's own decisions. Rollout itself is fairly predictable from day-1 data (AUC 0.75), but the edge does not come from that. Where H&amp;M had already put a launch in stores by day 3, the edge falls to +0.029, because H&amp;M's early decision already carries most of the signal. On-site placement remains untested, because it is not in the data.</p>
+    <p><strong>In margin at Villoid's size,</strong> dropping the features that encode H&amp;M's own decisions lowers the gain from +2.8 to +2.5 points with 2-week suppliers, and from +2.2 to +2.1 with 4-week suppliers (real weekly sales, five samples). Plans should use this more conservative figure (section 9).</p>
   </div>
 </section>
 
 <section class="chapter" id="method" aria-labelledby="h3">
-  <header><div class="eyebrow">§3 · Method</div><h2 id="h3">Predict each launch's weeks 2–8 sales, rank within its department, and score the ranking.</h2></header>
+  <header><h2 id="h3">3. Method</h2><p class="summary">We predict each launch's sales in weeks 2 to 8, rank the launches within their department, and score that ranking.</p></header>
   <h3>3.1 Definitions</h3>
   <div class="formula">
     <div><span class="fl">Outcome</span> y<sub>i</sub> = units of launch i sold on days 7–55 after its first sale (weeks 2–8)</div>
@@ -460,21 +464,21 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     <div><span class="fl">Score</span> units captured = Σ<sub>d</sub> Σ<sub>i∈P<sub>d</sub></sub> y<sub>i</sub> &nbsp;÷&nbsp; Σ<sub>d</sub> Σ<sub>i∈T<sub>d</sub></sub> y<sub>i</sub>, averaged over W = 1, 2, 3 days and 7 periods</div>
   </div>
   <div class="prose">
-    <p>The score asks: of the units the true best sellers will sell, what share sits in the products the method flagged? It rewards finding the biggest winners, not just any winner. A random pick scores about 0.32 at H&amp;M. Best sellers are defined <strong>within each department</strong>, because "dresses outsell socks" is something a buyer already knows; a model that only learned that would look good on the whole assortment and be useless.</p>
+    <p>The score is the units sold by the flagged products as a share of the units sold by the true best sellers, so finding the biggest sellers counts most. A random pick scores about 0.32 at H&amp;M. Best sellers are defined <strong>within each department</strong>, because a buyer already knows that dresses outsell socks. A model that learned only that would score well on the whole assortment but be useless.</p>
   </div>
-  <h3>3.2 The baseline: count sales so far</h3>
+  <h3>3.2 Baseline: counting sales so far</h3>
   <div class="formula">
     <div><span class="fl">Count rule</span> score<sub>i</sub> = units of launch i sold in its first W days; rank within the department</div>
   </div>
   <div class="prose">
-    <p>This is what a buyer does with a sales report, and it is a strong baseline at volume. At Villoid's size it breaks down: 72% of launches have exactly one sale in their first three days, so most of the ranking is ties, broken in an arbitrary fixed order.</p>
+    <p>This is what a buyer does with a sales report, and it is a strong baseline at high volume. At Villoid's size it works poorly: 72% of launches have exactly one sale in their first three days, so most of the ranking is ties, broken in an arbitrary fixed order.</p>
   </div>
   <h3>3.3 The model</h3>
   <div class="prose">
-    <p>Two gradient-boosted tree models (LightGBM) predict log(1 + y). One runs before launch with no sales; the other after 1–3 days. Both are trained only on launches whose eight weeks had finished before the test period opened, and they rank within the department exactly like the baseline.</p>
+    <p>Two gradient-boosted tree models (LightGBM) predict log(1 + y). One runs before launch with no sales, the other after 1–3 days of sales. Both are trained only on launches whose eight weeks had finished before the test period started, and both rank within the department like the baseline.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 8 · What each forecast reads, and which decision it feeds</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 8. The inputs and decisions for each forecast</div></div>
     <div class="diagram">
       <svg viewBox="0 0 960 340" role="img" aria-label="Two stages: a pre-launch forecast from photo, text, price and earlier colours sets pre-buy and budgets; after 1 to 3 days of sales an early forecast sets reorders, colour splits and stop-lists.">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
@@ -508,37 +512,37 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
         <text class="t-arrow" x="460" y="180">pre-launch forecast</text><text class="t-arrow" x="460" y="194">feeds the early one</text>
       </svg>
     </div>
-    <figcaption>Photos enter as CLIP embeddings: a ridge-regression score plus 8 principal components. By share of the day-1 explanation (SHAP): photo about 22%, share bought online 12%, sales against similar launches 7%, price against the department 7%, colour 6%.</figcaption>
+    <figcaption>Photos enter as CLIP embeddings, as a ridge-regression score plus 8 principal components. By share of the day-1 explanation (SHAP), the photo accounts for about 22%, share bought online 12%, sales against similar launches 7%, price against the department 7% and colour 6%.</figcaption>
   </figure>
   <h3>3.4 Evaluation</h3>
   <div class="prose">
-    <p><strong>Rolling backtest.</strong> Seven two-month launch periods from June 2019 to July 2020. For each, the models are trained on earlier launches only, then scored on that period's launches; departments need at least 30 launches in a period (15 at Villoid's size). An eighth period, August 2020, was held back and scored once at the end.</p>
+    <p>We use a <strong>rolling backtest</strong> over seven two-month launch periods from June 2019 to July 2020. For each period, the models are trained on earlier launches only, then scored on that period's launches; departments need at least 30 launches in a period (15 at Villoid's size). An eighth period, August 2020, was held back and scored once at the end.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Worked example · scoring one department of six launches (illustrative numbers)</div></div>
+    <div class="fig-head"><div class="fig-title">Worked example: scoring one department with six launches (made-up numbers)</div></div>
     <div class="table-wrap" id="toy-inputs"></div>
     <div class="formula small">
-      <div>k = max(1, ⌊0.1 × 6⌋) = 1, so one best seller: <strong>A</strong>, with 21 units in weeks 2–8.</div>
+      <div>k = max(1, ⌊0.1 × 6⌋) = 1, so there is one best seller, <strong>A</strong>, with 21 units in weeks 2–8.</div>
       <div><span class="naive">Count rule</span> after 2 days flags <strong>B</strong> (2 units) → units captured = 14 ÷ 21 = <strong>67%</strong></div>
       <div><span class="model">Model</span> after 2 days flags <strong>A</strong> (forecast 11) → units captured = 21 ÷ 21 = <strong>100%</strong></div>
     </div>
-    <figcaption>The same six launches are used for the margin working in §5. The real score pools thousands of launches over hundreds of departments.</figcaption>
+    <figcaption>The same six launches are used for the margin calculation in section 5. The real score pools thousands of launches across hundreds of departments.</figcaption>
   </figure>
 </section>
 
 <section class="chapter" id="results" aria-labelledby="h4">
-  <header><div class="eyebrow">§4 · Results: ranking</div><h2 id="h4">One day of sales, read well, tells a buyer what five days of counting does.</h2></header>
+  <header><h2 id="h4">4. Results: ranking</h2><p class="summary">After one day of sales, the model ranks launches about as well as counting sales does after five days.</p></header>
   <figure id="fig-race">
     <div class="fig-head">
-      <div class="fig-title">Figure 9 · Share of best sellers' future sales found, by days of sales (H&amp;M)</div>
+      <div class="fig-title">Figure 9. Share of best sellers' future sales found, by days of sales (H&amp;M)</div>
       <div class="legend"><span><i class="sw" style="background:var(--naive)"></i>Count sales so far</span><span><i class="sw dot" style="background:var(--model)"></i>Model</span></div>
     </div>
     <svg class="chart" id="c-race" viewBox="0 0 800 300" role="img" aria-label="The model's call after one day of sales matches what counting sales reaches after about five days."></svg>
-    <figcaption>Mean over the 7 periods. From day 8 on, the counting line overlaps the weeks it is scored on, so it looks better than it is. Median time saved: 4.5 days.</figcaption>
+    <figcaption>Lines show means over the 7 periods. From day 8 on, the counting line overlaps the weeks it is scored on, so it looks better than it is. The median time saved is 4.5 days.</figcaption>
   </figure>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 7 · Main results (units captured unless stated)</caption>
+      <caption class="tcap">Table 7. Main results (units captured unless stated)</caption>
       <thead><tr><th></th><th class="num">Count sales</th><th class="num">Model</th><th class="num">Gain</th><th>How sure</th></tr></thead>
       <tbody>
         <tr><td>H&amp;M, mean of days 1–3</td><td class="num">0.53</td><td class="num">0.62</td><td class="num">+0.09</td><td>4 seeds 0.616–0.622</td></tr>
@@ -552,33 +556,33 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </table>
   </div>
   <div class="prose">
-    <p>The model's confidence is meaningful. Sort each department's launches into ten groups by the day-1 score: the top group becomes a best seller one time in four, the bottom group one time in fifty.</p>
+    <p>The day-1 score separates launches well: when each department's launches are sorted into ten groups by it, the top group becomes a best seller one time in four, the bottom group one time in fifty.</p>
   </div>
   <figure id="fig-cal">
     <div class="fig-head">
-      <div class="fig-title">Figure 10 · How often a launch becomes a best seller, by the model's day-1 score (H&amp;M)</div>
+      <div class="fig-title">Figure 10. How often a launch becomes a best seller, by the model's day-1 score (H&amp;M)</div>
       <div class="legend"><span><i class="sw" style="background:var(--model);height:10px;width:10px;border-radius:2px"></i>Best-seller rate</span><span><i class="sw dash"></i>Chance (10%)</span></div>
     </div>
     <svg class="chart" id="c-cal" viewBox="0 0 800 260" role="img" aria-label="Best-seller rate rises from 1.8% in the lowest-scored tenth to 25.1% in the highest."></svg>
-    <figcaption>Pooled over the 7 periods, about 23,000 launches. Tenths are formed within each department.</figcaption>
+    <figcaption>Results are pooled over the 7 periods, about 23,000 launches. Tenths are formed within each department.</figcaption>
   </figure>
   <div class="prose">
-    <p><strong>What mattered.</strong> Removing one input group at a time at Villoid's size: product photos cost the most (−1.1 points of units captured, −1.5 before launch), then the department's history and season, price, and earlier colours of the style. In margin, photos are worth about +1 point of the best achievable gross margin at Villoid's size (+1.0 with 2-week suppliers and +1.1 with 4-week suppliers, on real weekly sales across five samples), and +1.2 to +1.5 points at H&amp;M's volume; half of it comes from upper-body garments. Early-sales refinements that help at H&amp;M's volume (repeat buyers, pooling a style's colours) add nothing at one sale per product.</p>
+    <p><strong>Removing one input group at a time</strong> at Villoid's size shows that product photos matter most (−1.1 points of units captured, −1.5 before launch), then the department's history and season, price, and earlier colours of the style. In margin, photos are worth about +1 point of the best achievable gross margin at Villoid's size (+1.0 with 2-week suppliers and +1.1 with 4-week suppliers, on real weekly sales across five samples), and +1.2 to +1.5 points at H&amp;M's volume; half of it comes from upper-body garments. Early-sales refinements that help at H&amp;M's volume (repeat buyers, pooling a style's colours) add nothing at one sale per product.</p>
   </div>
 </section>
 
 <section class="chapter" id="margin" aria-labelledby="h5">
-  <header><div class="eyebrow">§5 · From ranking to margin</div><h2 id="h5">At Villoid's size, the model is worth +2 to +3 points of gross margin within departments, and about +5 when it also sets department budgets.</h2></header>
+  <header><h2 id="h5">5. From ranking to margin</h2><p class="summary">At Villoid's size, the model adds 2 to 3 points of gross margin within departments, and about 5 points when it also sets the department budgets.</p></header>
   <div class="prose">
-    <p>A better ranking only earns money if it moves stock. So we simulate a whole season, product by product, once with the counting rule and once with the model, and compare the gross margin. Here is the full working.</p>
+    <p>A better ranking only adds margin if it changes where stock goes. We therefore simulate a whole season, product by product, once with the counting rule and once with the model, and compare the gross margin.</p>
   </div>
-  <h3>5.1 The season, step by step</h3>
+  <h3>5.1 How the season is simulated</h3>
   <ol class="steps">
-    <li><strong>Department budget.</strong> Each department buys exactly its total weeks 2–8 demand, V = Σ<sub>i</sub> y<sub>i</sub>. Both rules get the same V, so only <em>which</em> products get the stock, and <em>when</em>, differs.</li>
-    <li><strong>Before launch, buy a share f of V.</strong> <span class="naive">Count rule:</span> split equally, f·V ÷ n per launch (nothing is known yet). <span class="model">Model:</span> split by the pre-launch forecast F0, f·V · F0<sub>i</sub> ÷ ΣF0.</li>
-    <li><strong>On day 2, reorder the rest, (1 − f)·V.</strong> <span class="naive">Count rule:</span> split by units sold in days 1–2, s<sub>i</sub> ÷ Σs. <span class="model">Model:</span> give each launch a target, the 60th percentile of a Poisson count with mean λ<sub>i</sub> = V · F2<sub>i</sub> ÷ ΣF2 (the day-2 forecast scaled to the department), then split the reorder by each launch's shortfall, max(target<sub>i</sub> − pre-buy<sub>i</sub>, 0).</li>
-    <li><strong>Sell for seven weeks.</strong> Demand arrives as each launch's own weekly sales in weeks 2–8. These are front-loaded: on average 21% of the seven weeks' units sell in week 2 and 10% in week 8. Each week a launch sells min(stock, weekly demand); demand without stock is lost, not carried over. The reorder arrives after L weeks, so the first L weeks sell from the pre-buy alone.</li>
-    <li><strong>Close the season.</strong> Whatever is left goes to an outlet. There are no markdowns.</li>
+    <li><strong>Each department's budget</strong> is exactly V = Σ<sub>i</sub> y<sub>i</sub>, its total demand in weeks 2–8. Both rules get the same V, so they differ only in <em>which</em> products get the stock and <em>when</em>.</li>
+    <li><strong>Before launch, a share f of V is bought.</strong> The <span class="naive">count rule</span> splits it equally, f·V ÷ n per launch (nothing is known yet). The <span class="model">model</span> splits it by the pre-launch forecast F0, f·V · F0<sub>i</sub> ÷ ΣF0.</li>
+    <li><strong>On day 2, the rest, (1 − f)·V, is reordered.</strong> The <span class="naive">count rule</span> splits it by units sold in days 1–2, s<sub>i</sub> ÷ Σs. The <span class="model">model</span> gives each launch a target, the 60th percentile of a Poisson count with mean λ<sub>i</sub> = V · F2<sub>i</sub> ÷ ΣF2 (the day-2 forecast scaled to the department), then splits the reorder by each launch's shortfall, max(target<sub>i</sub> − pre-buy<sub>i</sub>, 0).</li>
+    <li><strong>Each launch sells for seven weeks.</strong> Weekly demand is the launch's own weekly sales in weeks 2–8. These are front-loaded: on average 21% of the seven weeks' units sell in week 2 and 10% in week 8. Each week a launch sells min(stock, weekly demand); demand without stock is lost, not carried over. The reorder arrives after L weeks, so in the first L weeks only the pre-buy is sold.</li>
+    <li><strong>At the end of the season, leftover stock goes to an outlet.</strong> There are no markdowns.</li>
   </ol>
   <div class="formula">
     <div><span class="fl">Prices</span> sell at 1.00, cost 0.40, outlet 0.20 (as shares of the selling price)</div>
@@ -587,12 +591,12 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     <div><span class="fl">Reported</span> score = GM ÷ GM*; the gain is the difference between the two rules, in points</div>
   </div>
   <div class="prose">
-    <p>The target sits slightly above the expected count because the two mistakes cost differently: a lost sale gives up 0.60 of margin, a leftover loses 0.20. The 60th percentile and the Poisson shape matter at small volume, where a product sells one or two units and stock comes in whole units; at Villoid's size the Poisson rule beats a smooth range in 7 of 7 periods (+0.5 to +0.6 points). One caveat: demand y is H&amp;M's realised sales, which already include its reaction to early sales (§2.4). The simulation cannot say what a flop would have sold had it been pushed.</p>
+    <p>The target is set slightly above the expected count because the two mistakes cost different amounts: a lost sale gives up 0.60 of margin, a leftover unit loses 0.20. The 60th percentile and the Poisson shape matter at small volume, where a product sells one or two units and stock comes in whole units; at Villoid's size the Poisson rule beats a smooth range in 7 of 7 periods (+0.5 to +0.6 points). Demand y is H&amp;M's realised sales, which already include its reaction to early sales (section 2.4), so the simulation cannot say what a flop would have sold if H&amp;M had pushed it.</p>
   </div>
 
   <h3>5.2 Worked example</h3>
   <figure id="fig-toy">
-    <div class="fig-head"><div class="fig-title">The six launches from §3, through one season (illustrative numbers)</div></div>
+    <div class="fig-head"><div class="fig-title">Worked example: one season for the six launches from section 3 (made-up numbers)</div></div>
     <div class="controls">
       <div class="ctl"><span class="lab" id="lab-toyl">Supplier lead time</span>
         <div class="seg" role="group" aria-labelledby="lab-toyl"><button type="button" id="toy-l2" aria-pressed="true">2 weeks</button><button type="button" id="toy-l4" aria-pressed="false">4 weeks</button></div></div>
@@ -610,10 +614,10 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
       <div class="ro"><span class="k">Model, share of best</span><span class="v model" id="toy-ro-m">–</span></div>
       <div class="ro win"><span class="k">Gain, points</span><span class="v" id="toy-ro-g">–</span></div>
     </div>
-    <figcaption>Department demand V = 49 units, so GM* = 49 × 0.60 = 29.4. Watch where the counting rule's reorder goes: launch E sold one unit early and gets a reorder, but nobody wants it afterwards. Six launches exaggerate the gain; the real departments below are larger and noisier. To keep the arithmetic simple, the example spreads demand evenly over the seven weeks; the simulation below uses each launch's real weekly sales.</figcaption>
+    <figcaption>Department demand is V = 49 units, so GM* = 49 × 0.60 = 29.4. Under the counting rule, launch E gets part of the reorder because it sold one unit early, but it has no demand afterwards. Six launches exaggerate the gain; the real departments below are larger and noisier. To keep the arithmetic simple, the example spreads demand evenly over the seven weeks; the simulation below uses each launch's real weekly sales.</figcaption>
   </figure>
 
-  <h3>5.3 On every launch at Villoid's size</h3>
+  <h3>5.3 Results on all launches at Villoid's size</h3>
   <figure id="fig-prebuy">
     <div class="controls">
       <div class="ctl"><span class="lab" id="lab-lead">Supplier lead time</span>
@@ -627,17 +631,17 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
       <div class="ro"><span class="k">Model</span><span class="v model" id="ro-model">50.3%</span></div>
       <div class="ro win"><span class="k">Gain, points of gross margin</span><span class="v" id="ro-gain">+2.8</span></div>
     </div>
-    <figcaption id="cap-prebuy">Figure 11 · Mean of 7 periods and five Villoid-sized samples, with each launch's real weekly sales. At each rule's best pre-buy share the gain is <strong>+2.8 points</strong> (2.7–3.0) with 2-week suppliers, both rules at 90% (model 50.3%, counting 47.5%), and <strong>+2.2</strong> (2.2–2.3) with 4-week suppliers, both at 100%: nothing is reordered, so the whole gain is the pre-launch split. Sales are front-loaded, so a reorder that lands in week 3 or week 5 misses much of the demand; buy nearly everything ahead. An earlier version of this simulation spread demand evenly over the weeks and showed +3.3 / +3.0 at a 70% pre-buy; with 4-week suppliers that pre-buy now loses 1.2 points against counting at 90%.</figcaption>
+    <figcaption id="cap-prebuy">Figure 11. Means are over 7 periods and five Villoid-sized samples, with each launch's real weekly sales. At each rule's best pre-buy share the gain is <strong>+2.8 points</strong> (2.7–3.0) with 2-week suppliers, both rules at 90% (model 50.3%, counting 47.5%), and <strong>+2.2</strong> (2.2–2.3) with 4-week suppliers, both at 100%: nothing is reordered, so the whole gain comes from the pre-launch split. Sales are front-loaded, so a reorder that lands in week 3 or week 5 misses much of the demand; buy nearly everything ahead. An earlier version of this simulation spread demand evenly over the weeks and showed +3.3 / +3.0 at a 70% pre-buy; with 4-week suppliers that pre-buy now loses 1.2 points against counting at 90%.</figcaption>
   </figure>
   <div class="prose">
-    <p><strong>Why so little.</strong> One or two sales say little about a product, so the model closes only a small part of the gap to a perfect forecast. Whole-unit stock costs nothing; the gap is information (§8). <strong>The budget split matters as much:</strong> splitting a season's budget across departments by the pre-launch forecast, instead of last year's shares, adds +2.9 points (2.5–3.2 across five samples, ahead in 24 of 25 periods). The two levers add up: together they are worth <strong>+5.2 points</strong> (5.0–5.8) with 2-week suppliers and +4.6 (4.3–5.1) with 4-week ones, against counting with last year's shares.</p>
+    <p><strong>The gain is small</strong> because one or two sales say little about a product, so the model closes only a small part of the gap to a perfect forecast. Buying in whole units is not the cause; missing information is (section 8). <strong>The department budget split matters as much.</strong> Splitting a season's budget across departments by the pre-launch forecast, instead of last year's shares, adds +2.9 points (2.5–3.2 across five samples, ahead in 24 of 25 periods). The two effects add up to <strong>+5.2 points</strong> (5.0–5.8) with 2-week suppliers and +4.6 (4.3–5.1) with 4-week ones, against counting with last year's shares.</p>
   </div>
 </section>
 
 <section class="chapter" id="terms" aria-labelledby="h6">
-  <header><div class="eyebrow">§6 · Supplier terms</div><h2 id="h6">Drop-ship and consignment terms more than double what the forecast is worth.</h2></header>
+  <header><h2 id="h6">6. Supplier terms</h2><p class="summary">With drop-ship and consignment terms, the forecast is worth more than twice as much.</p></header>
   <div class="prose">
-    <p>Villoid sells other brands' products. Where a brand drop-ships or consigns, nothing is bought ahead: f = 0, stock is placed on day 2, it arrives for week 2, and leftovers go back to the brand at 0.32 (0.8 of cost) instead of the outlet's 0.20. The other departments buy everything ahead, their best share with 4-week suppliers. The margin formula is otherwise the same.</p>
+    <p>Villoid sells other brands' products. Where a brand drop-ships or consigns, nothing is bought ahead: f = 0, stock is placed on day 2, arrives for week 2, and leftovers go back to the brand at 0.32 (0.8 of cost) instead of the outlet's 0.20. The other departments buy everything ahead, their best share with 4-week suppliers. The margin formula is otherwise the same.</p>
   </div>
   <figure id="fig-terms">
     <div class="controls">
@@ -650,56 +654,56 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
       <div class="ro"><span class="k">Model</span><span class="v model" id="ro-ds-m">52.9%</span></div>
       <div class="ro win"><span class="k">Gain, points of gross margin</span><span class="v" id="ro-ds-g">+3.5</span></div>
     </div>
-    <figcaption>Figure 12 · Five Villoid-sized samples, real weekly sales; the model is ahead in 35 of 35 sample-periods at every mix (34 of 35 with no drop-ship). Supplier terms are assumed, not measured. At H&amp;M's full volume, with an earlier reorder rule, the same mix ran from +4.1 to +14.0 points.</figcaption>
+    <figcaption>Figure 12. Results use five Villoid-sized samples and real weekly sales. The model is ahead in 35 of 35 sample-periods at every mix (34 of 35 with no drop-ship). Supplier terms are assumed, not measured. At H&amp;M's full volume, with an earlier reorder rule, the same mixes gave +4.1 to +14.0 points.</figcaption>
   </figure>
   <details>
     <summary>The much larger "+11 points" figure, and early markdowns (full H&amp;M volume)</summary>
     <div class="prose" style="margin-top:10px">
-      <p>If all stock is placed after two days with no delay, the model gains +11.3 points at H&amp;M's volume (57.6% against 46.3%), ahead in all 7 periods. Changing one assumption at a time keeps it between +8.4 and +12.8; with everything against it at once it falls to +1.8. Early markdowns do not pay: at the elasticity measured in the data (about −1.06), a 33% markdown keeps revenue flat while using stock an outlet would buy. A separate test by department found the same, even when markdowns were limited to the most price-sensitive departments. On the Villoid-sized copy, cutting the model's predicted bottom 30% by 25% from week 3 loses 2.2 points (counting's bottom 30%: 3.3), and no such cut beat leaving prices alone in any of 35 sample-periods. Use the early-loser signal to stop reorders, not to mark down.</p>
+      <p>If all stock is placed after two days with no delay, the model gains +11.3 points at H&amp;M's volume (57.6% against 46.3%) and is ahead in all 7 periods. Changing one assumption at a time keeps it between +8.4 and +12.8; with everything against it at once it falls to +1.8. Early markdowns do not pay. At the elasticity measured in the data (about −1.06), a 33% markdown keeps revenue flat while using stock an outlet would buy. A separate test by department found the same, even when markdowns were limited to the most price-sensitive departments. On the Villoid-sized copy, cutting the model's predicted bottom 30% by 25% from week 3 loses 2.2 points (3.3 for counting's bottom 30%), and no such cut beat leaving prices alone in any of 35 sample-periods. Use early signs of a flop to stop reorders, not to mark down.</p>
     </div>
     <svg class="chart" id="c-periods" viewBox="0 0 800 250" role="img" aria-label="Season gross margin by launch period: model rules ahead of counting rules in all seven periods."></svg>
   </details>
 </section>
 
 <section class="chapter" id="robust" aria-labelledby="h7">
-  <header><div class="eyebrow">§7 · Robustness</div><h2 id="h7">The edge survives at a fiftieth of H&amp;M's volume, but each brand has to be learned.</h2></header>
+  <header><h2 id="h7">7. Robustness</h2><p class="summary">The model keeps its lead over counting at a fiftieth of H&amp;M's volume, but it needs some sales history from each brand before it works well for that brand.</p></header>
   <div class="two">
     <figure>
-      <div class="fig-head"><div class="fig-title">Figure 13 · Score with fewer customers</div>
+      <div class="fig-head"><div class="fig-title">Figure 13. Score with fewer customers</div>
         <div class="legend"><span><i class="sw" style="background:var(--naive)"></i>Count</span><span><i class="sw" style="background:var(--model)"></i>Model</span></div></div>
       <svg class="chart" id="c-scale" viewBox="0 0 400 260" role="img" aria-label="With 2% of customers the model still leads counting sales by about 0.10."></svg>
-      <figcaption>Customers kept at random, all channels; the model leads by about +0.10 at every size. Online only at 2% (the Villoid-sized copy): +0.108.</figcaption>
+      <figcaption>Customers are kept at random across all channels; the model leads by about +0.10 at every size, and by +0.108 online only at 2% (the Villoid-sized copy).</figcaption>
     </figure>
     <figure>
-      <div class="fig-head"><div class="fig-title">Figure 14 · A brand the model has never sold</div>
+      <div class="fig-head"><div class="fig-title">Figure 14. Score for a new brand, by weeks of its history</div>
         <div class="seg" role="group" aria-label="Brand" id="brand"><button type="button" data-b="0" aria-pressed="true">Ladieswear</button><button type="button" data-b="1" aria-pressed="false">Divided</button><button type="button" data-b="2" aria-pressed="false">Menswear</button></div></div>
       <svg class="chart" id="c-brand" viewBox="0 0 400 260" role="img" aria-label="The model starts at or below counting sales for a new brand and overtakes it after about 12 weeks of that brand's history."></svg>
-      <figcaption>An H&amp;M index group held out as a "new brand". With 12 weeks of its history the model beats counting (Menswear needs 26), and after 26 weeks it closes about half the gap to a known brand. Before launch, photo, text and price alone recover about half the value of the brand's own history.</figcaption>
+      <figcaption>An H&amp;M index group is held out as a new brand. With 12 weeks of its history the model beats counting (Menswear needs 26), and after 26 weeks it closes about half the gap to a known brand. Before launch, photo, text and price alone recover about half the value of the brand's own history.</figcaption>
     </figure>
   </div>
   <ul class="list">
-    <li><strong>Seeds:</strong> four random seeds give 0.616 to 0.622; the mean is 0.619.</li>
-    <li><strong>Untouched holdout:</strong> launches from 1–18 August 2020 were held back and scored only at the end: 0.658 for the model (mean of four seeds) against 0.527 for counting. A later upgrade, a photo-and-text network, scored higher on the seven periods (0.630) but lower on the holdout at every seed (0.621), so it is not used anywhere on this page.</li>
-    <li><strong>Lockdowns:</strong> spring 2020 launches showed no edge over counting. Training on them barely changes the day-1 model but makes the pre-launch forecast worse, so the pre-launch model gives them a quarter of the weight.</li>
-    <li><strong>Retraining:</strong> a model left untouched for two months loses 0.003 of score, for six months 0.013. Retrain monthly, and at least every two months.</li>
+    <li><strong>Four random seeds</strong> give 0.616 to 0.622, with a mean of 0.619.</li>
+    <li><strong>An untouched holdout</strong> of launches from 1–18 August 2020 was held back and scored only at the end: 0.658 for the model (mean of four seeds) against 0.527 for counting. A later version with a photo-and-text network scored higher on the seven periods (0.630) but lower on the holdout at every seed (0.621), so it is not used anywhere on this page.</li>
+    <li><strong>Launches during the spring 2020 lockdowns</strong> showed no edge over counting. Training on them barely changes the day-1 model but makes the pre-launch forecast worse, so the pre-launch model gives them a quarter of the weight.</li>
+    <li><strong>Retraining matters.</strong> A model left untouched loses 0.003 of score after two months and 0.013 after six. Retrain monthly, and at least every two months.</li>
   </ul>
 </section>
 
 <section class="chapter" id="views" aria-labelledby="h8">
-  <header><div class="eyebrow">§8 · The value of better data</div><h2 id="h8">Tracking product views from day one would be worth more than any further modelling, if stock can still react.</h2></header>
+  <header><h2 id="h8">8. The value of better data</h2><p class="summary">Tracking product views from launch day would be worth more than further work on the model, as long as stock can still be adjusted after launch.</p></header>
   <div class="prose">
-    <p>The model reaches only about 6% of the margin a perfect forecast would, because one or two sales carry little information. Views, add-to-basket and conversion are far richer. To price data Villoid does not yet have, we simulated a day-1 "views" signal of varying quality: a noisy copy of each launch's true demand, with correlation r to it. We added it to the model on the Villoid-sized copy and re-ran the season.</p>
+    <p>The model reaches only about 6% of the margin a perfect forecast would, because one or two sales carry little information. Views, add-to-basket and conversion carry far more. To value data Villoid does not yet have, we simulated a day-1 "views" signal of varying quality: a noisy copy of each launch's true demand, with correlation r to it. We added it to the model on the Villoid-sized copy and re-ran the season.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 15 · Margin gain over counting sales, by quality of a day-1 views signal (simulated)</div>
+    <div class="fig-head"><div class="fig-title">Figure 15. Margin gain over counting sales, by quality of a day-1 views signal (simulated)</div>
       <div class="legend"><span><i class="sw" style="background:var(--model);height:10px;width:10px;border-radius:2px"></i>2-week suppliers</span><span><i class="sw" style="background:var(--model-soft);border:1px solid var(--model);height:10px;width:10px;border-radius:2px"></i>4-week suppliers</span></div></div>
     <svg class="chart" id="c-views" viewBox="0 0 800 280" role="img" aria-label="With 2-week suppliers the margin gain rises from 2.9 points without views to 5.3 with a moderate views signal and 8.8 with a strong one; with 4-week suppliers from 2.2 to 3.1 and 4.4."></svg>
-    <figcaption>Simulated on one Villoid-sized sample with real weekly sales: the signal is built from the true outcome plus noise. Views arrive after launch, so they pay only where stock can still react: a moderate signal adds +2.4 points with 2-week suppliers, +0.9 with 4-week ones, and +4.3 with every brand on drop-ship (+9.8 in total). The ranking edge grows from +0.11 to +0.17, +0.23 and +0.34.</figcaption>
+    <figcaption>The simulation uses one Villoid-sized sample with real weekly sales, and the signal is the true outcome plus noise. Views arrive after launch, so they help only where stock can still be adjusted: a moderate signal adds +2.4 points with 2-week suppliers, +0.9 with 4-week ones, and +4.3 with every brand on drop-ship (+9.8 in total). The ranking edge grows from +0.11 to +0.17, +0.23 and +0.34.</figcaption>
   </figure>
   <div class="two">
     <div class="table-wrap">
       <table>
-        <caption class="tcap">Table 8 · Views distorted by where products are placed (r = 0.5, demand spread evenly)</caption>
+        <caption class="tcap">Table 8. Views distorted by where products are placed (r = 0.5, demand spread evenly)</caption>
         <thead><tr><th>Placement effect in the views</th><th class="num">Gain, 2-week</th><th class="num">Kept</th></tr></thead>
         <tbody>
           <tr><td>None (clean signal)</td><td class="num">+7.7</td><td class="num">100%</td></tr>
@@ -710,27 +714,27 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
       </table>
     </div>
     <div class="prose">
-      <p>Real views partly reflect where a product was shown, not only how much people want it. Even heavy random placement keeps 84% of the gain, and placement the model can predict is netted out. The lesson: <strong>log placement alongside views</strong>, so it can be corrected for.</p>
+      <p>Real views partly reflect where a product was shown, not only how much people want it. Even heavy random placement keeps 84% of the gain, and placement that follows the model's own picks does not reduce it. <strong>Log placement alongside views</strong>, so it can be corrected for.</p>
     </div>
   </div>
 </section>
 
 <section class="chapter" id="worth" aria-labelledby="h9">
-  <header><div class="eyebrow">§9 · What it is worth to Villoid</div><h2 id="h9">On 2025 accounts, about 2.6 to 8.1 MNOK a year before returns, and 1.4 to 7.2 if a quarter to a third of units come back.</h2></header>
+  <header><h2 id="h9">9. What it is worth to Villoid</h2><p class="summary">On Villoid's 2025 accounts the gain is about 2.6 to 8.1 MNOK a year before returns, and 1.4 to 7.2 MNOK if a quarter to a third of units are returned.</p></header>
   <div class="prose">
-    <p>Villoid's 2025 income statement: revenue 518.1 MNOK, cost of goods 273.7 MNOK, so gross margin 244.4 MNOK (47.2%), and EBIT 47.6 MNOK. Three steps turn the simulation into kroner.</p>
+    <p>In Villoid's 2025 income statement, revenue is 518.1 MNOK, cost of goods 273.7 MNOK, gross margin 244.4 MNOK (47.2%) and EBIT 47.6 MNOK. Three steps convert the simulation into kroner.</p>
   </div>
   <ol class="steps">
-    <li><strong>Scope.</strong> The simulation prices new launches in their weeks 2–8, in departments with 15 or more launches a period. On the Villoid-sized copy that is <strong>32.4%</strong> of a year's sales (32.0–32.7% across samples). Carry-over basics and the rest of the season are outside it.</li>
-    <li><strong>Cost.</strong> The unit cost is set so that the counting retailer realises Villoid's 47.2% gross margin on revenue: 0.365 of the selling price, with leftovers sold at 0.20.</li>
-    <li><strong>Ratio.</strong> The model's season margin ÷ the counting rule's − 1, applied to the gross-margin kroner in scope. Which ratio applies depends on how Villoid sets department budgets today. If its plan is already right, only the buying within departments changes. If it plans from last year's shares, the department split improves too.</li>
+    <li><strong>The scope</strong> is new launches in their weeks 2–8, in departments with 15 or more launches a period. On the Villoid-sized copy that is <strong>32.4%</strong> of a year's sales (32.0–32.7% across samples). Carry-over basics and the rest of the season are outside it.</li>
+    <li><strong>The unit cost</strong> is set so that the counting retailer realises Villoid's 47.2% gross margin on revenue: 0.365 of the selling price, with leftovers sold at 0.20.</li>
+    <li><strong>The ratio</strong> is the model's season margin ÷ the counting rule's − 1, applied to the gross-margin kroner in scope. Which ratio applies depends on how Villoid sets department budgets today. If its plan is already right, only the buying within departments changes. If it plans from last year's shares, the department split improves too.</li>
   </ol>
   <div class="formula">
     <div><span class="fl">Extra margin</span> = gross margin × share in scope × ratio</div>
     <div><span class="fl">Plan right, 4 wk</span> = 244.4 MNOK × 32.4% × 3.3% = <strong>2.6 MNOK</strong></div>
     <div><span class="fl">Plan right, 2 wk</span> = 244.4 MNOK × 32.4% × 4.2% = <strong>3.3 MNOK</strong></div>
     <div><span class="fl">Last year, 2 wk</span> = 244.4 MNOK × 32.4% × 10.3% = <strong>8.1 MNOK</strong></div>
-    <div><span class="fl"></span>cautious model: product and customer signals only, none of H&amp;M's own decisions (§2.4)</div>
+    <div><span class="fl"></span>All use the cautious model: product and customer signals only, none of H&amp;M's own decisions (section 2.4).</div>
   </div>
   <figure>
     <div class="calc">
@@ -749,28 +753,28 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
         <p class="note">The share in scope comes from H&amp;M's sales mix. Replace it with Villoid's own share of gross margin from new-season launches if known.</p>
       </div>
       <div class="out" aria-live="polite">
-        <div class="eyebrow">Extra gross margin a year</div>
+        <div class="out-label">Extra gross margin a year</div>
         <div class="hero-num" id="out-nok">2.6 MNOK</div>
         <div class="row"><span>Ratio on the margin in scope</span><span id="out-rel">+3.3%</span></div>
         <div class="row"><span>Range across five samples</span><span id="out-range">2.3–2.9 MNOK</span></div>
         <div class="row"><span>Share of 2025 EBIT (47.6 MNOK)</span><span id="out-ebit">5%</span></div>
         <div class="row"><span>Margin in scope</span><span id="out-scope">79.2 MNOK</span></div>
         <div class="row"><span>Working</span><span id="out-formula"></span></div>
-        <p class="note">Before overheads; a gross-margin gain flows almost fully to EBIT. Outlet recovery moves it most: at 0.10 instead of 0.20, the last-year's-shares ratio with 2-week suppliers rises from +10.3% to +12.5%; at 0.30 it falls to +8.3%.</p>
+        <p class="note">It is before overheads; a gross-margin gain flows almost fully to EBIT. Of the assumptions not set above, outlet recovery changes it most: at 0.10 instead of 0.20, the last-year's-shares ratio with 2-week suppliers rises from +10.3% to +12.5%; at 0.30 it falls to +8.3%.</p>
       </div>
     </div>
   </figure>
   <div class="prose">
-    <p><strong>Why this is lower than the first version of this page, which said about 15 MNOK.</strong> Three corrections. Demand now follows each launch's real weekly sales, which are front-loaded, so late reorders miss more. The ratio applies only to the third of sales the simulation covers, not to all gross margin. And the cost is calibrated to Villoid's realised margin. The full model, which also uses signals that encode H&amp;M's own decisions, adds 0.2–0.4 MNOK.</p>
-    <p><strong>Where to start.</strong> The departments that gain most change with the season. Picked from past seasons, the top fifth of departments (mostly ladies' tops, dresses, trousers and sport) carry about three quarters of the gain on about 70% of demand. A five-department pilot gets about half. Underwear, nightwear, accessories and the most expensive fifth of each range gain about nothing; leave them to the buyer.</p>
+    <p><strong>This is lower than the first version of this page, which said about 15 MNOK.</strong> Three corrections explain it. Demand now follows each launch's real weekly sales, which are front-loaded, so late reorders miss more. The ratio applies only to the third of sales the simulation covers, not to all gross margin. And the cost is calibrated to Villoid's realised margin. The full model, which also uses signals that encode H&amp;M's own decisions, adds 0.2–0.4 MNOK.</p>
+    <p><strong>A pilot should start in the departments that gain most</strong>, which change with the season. Picked from past seasons, the top fifth of departments (mostly ladies' tops, dresses, trousers and sport) account for about three quarters of the gain on about 70% of demand. A five-department pilot gets about half. Underwear, nightwear, accessories and the most expensive fifth of each range gain almost nothing; leave them to the buyer.</p>
   </div>
-  <h3>9.1 The assumptions that move it most</h3>
+  <h3>9.1 Sensitivity to the main assumptions</h3>
   <div class="prose">
-    <p>The range above treats H&amp;M's weekly sales as demand, assumes nothing is returned and recovers 20% at the outlet. Each line below changes one of those and recalibrates the unit cost so the counting retailer still realises Villoid's 47.2%.</p>
+    <p>The range above treats H&amp;M's weekly sales as demand, assumes no returns and recovers 20% at the outlet. Each row below changes one of these and recalibrates the unit cost so the counting retailer still realises Villoid's 47.2%.</p>
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 9 · Sensitivity of the planning range (cautious model, five samples)</caption>
+      <caption class="tcap">Table 9. Sensitivity of the planning range (cautious model, five samples)</caption>
       <thead><tr><th style="min-width:220px">Assumption</th><th class="num">Unit cost</th><th class="num">Plan right, 2 / 4 wk</th><th class="num">Last year's shares, 2 / 4 wk</th><th class="num">MNOK a year</th></tr></thead>
       <tbody>
         <tr class="hl-row"><td><strong>As above: sales = demand, no returns, outlet 0.20</strong></td><td class="num">0.365</td><td class="num">+4.2% / +3.3%</td><td class="num">+10.3% / +9.1%</td><td class="num"><strong>2.6–8.1</strong></td></tr>
@@ -786,50 +790,50 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </table>
   </div>
   <ul class="list">
-    <li><strong>Returns cut the gain more than anything else.</strong> In the simulation a returned unit comes back two weeks later and can be sold again. In season, those units partly refill the counting rule's sold-out winners, which is exactly where the model earns its edge. Villoid's 47.2% is also realised after its returns, so the unit cost consistent with it falls from 0.365 to 0.304 at 35% returns.</li>
-    <li><strong>Sold-out weeks raise it slightly.</strong> H&amp;M's sales stop when a product sells out, so its demand is understated. Restoring those weeks touches 3–11% of units, mostly good sellers rather than the very top, and adds 0.2–0.8 percentage points of ratio. The model already buys deeper on them. This is a lower bound, since a sell-out that began before week 2 isn't detected.</li>
-    <li><strong>The return rate is the most important number Villoid can provide.</strong> At 25–35%, plan with about 1.4–7.2 MNOK. The model's reorder rule doesn't count returns coming back yet; a rule that did might recover part of the loss, but that is untested.</li>
+    <li><strong>Returns cut the gain more than anything else.</strong> In the simulation a returned unit comes back two weeks later and can be sold again. In season, those units partly restock the counting rule's sold-out best sellers, which is where the model's edge comes from. Villoid's 47.2% is also realised after its returns, so the unit cost consistent with it falls from 0.365 to 0.304 at 35% returns.</li>
+    <li><strong>Restoring sold-out weeks raises the gain slightly.</strong> H&amp;M's sales stop when a product sells out, so its demand is understated. Restoring those weeks affects 3–11% of units, mostly good sellers rather than the very top, and adds 0.2–0.8 percentage points of ratio. The model already buys more of them. This is a lower bound, since a sell-out that began before week 2 is not detected.</li>
+    <li><strong>The return rate is the most important number Villoid can provide.</strong> At 25–35% returns, plan with about 1.4–7.2 MNOK. The model's reorder rule does not yet count returns coming back; a rule that did might recover part of the loss, but that is untested.</li>
   </ul>
 </section>
 
 <section class="chapter" id="research" aria-labelledby="h10">
-  <header><div class="eyebrow">§10 · How the research ran</div><h2 id="h10">About 290 experiments, each kept only if it beat the last best on the same seven periods.</h2></header>
+  <header><h2 id="h10">10. How the research ran</h2><p class="summary">The research ran about 290 experiments, and a change was kept only if it beat the previous best on the same seven periods.</p></header>
   <div class="prose">
-    <p>Two AI research loops, one on sales signals and one on product images, ran overnight in the style of Karpathy's autoresearch: change one thing, run the fixed test, keep the change only if it cleared a set bar without falling in more than two of seven periods. Most ideas failed, which is the point: what survived is unlikely to be luck. Rejected ideas include analog forecasting, text embeddings, trend-setter customers, buyer-quality signals, a neural network, a rank target, pooling across departments and bigger image models.</p>
+    <p>Two AI research loops, one on sales signals and one on product images, ran overnight in the style of Karpathy's autoresearch. Each changed one thing, ran the fixed test, and kept the change only if it cleared a set threshold without scoring lower in more than two of seven periods. Most ideas failed, so the changes that were kept are unlikely to be luck. Rejected ideas include analog forecasting, text embeddings, trend-setter customers, buyer-quality signals, a neural network, a rank target, pooling across departments and bigger image models.</p>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 16 · Experiments on the final test, in order</div>
+    <div class="fig-head"><div class="fig-title">Figure 16. Experiments on the final test, in order</div>
       <div class="legend"><span><i class="sw dot" style="background:var(--model)"></i>Kept</span><span><i class="sw dot" style="background:var(--axis)"></i>Rejected</span><span><i class="sw" style="background:var(--ink)"></i>Best so far</span></div></div>
     <svg class="chart" id="c-runs" viewBox="0 0 800 260" role="img" aria-label="Score rose from 0.592 to 0.621 over about 90 experiments, with product images the largest single step."></svg>
-    <figcaption>Score = units captured, mean of days 1–3, 7 periods, H&amp;M. The largest single step, at run 40, added product images.</figcaption>
+    <figcaption>The score is units captured at H&amp;M, averaged over days 1–3, and over 7 periods. The largest single step, at run 40, added product images.</figcaption>
   </figure>
 </section>
 
 <section class="chapter" id="ops" aria-labelledby="h-ops">
-  <header><div class="eyebrow">§11 · From research to operations</div><h2 id="h-ops">This is research, not a system: what it would take to run it at Villoid.</h2></header>
+  <header><h2 id="h-ops">11. From research to operations</h2><p class="summary">The study built a research prototype, not a working system. Running it at Villoid would need the data, models and process described below.</p></header>
   <div class="prose">
-    <p>The study establishes three things. There is a signal beyond counting sales, carried mostly by the product itself. Its value depends on supplier terms and on data that are business choices. And the prize is plausibly a few points of gross margin. It does not give an operating number, and nobody should run stock on it as it stands.</p>
-    <p>A retailer like H&amp;M decides with far more than this study had. It sees views and conversion per product by the hour, stock by size and store, landed cost and returns, and marketing spend and ROAS per product and channel. It knows the lifetime value of the customers each product brings in. And its decisions are joint: which products get stock <em>and</em> which get traffic, as §2.4 shows. Our simulation moves only stock, with demand held fixed.</p>
+    <p>The study establishes three things. There is a signal beyond counting sales, which comes mostly from the product itself. Its value depends on supplier terms and on which data the business collects. And the gain is plausibly a few points of gross margin. It does not give an operating number, and stock should not be run on it as it stands.</p>
+    <p>A retailer like H&amp;M decides with far more data than this study had. It sees views and conversion per product by the hour, stock by size and store, landed cost and returns, and marketing spend and ROAS per product and channel. It knows the lifetime value of the customers each product brings in. And it decides jointly which products get stock <em>and</em> which get traffic, as section 2.4 shows. Our simulation changes only stock, with demand held fixed.</p>
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 10 · What the study had, against what operating it needs</caption>
+      <caption class="tcap">Table 10. What the study had, and what running it would need</caption>
       <thead><tr><th>Area</th><th>In this study</th><th>Needed to operate</th><th>Why it matters</th></tr></thead>
       <tbody>
-        <tr><td><strong>Demand signal</strong></td><td>Purchases only; one or two per product in the first days</td><td>Views, basket adds and conversion per impression, by hour</td><td>Worth +0.8 to +5.9 points in simulation with 2-week suppliers, less with slower ones (§8)</td></tr>
-        <tr><td><strong>Traffic and placement</strong></td><td>Not observed; H&amp;M's own push sits inside the outcome</td><td>Logged placement, site search and sort order, email and paid-media exposure per product</td><td>Separates demand from push (§2.4); without it the model learns the merchandiser</td></tr>
+        <tr><td><strong>Demand signal</strong></td><td>Purchases only; one or two per product in the first days</td><td>Views, basket adds and conversion per impression, by hour</td><td>Worth +0.8 to +5.9 points in simulation with 2-week suppliers, less with slower ones (section 8)</td></tr>
+        <tr><td><strong>Traffic and placement</strong></td><td>Not observed; H&amp;M's own push sits inside the outcome</td><td>Logged placement, site search and sort order, email and paid-media exposure per product</td><td>Separates demand from push (section 2.4); without it the model learns the merchandiser's decisions</td></tr>
         <tr><td><strong>Marketing economics</strong></td><td>None</td><td>Spend, ROAS and contribution per product and channel; bids in the ad auctions</td><td>Decides which winners to push and how hard, not just how much to stock</td></tr>
         <tr><td><strong>Customer value</strong></td><td>Not linked</td><td>Predicted lifetime value of the customers each product acquires and keeps (the retention case)</td><td>A product that brings in high-value new customers can justify a thinner margin</td></tr>
         <tr><td><strong>Unit economics</strong></td><td>Price 1, cost 0.40, outlet 0.20 for every product</td><td>Landed cost, freight, payment and fulfilment cost, return rate and return cost per product</td><td>A "best seller" with heavy returns can lose money</td></tr>
         <tr><td><strong>Stock</strong></td><td>Not observed; a sell-out looks like weak demand</td><td>Stock by size and location, stock on order, sell-out dates</td><td>Removes the censoring of demand by stock</td></tr>
-        <tr><td><strong>Supplier terms</strong></td><td>Assumed 2- or 4-week lead times; drop-ship as a scenario</td><td>Per-brand lead times, minimum orders, reorder windows, return rights</td><td>Sets the size of the prize (§6)</td></tr>
+        <tr><td><strong>Supplier terms</strong></td><td>Assumed 2- or 4-week lead times; drop-ship as a scenario</td><td>Per-brand lead times, minimum orders, reorder windows, return rights</td><td>Determines how large the gain can be (section 6)</td></tr>
         <tr><td><strong>Decision</strong></td><td>One reorder on day 2 within a fixed department budget</td><td>A daily optimiser over stock and traffic, within open-to-buy, minimums, lead times, size curves and ad budget</td><td>Real decisions are joint and constrained</td></tr>
-        <tr><td><strong>Validation</strong></td><td>Backtest on a stand-in retailer</td><td>Randomised holdout departments, measured in contribution margin</td><td>The only causal answer</td></tr>
+        <tr><td><strong>Validation</strong></td><td>Backtest on a stand-in retailer</td><td>Randomised holdout departments, measured in contribution margin</td><td>The only causal measure</td></tr>
       </tbody>
     </table>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 17 · The operating loop: from data to a daily decision on stock and traffic</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 17. The operating process, from data to daily decisions on stock and traffic</div></div>
     <div class="diagram">
       <svg viewBox="0 0 980 420" role="img" aria-label="Data on products, demand, stock, marketing and customers feeds three models: a demand forecast, the response to push, and the value per unit. A daily optimiser turns these into buy, traffic and stop decisions within budgets; outcomes and placement are logged and randomised holdouts measure the lift.">
         <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
@@ -857,9 +861,9 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     </div>
     <figcaption>This study built a simple version of the first model only, from purchase data. The response-to-push model needs logged placement and ad exposure; the value model needs costs, returns and the retention case's lifetime value; the optimiser needs supplier constraints.</figcaption>
   </figure>
-  <h3>A way to get there</h3>
+  <h3>11.1 A rollout in four phases</h3>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 18 · Four phases, each ending in a go/no-go gate</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 18. Four rollout phases, with a go/no-go gate between phases</div></div>
     <div class="diagram">
       <svg viewBox="0 0 980 200" role="img" aria-label="Four phases over about fifteen months: instrument, shadow, controlled test, joint optimiser, with a gate after each of the first three.">
         <rect x="20" y="50" width="226" height="34" rx="6" style="fill:var(--tag);stroke:var(--axis)"/><text class="t-head" x="34" y="72">Instrument · months 0–3</text>
@@ -875,29 +879,29 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
         <text x="736" y="110">Add ads, placement and</text><text x="736" y="128">lifetime value; automate</text><text x="736" y="146">within buyer guardrails</text>
       </svg>
     </div>
-    <figcaption>Timings assume the data already exists in Villoid's systems and only needs joining; logging views and placement from scratch adds a season.</figcaption>
+    <figcaption>The timings assume the data already exists in Villoid's systems and only needs joining. Logging views and placement from scratch adds a season.</figcaption>
   </figure>
   <ul class="list">
-    <li><strong>G1, data:</strong> a daily product table with views, stock, cost and placement for at least 95% of launches.</li>
-    <li><strong>G2, shadow:</strong> on launches held out from training, the model's day-2 calls beat the buyers' own calls on units captured.</li>
-    <li><strong>G3, test:</strong> after one season, contribution margin in model-led departments beats the others, with a confidence interval above zero.</li>
+    <li><strong>G1, the data gate,</strong> requires a daily product table with views, stock, cost and placement for at least 95% of launches.</li>
+    <li><strong>G2, the shadow gate,</strong> requires that on launches held out from training, the model's day-2 decisions beat the buyers' own decisions on units captured.</li>
+    <li><strong>G3, the test gate,</strong> requires that after one season, contribution margin in model-led departments beats the others, with a confidence interval above zero.</li>
   </ul>
   <div class="prose">
-    <p><strong>Running it:</strong> retrain monthly (§7); monitor forecast error, calibration and input drift weekly; keep buyers able to override and log every override; and keep a randomised holdout running permanently, so the lift is measured, not assumed.</p>
+    <p><strong>Running the system</strong> means retraining monthly (section 7), monitoring forecast error, calibration and input drift weekly, letting buyers override the model and logging every override, and keeping a randomised holdout running permanently, so that the lift is measured, not assumed.</p>
   </div>
 </section>
 
 <section class="chapter" id="next" aria-labelledby="h11">
-  <header><div class="eyebrow">§12 · Limitations</div><h2 id="h11">What this study cannot tell you.</h2></header>
+  <header><h2 id="h11">12. Limitations</h2></header>
   <div class="prose">
     <ul class="list">
-      <li><strong>H&amp;M is not Villoid.</strong> H&amp;M designs its own range; Villoid curates other brands. The edge held at small volume but is untested on Villoid's data.</li>
+      <li><strong>H&amp;M is not Villoid.</strong> H&amp;M designs its own range; Villoid sells other brands. The edge held at small volume but has not been tested on Villoid's data.</li>
       <li><strong>Demand is measured as sales.</strong> Without stock data, a product that sold out early looks weak, and the outcome is capped by H&amp;M's own buying.</li>
-      <li><strong>Launch = first sale.</strong> True launch dates were not available.</li>
-      <li><strong>The season simulation is stylised:</strong> even weekly demand, no markdowns, no sizes, a perfect department budget. Prices, outlet value and supplier terms are assumed.</li>
+      <li><strong>A launch is dated by its first sale</strong>; true launch dates were not available.</li>
+      <li><strong>The season simulation is simplified.</strong> It uses each launch's real weekly sales, but it has no markdowns and no sizes, and the within-department figures assume the department budget is right. Only the worked example spreads demand evenly. Prices, outlet value and supplier terms are assumed.</li>
       <li><strong>New brands</strong> need about 12 weeks of history before the model beats counting.</li>
-      <li><strong>Whose signal:</strong> part of the outcome reflects H&amp;M's own reaction to early sales (§2.4). The edge survives removing store rollout (+0.085) and H&amp;M-decision features (84% kept), but on-site placement cannot be tested. Only an experiment measures the causal value.</li>
-      <li><strong>Expensive products:</strong> in the priciest fifth of a department the model does worse than counting (0.13 against 0.29 units captured on day 3). Leave those to the buyer's judgment.</li>
+      <li><strong>Part of the outcome reflects H&amp;M's own reaction</strong> to early sales (section 2.4). The edge survives removing store rollout (+0.085) and the features that encode H&amp;M's decisions (84% kept), but on-site placement cannot be tested. Only an experiment can measure the causal value.</li>
+      <li><strong>On expensive products</strong>, the priciest fifth of a department, the model does worse than counting (0.13 against 0.29 units captured on day 3). Leave those to the buyer's judgment.</li>
     </ul>
   </div>
 </section>
