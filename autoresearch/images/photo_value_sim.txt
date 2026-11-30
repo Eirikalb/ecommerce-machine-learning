@@ -1,0 +1,47 @@
+E15a: what photos are worth in the season P&L (E47 simulation, Poisson reorders, 7 windows, seed 0).
+Gross margin as % of the best possible; each rule at its own best pre-buy share f; mean over windows.
+
+villoid: 12318 scored launches over 7 windows (online only, 2% of customers)
+  W=0: units captured with photos 0.4913 (winners caught 0.219), without 0.4642 (0.198)
+  W=1: units captured with photos 0.4930 (winners caught 0.225), without 0.4604 (0.192), counting rule 0.3344
+  W=2: units captured with photos 0.4869 (winners caught 0.215), without 0.4741 (0.206), counting rule 0.3673
+  W=3: units captured with photos 0.5004 (winners caught 0.230), without 0.4787 (0.210), counting rule 0.3904
+| lead time | rule | f = 30% | f = 50% | f = 70% | f = 90% | f = 100% | best f | margin at best | gain over counting |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 weeks | counting rule | 46.4% | 47.9% | 48.5% | 48.6% | 48.3% | 90% | 48.6% | – |
+| 2 weeks | model, with photos | 52.1% | 52.2% | 52.3% | 52.3% | 51.8% | 70% | 52.3% | +3.7 |
+| 2 weeks | model, no photos | 51.0% | 51.2% | 51.3% | 51.3% | 50.8% | 90% | 51.3% | +2.7 |
+
+villoid, 2-week lead time: gain over counting +3.67 with photos, +2.71 without -> photos are worth **+0.96 points** of the achievable gross margin (windows with photos ahead: 7/7; per window [2.08, 0.53, 0.83, 1.87, 0.67, 0.69, 0.04])
+
+| 4 weeks | counting rule | 39.0% | 46.1% | 48.4% | 48.6% | 48.3% | 90% | 48.6% | – |
+| 4 weeks | model, with photos | 43.8% | 50.9% | 52.2% | 52.3% | 51.8% | 90% | 52.3% | +3.7 |
+| 4 weeks | model, no photos | 42.9% | 49.7% | 51.1% | 51.3% | 50.8% | 90% | 51.3% | +2.7 |
+
+villoid, 4-week lead time: gain over counting +3.66 with photos, +2.71 without -> photos are worth **+0.94 points** of the achievable gross margin (windows with photos ahead: 7/7; per window [1.97, 0.37, 1.09, 1.79, 0.59, 0.72, 0.07])
+
+
+hm: 23335 scored launches over 7 windows (all customers and channels)
+  W=0: units captured with photos 0.5659 (winners caught 0.257), without 0.5041 (0.209)
+  W=1: units captured with photos 0.5947 (winners caught 0.273), without 0.5511 (0.243), counting rule 0.4944
+  W=2: units captured with photos 0.6207 (winners caught 0.305), without 0.6023 (0.291), counting rule 0.5416
+  W=3: units captured with photos 0.6424 (winners caught 0.316), without 0.6311 (0.309), counting rule 0.5592
+| lead time | rule | f = 30% | f = 50% | f = 70% | f = 90% | f = 100% | best f | margin at best | gain over counting |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 weeks | counting rule | 52.2% | 56.7% | 58.2% | 57.3% | 55.8% | 70% | 58.2% | – |
+| 2 weeks | model, with photos | 63.1% | 63.5% | 63.3% | 62.2% | 60.5% | 50% | 63.5% | +5.3 |
+| 2 weeks | model, no photos | 61.7% | 62.3% | 62.1% | 60.6% | 58.5% | 50% | 62.3% | +4.1 |
+
+hm, 2-week lead time: gain over counting +5.29 with photos, +4.06 without -> photos are worth **+1.23 points** of the achievable gross margin (windows with photos ahead: 7/7; per window [1.88, 1.48, 0.61, 1.22, 0.89, 1.45, 1.08])
+
+| 4 weeks | counting rule | 42.1% | 52.3% | 57.1% | 57.3% | 55.8% | 90% | 57.3% | – |
+| 4 weeks | model, with photos | 51.5% | 60.6% | 63.0% | 62.2% | 60.5% | 70% | 63.0% | +5.7 |
+| 4 weeks | model, no photos | 50.1% | 58.8% | 61.5% | 60.6% | 58.5% | 70% | 61.5% | +4.2 |
+
+hm, 4-week lead time: gain over counting +5.72 with photos, +4.24 without -> photos are worth **+1.48 points** of the achievable gross margin (windows with photos ahead: 7/7; per window [2.18, 2.02, 0.75, 1.62, 0.94, 1.6, 1.24])
+
+summary (points of the achievable gross margin; x 0.6 = points of sales):
+  villoid  2-week lead: model gain +3.67 with photos / +2.71 without; photos +0.96 (+0.57% of sales), 7/7 windows
+  villoid  4-week lead: model gain +3.66 with photos / +2.71 without; photos +0.94 (+0.56% of sales), 7/7 windows
+  hm       2-week lead: model gain +5.29 with photos / +4.06 without; photos +1.23 (+0.74% of sales), 7/7 windows
+  hm       4-week lead: model gain +5.72 with photos / +4.24 without; photos +1.48 (+0.89% of sales), 7/7 windows

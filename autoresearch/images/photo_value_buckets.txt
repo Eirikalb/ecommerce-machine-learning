@@ -1,0 +1,23 @@
+E20: photo value by early-sales bucket. A launch is first seen through its first sale, so every launch has sold >= 1 unit by day 1: there is no zero bucket in this data. Within department x bucket cells (>= 10 launches): units captured by the cell's predicted top 10% over its true top 10%, and Spearman of forecast vs outcome (launch-weighted). Inside a cell every launch has the same early units, so counting sales is random there.
+
+| villoid, W=1 | launches | share of launches | share of winner units (dept top 10%) | cells | units captured in cell, with / without photos | gain (windows up) | Spearman with / without |
+|---|---|---|---|---|---|---|---|
+| 1 sold on day 1 | 10010 | 81.3% | 74.4% | 240 | 0.476 / 0.443 | +0.033 (7/7) | 0.281 / 0.246 |
+| 2+ sold | 2308 | 18.7% | 25.6% | 97 | 0.528 / 0.516 | +0.012 (5/7) | 0.278 / 0.277 |
+
+| villoid, W=2 | launches | share of launches | share of winner units (dept top 10%) | cells | units captured in cell, with / without photos | gain (windows up) | Spearman with / without |
+|---|---|---|---|---|---|---|---|
+| 1 sold in 2 days | 8908 | 72.3% | 56.0% | 240 | 0.480 / 0.452 | +0.028 (5/7) | 0.270 / 0.239 |
+| 2 sold | 2327 | 18.9% | 26.5% | 102 | 0.529 / 0.554 | -0.026 (2/7) | 0.303 / 0.287 |
+| 3+ sold | 1083 | 8.8% | 17.6% | 19 | 0.651 / 0.644 | +0.007 (1/7) | 0.276 / 0.306 |
+
+| hm, W=1 | launches | share of launches | share of winner units (dept top 10%) | cells | units captured in cell, with / without photos | gain (windows up) | Spearman with / without |
+|---|---|---|---|---|---|---|---|
+| 1 sold on day 1 | 14208 | 60.9% | 27.5% | 430 | 0.587 / 0.491 | +0.096 (7/7) | 0.377 / 0.307 |
+| 2+ sold | 9127 | 39.1% | 72.5% | 331 | 0.593 / 0.567 | +0.026 (5/7) | 0.411 / 0.364 |
+
+| hm, W=2 | launches | share of launches | share of winner units (dept top 10%) | cells | units captured in cell, with / without photos | gain (windows up) | Spearman with / without |
+|---|---|---|---|---|---|---|---|
+| 1 sold in 2 days | 9301 | 39.9% | 7.5% | 321 | 0.556 / 0.426 | +0.130 (7/7) | 0.359 / 0.287 |
+| 2 sold | 4222 | 18.1% | 5.4% | 204 | 0.616 / 0.567 | +0.049 (5/7) | 0.376 / 0.334 |
+| 3+ sold | 9812 | 42.0% | 87.1% | 288 | 0.613 / 0.602 | +0.011 (5/7) | 0.432 / 0.390 |

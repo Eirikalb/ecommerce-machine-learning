@@ -1,0 +1,3 @@
+commit	score	roc_auc	top_decile_lift	value_spearman	money_total_ratio	cov5_elv	ws	peak_rss_gb	wall_s	status	description	mode	bet
+e0e427a	0.684794	0.805292	2.2381	0.6013	1.3010	0.2244	0.3799	1.93	413	base	6-month horizon: churn_train unchanged on 182-day labels, BG/NBD tau 26 weeks	full	C14
+b6b12cf	0.684207	0.806108	2.2343	0.6007	1.3006	0.2267	0.3850	1.67	893	base	6-month horizon with the C29 model (C19b, C20, DART; placeholder fix)	full	C14

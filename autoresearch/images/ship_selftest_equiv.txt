@@ -1,0 +1,21 @@
+E34 self-test (equiv): ship.py's split builder vs the harness, H&M window 6 (2020-06-01 .. 2020-07-31), frozen default (no network), seed 0. 4366 launches.
+ship.py score: 4366 launches (2020-06-01 .. 2020-07-28), as of 2020-09-23; configuration: photos ridge + PCA 8
+  9 launches have no stored photo embedding and --photos is not given: scored without photo features
+  E34: planned launch price used for 0 of 4366 launches without launch-day sales
+  SCORED 4366 launches (4366 with sales before the as-of day); 52040 training launches; split 3s, total 45s; photo features W>=1 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score'] W0 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score']; rss_peak 1.76 GB
+  checks:
+    coverage: 99.8% of 4366 launches with a photo embedding, 100.0% with a description
+    photo-score drift (mean photo score of the launches vs the training launches, in SD; weekly training cohorts of the last year ranged -0.27 .. +0.29):
+      (all): 4357 launches, +0.09 SD (standard error 0.01)
+      house: 4357 launches, +0.09 SD (standard error 0.01)
+    brand share of the department picks (top 10% per department) vs share of launches:
+      house prelaunch: 4366 launches = 100.0%, picks 100.0% (ratio 1.00)
+      house now: 4366 launches = 100.0%, picks 100.0% (ratio 1.00)
+  time: embed 0s, photo_file 3s, model 46s, total 50s; peak memory of any step 1.76 GB
+
+| | W=0 units | W=1 | W=2 | W=3 | day 1-3 score |
+|---|---|---|---|---|---|
+| harness (inner_check nomlp, seed 0, window 6) | 0.511213 | 0.548872 | 0.611531 | 0.635201 | 0.598534 |
+| ship.py score | 0.511213 | 0.548872 | 0.611531 | 0.635201 | 0.598534 |
+
+largest difference 0.00e+00 (2269 scored launches, 45 departments): EXACT - the ship split is the harness split

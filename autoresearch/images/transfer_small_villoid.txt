@@ -1,0 +1,6 @@
+W=0 units captured / winners caught, departments with >= 15 launches of the group; pooled over the 7 windows (sum of captured units over sum of best units); villoid
+| Held-out group | random | in-brand | full, transferred | img + text + price | img + text + price + attributes | naive day 2 (units sold in 2 days) | departments x windows |
+|---|---|---|---|---|---|---|---|
+| Ladieswear | 0.294 / 0.100 | 0.492 / 0.205 | 0.400 / 0.141 | 0.370 / 0.130 | 0.382 / 0.129 | 0.365 / 0.138 | 300 |
+| Divided | 0.266 / 0.100 | 0.462 / 0.229 | 0.374 / 0.166 | 0.327 / 0.135 | 0.350 / 0.143 | 0.378 / 0.163 | 106 |
+| Menswear | 0.211 / 0.100 | 0.262 / 0.112 | 0.185 / 0.090 | 0.238 / 0.135 | 0.172 / 0.079 | 0.308 / 0.169 | 51 |

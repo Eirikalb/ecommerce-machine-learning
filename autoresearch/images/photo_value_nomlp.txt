@@ -1,0 +1,18 @@
+E31: photo value without the photo + text MLP probe (photos as ViT-L/14 ridge score + 8 PCA dims only), the conservative figure if the probe's window gain is not trusted out of sample (E30).
+Recovery = (substitute - no photos) / (photos - no photos). Margin: E47 season simulation as E16a, each rule at its own best pre-buy share; windows = windows where the substitute beats no photos (units captured).
+
+villoid:
+| measure | photos (current model) | no photos | photos without the MLP probe | share of the photo value recovered |
+|---|---|---|---|---|
+| units captured W=0 | 0.4913 | 0.4642 | 0.4745 (4/7 above none) | 38% |
+| units captured W=1 | 0.4930 | 0.4604 | 0.4855 (6/7 above none) | 77% |
+| margin gain over counting, 2-week lead (points) | +3.67 | +2.71 | +3.44 | 76% |
+| margin gain over counting, 4-week lead (points) | +3.66 | +2.71 | +3.44 | 77% |
+
+hm:
+| measure | photos (current model) | no photos | photos without the MLP probe | share of the photo value recovered |
+|---|---|---|---|---|
+| units captured W=0 | 0.5659 | 0.5041 | 0.5361 (7/7 above none) | 52% |
+| units captured W=1 | 0.5947 | 0.5511 | 0.5782 (6/7 above none) | 62% |
+| margin gain over counting, 2-week lead (points) | +5.29 | +4.06 | +4.87 | 66% |
+| margin gain over counting, 4-week lead (points) | +5.72 | +4.24 | +5.22 | 67% |

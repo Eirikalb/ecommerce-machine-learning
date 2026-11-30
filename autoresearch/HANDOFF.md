@@ -36,15 +36,24 @@ the original H&M brief.
 - `villoid_case/` (pages, sources, Kaggle files);
 - this file.
 
-The loops' code lives on their own branches, each checked out as a git worktree under `.claude/worktrees/`
-(gitignored, but they are real worktrees of this repo). Nothing is pushed anywhere.
+**On 30 Nov 2026 the four v3 loops were merged into `main` and pushed to GitHub** (public repo
+`Eirikalb/ecommerce-machine-learning`):
+- The H&M, early-winner and churn branches are merged as they are, into `autoresearch/hm/`, `autoresearch/early/` and
+  `autoresearch/churn/`.
+- The images loop ran in `autoresearch/early/` too, and changed the same model differently. It is copied to
+  `autoresearch/images/` instead; see the README there. Its product photos are left out because they are H&M's.
+- The loops' results logs (`results*.tsv`, `check*.tsv`) are gitignored on the branches. They are force-added on
+  `main`, so the full experiment history is in the repo.
+
+The branches still exist, each checked out as a git worktree under `.claude/worktrees/` (gitignored, but real
+worktrees of this repo). **To resume a loop, work on its branch, not on main.** Then merge again.
 
 | Loop | Branch / worktree | Folder | Brief · log · agenda | Metric (higher is better) | Best so far |
 |---|---|---|---|---|---|
 | **H&M recommender** | `claude/hm-v3-558fb6` · `.claude/worktrees/hm-v3-558fb6` | `autoresearch/hm/` | `program.md` · `results_v2.tsv` · `agenda.md` | MAP@12, mean of weeks starting 2, 9, 16 Sep 2020 | 0.040944 (B24a, two rankers, awaiting a full confirm run); last merged 0.040666 (B21b); Kaggle-submitted B23c 0.040847 |
 | **Early winners (buying)** | `claude/early-v3-ca58e3` · `.claude/worktrees/early-v3-ca58e3` | `autoresearch/early/` | `program.md` · `results_v2.tsv` · `agenda.md` | units captured by the department top 10%, mean of W = 1–3 days and 7 rolling launch windows (Jun 2019 – Jul 2020) | default model 0.6194 (four seeds); August 2020 holdout 0.658 (four seeds) vs counting 0.527 |
 | **Churn and value (retention)** | `claude/churn-v3-fbd311` · `.claude/worktrees/churn-v3-fbd311` | `autoresearch/churn/` | `program.md` · `results.tsv`, `results_villoid.tsv`, `results_bets.tsv` · `agenda.md` | churn PR-AUC, mean of six dates (Oct 2019 – Jul 2020) | 0.830 full H&M, 0.852 Villoid size; +0.055 over RFM on four fresh dates |
-| **Product images** | `claude/images-v3-f88f7c` · `.claude/worktrees/images-v3-f88f7c` | `autoresearch/early/` (same task as early winners) | `program.md` · `results_img.tsv`, `results_holdout.tsv` · `agenda.md` | same as early winners | 0.6192 (a30e8be); photos worth +0.7 to +1.0 points of margin at Villoid size |
+| **Product images** | `claude/images-v3-f88f7c` · `.claude/worktrees/images-v3-f88f7c` | `autoresearch/early/` on the branch, `autoresearch/images/` on main (same task as early winners) | `program.md` · `results_img.tsv`, `results_holdout.tsv` · `agenda.md` | same as early winners | 0.6192 (a30e8be); photos worth +0.7 to +1.0 points of margin at Villoid size |
 | Kaggle submission (one-off) | `claude/hm-kaggle-submit` · `~/.cache/hm/kaggle_sub` | `autoresearch/hm/` | `villoid_case/kaggle/` | Kaggle MAP@12 | private 0.03536, public 0.03510 |
 
 The older nov26/27 loops are on these branches:

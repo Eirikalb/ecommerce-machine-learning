@@ -1,0 +1,7 @@
+commit	score	roc_auc	top_decile_lift	value_spearman	peak_rss_gb	wall_s	status	description	mode	bet
+cb309c6	0.851836	0.759433	1.3526	0.4355	1.14	134	base	Villoid replica (online only, 2%): best	full	villoid_best
+cb309c6	0.773649	0.643850	1.2166	0.2399	1.14	134	base	Villoid replica: recency rule	full	villoid_recency
+cb309c6	0.814354	0.726733	1.2526	0.3905	1.14	134	base	Villoid replica: RFM logistic	full	villoid_rfm
+cb309c6	0.837146	0.750722	1.3245	0.3947	0.71	4	base	Villoid replica (online only, 2%): bgnbd	full	villoid_bgnbd
+cb309c6	0.851114	0.759263	1.3531	0.4348	0.99	138	base	Villoid replica: best model, seed 1	full	villoid_best
+2485a1d	0.851559	0.759317	1.3541	0.4317	1.07	151	base	Villoid replica: best without postal and product statistics	full	villoid_best

@@ -1,0 +1,84 @@
+commit	map12	cand_recall	peak_rss_gb	wall_s	status	description	mode	bet
+9be933b	0.036045	0.1588	4.1	664	keep	v2 baseline = v1 best 75149df (weeks 0.035298 0.035695 0.037141)	full	baseline
+9be933b	0.034852	0.1683	3.4	47	keep	v2 baseline screen (10% sample, wk 09-16)	screen	baseline
+-	0.1771	-	-	validation	screen validation variant v1_partners10	full	validation	
+-	0.1816	-	-	validation	screen validation variant v2_pop100	full	validation	
+-	0.1588	-	-	validation	screen validation variant v3_leaves31	full	validation	
+-	0.1566	-	-	validation	screen validation variant v4_pair28	full	validation	
+-	0.1588	-	-	validation	screen validation variant v5_noaffinity	full	validation	
+9be933b	0.037374	0.1683	3.4	54	keep	v2 baseline screen at 20% (10% screen rejected: spearman -0.37; 20%: spearman 0.43 pearson 0.84)	screen	baseline
+f0249d2	0.037142	0.1828	5.8	62	discard	B1 trending20 + pt-popular (2 top types x10)	screen	B1
+-	0.036398	0.1747	-	57	discard	B1 pt-popular only	screen	B1
+-	0.037108	0.1769	-	59	discard	B1 trending only	screen	B1
+e0c4548	0.036929	0.1494	5.8	51	discard	B1 N_POP 30 (prune to ~160)	screen	B1
+da04f07	0.036977	0.1747	5.8	58	pending	B1 ItemCF decayed sim (tau 14) + cf score feature	screen	B1
+9be933b	0.036914	0.1683	3.4	54	keep	v2 baseline 3-seed screen mean (0.037374 0.037026 0.036341)	screen	baseline
+da04f07	0.037204	0.1747	5.8	58	keep	B1 ItemCF decayed sim, 3-seed screen	screen	B1
+0479564	0.037935	0.1829	5.8	60	keep	B1 ItemCF + trending20, 3-seed screen	screen	B1
+-	0.037730	0.1884	5.8	60	discard	B1 + pt-popular (2 types x10), 3-seed screen	screen	B1
+-	0.037452	0.1920	5.8	62	discard	B1 N_TREND 40, 3-seed screen	screen	B1
+0479564	0.036402	0.1748	6.1	703	keep	B1 full: ItemCF decayed + trending20 (weeks 0.035645 0.036012 0.037549), +0.00036 -> merged	full	B1
+10b7e6f	0.037797	0.1875	-	65	discard	B2 emb source top20 + emb_cos feature, 3-seed screen	screen	B2
+90212f0	0.037676	0.1829	-	60	discard	B2 emb_cos feature only, 3-seed screen	screen	B2
+604a4c2	0.037341	0.1874	-	62	discard	B2 k64 pool1000 emb10, 3-seed screen	screen	B2
+10b7e6f	0.036875	0.1789	6.5	928	keep	B2 full: SVD k32 emb source top20 + emb_cos (weeks 0.036274 0.036334 0.038015), +0.00047 -> merged; screen had said -0.00014	full	B2
+2e9e9bb	0.036775	0.1789	6.1	1091	discard	B3a rep_dec rep_n4w a_n2w a_n8w (weeks 0.036271 0.036113 0.037940)	full	B3
+284b3d0	0.037040	0.1789	5.1	1108	keep	B3b online share c_online a_online (weeks 0.036454 0.036580 0.038085), +0.000165 in-bet	full	B3
+0609deb	0.037133	0.1789	6.1	1037	keep	B3c discount a_disc (weeks 0.036815 0.036465 0.038118), bet total +0.00026	full	B3
+2961cd5	0.037362	0.1789	6.1	1005	keep	B3d customer rebuy propensity (weeks 0.037041 0.036589 0.038456); bet total +0.00049 -> merged	full	B3
+0d46801	0.037094	0.1789	7.0	1281	discard	B4a 6 label weeks NEG_FRAC 0.15 (weeks 0.036493 0.036423 0.038368)	full	B4
+868f1db	0.037316	0.1789	5.4	1232	discard	B4b NEG_FRAC 0.3 (weeks 0.036945 0.036601 0.038401), tie	full	B4
+db58e77	0.037068	0.1789	5.2	1703	discard	B5a lambdarank + binary clf rank-average (weeks 0.036709 0.036561 0.037935)	full	B5
+8c53b3d	0.037396	0.1789	4.7	1962	discard	B5b two seed-bagged lambdarank (colsample 0.8/0.6), score sum (weeks 0.037123 0.036585 0.038481), +0.00003 tie, 2x train time	full	B5
+be7ca20	0.037902	0.1920	4.8	1695	keep	B6a SASRec (CLIP-init items, MPS worker) source top20 + seq_score (weeks 0.037752 0.037259 0.038694), +0.00054 -> merged	full	B6
+94377d2	0.038035	0.1957	4.9	1627	keep	B6b N_SEQ 40 N_POP 40 (weeks 0.037874 0.037336 0.038897), +0.00013 in-bet, 3/3 weeks up; bet total +0.00067	full	B6
+47a60b3	0.038043	0.2004	5.2	1800	discard	B7a CLIP clip_cos + 10 nearest new items (weeks 0.037785 0.037355 0.038988), tie, +170 s	full	B7
+091fc36	0.038149	0.1974	5.2	1713	keep	B6c SASRec d96 3 base epochs (weeks 0.037930 0.037439 0.039078), +0.00011 in-bet, 3/3 up; bet total +0.00079	full	B6
+060e132	0.038202	0.2018	5.4	1735	discard	B8a new-arrivals source top20 first sold <=7d (weeks 0.037793 0.037574 0.039240), +0.00005 tie 2/3; seq worker 2.4 GB -> combined 7.8 GB over cap	full	B8
+59da8d1	0.038006	0.1941	5.3	1626	discard	B8b new20 + pop_age 10 + seq history 250d (weeks 0.037912 0.037293 0.038814), -0.00014; confounded (two changes)	full	B8
+cfa6a91	0.000000	0.0000	0.0	2161	budget	B9a seq_rel + seq_crank: time kill in week 3 (weeks 0.037992 0.037509 -, both +0.00007 vs B6c); machine contended, 850/728 s weeks	full	B9
+6ba4b77	0.000000	0.0000	0.0	2160	budget	B9b seq_rel + concat/groupby candidates: time kill in week 3 (weeks 0.038028 0.037448 -); seq base fit 531 s under MPS contention	full	B9
+ee84afa	0.038144	0.1986	4.9	1295	keep	B9b seq_rel + concat/groupby candidates + seq snapshot cache (weeks 0.038047 0.037250 0.039134): tie with B6c, 25% faster; new base for speed	full	B9
+90d5133	0.038400	0.1994	5.0	1372	keep	B10a two SASRec seeds, seq_score = sum (weeks 0.038433 0.037566 0.039200), +0.00025 vs best, 3/3 up; in-bet	full	B10
+4ff847f	0.038387	0.2000	5.3	1607	discard	B10b three SASRec seeds (weeks 0.038153 0.037723 0.039286), tie with 2 seeds, slower	full	B10
+c6d0d97	0.038397	0.1994	5.2	1547	discard	B10c ranker 500 trees lr 0.04 on B10a (weeks 0.038249 0.037670 0.039273), tie	full	B10
+1b55b43	0.038553	0.1994	5.1	1298	keep	B10d label-week weight 0.75^(w-1) on B10a (weeks 0.038531 0.037678 0.039450), +0.00015 in-bet 3/3 up; bet total +0.00040 vs B6c -> merged	full	B10
+bd3eddd	0.038276	0.1994	5.1	1253	discard	B11a label-week decay 0.5 (weeks 0.038149 0.037590 0.039089), -0.00028	full	B11
+02bfc37	0.038462	0.1993	5.7	1556	discard	B11b 5 label weeks with decay 0.75 (weeks 0.038497 0.037557 0.039332), -0.00009; new seq chain origin	full	B11
+99ba8f8	0.038600	0.1994	4.9	1489	discard	B12a a_seqdem SASRec-forecast item demand (weeks 0.038170 0.037770 0.039861), +0.00005 tie, weeks split -/+/+	full	B12
+5053deb	0.038705	0.1990	5.5	1234	keep	B13a SASRec base 365 days (weeks 0.038543 0.037844 0.039728), +0.00015 in-bet 3/3 up; fine-tune loss 5.72 -> 5.36	full	B13
+a6c7aad	0.038397	0.2008	5.3	1254	discard	B13c SASRec 4 epochs (weeks 0.037864 0.037677 0.039648), -0.0003 vs B13a despite lower fine-tune loss (5.289 vs 5.356)	full	B13
+7f1b118	0.038547	0.1990	5.0	1473	discard	B13d seq_lastcos + c_n1w on B13a (weeks 0.038603 0.037635 0.039404), -0.00016	full	B13
+15752f1	0.038677	0.2002	4.9	1322	discard	B13e SASRec base 540 days (weeks 0.038743 0.037816 0.039471), tie with 365 (-0.00003)	full	B13
+7d40872	0.038565	0.2055	5.3	1361	discard	B13f N_SEQ 60 N_POP 20 on B13a (weeks 0.038383 0.037885 0.039427), -0.00014 at +0.0065 recall	full	B13
+8874889	0.039400	0.2076	5.4	1203	keep	B14a SASRec week-ahead fine-tune on B13a (weeks 0.039178 0.038436 0.040586), +0.00085 vs B10d best, 3/3 up -> merged with B13a	full	B14
+c2a0076	0.039650	0.2109	4.9	1371	keep	B15a 2 week-ahead epochs (weeks 0.038847 0.038844 0.041257), +0.00025 in-bet 2/3; gain grows with weeks of WA training	full	B15
+1cd3ff9	0.039851	0.2111	5.0	1259	keep	B15b week-ahead pretraining over 16 weeks before origin (weeks 0.039587 0.038702 0.041264), bet total +0.00045 vs B14a, 3/3 up -> merged	full	B15
+406b1c3	0.039927	0.2118	5.2	1305	discard	B16a WA pretraining 40 weeks (weeks 0.039862 0.038990 0.040927), +0.00008 tie (wk3 -0.0003); OOS loss flat 6.877 vs 6.872	full	B16
+b0965f4	0.039713	0.2111	5.4	1248	discard	B16b per-model seq_rel0/1 (weeks 0.039357 0.038512 0.041271), -0.00014	full	B16
+1d28551	0.040097	0.2179	5.4	1459	keep	B17a week-ahead loss without logQ correction (weeks 0.039960 0.039053 0.041279), +0.00025 in-bet 3/3 up	full	B17
+35ed1e2	0.040102	0.2273	5.0	1500	discard	B17b N_SEQ 60 N_POP 20 on B17a (weeks 0.039836 0.038978 0.041491), tie, slower	full	B17
+f7afd75	0.040064	0.2165	4.7	1766	discard	B17c WA negatives pop^1.0 no logQ (weeks 0.040055 0.039053 0.041085), tie with pop^0.75	full	B17
+ca12133	0.040257	0.2159	5.5	1267	keep	B17d SASRec pool 8000 on B17a (weeks 0.040053 0.039124 0.041595), +0.00016 in-bet 3/3; bet total +0.00041 vs B15b -> merged	full	B17
+7d8728f	0.040189	0.2150	5.4	1573	discard	B18a SASRec pool 20000 (weeks 0.039892 0.039249 0.041425), -0.00007	full	B18
+246e9de	0.040205	0.2159	5.1	1398	discard	B18b label-week decay 0.85 (weeks 0.039873 0.039130 0.041611), tie -0.00005	full	B18
+60a8f25	0.040154	0.2159	5.2	1500	discard	B18c SASRec d128 (weeks 0.040070 0.039080 0.041312), -0.0001; OOS week-ahead loss flat 6.803 vs 6.800	full	B18
+3341f85	0.000000	0.0000	0.0	0	discard	B19a week-ahead lr 1e-3: screened out by OOS week-ahead loss (6.806 vs 6.800), no full run	screen	B19
+271c0ae	0.040203	0.2159	5.2	1581	discard	B19b seq_logp calibrated log-prob over the 8000 pool (weeks 0.039745 0.039239 0.041624), -0.00005	full	B19
+e59731b	0.039517	0.2159	4.9	1395	discard	B20a ranker rank_xendcg (weeks 0.039250 0.038700 0.040601), -0.0007	full	B20
+e947d53	0.040229	0.2159	5.8	1402	discard	B20b 8 CLIP PCA item features (weeks 0.040085 0.038972 0.041630), tie -0.00003	full	B20
+15fb11f	0.040265	0.2159	5.0	1704	discard	B20c NEG_FRAC 0.35 (weeks 0.040149 0.039023 0.041621), tie +0.00001, slower	full	B20
+1fe1e41	0.040362	0.2142	4.7	1736	keep	B21a WA pairs weighted 1/n per customer (weeks 0.039973 0.039493 0.041619), +0.0001 in-bet 2/3	full	B21
+dcdc409	0.040666	0.2153	5.0	1902	keep	B21b three WA SASRec seeds on B21a (weeks 0.040300 0.039822 0.041877), bet +0.00041 vs B17d 3/3 up -> merged; 1902 s > 1800 soft budget (contended)	full	B21
+ae3c424	0.040661	0.2153	5.2	1252	keep	B22a reuse sampled train weeks across holdouts (weeks 0.040477 0.039612 0.041893): tie with B21b, 1902 -> 1252 s; new base for speed	full	B22
+7e9c8c8	0.040847	0.2158	6.4	1473	discard	B23a four SASRec seeds (weeks 0.040795 0.039819 0.041926), +0.00018 3/3 up, but parent 6.4 + worker 1.1 GB > 7 GB cap; rerun with smaller nearest() chunk	full	B23
+dfa52c1	0.040847	0.2158	6.6	1202	discard	B23b four seeds + nearest() chunk 5000: same score, still 6.6 GB parent (peak is elsewhere); over cap	full	B23
+98194a1	0.040847	0.2158	5.1	1173	keep	B23c four SASRec seeds + scores() chunk 250k (weeks 0.040795 0.039819 0.041926), +0.00018 in-bet 3/3 up; parent 5.1 GB	full	B23
+e37aac6	0.040667	0.2161	4.9	1402	discard	B23d five SASRec seeds (weeks 0.040255 0.039822 0.041923), -0.00018 vs 4 seeds, all in week 1	full	B23
+0d2eb85	0.040944	0.2158	5.6	1727	keep	B24a two rankers on disjoint negative samples (weeks 0.040848 0.039874 0.042109), +0.0001 3/3 vs B23c; B23+B24 +0.00028 vs merged best (bar 0.0003)	full	B24
+b925637	0.000000	0.0000	0.0	2160	budget	B24b three ranker bags: time kill (contended, 1347 s week 1); week 1 0.040842 = same as two bags	full	B24
+18f9fbb	0.038861	0.2214	2.4	175	keep	B25 baseline screen = B24a code, 10% sample wk 09-16, mean of ranker seeds 42/7/8/9 (0.038608 0.039248 0.039348 0.038238), SD ~0.0005	screen	B25
+3bdf281	0.038608	0.2214	2.3	173	keep	B25c memory rewrite, seed-42 screen identical to B24a (0.038608): outputs unchanged	screen	B25
+2ab5b02	0.038608	0.2214	1.6	155	keep	B25c full memory rewrite: seed-42 screen identical (0.038608); screen peak 2.3 -> 1.6 GB; full-size candidate step 7.3 -> 3.8 GB allocated	screen	B25
+3786a58	0.038281	0.2214	1.6	291	discard	B25b SASRec confidence c_seq_margin + c_seq_entropy, 4-seed screen (0.038712 0.037951 0.038387 0.038074) vs baseline 0.038861: -0.00058, 3/4 down	screen	B25
+e4489bb	0.038354	0.2189	2.6	138	discard	B25a in-week recency weight exp(-day/7) on week-ahead pairs, 4-seed screen (0.038294 0.038193 0.039051 0.037876) vs 0.038861: -0.00051, 4/4 down, recall 0.2214 -> 0.2189	screen	B25

@@ -1,0 +1,11 @@
+exp	test	data	config	as_of	n_launches	n_scored	w0_uc	w1_uc	w2_uc	w3_uc	score	time_s	peak_gb	note
+E34	equiv	hm	default	2020-09-23	4366	2269	0.511213	0.548872	0.611531	0.635201	0.598534	50	1.76	ship.py split builder vs harness (inner_check nomlp s0 w6): largest difference 0.0, exact
+E34	holdout	villoid	prelaunch	2020-08-01	885	480	0.3816	-	-	-	-	78	1.74	Aug 2020 replica holdout, no sales visible, planned prices; 884/885 photos re-embedded from JPEG in 43s (cos to store min 0.9991); p0 identical to the as-of Aug 21 run (diff 0)
+E34	holdout	villoid	default	2020-08-21	885	480	0.3816	0.4067	0.4373	0.4875	0.4438	40	1.20	frozen default (ridge+PCA8, no network), 3 days of sales; vs nophoto W0 -0.0111, score +0.0214; one seed, 33 departments: pipeline test, not a value estimate
+E34	holdout	villoid	nophoto	2020-08-21	885	480	0.3928	0.3900	0.4318	0.4457	0.4225	30	0.68	--no-photos fallback
+E34	holdout	villoid	network	2020-08-21	885	480	0.4345	0.3900	0.4262	0.4095	0.4085	63	1.27	--network option; vs default W0 +0.0529, score -0.0353 (noise-level window)
+E34	brand	villoid	aligned	2019-10-18	795	-	0.5000	-	-	-	0.5238	32	1.06	design window 2: 51 'newbrand' launches with white-background photos; aligned: brand gets 3.8% of picks pre-launch and day 3 = its 3.8% of true winners (6.4% of launches); drift +0.33 SD; 0 flags
+E34	brand	villoid	noalign	2019-10-18	795	-	0.4694	-	-	-	0.4932	33	1.06	--no-align diagnostic: brand 0.0% of picks pre-launch, 0.5% day 3; drift -1.62 SD flagged, share flagged twice (3 flags); units W0 -0.031, score -0.031 vs aligned
+E34	newart	villoid	default	2019-10-18	795	-	-	-	-	-	-	70	1.07	795 design-window launches removed from articles.parquet, master columns from the launch table only: p0-p3 identical to the stored-master run (diff 0)
+E34	value	villoid_x5	default	-	60848	-	-	-	-	-	-	-	-	five replica samples, 7 windows, seed 0: margin value of the frozen default vs no photos +0.80 [+0.63, +0.93] points (2-week lead; 5-7/7 windows), +0.84 [+0.72, +0.95] (4-week); sample 0 with the network +0.96 / +0.94
+E34	robust	hm	default+align	-	-	-	-	-	-	-	-	-	-	H&M window 2019-10-01, restyled half (fair 46.5% of picks), no network: aligned 42.6-53.0% at W0/W1/W2 under all 7 styles; unaligned white/beige/dark 0.4-12.6%, warm/cool 10-21%, lowres 26%

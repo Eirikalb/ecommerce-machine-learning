@@ -1,0 +1,32 @@
+E26: the photo checklist. The 'traits' model has no photo features except one out-of-fold ridge score on the 13 readable traits of E21 (zero-shot prompt pairs on the ViT-L/14 photo). Recovery = (traits - no photos) / (photos - no photos). Margin: E47 season simulation as E16a, each rule at its own best pre-buy share.
+
+villoid:
+| measure | photos (current model) | no photos | 13-trait checklist | share of the photo value recovered |
+|---|---|---|---|---|
+| units captured W=0 | 0.4913 | 0.4642 | 0.4638 | -2% |
+| units captured W=1 | 0.4930 | 0.4604 | 0.4725 | 37% |
+| margin gain over counting, 2-week lead (points) | +3.67 | +2.71 | +2.74 | 3% |
+| margin gain over counting, 4-week lead (points) | +3.66 | +2.71 | +2.74 | 3% |
+
+hm:
+| measure | photos (current model) | no photos | 13-trait checklist | share of the photo value recovered |
+|---|---|---|---|---|
+| units captured W=0 | 0.5659 | 0.5041 | 0.5148 | 17% |
+| units captured W=1 | 0.5947 | 0.5511 | 0.5545 | 8% |
+| margin gain over counting, 2-week lead (points) | +5.29 | +4.06 | +4.02 | -4% |
+| margin gain over counting, 4-week lead (points) | +5.72 | +4.24 | +4.22 | -2% |
+
+The checklist (ridge on the 13 traits, within department, 51981 launches Nov 2018 - Apr 2020; R^2 0.042): % weeks 2-8 units per +1 SD of the trait, other traits held equal:
+  styled       +16.3%
+  dark         +11.8%
+  printed      +10.0%
+  model         +8.0%
+  neutral       +5.5%
+  lightbg       +2.4%
+  bright        +2.2%
+  party         -1.4%
+  loose         -1.6%
+  sporty        -5.0%
+  fullview      -7.5%
+  trendy        -9.5%
+  embellished  -14.7%

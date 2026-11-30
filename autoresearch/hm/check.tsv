@@ -1,0 +1,4 @@
+commit	val_map12	check_map12	description
+9f3cebc	0.029031	0.028371	baseline ranker (seed 42)
+a22a0d0	0.034835	0.034117	best after 10 keeps (seed 42)
+176c4e8	0.036545	0.034949	best after 16 keeps (seed 42); check +0.0008 vs val +0.0017 since last check -> small-gain keep threshold tightened to +0.0001

@@ -1,0 +1,17 @@
+commit	check_score	w0_uc	w1_uc	w2_uc	w3_uc	w0_wc	w1_wc	note
+ab65dfb	0.578082	0.3782	0.5288	0.6106	0.5949	0.1450	0.2185	check seed0
+55011af	0.577738	0.3782	0.5405	0.5947	0.5980	0.1450	0.2346	check seed0
+ab65dfb	0.589036	0.3782	0.5493	0.6037	0.6140	0.1450	0.2246	check seed1
+ab65dfb	0.582102	0.3782	0.5373	0.5989	0.6101	0.1450	0.2205	check seed2
+55011af	0.582152	0.3782	0.5424	0.5839	0.6202	0.1450	0.2266	check seed1
+55011af	0.580539	0.3782	0.5353	0.5968	0.6095	0.1450	0.2165	check seed2
+da43295	0.583073	3-seed check mean (seeds 0-2); 10-seed val 0.559726
+d5fec14	0.587233	3-seed check mean; kept
+ab39ebc	0.580402	3-seed check mean; rejected
+da43295	0.583073	3-seed check mean (seeds 0-2); 10-seed val 0.559726
+d5fec14	0.587233	3-seed check mean; kept
+ab39ebc	0.580402	3-seed check mean; rejected
+b5419eb	0.588407	3-seed check mean; kept (bag of 3), 10-seed val 0.565124
+a92fe56	0.596196	3-seed check mean; kept (text score), 10-seed val 0.568052
+c31c8a1	0.592282	3-seed check mean; rejected (text winner classifier), 10-seed val 0.575014
+085c133	0.592841	3-seed check mean; reverted (text winner classifier, alpha 3)
