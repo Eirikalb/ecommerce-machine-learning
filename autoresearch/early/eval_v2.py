@@ -89,14 +89,16 @@ os._exit(0)
 '''
 
 
-def run_window(lo, hi, key, seed=0):
+def run_window(lo, hi, key, seed=0, flags=""):
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, f"{key}_{lo}_{hi}.json" if seed == 0 else f"{key}_{lo}_{hi}_s{seed}.json")
     if os.path.exists(path):
         return json.load(open(path))
     code = f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nMIN_WAVES = {MIN_WAVES}\n" + CHILD
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                       env={**os.environ, "EARLY_SEED": str(seed)}, timeout=420)
+    env = {**os.environ, "EARLY_SEED": str(seed)}
+    if flags:                                       # E132: switch overrides for early_train.py (EARLY_FLAGS)
+        env["EARLY_FLAGS"] = flags
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, timeout=420)
     line = [l for l in r.stdout.splitlines() if l.startswith("RESULT ")]
     if not line:
         kill = [l for l in r.stdout.splitlines() if l.startswith("BUDGET_KILL")]
@@ -116,13 +118,17 @@ def main():
     ap.add_argument("--vs", default="")
     ap.add_argument("--seed", type=int, default=0, help="EARLY_SEED; logged as mode full_s<seed>")
     ap.add_argument("--only", default="", help="comma-separated window indices: fill the cache only, no log")
+    ap.add_argument("--flags", default="", help="E132: EARLY_FLAGS switch overrides, e.g. USE_CUST=0 (in the cache key)")
+    ap.add_argument("--tag", default="", help="E132: name logged in the commit column instead of HEAD (use with --flags)")
     a = ap.parse_args()
     label = a.mode if a.seed == 0 else f"{a.mode}_s{a.seed}"
     src = (open(os.path.join(HERE, "early_train.py"), "rb").read() + open(os.path.join(HERE, "early_prepare.py"), "rb").read()
            + CHILD.encode() + str(MIN_WAVES).encode())
+    if a.flags:                                     # without --flags the key is the same as before E132
+        src += b"EARLY_FLAGS=" + a.flags.encode()
     key = hashlib.sha1(src).hexdigest()[:10]
-    commit = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True,
-                            cwd=HERE).stdout.strip()
+    commit = a.tag or subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True,
+                                     cwd=HERE).stdout.strip()
     res = {}
     wins = MODES[a.mode]
     if a.only:
@@ -130,7 +136,7 @@ def main():
         a.no_log, a.vs = True, ""
     for lo, hi in wins:
         try:
-            res[(lo, hi)] = run_window(lo, hi, key, a.seed)
+            res[(lo, hi)] = run_window(lo, hi, key, a.seed, a.flags)
         except Exception as e:                      # noqa: BLE001
             print(f"CRASH {e}")
             res = None
