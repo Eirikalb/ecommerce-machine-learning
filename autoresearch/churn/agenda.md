@@ -1065,6 +1065,30 @@ reads them for blends, calibration, segments, targeting, value and error analysi
     implies.
   - Written into `program.md` as the keep rule from now on.
 
+## C145–C147: consent's value, a realistic premium case, the summary refreshed (`CASE_NUMBERS.md` §30–31)
+
+- **C145** (`consentval.py`, `analysis_consentval.md`).
+  - Method: the C121 replay with every customer emailable, its margin split by the newsletter flag. Each
+    customer's list and nudge decisions are their own, so the margin adds up over customers.
+  - Check: the flagged part reproduces C121's email-only €7.4k / €14.8k / €29.6k exactly.
+  - Consent 38% → 50% / 60% / 75% adds €5.1–5.3k / €9.4–9.7k / €15.8–16.3k a year at 10% win-back (0.86% → 1.16–1.17
+    / 1.41–1.43 / 1.79–1.82% of net revenue).
+  - An extra consented customer is worth €2.17–€2.24 a year at 10%, €1.1 at 5%, €4.4 at 20%. It is the same
+    whether new opt-ins resemble today's flagged or today's unflagged.
+  - Paid social at €1 for the unconsented adds €7.7k a year, against €26.5k if they could all be emailed.
+- **C146** (`premium_real.py`, `analysis_premium_real.md`). C125's 6-month scores (sample 0) with C121's threshold
+  lists, 35% returns, email €0.002 and paid social €1. Share of net revenue at 10% win-back, email only → with
+  paid social:
+  - premium-shaped 1.17% → 2.26%;
+  - strong premium 1.53% → 3.44%;
+  - standard 6-month 0.94% → 1.57%;
+  - standard 56-day, five samples 0.86% → 1.31%.
+  - Consent keeps 65% of the premium base's everyone-reachable 5%-list figure. Paid social adds +1.08% there
+    against +0.63% on the standard base; that is a ceiling, since win-back is assumed flat over depth.
+- **C147:** V3_SUMMARY.md refreshed with C139–C146, still one page, every number cited. PAGE_FIGURES rows 30–34 added
+  (fresh-date lead, reproduction, level in a shift, consent's value, the realistic premium case). Row 24 now points
+  to row 34.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

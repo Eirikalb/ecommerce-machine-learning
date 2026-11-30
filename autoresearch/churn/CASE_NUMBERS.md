@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115; updated through C144)
+# Retention case: the money in one place (C115; updated through C146)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -287,7 +287,31 @@ Kept steps, PR-AUC gain on the fresh dates (the final model minus the model with
   Re-plan at 3 points after the first week: it fires in 7 of 41 weeks and catches 4 of 12 large misses.
 - **C144** (`analysis_keeprule.md`, `program.md`): the early-winner loop's six-part rule, replayed on the kept steps. It would have switched off same season, DART and market state at the fresh-date check, and rejected C19b's article-level part.
 
-## 30. Figures elsewhere that disagree
+## 30. What email consent is worth (C145, `consentval.py`; the C121 replay, 35% returns)
+
+Today 38.0% of the base at an average wave carries the newsletter flag. New opt-ins assumed to look like today's flagged, or like today's unflagged:
+
+| consent share | margin a year at 10%, opt-ins like the flagged / like the unflagged | share of net revenue |
+|---|---|---|
+| 38.0% (today) | €14.8k | 0.86% |
+| 50.0% | €20.1k / €19.9k | 1.17% / 1.16% |
+| 60.0% | €24.5k / €24.2k | 1.43% / 1.41% |
+| 75.0% | €31.1k / €30.6k | 1.82% / 1.79% |
+
+Per extra consented customer, a year: €1.12 / €2.24 / €4.49 at 5 / 10 / 20% win-back (opt-ins like the flagged); €1.08 / €2.17 / €4.34 (like the unflagged). This is the most an opt-in campaign could spend per new opt-in, per year the consent lasts.
+
+## 31. A realistic premium scenario (C146, `premium_real.py`; 6-month scoring, sample 0, consent, 35% returns, email €0.002, paid social €1)
+
+| base | everyone reachable, 5% list | consent, email only | consent + paid social €1 |
+|---|---|---|---|
+| standard, five samples, 56 days | 0.64% / 1.29% / 2.57% | 0.43% / 0.86% / 1.73% | 0.47% / 1.31% / 3.49% |
+| standard, 6 months | 0.71% / 1.43% / 2.86% | 0.47% / 0.94% / 1.88% | 0.56% / 1.57% / 3.93% |
+| premium-shaped (×1.5, ×1.6), 6 months | 0.91% / 1.82% / 3.63% | 0.59% / 1.17% / 2.35% | 0.83% / 2.26% / 5.64% |
+| strong premium (×2, ×2.5), 6 months | 1.25% / 2.50% / 5.00% | 0.77% / 1.53% / 3.07% | 1.28% / 3.44% / 8.34% |
+
+Shares of net revenue at 5 / 10 / 20% win-back.
+
+## 32. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 

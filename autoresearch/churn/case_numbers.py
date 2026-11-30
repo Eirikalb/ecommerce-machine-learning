@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115; updated through C144)")
+    say("# Retention case: the money in one place (C115; updated through C146)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -494,7 +494,41 @@ def main():
         "kept steps. It would have switched off same season, DART and market state at the fresh-date check, and "
         "rejected C19b's article-level part.")
     say("")
-    say("## 30. Figures elsewhere that disagree")
+    CV = json.load(open(os.path.join(C, "consentval", "summary.json")))
+    say("## 30. What email consent is worth (C145, `consentval.py`; the C121 replay, 35% returns)")
+    say("")
+    say(f"Today {pct(CV['f0'])} of the base at an average wave carries the newsletter flag. New opt-ins assumed to look "
+        "like today's flagged, or like today's unflagged:")
+    say("")
+    say("| consent share | margin a year at 10%, opt-ins like the flagged / like the unflagged | share of net revenue |")
+    say("|---|---|---|")
+    say(f"| {pct(CV['f0'])} (today) | €14.8k | 0.86% |")
+    for c in (0.50, 0.60, 0.75):
+        a = [r for r in CV["rows"] if r["share"] == c]
+        say(f"| {pct(c)} | {eurk(a[0]['margin_10'])} / {eurk(a[1]['margin_10'])} | {pct2(a[0]['share_net_10'])} / "
+            f"{pct2(a[1]['share_net_10'])} |")
+    say("")
+    say(f"Per extra consented customer, a year: €{CV['per_flagged']['5']:.2f} / €{CV['per_flagged']['10']:.2f} / "
+        f"€{CV['per_flagged']['20']:.2f} at 5 / 10 / 20% win-back (opt-ins like the flagged); "
+        f"€{CV['per_unflagged']['5']:.2f} / €{CV['per_unflagged']['10']:.2f} / €{CV['per_unflagged']['20']:.2f} (like the "
+        "unflagged). This is the most an opt-in campaign could spend per new opt-in, per year the consent lasts.")
+    say("")
+    PR = json.load(open(os.path.join(C, "premium_real", "summary.json")))
+    say("## 31. A realistic premium scenario (C146, `premium_real.py`; 6-month scoring, sample 0, consent, 35% returns, "
+        "email €0.002, paid social €1)")
+    say("")
+    say("| base | everyone reachable, 5% list | consent, email only | consent + paid social €1 |")
+    say("|---|---|---|---|")
+    f3 = lambda v: " / ".join(pct2(x) for x in v)   # noqa: E731
+    for k, nm in (("std56", "standard, five samples, 56 days"), ("villoid", "standard, 6 months"),
+                  ("villoid_premium", "premium-shaped (×1.5, ×1.6), 6 months"),
+                  ("villoid_premium2", "strong premium (×2, ×2.5), 6 months")):
+        q = PR[k]
+        say(f"| {nm} | {f3(q['reach'])} | {f3(q['email'])} | {f3(q['social'])} |")
+    say("")
+    say("Shares of net revenue at 5 / 10 / 20% win-back.")
+    say("")
+    say("## 32. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "

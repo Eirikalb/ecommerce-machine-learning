@@ -29,12 +29,17 @@ replica, five samples unless marked; euros at €409 per data price unit, 50% ma
 | 21 | Engagement data (simulated), moderate signal, a year | €2.6k (€2.1k–2.9k) | §6, r = 0.4 row | [c105], `simulate.json` |
 | 22 | Dormant 6–12 months: customers, unprompted return in 56 days | 4,413 (active 10,698); 11.7% | §15, text | `dormant.py`, `.cache/dormant/summary.json` |
 | 23 | Quarterly win-back to the dormant top 10%, 10% | €6.0k a year, 0.35% of net revenue | §15, table | the same |
-| 24 | Premium-shaped base on 6 months, 10% (one sample each) | 1.82% / 2.50% of net revenue (standard 1.43%) | §16 | `annual6.py`, `.cache/annual6/programme.json` |
+| 24 | Premium-shaped base on 6 months, 10%, everyone reachable (one sample each); for the realistic case use row 34 | 1.82% / 2.50% of net revenue (standard 1.43%) | §16 | `annual6.py`, `.cache/annual6/programme.json` |
 | 25 | Value-based bidding, day 7, constant CPA / diminishing returns | 1.65× / 1.28× | §7 | `bidding.py`, [c105] |
 | 26 | Payback at a 400 NOK acquisition cost | month 2–3 (Q1 cohort), 4–6 (Q3) | §7 | `payback.py`, [c105] |
 | 27 | The simple model (BG/NBD × spend) against the full model, 10% | 1.29% vs 1.29% of net revenue (+0.2%); 0.25 s vs 44 s per refit | §17 | `annual.py bgonly`, `bgonly_summary.json` |
 | 28 | Even 4-weekly schedule against the best calendar with hindsight | €12.8k vs €12.9k a year at 10% (list only) | §18 | `annual.py timing`, `timing_summary.json` |
 | 29 | Early second purchase and the next year (association) | €159 vs €68 in the following 12 months | §19 | `nudge.py early`, `early_summary.json` |
+| 30 | The ranking's lead over RFM on four dates never used in development | H&M +0.055 (six dates +0.060); replica +0.042 (+0.038) | §28 | `fresh.py report`, `.cache/fresh/summary.json` |
+| 31 | Every headline number re-run from a fresh copy of the code | 17 of 17 exact, predictions bit-identical | §24 | `repro_case.py`, `REPRO_CASE.md` |
+| 32 | The churn level in a market shift | 7–11 points off in the COVID windows; ±10 points move a window's value at risk −21% / +24% | §28, §29 (C143) | `fresh.py level`, `budget.py`, `BUDGET_SCENARIOS.md` |
+| 33 | An extra consented customer, a year (opt-ins like today's customers) | €2.2 at 10% (€1.1 at 5%, €4.4 at 20%); consent 38% → 60%: €14.8k → €24.2–24.5k a year | §30 | `consentval.py`, `.cache/consentval/summary.json` |
+| 34 | A premium-shaped base with consent, returns and channel costs, 10% (one sample) | 1.2–2.3% of net revenue (standard 0.9–1.3%) | §31 | `premium_real.py`, `.cache/premium_real/summary.json` |
 
 ## The memo checked against CASE_NUMBERS.md
 
@@ -48,6 +53,8 @@ replica, five samples unless marked; euros at €409 per data price unit, 50% ma
 The lines added since were checked the same way:
 - C124–C125: the dormant base (§15) and the premium-shaped range (§16).
 - C127–C129: the simple model (§17), the calendar (§18) and the early second purchase (§19).
+- C134–C146: the reproduction (§24), the fresh dates and the level in a shift (§28–29), consent's value (§30) and
+  the realistic premium case (§31). None of them changes a figure in rows 1–29.
 
 **Labels the page must keep next to the money:**
 - win-back assumed, not measured;
