@@ -1,0 +1,29 @@
+E33: the inner check on this loop's photo components. Design pick on windows 0-3, bar(n) = 0.004 + 0.001 log2(n), two-seed mean and both seeds > 0; confirmation once on windows 4-6 (> 0 on the two-seed mean and on both seeds). Gains = with minus without, per seed (seeds 0, 1).
+
+| Config | 7-window score, seed 0 / seed 1 | W0 units captured, seed 0 / seed 1 |
+|---|---|---|
+| noimg | 0.5949 / 0.5992 | 0.5041 / 0.5117 |
+| ridge | 0.6082 / 0.6083 | 0.5334 / 0.5317 |
+| nomlp | 0.6127 / 0.6117 | 0.5361 / 0.5380 |
+| full | 0.6192 / 0.6239 | 0.5659 / 0.5628 |
+| robust | 0.6180 / 0.6145 | 0.5592 / 0.5561 |
+
+On the score (W1-3):
+
+| Component | n tried | bar | design gain, seed 0 / 1 (mean) | design pass | confirmed gain, seed 0 / 1 (mean) | confirm pass | still kept |
+|---|---|---|---|---|---|---|---|
+| E10 photos (ridge + PCA 8) | 16 | 0.0080 | +0.0114 / +0.0097 (+0.0106) | yes | +0.0264 / +0.0163 (+0.0214) | yes | **yes** |
+| ridge probe alone | 16 | 0.0080 | +0.0072 / +0.0062 (+0.0067) | no | +0.0216 / +0.0131 (+0.0174) | yes | no |
+| PCA 8 on top of the ridge | 16 | 0.0080 | +0.0042 / +0.0036 (+0.0039) | no | +0.0048 / +0.0032 (+0.0040) | yes | no |
+| photo + text network | 11 | 0.0075 | +0.0088 / +0.0116 (+0.0102) | yes | +0.0035 / +0.0130 (+0.0082) | yes | **yes** |
+| brand-robust switches | 2 | 0.0050 | -0.0038 / -0.0052 (-0.0045) | no | +0.0022 / -0.0149 (-0.0064) | no | no |
+
+On the pre-launch units captured (W0):
+
+| Component | n tried | bar | design gain, seed 0 / 1 (mean) | design pass | confirmed gain, seed 0 / 1 (mean) | confirm pass | still kept |
+|---|---|---|---|---|---|---|---|
+| E10 photos (ridge + PCA 8) | 16 | 0.0080 | +0.0330 / +0.0222 (+0.0276) | yes | +0.0305 / +0.0316 (+0.0311) | yes | **yes** |
+| ridge probe alone | 16 | 0.0080 | +0.0295 / +0.0158 (+0.0227) | yes | +0.0289 / +0.0256 (+0.0272) | yes | **yes** |
+| PCA 8 on top of the ridge | 16 | 0.0080 | +0.0035 / +0.0063 (+0.0049) | no | +0.0016 / +0.0061 (+0.0038) | yes | no |
+| photo + text network | 11 | 0.0075 | +0.0252 / +0.0410 (+0.0331) | yes | +0.0360 / +0.0032 (+0.0196) | yes | **yes** |
+| brand-robust switches | 2 | 0.0050 | -0.0189 / -0.0182 (-0.0186) | no | +0.0096 / +0.0088 (+0.0092) | yes | no |

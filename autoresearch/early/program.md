@@ -133,6 +133,32 @@ one model across W or one per W, ensembles: everything is fair game.
 - Also watch the per-W lines, `w0_attrs_only` and the `aa_*` / `pg_*` lines. They are not part of the decision, but write a
   note when a change helps one and hurts another.
 
+### Design / confirmation keep rule for the 7 rolling windows (added 2026-11-30, E33; see `HOLDOUT.md`)
+
+Re-using all 7 windows for every keep let a trained probe through whose day 1–3 gain the August 2020 holdout did not
+confirm (E30). From now on, a bet scored on the 7 rolling windows (`eval_v2.py full`, or `inner_check.py`) is kept
+only if:
+
+1. **Design pick on windows 0–3** (Jun 2019–Jan 2020). Tune, compare variants and choose on these windows only. The
+   chosen variant's gain over the current best, averaged over windows 0–3, must clear
+   **bar(n) = 0.004 + 0.001 · log2(n)** on the two-seed mean, and be positive on **both seeds (0 and 1)**. Here n is
+   the number of variants tried in this bet's family so far, counted from the log, including this one. Examples:
+   n = 1 → 0.004, n = 4 → 0.006, n = 16 → 0.008.
+2. **Confirm once on windows 4–6** (Feb–Jul 2020). Score the chosen variant there once, and only after the design
+   pick. Keep it if the two-seed mean gain over windows 4–6 is above 0 and both seeds are positive. Report the
+   windows 4–6 gain as the effect size: it was not used to choose, so it is not inflated by the pick. If it fails,
+   the bet is discarded. Don't re-tune and re-confirm on the same windows.
+3. **Pre-launch (W=0) changes** use the same rule on W=0 units captured.
+4. **Trained probes (GPU networks)** need their per-window outputs cached. Both seeds must use fresh realisations,
+   because realisation noise (±0.003) is as large as the base bar.
+5. **The August 2020 holdout** (`holdout.py`) is scored at most once per shipped default, never to choose between
+   variants.
+
+Applied after the fact to this loop's photo components (`inner_check.py`, `inner_check.txt`, `results_inner.tsv`):
+photos as ridge + PCA and the photo + text network would still have been kept. PCA on top of the ridge (+0.004)
+would not. The confirmation windows had already been seen when these were first kept, so this check is optimistic.
+It binds only future bets.
+
 ## Output
 
 `runseeds.sh` prints seed 0's block (within-group lines, then `aa_*` all-assortment and `dept_*` within-department

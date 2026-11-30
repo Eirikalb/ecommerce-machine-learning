@@ -459,6 +459,13 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
   [-0.024, +0.049]; robust - full +0.0038 [-0.012, +0.018] (4/4). Not a failure (early loop's port: -0.037).
 - E31 (MLP not failed, figures kept) + conservative floor: nomlp photo value on the replica +0.73 / +0.73 (76-77% of
   +0.96 / +0.94), H&M +0.81 / +0.98 (66-67%); W0 uc recovery 38% / 52%. Quote +0.7 to +1.0 points.
+- E33 inner check (`inner_check.py run|report`, .inner_check/, inner_check.txt, results_inner.tsv; program.md section
+  "Design / confirmation keep rule"). Ladder on the current code, seeds 0 / 1, 7-window score: noimg 0.5949 / 0.5992,
+  ridge 0.6082 / 0.6083, nomlp 0.6127 / 0.6117, full 0.6192 / 0.6239, robust 0.6180 / 0.6145. Design (w0-3) / confirmed
+  (w4-6) gains: photos ridge+PCA +0.0106 / +0.0214 (bar 0.008, kept); ridge alone +0.0067 / +0.0174 (fails bar on the
+  score, kept on W0 +0.0227 / +0.0272); PCA +0.0039 / +0.0040 (not kept); network +0.0102 / +0.0082 (bar 0.0075, kept;
+  W0 +0.0331 / +0.0196); robust -0.0045 / -0.0064 (not kept). Runner retries once on a watchdog kill (a busy machine
+  pushed one window past 360 s).
 - E32 HOLDOUT.md: what held up, the keep-rule lesson (winner's curse on reused windows; probe noise ~ bar), inner check
   proposal (nested per-window selection on an inner time slice; design / confirmation windows; count tries).
 

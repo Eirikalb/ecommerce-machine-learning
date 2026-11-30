@@ -10,4 +10,5 @@ __pycache__/
 .style_cache/
 .photo_value/
 .holdout/
+.inner_check/
 results_v2*.tsv

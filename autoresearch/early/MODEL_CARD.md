@@ -37,6 +37,9 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
 | Season gross margin (E47 simulation, % of achievable) | 51.3% (replica) / 62.3% (H&M) | 52.3% / 63.5% | **+0.96 / +1.23 points**, 7/7 windows (2-week reorder lead; 4-week +0.94 / +1.48) |
 | Photo alone (image-only ridge), within-department Spearman with units | – | 0.205 | the photo + text network alone: 0.26–0.28 |
 
+- **Confirmed effect sizes (E33).** Picked on windows 0–3, confirmed on windows 4–6 over two seeds: the photos as
+  ridge + PCA +0.021 on the day 1–3 score and +0.031 before launch; the photo + text network on top +0.008 and
+  +0.020; PCA 8 alone +0.004 (below the bar). The confirmation windows had been seen before, so these are optimistic.
 - **Untouched holdout (E30, `HOLDOUT.md`).** August 2020 launches, 4 seeds. All photo features vs none: +0.006 on
   days 1–3 and +0.043 before launch. The photo + text network vs ridge + PCA only: −0.004 [−0.029, +0.024] on days
   1–3 and +0.026 before launch. All intervals include zero. The pre-launch gain carries over; the network's day 1–3

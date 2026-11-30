@@ -562,6 +562,23 @@ measure the value of the existing photos as forecast inputs. They do not say whe
 Background consistency matters: see E15. They also assume a perfect department-level plan, as in E47, and come from
 seed 0 with one realisation of the photo network.
 
+**The inner check, applied after the fact (E33, `inner_check.py`, `inner_check.txt`).** The rule: design pick on
+windows 0–3 with a bar that rises with the number of variants tried, 0.004 + 0.001·log₂(n), two seeds both
+positive; confirm once on windows 4–6. Applied to a ladder of components on the current code:
+
+| Component | Design gain (bar) | Confirmed gain, windows 4–6 | Kept |
+|---|---|---|---|
+| Photos as ViT-L/14 ridge + PCA 8 (vs none) | +0.011 (0.008) | **+0.021** (before launch +0.031) | yes |
+| Ridge score alone | +0.007 (0.008) | +0.017 (before launch +0.027) | on pre-launch units only |
+| PCA 8 on top of the ridge | +0.004 (0.008) | +0.004 | no |
+| Photo + text network | +0.010 (0.0075) | **+0.008** (before launch +0.020) | yes |
+| Brand-robust switches | −0.005 | −0.006 | no (a robustness setting, not a gain) |
+
+The confirmed sizes are the honest effects: the ridge photo score carries most of the value, PCA adds little, and
+the network adds about +0.008. The confirmation windows had been seen when these were first kept, so this is still
+optimistic. The network passes here but was not confirmed on the true holdout (below). The rule now stands in
+`program.md` for future bets.
+
 **Out of sample (E30–E31, `HOLDOUT.md`).** On the untouched August 2020 holdout (1,195 launches, 4 seeds) nothing
 fails and nothing is proven. All photo features vs none: +0.006 on days 1–3 and +0.043 before launch (3/4 seeds).
 The photo + text network vs ridge + PCA only: −0.004 [−0.029, +0.024] on days 1–3 and +0.026 before launch. Every
