@@ -45,6 +45,10 @@ over windows, seed 0. Intervals are 95% paired bootstraps over test articles wit
   1–3 and +0.026 before launch. All intervals include zero. The pre-launch gain carries over; the network's day 1–3
   gain is not confirmed out of sample. **Money that holds up:** +0.7 to +1.0 points of margin at Villoid's size.
   The lower end is the conservative floor without the network.
+- **Shipped default (E34, `SHIP.md`).** `ship.py score` freezes photos as ridge + PCA 8 with no network, and aligns
+  every non-house brand's photos and text to the house. Its split is the harness's exactly (H&M window 6, difference
+  0). It runs end to end from the JPEGs on the replica's held-out August 2020 launches in 40 s a week, under 2.3 GB.
+  Pre-launch scores need no launch-day sales: planned prices give the same scores.
 - **Leakage check.** CLIP's pretraining crawl (to 2021) may contain H&M's own photos. An ImageNet ResNet-50 from about
   2012 keeps about 80% of the first-step gain (+0.014 vs +0.018). The pre-launch part can't be separated this way.
 - **Where it helps most.** Launches tied at one early sale, which counting can't separate: at Villoid's size that is 81%

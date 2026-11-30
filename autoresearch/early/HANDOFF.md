@@ -7,6 +7,13 @@ holdout the network neither failed nor was confirmed (`HOLDOUT.md`). If in doubt
 `MLP["on"] = False`. What they are and how they
 fail: `MODEL_CARD.md`.
 
+**The simpler version is now one frozen command (E34, `SHIP.md`).** `ship.py score` takes the sales history, a
+launch table (with descriptions, planned prices and optional brands) and a photo folder. It returns pre-launch and
+day 1–3 scores, with the weekly checks next to them. Photos are the ridge score + 8 PCA dimensions with brand
+alignment built in; the network is optional. Its split is the harness's exactly, and it runs end to end from the
+JPEGs in 40 s a week at Villoid's size. Use it instead of porting the E10 block by hand when the pipeline can call
+Python. Future changes to it go through the design / confirmation keep rule in `program.md` (E33).
+
 ## 1. What changes in the pipeline
 
 | Pipeline step | Today | With the current photo features |

@@ -33,6 +33,19 @@ Checks of the code itself (run after any change to `ship.py`, `early_train.py` o
 /Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python autoresearch/early/ship.py selftest --mode holdout
 ```
 
+```bash
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python autoresearch/early/ship.py selftest --mode brand
+```
+
+```bash
+/Users/eirikalb/git/ecommerce-machine-learning/.venv/bin/python autoresearch/early/ship.py selftest --mode newart
+```
+
+`equiv` and `newart` must stay exact. `holdout` re-scores the August 2020 holdout with the frozen default. Treat it as a check
+that the pipeline still runs, never as a way to compare variants: `program.md` allows one holdout score per shipped
+default. `brand` checks the new-brand path and the weekly flags on a design window. They take about 1 (`equiv`), 2.5
+(`newart`), 4 (`holdout`) and 1.5 (`brand`) minutes.
+
 ## Inputs
 
 - **`--data`**: the sales history in the harness format. `transactions.parquet` (`t_dat`, `cid`, `article_id`,
@@ -83,6 +96,10 @@ table. On H&M window 6 (launches of Jun–Jul 2020) its four forecasts score exa
 same configuration: pre-launch units captured 0.511213, day 1–3 score 0.598534. The largest difference over every
 metric is 0.
 
+**New articles from the launch table (`selftest --mode newart`).** I removed 795 launches (1–14 October 2019) from
+`articles.parquet` and gave their names, descriptions and attributes only in the launch table. Their four forecasts
+are identical to those scored from the stored master (difference 0).
+
 **End to end on a held-out window (`selftest --mode holdout`).** The Villoid-size replica's launches of 1–18 August
 2020: the untouched holdout of E30, never used for tuning. 885 launches, of which 480 are in the 33 departments with
 10+ launches. Photos were re-embedded from the JPEGs, not read from the store: cosine to the stored embeddings is at
@@ -101,4 +118,43 @@ least 0.9991, median 1.0000. Outcome: units on days 7–34. Seed 0.
   days 1–3; the network on top is +0.053 and −0.035. Both are noise at this size (E30: ±0.03–0.05 on days 1–3 with
   1,195 launches). The value is measured on the seven windows below.
 
-«TBD: brand test, value, checks»
+## Checks to run each week
+
+Every `score` run writes them to `<out>.checks.txt`, and a line containing `FLAG` needs a look. Act on a flag before
+the buyer uses the photo part of the ranking.
+
+| Check | What it compares | Flag when | What to do |
+|---|---|---|---|
+| Photo coverage | share of the week's launches with a photo embedding | below 95% | find the missing photos. A launch without one is scored without photo features (`has_photo` = 0), silently worse |
+| **Photo-score drift** | mean photo score (`img_score`) of the week's launches, overall and per brand, against the training launches, in SD | beyond 0.5 SD, beyond every weekly training cohort of the last year, and beyond 3 standard errors (brands with 20+ launches) | a new studio, background, light or camera. Compare the photos with last month's. For another brand, alignment is automatic; for the house, re-shoot or wait for the style to enter training |
+| **Brand share of picks** | a brand's share of the department top 10%, before launch and now, against its share of the week's launches | below half (brands with 20+ launches) | check the brand's photos (`style_robust.py mixed`) and copy (E25). Eight weeks later, compare its share of the picks with its share of the actual top 10% |
+
+**The checks catch the failure they're for** (`selftest --mode brand`). On a design window of the replica (launches of
+1–14 October 2019), 51 of 795 launches were given white-background photos as a new brand. That is failure mode 1 of
+`MODEL_CARD.md`.
+
+| Run | Brand share of launches | of the true top 10% | of the picks before launch | after day 3 | Flags | Pre-launch units captured | Day 1–3 score |
+|---|---|---|---|---|---|---|---|
+| Frozen default (brand aligned) | 6.4% | 3.8% | 3.8% | 3.8% | 0 | 0.500 | 0.524 |
+| `--no-align` (diagnostic) | 6.4% | 3.8% | 0.0% | 0.5% | 3: drift −1.62 SD, shut out twice | 0.469 | 0.493 |
+
+Unaligned, the brand is shut out of the picks and the window loses 0.03 of units captured; aligned, it gets exactly its
+fair share. Fifty launches is a small test. `style_robust.py mixed --no-mlp` repeats it at full size below.
+
+Monthly, or after a change:
+- `selftest --mode equiv` and `--mode holdout`. The first must stay exact, and the second's cosine must stay above
+  0.99.
+- Once 8 weeks of outcomes are in: the photo value on the last finished windows (`photo_value.py`, with vs without
+  photos). Alert if the pre-launch units-captured gain falls below about +0.01.
+
+## What it is worth
+
+The season simulation of E16 (E47: price 1, cost 0.40, outlet 0.20 after week 8; each department buys its weeks 2–8
+demand, part before launch by the pre-launch score and the rest after 2 days of sales by the day-2 score). The
+photo value is the margin of the frozen default minus the same model without photo features, each at its own best
+pre-buy share. It is measured on the 7 rolling windows of five independent Villoid-size replica samples (2% of
+customers each, online), seed 0 (`photo_value.py shipvalue`, `ship_value.txt`).
+
+«TBD: value table»
+
+«TBD: robustness table»

@@ -572,15 +572,18 @@ def deptselect(say):
             d = zs["grp"][idx[0]]
             k = max(1, int(len(idx) * 0.1))
             best = zs["y"][idx[np.argsort(-zs["y"][idx], kind="stable")[:k]]].sum()
-            a = gain.setdefault(d, np.zeros(3))
+            a = gain.setdefault(d, np.zeros(4))
             a += [zs["y"][idx[np.argsort(-zs["p0"][idx], kind="stable")[:k]]].sum(),
-                  zs["y"][idx[np.argsort(-zn["p0"][idx], kind="stable")[:k]]].sum(), best]
-    order = sorted(gain, key=lambda d: -(gain[d][0] - gain[d][1]) / gain[d][2])
+                  zs["y"][idx[np.argsort(-zn["p0"][idx], kind="stable")[:k]]].sum(), best, len(idx)]
+    # rank by weeks 2-8 units the photo picks gain per launch (value per embedded photo), not by the relative gain,
+    # which favours small, noisy departments
+    order = sorted(gain, key=lambda d: -(gain[d][0] - gain[d][1]) / gain[d][3])
     n_launch = {}
     for z in R["villoid"][0]:
         for d in z["grp"]:
             n_launch[d] = n_launch.get(d, 0) + 1
-    say(f"\nDepartment selection. Departments ranked by the photo gain before launch on H&M windows 0-3 "
+    say(f"\nDepartment selection. Departments ranked by the pre-launch photo gain on H&M windows 0-3 (extra weeks 2-8 "
+        f"units in the department's top 10% per launch) "
         f"({len(order)} departments scored there); on windows 4-6 photos are used only in the top k departments, the "
         f"rest keep the no-photo forecasts. Kept = share of the all-photos value on windows 4-6: replica season margin "
         f"(2-week lead, each sample's own best pre-buy share from the all-photos and no-photo runs), H&M pre-launch "
@@ -590,14 +593,15 @@ def deptselect(say):
         out = []
         for wi in wis:
             z = dict(Zs[wi])
-            m = np.isin(z["grp"], list(sel))
+            m = np.ones(len(z["grp"]), bool) if sel is None else np.isin(z["grp"], list(sel))
             for W in (0, 1, 2, 3):
                 z[f"p{W}"] = np.where(m, Zs[wi][f"p{W}"], Zn[wi][f"p{W}"])
             out.append(z)
         return out
-    say("\n| top k departments | share of replica launches with a photo embedded | replica margin value kept (mean "
-        "[min, max], 5 samples) | H&M pre-launch units gain kept |")
-    say("|---|---|---|---|")
+    say("\n| top k departments | share of replica launches with a photo embedded | replica margin value, points (mean "
+        "[min, max], 5 samples) | share of the all-photos margin value (pooled) | H&M pre-launch units gain | share of "
+        "the all-photos gain |")
+    say("|---|---|---|---|---|---|")
     full_m = {}
     for d in SAMPLES:
         Zs, Zn = R[d]
@@ -608,25 +612,31 @@ def deptselect(say):
     hn = np.mean([rv.fast_wg(Hn[w]["y"], Hn[w]["p0"], Hn[w]["G"])[0] for w in CON])
     rows = []
     tot_l = sum(n_launch.values())
+    full_pts = np.array([full_m[d][2] - full_m[d][3] for d in SAMPLES])
+    say(f"| none | 0% | +0.00 | 0% | +0.000 | 0% |")
     for k in (3, 5, 10, 15, 20, 30, 40, len(order)):
-        sel = set(order[:k])
-        kept = []
+        sel = set(order[:k]) if k < len(order) else None      # the last row: every department
+        pts = []
         for d in SAMPLES:
             Zs, Zn = R[d]
             fs_, fn_, ms, mn = full_m[d]
             Zh = hybrid(Zs, Zn, sel, CON)
-            mh = np.mean([margin(run(z, fs_, 2, "model"), z["y"]) for z in Zh])
-            kept.append((mh - mn) / (ms - mn))
+            pts.append(np.mean([margin(run(z, fs_, 2, "model"), z["y"]) for z in Zh]) - mn)
         Hh = hybrid(Hs, Hn, sel, CON)
         hh = np.mean([rv.fast_wg(z["y"], z["p0"], z["G"])[0] for z in Hh])
-        share = sum(n_launch.get(x, 0) for x in sel) / tot_l
-        kept = np.array(kept)
-        rows.append((k, share, kept.mean(), kept.min(), kept.max(), (hh - hn) / (hs - hn)))
-        say(f"| {k} | {share:.0%} | {kept.mean():.0%} [{kept.min():.0%}, {kept.max():.0%}] | {(hh - hn) / (hs - hn):.0%} |")
-    say("\nTop departments on windows 0-3 (pre-launch units captured gain on H&M, scored launches):")
+        share = 1.0 if sel is None else sum(n_launch.get(x, 0) for x in sel) / tot_l
+        pts = np.array(pts)
+        rows.append((k, share, pts.mean(), pts.min(), pts.max(), pts.sum() / full_pts.sum(), hh - hn,
+                     (hh - hn) / (hs - hn)))
+        say(f"| {k}{' (all)' if k == len(order) else ''} | {share:.0%} | {pts.mean():+.2f} [{pts.min():+.2f}, "
+            f"{pts.max():+.2f}] | {pts.sum() / full_pts.sum():.0%} | {hh - hn:+.3f} | {(hh - hn) / (hs - hn):.0%} |")
+    say(f"\nAll photos on windows 4-6: replica {full_pts.mean():+.2f} points [{full_pts.min():+.2f}, {full_pts.max():+.2f}] "
+        f"over the five samples; H&M pre-launch units captured {hs:.4f} vs {hn:.4f} without photos ({hs - hn:+.4f}).")
+    say("\nTop departments on windows 0-3 (H&M before launch: extra units per launch, units captured gain, launches):")
     for d in order[:12]:
         g = gain[d]
-        say(f"  {dname.get(d, d)}: {(g[0] - g[1]) / g[2]:+.3f} ({n_launch.get(d, 0)} replica launches)")
+        say(f"  {dname.get(d, d)}: {(g[0] - g[1]) / g[3]:+.2f} units per launch, {(g[0] - g[1]) / g[2]:+.3f} units "
+            f"captured, {int(g[3])} H&M launches ({n_launch.get(d, 0)} replica launches over 7 windows)")
     return rows
 
 

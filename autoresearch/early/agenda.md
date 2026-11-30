@@ -469,6 +469,22 @@ Poisson reorders); results also in results_photo_value.tsv (append_row.py).
 - E32 HOLDOUT.md: what held up, the keep-rule lesson (winner's curse on reused windows; probe noise ~ bar), inner check
   proposal (nested per-window selection on an inner time slice; design / confirmation windows; count tries).
 
+## E34-E35 (shippable default, 2026-11-30)
+- E34 `ship.py score` (SHIP.md, results_ship.tsv, ship_selftest_*.txt, .ship/): frozen default SHIP_OVR = MLP off
+  (ridge + PCA 8 on L/14), brand alignment of photo embeddings (E24, per non-house brand, house reference = house
+  launches of the last 182 days + the table) and text scores (E25, per brand with 20+ launches); --network, --no-photos,
+  --no-align (diagnostic). Own split builder (launch table = test set; actual first sale or planned day; tx before the
+  earliest launch; test rows age < 3 before as-of), embed / text / model steps in subprocesses, shop photo store in
+  --work. early_train.py hooks (default off): PRICE0_PLAN (planned launch price for test launches without day-0 rows),
+  BRAND_TXT_ALIGN may be a list (one id file per brand).
+  - selftest equiv: H&M window 6 via ship's split = harness exactly (W0 0.511213, score 0.598534; diff 0), 50 s, 1.76 GB.
+  - selftest holdout (replica Aug 1-18 2020, 885 launches, 480 scored in 33 depts, days 7-34): 884 photos re-embedded
+    from JPEG in 43 s (cos to store min 0.9991); pre-launch run (as of Aug 1, planned prices) p0 = as-of-Aug-21 p0
+    exactly; default W0 0.3816 / score 0.4438, nophoto 0.3928 / 0.4225, network 0.4345 / 0.4085 (noise-level window).
+    Weekly command 40 s (78 s with 885 new photos), every step < 2.3 GB.
+  - selftest brand (replica design window Oct 1-14 2019, 795 launches, 51 'newbrand' with white_bg embeddings): aligned
+    3.8% of picks = 3.8% of true winners, 0 flags; --no-align 0.0% / 0.5% of picks, drift -1.62 SD, 3 flags.
+
 ### For the H&M recommender loop: shared image/text embeddings (final)
 `~/.cache/hm/clip_vitl14.parquet` (new, E10l): 105,100 rows, `article_id` int32 + `e0..e767` float16, L2-normalised
 OpenCLIP ViT-L-14 laion2b_s32b_b82k image embeddings (white-padded square). Stronger in correlation than B-32 but

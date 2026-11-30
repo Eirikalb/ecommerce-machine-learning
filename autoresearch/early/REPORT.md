@@ -662,6 +662,29 @@ plain or weighted by similarity. Compared standalone with the two photo probes t
   launch month, units and photo similarity, one colour per product. A spread of hits and misses among the neighbours
   flags an uncertain look.
 
+### Shipping it: one frozen command for Villoid (E34, `SHIP.md`, `ship.py`)
+
+`ship.py score` freezes the simplest configuration that held up. It is the a30e8be models with photos as the
+ViT-L/14 ridge score + 8 PCA dimensions and no photo + text network (`--network` turns it on). Every brand other than
+the house is aligned to the house's photo mean (E24) and text-score spread (E25). It takes the sales history, a table
+of new launches with descriptions, planned prices and optional brands, and a folder of photos. It returns pre-launch
+and day 1–3 scores and writes the weekly checks next to them.
+
+- **It is the harness, exactly.** `ship.py` builds its own leak-proof split from the launch table. On H&M window 6 its
+  forecasts score what the harness scores for the same configuration to the last digit (0.598534; pre-launch 0.511213).
+- **End to end on held-out launches.** The Villoid-size replica's 885 launches of 1–18 August 2020 (the untouched
+  holdout) ran from the JPEGs:
+  - **Embedding:** the photos re-embed to cosine ≥ 0.9991 with the stored rows.
+  - **Pre-launch path:** the pre-launch scores computed before any sale, from planned prices, equal the ones computed
+    with the sales visible.
+  - **Cost:** the weekly command takes 40 s (78 s with 885 new photos), and no step uses more than 2.3 GB.
+  - **Scores:** with 480 scored launches, the photo gain on this one window is noise-level (+0.021 on days 1–3,
+    −0.011 before launch).
+- **The weekly checks catch a shut-out brand.** A test brand shot on white gets its fair 3.8% of the picks when
+  aligned. Unaligned it gets 0.0% before launch, and the checks raise three flags: photo-score drift −1.62 SD and two
+  shut-outs.
+- «TBD: robustness and value»
+
 ### How to run it
 
 ```bash

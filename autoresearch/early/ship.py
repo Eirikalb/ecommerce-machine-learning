@@ -666,6 +666,8 @@ def selftest(a, say):
         return dict(mode="equiv", diff=diff, **{k: r[k] for k in ("w0_uc", "score")}, **T)
     if a.mode == "brand":
         return selftest_brand(ns, say)
+    if a.mode == "newart":
+        return selftest_newart(ns, say)
     # holdout: the Villoid-size replica, launches of 2020-08-01..08-18 (the untouched holdout of E30), outcome days 7-34
     data = os.path.expanduser("~/.cache/hm_villoid")
     lo, hi = pd.Timestamp("2020-08-01"), pd.Timestamp("2020-08-19")
@@ -775,6 +777,46 @@ def selftest_brand(ns, say):
     return dict(mode="brand", R={k: v[0] for k, v in R.items()})
 
 
+def selftest_newart(ns, say):
+    """launches that are not in articles.parquet yet: their master rows (names, descriptions, attributes) come only
+    from the launch table. Replica launches of 2019-10-01..10-14 (design window 2), scored once from the stored master
+    and once from a copy of the data without those articles; the forecasts must be identical."""
+    import shutil
+    data = os.path.expanduser("~/.cache/hm_villoid")
+    lo, hi = pd.Timestamp("2019-10-01"), pd.Timestamp("2019-10-15")
+    fs, start, end, p0 = first_sales(data, price=True)
+    el = fs[(fs >= start + pd.Timedelta(days=56)) & (fs >= lo) & (fs < hi)]
+    pr = p0.groupby(level=0).mean().reindex(el.index)
+    ch = p0.reset_index().groupby("article_id")["sales_channel_id"].apply(lambda s: ",".join(map(str, sorted(s))))
+    base = pd.DataFrame({"article_id": el.index.values, "launch_date": el.values, "price": pr.values,
+                         "channels": ch.reindex(el.index).values})
+    art = pd.read_parquet(os.path.join(data, "articles.parquet"))
+    full = base.merge(art[["article_id"] + MASTER_COLS], on="article_id", how="left")
+    w = os.path.join(WORK, "selftest_newart")
+    dnew = os.path.join(w, "data")
+    os.makedirs(dnew, exist_ok=True)
+    shutil.copyfile(os.path.join(data, "transactions.parquet"), os.path.join(dnew, "transactions.parquet"))
+    art[~art["article_id"].isin(el.index)].to_parquet(os.path.join(dnew, "articles.parquet"), index=False)
+    ns.photos, ns.reembed, ns.network, ns.no_photos, ns.house, ns.no_align = "", False, False, False, "", False
+    ns.as_of = str((hi + pd.Timedelta(days=3)).date())
+    say(f"E34 self-test (newart): {len(base)} replica launches first sold {lo.date()} .. {(hi - pd.Timedelta(days=1)).date()}"
+        f", as of {ns.as_of}. Run A: stored master. Run B: the launches removed from articles.parquet, their master "
+        f"columns given in the launch table.")
+    S = {}
+    for lab, d, L in (("A stored master", data, base), ("B master from the launch table", dnew, full)):
+        say(f"\n--- {lab} ---")
+        ns.work = os.path.join(w, lab[0])
+        os.makedirs(ns.work, exist_ok=True)
+        ns.data, ns.launches, ns.out = d, os.path.join(ns.work, "launches.csv"), os.path.join(ns.work, "scores.csv")
+        L.to_csv(ns.launches, index=False)
+        out, S[lab[0]], T = score(ns, say)
+    a_, b_ = S["A"], S["B"]
+    diff = max(float(np.abs(a_[f"p{W}"].values - b_[f"p{W}"].values).max()) for W in (0, 1, 2, 3))
+    say(f"\nlargest difference of the four forecasts, A vs B: {diff:.2e} "
+        + ("(identical)" if diff < 1e-9 else "(NOT identical)"))
+    return dict(mode="newart", diff=diff, n=len(base))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["score", "selftest", "embed_child", "text_child", "score_child"])
@@ -790,7 +832,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--reembed", action="store_true")
     ap.add_argument("--no-align", action="store_true", help="diagnostic: no brand alignment (photos and text)")
-    ap.add_argument("--mode", default="holdout", choices=["holdout", "equiv", "brand"])
+    ap.add_argument("--mode", default="holdout", choices=["holdout", "equiv", "brand", "newart"])
     ap.add_argument("--log-file", default="")
     ap.add_argument("--ids", default="")
     ap.add_argument("--docs", default="")
