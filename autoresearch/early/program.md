@@ -185,7 +185,13 @@ is judged the same way on W=0 units captured. A simplification is kept if it los
 | E117 network part (rule 4) | pass: +0.0118, 7 of 7 | pass: +0.0065, 5 of 7 up | kept by rules 1–5 |
 
 - **Rules 1–5 would have rejected E7c, C1 and E117's photo part, and sent E18a and E117 to the fresh-period check.**
-  On the logged August numbers both would have failed it.
+  On the logged August numbers both would have failed it. For E18a that rests on one seed (−0.0016 against I1).
+- **E132 tested the model these verdicts imply.** It is the default without E7c, C1 and E18a. The model is not
+  better: 0.6176 against 0.6194 on the 7 windows over four seeds, and 0.650 against 0.658 in August, lower at all
+  four seeds. Together the three parts are worth about +0.002 on the windows and +0.008 in August.
+  - So the default keeps them. Removing them would itself fail rule 6.
+  - The lesson for rule 6: a single-seed check of one part is not enough to throw a part out. Check at 2+ seeds, and
+    check the whole model that the verdict implies.
 - **The cost:** E7c later carried weight inside I1 (removing it cost −0.0035, agenda.md). A stricter bar also drops
   useful pieces.
 - **What no rule on the windows catches:** E117's network part passes rules 1–5 in both scorings. It is the part that

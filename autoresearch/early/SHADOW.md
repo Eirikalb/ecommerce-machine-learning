@@ -60,6 +60,59 @@ uses (`VILLOID_WORTH.md` §2f).
 
 Each readout comes with a 90% interval by bootstrap over departments within the month.
 
-## 4. Go-live thresholds
+## 4. What the backtest expects, and how noisy one month is (E134)
 
-To be completed with E134 (the month-to-month noise of each readout).
+From the H&M replica: five samples × the calendar months of the 7 test windows, 70 sample-months of about 1,230
+launches each. Default conservative model, plan right, cost 0.365, outlet 0.20 (`shadow_sim.md`):
+
+| readout | backtest expectation per month: mean (sd across months) | standard error within one month | months with the 90% lower bound above zero |
+|---|---|---|---|
+| ranking edge, units captured, after 8 weeks | +0.091 (0.056) | 0.038 | – (94% above zero) |
+| margin, 2-week suppliers, after 8 weeks | **+2.4 points (1.4)** | 0.95 | **79%** |
+| margin, 4-week suppliers, after 8 weeks | +2.0 points (1.5) | 1.06 | 57% |
+| margin, 2-week suppliers, after 4 weeks | +2.1 points (1.3) | 0.91 | 64% |
+
+The five-sample range of the same gain over windows 2–6 is +2.0 to +2.4 points with 2-week suppliers and +1.5 to
++1.8 with 4-week suppliers (`samples/econ_pre_nohm.md`, row A at the calibrated cost).
+
+**Is one month enough to tell +2.5 points from zero?**
+- **Often, not always.** With 2-week suppliers and the 8-week readout, a single month clears zero at 90% confidence
+  in about 4 of 5 months.
+- **To be 90% sure** of reading a true +2.4 against zero takes about 3 months with 2-week suppliers and 5 with 4-week
+  ones (one-sided 5% test, using the sd across months).
+- **A short month is too noisy.** The August 2020 simulation (§6) has a standard error of 2.5 points.
+
+## 5. Go-live thresholds
+
+Read the 8-week replay for the 2-week-supplier part of the range. That is the readout with the best signal. The
+4-week-supplier part has half the precision, so pool it with the rest of the range.
+
+| after | go live | keep shadowing | stop |
+|---|---|---|---|
+| **month 1** (readout about 9 weeks after the month ends) | margin gain ≥ +1.0 point and its 90% lower bound > 0, ranking edge > 0, and the model not below the buyer's own decisions in the replay | anything else that is not a stop | margin gain < −1.0 point, or ranking edge < −0.04 (both beyond 2 standard errors below zero) |
+| **month 3** (pooled, about 3,700 launches) | pooled margin gain ≥ +1.0 point with its 90% lower bound > 0 | – | anything else: the backtest's +2.0–2.4 is not showing |
+
+- **Why +1.0 point.** It is half the low end of the five-sample range (+2.0). A gain that big after 8 weeks keeps
+  the case positive at the calibrated cost: 2.6–8.1 MNOK a year on the full figure, about half of that at +1.0.
+- **False alarms.** If the model were worth nothing, the month-1 rule would pass by chance about 1 time in 20, and
+  the month-3 rule less often than that.
+- **Misses.** If the backtest holds (+2.4), month 1 passes about 4 times in 5. Month 3 passes about 19 times in 20.
+- **The buyer comparison is new.** The H&M data has no buyer decisions, so the backtest measures the model only
+  against the rule of thumb. Against Villoid's buyers the gain may be smaller. The month-1 go-live therefore also
+  requires the model to be no worse than the buyers' own quantities in the same replay.
+- **Freeze the thresholds before the month starts.** Record them with the model version in the log.
+
+## 6. A month of shadow mode on the replica's August 2020 launches (E134)
+
+One replica sample, launches 1–18 August 2020: 885 launches in 149 departments, readout after 4 weeks (weeks 2–5, all
+the data has). Default conservative model:
+
+| readout | value | 90% interval |
+|---|---|---|
+| ranking edge, units captured | +0.032 | −0.094 to +0.179 |
+| margin, 2-week suppliers | +1.2 points | −2.8 to +5.5 |
+| margin, 4-week suppliers | +1.0 points | −3.2 to +5.3 |
+
+This readout would have said "keep shadowing": positive, but nowhere near significant. It covers 18 days of
+launches (885, against about 1,230 in a full month), selling 2.3 units each in weeks 2–5. A full month's launches
+sell about 3.7 each in weeks 2–8. Plan the shadow period on full calendar months and read it at 8 weeks.
