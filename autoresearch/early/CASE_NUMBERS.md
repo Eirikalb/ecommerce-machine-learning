@@ -51,7 +51,8 @@ year's shares:
 - conservative: A +4.2% / +3.3%, B +10.3% / +9.1%;
 - full: A +4.5% / +3.5%, B +10.7% / +9.6%.
 
-It ranks slightly worse: −0.0019 on the 7 windows over four seeds, and −0.008 in August 2020, lower at every seed.
+It ranks slightly worse: 0.618 against 0.619 on the 7 windows over four seeds (−0.0019), and 0.650 against 0.658 in
+August 2020 (−0.008), lower at every seed.
 So the default stays, and the range is unchanged.
 
 Before the money counts, a month of shadow mode (`SHADOW.md`). In the backtest a full month at Villoid's size reads
@@ -330,7 +331,8 @@ Gain against the counting rule, conservative model, 2-week / 4-week suppliers:
 | (c) second opinion: a flagged launch keeps at least the buyer's depth, the rest pay for it | +1.1 / +1.9 | +0.9 / +0.9 |
 | (d) either: each launch gets the larger of the two quantities, scaled back to the budget | +2.9 / +3.2 | **+1.7 / +1.7** (ahead of (a) in 24 / 31 of 35) |
 
-The full model gives the same pattern (+4.5 / +3.5 alone on H&M).
+The full model gives the same pattern (+4.5 / +3.5 alone on H&M). On the replica, (d) is +0.3 / +0.8 points above the
+model alone (+1.73 against +1.47, +1.67 against +0.84).
 
 **Where each wins:**
 - **The buyer's call helps on "buyer only" launches:** flagged, but not in the model's day-2 top 15%. They are 15–25%
@@ -465,6 +467,17 @@ At Villoid's calibrated cost the two models differ by less than 0.4 MNOK (`VILLO
 
 Sources: `samples/shape_l14*.md`, `samples/combo_l14*.md`, `samples/dropship_l14*.md`, `seed_compare_e117.md`,
 `samples/worth_table.md` (E117) and `samples/worth_table_pre_e117.md` (default).
+
+**E129, photos only on the 7 windows** (`seed_compare_e129.md`): 0.6184 against 0.6194 over four seeds, −0.0010
+[−0.0124, +0.0104], ahead in 4 of 7 windows. Not used either. E117 against photos only is +0.0118 [+0.0048, +0.0187],
+7 of 7 windows. So all of E117's window gain came from the network, the part that lost the holdout.
+
+**E131, the keep rule** (`program.md`, `guard_check.md`):
+- No rule on the 7-window scores catches the network: it is +0.0118, 7 of 7 up.
+- Scoring the windows the holdout's way (weeks 2–5, departments with 10+ launches, 2 seeds) flags the E117 bundle:
+  +0.0051, 4 of 7 windows down.
+- Only a period no decision has used catches the network itself. That is part 6 of the rule, and shadow mode at
+  Villoid (`SHADOW.md`).
 
 ## 9. H&M scale (full data, a single run, even weekly demand unless stated)
 

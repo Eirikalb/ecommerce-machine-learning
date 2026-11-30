@@ -346,6 +346,19 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
 - E134 shadow_sim.py: Aug 2020 replica month +1.2 [-2.8, +5.5] pts (keep shadowing); full month +2.4 (sd 1.4, se
   0.95) at 2-week suppliers, 79% of months clear zero at 90%; ~3 months for 90% power (4-week suppliers ~5).
 
+## E135-E137 (buyer plus model, scoping, V3 summary)
+- E135 policy_sim.py (buyer = H&M rollout PROXY, handed over at pre-buy; online-only launches, online outcome, cost
+  0.365): full H&M model +4.3 / +3.5, buyer -0.7 / -0.0, second opinion +1.1 / +1.9, either +2.9 / +3.2; replica model
+  +1.5 / +0.8, buyer +0.3 / +0.4, second opinion +0.9 / +0.9, either +1.7 / +1.7 (+0.3 / +0.8 over the model, 24/35 and
+  31/35). Buyer-only launches (15-25%, 25-30% of demand) gain +1.2 to +2.4 from the buyer's input; protecting the
+  buyer's depth loses. Practice: model's quantities, buyer raises picks, extra taken from the whole department.
+- E136 scope_sim.py: counting on the premium fifth + underwear / nightwear / accessories: +2.38 / +1.95 -> +1.63 /
+  +1.33 (model touches 66% of launches, 74% of demand); LOWO cells -> +1.76 / +1.43; model sets the segment budget and
+  counting splits it -> +2.18 / +1.86. Keep the model everywhere; buyer may pick items inside the model's totals.
+- E137 V3_SUMMARY.md: kept / failed the holdout, 2.6-8.1 MNOK and its assumptions, shadow plan, views / buyer
+  decisions / cost and outlet rates as the movers (salvage 0.10 / 0.30 -> 3.1-9.9 / 2.1-6.6 MNOK); every number cited
+  to CASE_NUMBERS, VILLOID_WORTH or SHADOW.
+
 ## E113-E115 (levers combined, photo value at high pre-buy, Villoid worth inputs)
 - E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat
   +5.2 (5.0-5.8) / +4.6 (4.3-5.1), conservative lookup +4.9 / +4.4 (4.2-4.9), 25/25; parts +2.8 and +2.2 / +1.7,

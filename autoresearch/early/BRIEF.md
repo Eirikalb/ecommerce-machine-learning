@@ -1,7 +1,8 @@
 # Spotting next season's best sellers after 1–3 days: what it is worth
 
 *A one-page summary for buyers and management. Tested on two years of H&M's public sales log (31.8M purchases)
-as a stand-in for our own data. Details: `REPORT.md`.*
+as a stand-in for our own data. Details: `REPORT.md`. The shortest version, with every number sourced:
+`V3_SUMMARY.md`.*
 
 ## The question
 

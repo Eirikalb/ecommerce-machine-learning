@@ -179,7 +179,10 @@ the one to plan with; E117 is shown because it was the default until E126.
 - **The choice of model hardly matters for the money:** E117 adds at most 0.3 MNOK, and nothing in B. The holdout
   verdict on E117 changes the ranking score, not the business case.
 - **Outlet recovery moves it most.** At salvage 0.10 / 0.30, with the cost recalibrated to the same 47.2%, B is
-  +12.5% / +8.3% for the default model (`samples/econ_pre_nohm.md`). Use Villoid's own recovery rate.
+  +12.5% / +8.3% for the default model (`samples/econ_pre_nohm.md`).
+  - In money (mean ratios × 79.2 MNOK, the core scope's share of 244.4) the planning range becomes about
+    **3.1–9.9 MNOK at salvage 0.10** and **2.1–6.6 MNOK at 0.30**, against 2.6–8.1 at 0.20.
+  - Use Villoid's own recovery rate.
 - **Row A here runs on windows 2–6,** to match B. On all 7 windows at cost 0.40, A is +5.4% / +4.4% (§2).
 - **The lean model (E132)** drops the launch waves, weather and buyer signals. It is the model the E131 keep rule
   would have built. Its money is the same:
