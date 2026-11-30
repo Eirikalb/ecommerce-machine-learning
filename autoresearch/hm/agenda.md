@@ -32,3 +32,11 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - 6 label weeks at NEG_FRAC 0.15: 0.037094 (-0.00027) and 25% slower. 4 weeks at NEG_FRAC 0.3: 0.037316 (tie).
 - Same as v1: going from 4 to 6 weeks didn't help. Customers with no positives were already dropped. Older label weeks look less
   like the target week than they add in volume; a recency weight per label week is the untried variant.
+
+## B5 ensembling — not merged (best stays 0.037362); stopped when the loop was superseded by v3
+- B5a, LambdaRank plus a binary classifier, rank-averaged: 0.036709 / 0.036561 / 0.037935 = 0.037068 (-0.00029).
+  All 3 weeks fell, and the run took 1703 s, close to the 1800 s budget. A second objective trained on the same
+  features adds cost but not signal.
+- B5b, two LambdaRank models (the second with colsample 0.6 and seed+1000), scores summed: committed at 5973ad3 but
+  not evaluated. Its full run was stopped during week 1 training. It should take about 1.6x the single-model time,
+  so it fits the budget.
