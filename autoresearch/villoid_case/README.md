@@ -76,8 +76,9 @@ MNOK, gross margin 244.4 MNOK (47.2%), EBIT 47.6 MNOK. Nothing else about Villoi
   - budget scenarios (C143);
   - consent worth about €2.2 a year per extra consented customer at a 10% win-back (C145);
   - a realistic premium base at 1.2–2.3% of net revenue (C146).
-- **Buying page.** These are not on it yet:
+- **Buying page.** §9.1 now carries the returns and sold-out sensitivity (E138–E139; 1.4–7.2 MNOK at 25–35%
+  returns), and the calculator has a returns control. Not on it yet:
   - buyer-plus-model policies: the model alone beats them on full H&M (E135);
   - switching the model off in weak segments costs a third of the gain (E136);
-  - the censored-demand and returns sensitivity (E138–E139, running).
+  - the data-sources table and the gain by season (E140–E141, running).
 - The four loops keep running on their branches. Nothing is pushed.

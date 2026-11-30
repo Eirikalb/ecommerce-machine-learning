@@ -226,7 +226,7 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
   <p class="lede">A fashion e-tailer wins or loses most of its margin in buying: which new products to stock deeply, what to reorder and what to let go. This case asks how early the best sellers can be spotted, and what that is worth in kroner. Retention and personal recommendations are separate cases.</p>
   <div class="abstract">
     <div class="eyebrow">Abstract</div>
-    <p>We ask whether a product's first one to three days of sales, read together with its photo, description and price, can tell which launches will be its department's best sellers, and what that is worth in margin. On two years of H&amp;M sales and on a Villoid-sized copy of them (online only, 2% of customers), a gradient-boosted model finds <strong>62% of best sellers' future sales</strong> after 1–3 days against 53% for counting sales (<strong>47% against 36%</strong> at Villoid's size). Its day-1 call matches what counting reaches on day 5. In a product-by-product season simulation that follows each launch's real week-by-week sales under Villoid-like supplier terms, this is worth <strong>+2.2 to +2.8 points of gross margin</strong> when the model buys within departments, and +4.6 to +5.2 when it also sets the department budgets. On Villoid's 2025 accounts that is <strong>2.6 to 8.1 MNOK a year</strong> with a cautious version of the model, counting only the new launches the simulation covers (about a third of sales) and calibrated to Villoid's 47.2% gross margin. Drop-ship terms raise the within-department gain to +5.3 points. The binding constraint is information, not modelling: a simulated product-views signal of moderate quality lifts the gain from +2.9 to +5.3 points with 2-week suppliers. It is research, not yet a system: §11 sets out what running it would take. Part of the early signal reflects H&amp;M's own reaction to early sales, through store rollout and on-site push, so the causal value needs an experiment to confirm.</p>
+    <p>We ask whether a product's first one to three days of sales, read together with its photo, description and price, can tell which launches will be its department's best sellers, and what that is worth in margin. On two years of H&amp;M sales and on a Villoid-sized copy of them (online only, 2% of customers), a gradient-boosted model finds <strong>62% of best sellers' future sales</strong> after 1–3 days against 53% for counting sales (<strong>47% against 36%</strong> at Villoid's size). Its day-1 call matches what counting reaches on day 5. In a product-by-product season simulation that follows each launch's real week-by-week sales under Villoid-like supplier terms, this is worth <strong>+2.2 to +2.8 points of gross margin</strong> when the model buys within departments, and +4.6 to +5.2 when it also sets the department budgets. On Villoid's 2025 accounts that is <strong>2.6 to 8.1 MNOK a year</strong> with a cautious version of the model, counting only the new launches the simulation covers (about a third of sales) and calibrated to Villoid's 47.2% gross margin. That assumes nothing is returned: if a quarter to a third of units come back, it is about <strong>1.4 to 7.2 MNOK</strong> (§9.1). Drop-ship terms raise the within-department gain to +5.3 points. The binding constraint is information, not modelling: a simulated product-views signal of moderate quality lifts the gain from +2.9 to +5.3 points with 2-week suppliers. It is research, not yet a system: §11 sets out what running it would take. Part of the early signal reflects H&amp;M's own reaction to early sales, through store rollout and on-site push, so the causal value needs an experiment to confirm.</p>
   </div>
 </section>
 
@@ -716,7 +716,7 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
 </section>
 
 <section class="chapter" id="worth" aria-labelledby="h9">
-  <header><div class="eyebrow">§9 · What it is worth to Villoid</div><h2 id="h9">On 2025 accounts, about 2.6 to 8.1 MNOK a year, depending on how Villoid plans its departments today.</h2></header>
+  <header><div class="eyebrow">§9 · What it is worth to Villoid</div><h2 id="h9">On 2025 accounts, about 2.6 to 8.1 MNOK a year before returns, and 1.4 to 7.2 if a quarter to a third of units come back.</h2></header>
   <div class="prose">
     <p>Villoid's 2025 income statement: revenue 518.1 MNOK, cost of goods 273.7 MNOK, so gross margin 244.4 MNOK (47.2%), and EBIT 47.6 MNOK. Three steps turn the simulation into kroner.</p>
   </div>
@@ -742,6 +742,8 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
           <div class="seg" role="group" aria-labelledby="lab-plan" id="w-plan"><button type="button" data-v="A" aria-pressed="true">Plan already right</button><button type="button" data-v="B" aria-pressed="false">Last year's shares</button></div></div>
         <div class="ctl"><span class="lab" id="lab-wlead">Supplier lead time</span>
           <div class="seg" role="group" aria-labelledby="lab-wlead" id="w-lead"><button type="button" data-v="2" aria-pressed="false">2 weeks</button><button type="button" data-v="4" aria-pressed="true">4 weeks</button></div></div>
+        <div class="ctl"><span class="lab" id="lab-wret">Units returned</span>
+          <div class="seg" role="group" aria-labelledby="lab-wret" id="w-ret"><button type="button" data-v="0" aria-pressed="true">None</button><button type="button" data-v="25" aria-pressed="false">25%</button><button type="button" data-v="35" aria-pressed="false">35%</button><button type="button" data-v="50" aria-pressed="false">50%</button></div></div>
         <div class="ctl"><span class="lab" id="lab-wmodel">Model</span>
           <div class="seg" role="group" aria-labelledby="lab-wmodel" id="w-model"><button type="button" data-v="c" aria-pressed="true">Cautious</button><button type="button" data-v="f" aria-pressed="false">Full</button></div></div>
         <p class="note">The share in scope comes from H&amp;M's sales mix. Replace it with Villoid's own share of gross margin from new-season launches if known.</p>
@@ -762,6 +764,32 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     <p><strong>Why this is lower than the first version of this page, which said about 15 MNOK.</strong> Three corrections. Demand now follows each launch's real weekly sales, which are front-loaded, so late reorders miss more. The ratio applies only to the third of sales the simulation covers, not to all gross margin. And the cost is calibrated to Villoid's realised margin. The full model, which also uses signals that encode H&amp;M's own decisions, adds 0.2–0.4 MNOK.</p>
     <p><strong>Where to start.</strong> The departments that gain most change with the season. Picked from past seasons, the top fifth of departments (mostly ladies' tops, dresses, trousers and sport) carry about three quarters of the gain on about 70% of demand. A five-department pilot gets about half. Underwear, nightwear, accessories and the most expensive fifth of each range gain about nothing; leave them to the buyer.</p>
   </div>
+  <h3>9.1 The assumptions that move it most</h3>
+  <div class="prose">
+    <p>The range above treats H&amp;M's weekly sales as demand, assumes nothing is returned and recovers 20% at the outlet. Each line below changes one of those and recalibrates the unit cost so the counting retailer still realises Villoid's 47.2%.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 9 · Sensitivity of the planning range (cautious model, five samples)</caption>
+      <thead><tr><th style="min-width:220px">Assumption</th><th class="num">Unit cost</th><th class="num">Plan right, 2 / 4 wk</th><th class="num">Last year's shares, 2 / 4 wk</th><th class="num">MNOK a year</th></tr></thead>
+      <tbody>
+        <tr class="hl-row"><td><strong>As above: sales = demand, no returns, outlet 0.20</strong></td><td class="num">0.365</td><td class="num">+4.2% / +3.3%</td><td class="num">+10.3% / +9.1%</td><td class="num"><strong>2.6–8.1</strong></td></tr>
+        <tr><td>Sold-out weeks restored, strict detection</td><td class="num">0.365</td><td class="num">+4.4% / +3.5%</td><td class="num">+10.6% / +9.5%</td><td class="num">2.8–8.4</td></tr>
+        <tr><td>Sold-out weeks restored, loose detection</td><td class="num">0.366</td><td class="num">+4.7% / +3.8%</td><td class="num">+11.0% / +9.9%</td><td class="num">3.0–8.7</td></tr>
+        <tr><td>25% of units returned</td><td class="num">0.325</td><td class="num">+3.1% / +2.2%</td><td class="num">+9.1% / +8.1%</td><td class="num">1.7–7.2</td></tr>
+        <tr><td><strong>35% returned</strong> (the retention case's assumption)</td><td class="num">0.304</td><td class="num">+2.4% / +1.8%</td><td class="num">+8.2% / +7.5%</td><td class="num"><strong>1.4–6.5</strong></td></tr>
+        <tr><td>35% returned, 50% for full-body garments</td><td class="num">0.297</td><td class="num">+2.4% / +1.8%</td><td class="num">+7.8% / +7.2%</td><td class="num">1.4–6.2</td></tr>
+        <tr><td>50% returned</td><td class="num">0.266</td><td class="num">+1.4% / +1.1%</td><td class="num">+6.7% / +6.4%</td><td class="num">0.9–5.3</td></tr>
+        <tr><td>Outlet recovers 10% instead of 20%</td><td class="num">0.345</td><td class="num">+5.0% / +3.9%</td><td class="num">+12.5% / +11.2%</td><td class="num">3.1–9.9</td></tr>
+        <tr><td>Outlet recovers 30% instead of 20%</td><td class="num">0.385</td><td class="num">+3.5% / +2.7%</td><td class="num">+8.3% / +7.4%</td><td class="num">2.1–6.6</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="list">
+    <li><strong>Returns cut the gain more than anything else.</strong> In the simulation a returned unit comes back two weeks later and can be sold again. In season, those units partly refill the counting rule's sold-out winners, which is exactly where the model earns its edge. Villoid's 47.2% is also realised after its returns, so the unit cost consistent with it falls from 0.365 to 0.304 at 35% returns.</li>
+    <li><strong>Sold-out weeks raise it slightly.</strong> H&amp;M's sales stop when a product sells out, so its demand is understated. Restoring those weeks touches 3–11% of units, mostly good sellers rather than the very top, and adds 0.2–0.8 percentage points of ratio. The model already buys deeper on them. This is a lower bound, since a sell-out that began before week 2 isn't detected.</li>
+    <li><strong>The return rate is the most important number Villoid can provide.</strong> At 25–35%, plan with about 1.4–7.2 MNOK. The model's reorder rule doesn't count returns coming back yet; a rule that did might recover part of the loss, but that is untested.</li>
+  </ul>
 </section>
 
 <section class="chapter" id="research" aria-labelledby="h10">
@@ -785,7 +813,7 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 9 · What the study had, against what operating it needs</caption>
+      <caption class="tcap">Table 10 · What the study had, against what operating it needs</caption>
       <thead><tr><th>Area</th><th>In this study</th><th>Needed to operate</th><th>Why it matters</th></tr></thead>
       <tbody>
         <tr><td><strong>Demand signal</strong></td><td>Purchases only; one or two per product in the first days</td><td>Views, basket adds and conversion per impression, by hour</td><td>Worth +0.8 to +5.9 points in simulation with 2-week suppliers, less with slower ones (§8)</td></tr>
@@ -1051,20 +1079,33 @@ svg .d-st { fill: var(--ds-vl); stroke: var(--surface); stroke-width: 1.5; }
     f: { A: { 2: [4.7, 4.3, 5.1], 4: [3.5, 3.2, 3.8] }, B: { 2: [10.8, 10.2, 12.1], 4: [9.6, 8.7, 10.7] } }
   };
   const rev = document.getElementById("in-rev"), gm = document.getElementById("in-gm"), share = document.getElementById("in-share");
-  const W9 = { plan: "A", lead: 4, model: "c" };
+  // VILLOID_WORTH §2g (E139): returns, cost recalibrated to the same 47.2% realised margin; means of five samples
+  const RET = {
+    25: { c: { A: { 2: 3.1, 4: 2.2 }, B: { 2: 9.1, 4: 8.1 } } },
+    35: { c: { A: { 2: 2.4, 4: 1.8 }, B: { 2: 8.2, 4: 7.5 } }, f: { A: { 2: 2.8, 4: 2.0 }, B: { 2: 8.6, 4: 7.9 } } },
+    50: { c: { A: { 2: 1.4, 4: 1.1 }, B: { 2: 6.7, 4: 6.4 } } }
+  };
+  const W9 = { plan: "A", lead: 4, model: "c", ret: 0 };
   function calc() {
     const R = Math.max(0, +rev.value || 0), G = Math.max(0, Math.min(100, +gm.value || 0)) / 100, S = +share.value / 100;
     document.getElementById("share-v").textContent = share.value + "%"; share.setAttribute("aria-valuetext", share.value + "%");
-    const [r, lo, hi] = RATIO[W9.model][W9.plan][W9.lead], scope = R * G * S, add = scope * r / 100;
+    let r, lo = null, hi = null, note = "";
+    if (W9.ret === 0) { [r, lo, hi] = RATIO[W9.model][W9.plan][W9.lead]; }
+    else {
+      const set = RET[W9.ret][W9.model] || RET[W9.ret].c;
+      r = set[W9.plan][W9.lead];
+      if (!RET[W9.ret][W9.model]) note = " (cautious model: the full model was run only at 35%)";
+    }
+    const scope = R * G * S, add = scope * r / 100;
     document.getElementById("out-nok").textContent = add.toFixed(1) + " MNOK";
     document.getElementById("out-rel").textContent = "+" + r.toFixed(1) + "%";
-    document.getElementById("out-range").textContent = (scope * lo / 100).toFixed(1) + "–" + (scope * hi / 100).toFixed(1) + " MNOK";
+    document.getElementById("out-range").textContent = lo === null ? "means only" + note : (scope * lo / 100).toFixed(1) + "–" + (scope * hi / 100).toFixed(1) + " MNOK";
     document.getElementById("out-ebit").textContent = Math.round(add / 47.6 * 100) + "%";
     document.getElementById("out-scope").textContent = scope.toFixed(1) + " MNOK";
     document.getElementById("out-formula").textContent = R.toFixed(1) + " × " + (G * 100).toFixed(1) + "% × " + share.value + "% × " + r.toFixed(1) + "%";
   }
   [rev, gm, share].forEach(x => x.addEventListener("input", calc));
-  [["w-plan", "plan", v => v], ["w-lead", "lead", v => +v], ["w-model", "model", v => v]].forEach(([id, key, cv]) => {
+  [["w-plan", "plan", v => v], ["w-lead", "lead", v => +v], ["w-model", "model", v => v], ["w-ret", "ret", v => +v]].forEach(([id, key, cv]) => {
     const bs = document.querySelectorAll("#" + id + " button");
     bs.forEach(btn => btn.addEventListener("click", () => { bs.forEach(o => o.setAttribute("aria-pressed", o === btn)); W9[key] = cv(btn.dataset.v); calc(); }));
   });
