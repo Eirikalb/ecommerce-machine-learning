@@ -237,7 +237,7 @@
     seg("toy-rank", draw); draw("p");
   })();
 
-  /* §4 Figure 10: PR-AUC dot plot */
+  /* §5 Figure 10: PR-AUC dot plot */
   const LAD = {
     hm: { base: 0.59, rows: [["Recency rule", 0.725], ["RFM logistic regression (standard practice)", 0.770], ["BG/NBD lifetime model alone", 0.803], ["Gradient-boosted trees on basic RFM", 0.810], ["Final model", 0.830, 1]],
           cap: "Values are means of six dates on the full H&M data. A random ranking scores the churn rate, about 0.59. The model leads RFM by +0.049 to +0.092 on each date (paired intervals about ±0.001): 0.828 against 0.777 before COVID, and 0.830 against 0.767 during it. At the June 2020 reopening RFM fell to 0.717, while the model stayed at 0.810." },
@@ -263,7 +263,7 @@
   }
   seg("lad-scale", drawLad); drawLad("hm");
 
-  /* §4 Figure 11: list reach */
+  /* §5 Figure 11: list reach */
   const REACH = [["Expected lost value, final model", [20.5, 33.0], "b-model", 1], ["Expected lost value, BG/NBD", [20.5, 33.1], "b-g2"], ["Expected lost value, RFM regression", [19.9, 32.6], "b-g2"],
                  ["Top recent spend", [14.9, 27.2], "b-g3"], ["Random", [4.7, 9.9], "b-muted"], ["Recency", [3.6, 7.7], "b-muted"], ["P(churn) alone, final model", [2.6, 5.4], "b-naive"]];
   function drawReach(k) {
@@ -273,7 +273,7 @@
   }
   seg("reach-k", drawReach); drawReach("0");
 
-  /* §5 Figure 12: money calculator */
+  /* §6 Figure 12: money calculator */
   (function money() {
     const LISTS = { elv: [587, 74758, "expected lost value"], spend: [273, 54187, "top recent spend"], rand: [679, 18785, "random"], rec: [829, 13148, "recency"], p: [929, 9407, "P(churn)"] };
     let list = "elv", v = 0;
@@ -291,7 +291,7 @@
     seg("m-list", k => { list = k; calc(); }); seg("m-offer", k => { v = +k; calc(); }); w.addEventListener("input", calc); calc();
   })();
 
-  /* §6 Figure 13: weeks to detect a lift */
+  /* Appendix A.1 Figure 14: weeks to detect a lift */
   const MEAS_ROWS = ["New (1,816 · churn 84%)", "One-off (1,900 · 88%)", "Loyal, full price (1,633 · 37%)", "Loyal, deal-seeking (872 · 35%)", "Occasional, lapsing (2,561 · 73%)", "Occasional, active (2,098 · 66%)", "Value list, weekly (~592 · 61%)"];
   const MEAS = { "2pt": [[64.5, 23.2], [48.4, 17.4], [124.3, 44.8], [227.3, 81.8], [67.0, 24.1], [93.2, 33.5], [87.5, 31.5]],
                  "5pt": [[10.3, 3.7], [7.7, 2.8], [19.9, 7.2], [36.4, 13.1], [10.7, 3.9], [14.9, 5.4], [14.0, 5.0]],
@@ -316,7 +316,7 @@
   }
   seg("meas-lift", drawMeas); drawMeas("5pt");
 
-  /* §7 Figure 14: bidding */
+  /* Appendix A.7 Figure 17: bidding */
   const BID = { c: { v: [1.58, 1.68, 3.00], hm: [1.44, 1.51, 2.98], cap: "With constant cost per acquisition, every audience costs the same per new customer. The Villoid-sized copy has 3,176 new customers from October 2019 to March 2020, and the value sent is a calibrated expected 6-month value per first-order band. Five samples give 1.51–1.63× at day 0 and 1.59–1.71× at day 7." },
                 d: { v: [1.26, 1.29, 1.73], hm: [1.19, 1.22, 1.71], cap: "With diminishing returns, an audience's acquisitions grow with the square root of its spend, so shifting money to valuable audiences costs more per customer. Five samples give 1.26–1.29× at day 7. Even perfect foresight buys only 1.7×." } };
   function drawBid(k) {
@@ -339,7 +339,7 @@
   }
   seg("bid-k", drawBid); drawBid("c");
 
-  /* §7 Figure 15: payback */
+  /* Appendix A.7 Figure 18: payback */
   function drawPay(k) {
     const cac = +k, PB = { 100: [1, 1, 1], 200: [1, 1, 1], 400: [2, 3, 5] }[cac];
     lineChart(document.getElementById("c-pay"), {
@@ -352,7 +352,7 @@
   }
   seg("pay-cac", drawPay); drawPay("400");
 
-  /* §8 Figure 16: engagement simulation */
+  /* Appendix A.4 Figure 15: engagement simulation */
   (function eng() {
     const E = { ap: [0.852, 0.866, 0.904, 0.949], r5: [20.5, 21.6, 23.3, 26.6], msg: [3738, 3940, 4251, 4851], be: [6.0, 5.2, 3.9, 2.2] }, R = ["none", "0.2", "0.4", "0.6"];
     function small(svg, vals, sel, max, ticks, fmt, title) {
@@ -380,7 +380,7 @@
     seg("eng-r", draw); draw("2");
   })();
 
-  /* §8 Figure 17: uplift simulation */
+  /* Appendix A.5 Figure 16: uplift simulation */
   const UP = __UPLIFT__;
   const UP_CAP = {
     "mid-risk": "With mid-risk effects, today's list earns €2,095 per 1,000 contacts, 77% of the oracle's €2,717, and the best model on risk and value earns €2,421. In five samples, today's list earns €2,095–2,180, and the best model €304–339 more. A model of the right shape beats today's list after one wave. The flexible model needs about 8 waves (32 weeks).",
@@ -410,7 +410,7 @@
   }
   seg("up-shape", drawUp); drawUp("mid-risk");
 
-  /* §9 Figure 18: worth to Villoid (PAGE_FIGURES rows 11, 12, 14; CASE_NUMBERS §9, §12) */
+  /* §6 Figure 13: worth to Villoid (PAGE_FIGURES rows 11, 12, 14; CASE_NUMBERS §9, §12) */
   (function worth() {
     const SH = { email: [0.43, 0.86, 1.73], social: [0.47, 1.31, 3.49], ceil: [1.20, 2.41, 4.82] };
     const EUR = { email: [7.4, 14.8, 29.6], social: [8.0, 22.5, 59.7], ceil: [31.7, 63.6, 127.3] };

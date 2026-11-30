@@ -81,7 +81,7 @@ MNOK, gross margin 244.4 MNOK (47.2%), EBIT 47.6 MNOK. Nothing else about Villoi
   - per-customer actions;
   - consent value;
   - the realistic premium base;
-  - budget scenarios (§10.1, Table 8);
+  - budget scenarios (since the restructure into a paper, one sentence in §6.4; the scenario table was cut);
   - who ends up on the list.
 
   Not on it yet: the data-sources table (C148) and `DATA_SPEC.md` (C149), both in progress.

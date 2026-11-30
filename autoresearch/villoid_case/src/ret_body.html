@@ -1,13 +1,13 @@
 <div class="wrap">
 
 <section class="hero" aria-labelledby="h-hero">
-  <p class="byline">Case 2 of 3 for Villoid Labs, on retention. The analysis is a backtest on 31.8 million H&amp;M purchases. Last updated 30 November 2026.</p>
   <h1 id="h-hero">Predicting which customers will stop buying, and what keeping them is worth to Villoid</h1>
-  <p class="lede">This case studies churn and customer value: which customers will stop buying, whose leaving costs money, and when contacting them pays. It uses two years of H&amp;M purchases and a Villoid-sized copy of them, and states what the data cannot answer.</p>
+  <p class="byline">Paper 2 of 3 for Villoid Labs, on retention. Based on 31.8 million H&amp;M purchases. Last updated 30 November 2026.</p>
   <div class="abstract">
     <h2>Abstract</h2>
-    <p>On six dates from October 2019 to July 2020, we predict which of the customers who bought in the last 180 days will not buy in the next 56. A gradient-boosted model scores a PR-AUC of <strong>0.830</strong>, against <strong>0.770</strong> for the RFM regression that is standard practice, and it is ahead on every date, including four dates never used in development. The ranking matters more than the model, though. When customers are ranked by <strong>expected lost value</strong> (churn probability × recent spend), a list of 5% of customers reaches <strong>21% of the spend at risk</strong>. The same 5% chosen by churn risk alone reaches 3.5%, less than a random list.</p>
-    <p>At Villoid's size (online only, 2% of customers), a message to that list earns about <strong>€3.7k of gross margin per 1,000 contacts</strong> if it wins back 10% of the customers who would have lapsed. A €5 voucher pays only above a 6.0% win-back, and never on a whole segment. A full-year replay includes the operating rules, a second-purchase email to new customers, email only to customers who have opted in, and an assumed 35% of sales returned. On Villoid's 2025 accounts the programme then comes to <strong>about 4 to 6 MNOK a year</strong> at a 10% win-back. Nobody in the data was contacted, so the win-back rate is an assumption. The first year should measure it with holdouts (section 6). Part of the signal comes from H&amp;M's own marketing (section 2.5). Section 10 sets out what operating it would need.</p>
+    <p>This paper asks which of a fashion retailer's active customers will stop buying, whose leaving costs money, and when contacting them pays. On six dates from October 2019 to July 2020, we predict which of the customers who bought in the last 180 days will not buy in the next 56. The data is H&amp;M's public sales log and a Villoid-sized copy of it (online only, 2% of customers). We first study the customer patterns behind churn: how revenue is spread, how often customers buy again, how spending changes before a lapse, and how much of the signal comes from H&amp;M's own marketing. We then compare a gradient-boosted model with a recency rule, an RFM regression and a lifetime model. Each date is scored by models trained only on outcomes known before it, and four further dates were kept out of development.</p>
+    <p>A tenth of customers bring nearly half of a year's revenue, and most churners are one-off buyers who were never worth much. The model scores a PR-AUC of <strong>0.830</strong>, against <strong>0.770</strong> for the RFM regression that is standard practice, and it is ahead on every date, including the four held-back dates. The ranking matters more than the model, though. When customers are ranked by <strong>expected lost value</strong> (churn probability × recent spend), a list of 5% of customers reaches <strong>21% of the spend at risk</strong>. The same 5% chosen by churn risk alone reaches 3.5%, less than a random list.</p>
+    <p>At Villoid's size, a message to that list earns about <strong>€3.7k of gross margin per 1,000 contacts</strong> if it wins back 10% of the customers who would have lapsed. A €5 voucher pays only above a 6.0% win-back, and never on a whole segment. A full-year replay adds a second-purchase email to new customers, emails only customers who have opted in, and assumes that 35% of sales are returned. On Villoid's 2025 accounts the programme then comes to <strong>about 4 to 6 MNOK a year</strong> at a 10% win-back. Nobody in the data was contacted, so the win-back rate is an assumption, and the first year should measure it with holdouts.</p>
   </div>
   <div class="facts">
     <div class="fact"><div class="big model">46%</div><div class="what">of a year's revenue comes from the top 10% of customers (H&amp;M)</div></div>
@@ -16,11 +16,11 @@
   </div>
 </section>
 
-<section class="chapter" id="question" aria-labelledby="h1">
-  <header><h2 id="h1">1. The question</h2></header>
+<section class="chapter" id="intro" aria-labelledby="h1">
+  <header><h2 id="h1">1. Introduction</h2></header>
   <div class="prose">
-    <p>Most of a fashion e-tailer's customers buy a few times a year, and many never come back after their first or second order. A retention programme tries to reach people before they stop buying, with an email showing new arrivals in their taste, a reminder, or sometimes a voucher. Whether it pays depends on three questions: <strong>who is about to stop</strong>, <strong>whose leaving costs money</strong>, and <strong>what contacting them changes</strong>. Purchase data can answer the first two. The third needs experiments, because nobody in this data was knowingly contacted or held out.</p>
-    <p>On a date T, the <strong>active base</strong> is every customer with a purchase in the 180 days before T. A customer in it <strong>churns</strong> if they make no purchase in the 56 days after T. Eight weeks is short enough to act on, and long enough that 83% of regular customers buy within it (section 2.2). The study scores six dates from October 2019 to July 2020, four of them during COVID. Every model sees only data from before its date.</p>
+    <p>Most of a fashion e-tailer's customers buy a few times a year, and many never come back after their first or second order. A retention programme tries to reach people before they stop buying, with an email showing new arrivals in their taste, a reminder, or sometimes a voucher. Whether it pays depends on three questions: who is about to stop, whose leaving costs money, and what contacting them changes. Purchase data can answer the first two. The third needs experiments, because nobody in this data was knowingly contacted or held out.</p>
+    <p>On a date T, the <strong>active base</strong> is every customer with a purchase in the 180 days before T. A customer in it <strong>churns</strong> if they make no purchase in the 56 days after T. Eight weeks is short enough to act on, and long enough that 83% of regular customers buy within it (section 2.2). The study scores six dates from October 2019 to July 2020, four of them during COVID (Figure 1).</p>
   </div>
   <figure>
     <div class="fig-head"><div class="fig-title">Figure 1. One scoring date, and the six dates of the backtest</div></div>
@@ -53,12 +53,23 @@
     </div>
     <figcaption>Each date has its own active base (about 0.7M customers at H&amp;M, 10k to 12k in the Villoid-sized copy). A model for a date is trained only on earlier dates whose 56-day outcomes had already ended.</figcaption>
   </figure>
+  <div class="prose">
+    <p>Villoid is an online-only fashion retailer, and the same three questions decide whether a retention programme would pay there. Its own data was not available, so the study uses H&amp;M's public sales log and a Villoid-sized copy of it that keeps only online customers and a small sample of them. The customer patterns in section 2 are computed on the full H&amp;M data. The money in section 6 is computed on the copy and scaled to Villoid's own accounts.</p>
+    <p>The main findings are the following.</p>
+  </div>
+  <ul class="list">
+    <li>A tenth of customers bring nearly half of a year's revenue, and a third of customers buy on only one day a year, so most churners are customers who were never going to be worth much (section 2.1).</li>
+    <li>Most customers who lapse are new, so much of the lapse problem is about getting a second purchase. Established customers do slow down before they lapse, but late and only slightly, and many customers who stay show the same decline (sections 2.3 and 2.4).</li>
+    <li>Part of the signal reflects H&amp;M's own marketing. Newsletter subscribers come back more often at every purchase frequency, and the data cannot separate their intent from the effect of H&amp;M's emails (section 2.5).</li>
+    <li>A gradient-boosted model predicts churn better than the standard RFM regression on every date, including four dates never used in development, but ranking customers by expected lost value instead of by churn risk matters more than the choice of model (section 5).</li>
+    <li>At Villoid's size, a message to the value list pays at any win-back rate because it costs almost nothing. A voucher pays only on that list and only above a break-even win-back rate, which has to be measured with holdouts (section 6).</li>
+  </ul>
 </section>
 
 <section class="chapter" id="data" aria-labelledby="h2">
-  <header><h2 id="h2">2. The data</h2><p class="summary">In H&amp;M's data, a tenth of customers bring nearly half the revenue, and most of the rest buy once or twice a year.</p></header>
+  <header><h2 id="h2">2. Customer patterns in the data</h2><p class="summary">In H&amp;M's data, a tenth of customers bring nearly half the revenue, and most of the rest buy once or twice a year.</p></header>
   <div class="prose">
-    <p>Villoid's own data was not available, so the study uses H&amp;M's public sales log. Everything in this section is computed from it, across all channels. Euro figures start in section 5, on the Villoid-sized copy.</p>
+    <p>Everything in this section is computed from H&amp;M's public sales log, across all channels. Table 1 lists what the log contains and what it lacks. Euro figures start in section 6, on the Villoid-sized copy.</p>
   </div>
   <div class="table-wrap">
     <table>
@@ -71,7 +82,7 @@
         <tr class="missing"><td>Returns and refunds</td><td>not in the data</td><td>Value here is gross spend; net value is unknown</td></tr>
         <tr class="missing"><td>Email and app engagement</td><td>not in the data</td><td>Opens, clicks, sessions, unsubscribes</td></tr>
         <tr class="missing"><td>Contact history</td><td>not in the data</td><td>Who was sent what, and when; without it no effect of contact can be measured</td></tr>
-        <tr class="missing"><td>Margins, costs, ad spend</td><td>not in the data</td><td>Assumed from section 5 on, and stated where used</td></tr>
+        <tr class="missing"><td>Margins, costs, ad spend</td><td>not in the data</td><td>Assumed from section 6 on, and stated where used</td></tr>
         <tr class="missing"><td>Browsing and service contacts</td><td>not in the data</td><td></td></tr>
       </tbody>
     </table>
@@ -115,7 +126,7 @@
     <p><strong>For half the base, churning is the normal outcome.</strong> 86% of customers with one purchase day, and about 80% of those in their first six months, do not buy in the next eight weeks. A model that flags these customers is correct but not useful. Across the six dates, 56–63% of the active base churns.</p>
   </div>
 
-  <h3>2.3 Two example customers</h3>
+  <h3>2.3 Profiles of valuable, middle and lapsed customers</h3>
   <div class="table-wrap">
     <table>
       <caption class="tcap">Table 2. Customer profiles on 24 Sep 2019 (before COVID, so 182 days of follow-up)</caption>
@@ -160,12 +171,12 @@
   </figure>
   <div class="prose">
     <p><strong>Lapsers spend less before they stop, but late and only slightly.</strong> In the last 8 weeks lapsers spent 0.59× their level of weeks 26–9, against 0.90× for matched retained customers. Among the top 20% by spend the figures are 0.58× and 0.75×. The groups overlap a lot: 69% of lapsers made no purchase in the last 8 weeks, but so did 56% of the matched retained (top 20%: 52% against 38%). Inactivity alone is a weak warning sign. On H&amp;M, a list ranked by expected lost value reached €10.2k of value per 1,000 active customers, against €5.5k for an inactivity trigger contacting as many customers (at a €40 basket).</p>
-    <p>This differs from case 1. There, a product's first days shape its whole season. Here, the decline before a lapse is gradual, and many customers who stay show the same decline.</p>
+    <p>This differs from paper 1. There, a product's first days shape its whole season. Here, the decline before a lapse is gradual, and many customers who stay show the same decline.</p>
   </div>
 
   <h3>2.5 How much of the signal comes from H&amp;M's own marketing</h3>
   <div class="prose">
-    <p>In case 1, H&amp;M's own reaction to early winners (store rollout, on-site promotion) shaped the sales the model learned from. Retention data has the same problem. H&amp;M runs a club and a newsletter, and its emails reach the subscribers. If subscribers come back more often, it is unclear how much of that is their own intent and how much is H&amp;M's marketing.</p>
+    <p>In paper 1, H&amp;M's own reaction to early winners (store rollout, on-site promotion) shaped the sales the model learned from. Retention data has the same problem. H&amp;M runs a club and a newsletter, and its emails reach the subscribers. If subscribers come back more often, it is unclear how much of that is their own intent and how much is H&amp;M's marketing.</p>
   </div>
   <figure>
     <div class="fig-head"><div class="fig-title">Figure 7. Share who bought again within 56 days, at the same purchase frequency</div>
@@ -181,8 +192,8 @@
     <figcaption>Bars show each input group's share of the model's split gain, averaged over the six dates' models. The orange groups together carry 10%.</figcaption>
   </figure>
   <div class="prose">
-    <p><strong>Promotions</strong> also shape the signal. In the most discounted quarter of weeks, the weekly return rate is 1.10× that of the least discounted quarter (correlation +0.35, before COVID). Sales coincide with season ends, so season and promotion cannot be told apart.</p>
-    <p>Where H&amp;M already emails subscribers, the model learns that subscribers return, and part of that is the email's effect. A model-driven campaign would then partly target an effect H&amp;M already pays for. The flags were worth only +0.0018 PR-AUC, and the value ranking rests on recency, frequency and spend, so the list barely depends on them. <strong>The flags' share is an upper bound on intent.</strong> Separating intent from the email's effect needs three things: a randomised holdout on every wave, a log of who was contacted when, and point-in-time CRM flags (sections 6 and 10).</p>
+    <p>Promotions also shape the signal. In the most discounted quarter of weeks, the weekly return rate is 1.10× that of the least discounted quarter (correlation +0.35, before COVID). Sales coincide with season ends, so season and promotion cannot be told apart.</p>
+    <p>Where H&amp;M already emails subscribers, the model learns that subscribers return, and part of that is the email's effect. A model-driven campaign would then partly target an effect H&amp;M already pays for. The flags were worth only +0.0018 PR-AUC, and the value ranking rests on recency, frequency and spend, so the list barely depends on them. <strong>The flags' share is an upper bound on intent.</strong> Separating intent from the email's effect needs three things: a randomised holdout on every wave, a log of who was contacted when, and point-in-time CRM flags (section 6.4).</p>
   </div>
 </section>
 
@@ -199,24 +210,6 @@
     <div><span class="fl">Value at risk</span> V = Σ s over the customers who actually churn</div>
     <div><span class="fl">List reach</span> share of V held by the customers on the list</div>
     <div><span class="fl">PR-AUC</span> area under the precision–recall curve for churn; a random ranking scores the churn rate</div>
-  </div>
-  <div class="prose">
-    <p><strong>The model</strong> is LightGBM gradient-boosted trees with dropout boosting (DART), trained on earlier dates' bases and outcomes. Its inputs are:</p>
-  </div>
-  <ul class="list">
-    <li>recency, frequency and spend over several windows;</li>
-    <li>the output of a BG/NBD lifetime model, a four-parameter "purchase rate plus dropout" model from 2005, fitted without labels;</li>
-    <li>the historical churn rate at the customer's postal code;</li>
-    <li>age, and the club and newsletter flags;</li>
-    <li>what the customer buys: department mix, favourite departments fading from the assortment, and discount share;</li>
-    <li>whether they bought in the same season last year;</li>
-    <li>how often earlier buyers of the same products churned;</li>
-    <li>the market's state on the date.</li>
-  </ul>
-  <div class="prose">
-    <p>A second model predicts 56-day spend.</p>
-    <p><strong>The baselines</strong> are a recency rule (rank by days since the last purchase), an RFM logistic regression (standard practice), and BG/NBD alone.</p>
-    <p><strong>For evaluation</strong>, each of the six dates is scored once, with models trained only on outcomes known before it. Bootstrap intervals per date are about ±0.001 PR-AUC. A change was kept only if it raised the six-date mean by at least 0.0005.</p>
   </div>
   <figure>
     <div class="fig-head"><div class="fig-title">Figure 9. How a contact list is built from purchases on one date</div></div>
@@ -248,10 +241,29 @@
         <line class="arr" x1="740" y1="186" x2="786" y2="216" marker-end="url(#ah9)"/>
       </svg>
     </div>
-    <figcaption>The ranking uses the churn model and the customer's usual spend. The spend model sets budgets and the level of the money estimates. The holdout is used later to measure whether contact changes anything (section 6).</figcaption>
+    <figcaption>The ranking uses the churn model and the customer's usual spend. The spend model sets budgets and the level of the money estimates. The holdout is used later to measure whether contact changes anything (section 6.4).</figcaption>
   </figure>
 
-  <h3>3.1 Worked example: six customers, two contacts</h3>
+  <h3>3.1 Models and baselines</h3>
+  <div class="prose">
+    <p>The churn model is LightGBM gradient-boosted trees with dropout boosting (DART), trained on earlier dates' bases and outcomes. Its inputs are the following.</p>
+  </div>
+  <ul class="list">
+    <li>Recency, frequency and spend are measured over several windows.</li>
+    <li>The output of a BG/NBD lifetime model is an input. BG/NBD is a four-parameter "purchase rate plus dropout" model from 2005, fitted without labels.</li>
+    <li>The historical churn rate at the customer's postal code describes the customer's neighbours.</li>
+    <li>Age and the club and newsletter flags describe the customer.</li>
+    <li>Department mix, favourite departments fading from the assortment, and discount share describe what the customer buys.</li>
+    <li>A flag records whether the customer bought in the same season last year.</li>
+    <li>A co-buyer rate records how often earlier buyers of the same products churned.</li>
+    <li>The market's state on the date is included.</li>
+  </ul>
+  <div class="prose">
+    <p>A second model predicts 56-day spend.</p>
+    <p>The baselines are a recency rule (rank by days since the last purchase), an RFM logistic regression (standard practice), and BG/NBD alone.</p>
+  </div>
+
+  <h3>3.2 Worked example: six customers, two contacts</h3>
   <figure id="fig-toy">
     <div class="fig-head"><div class="fig-title">Table 3. Which two customers to contact</div>
       <div class="seg" role="group" aria-label="Rank by" id="toy-rank"><button type="button" data-v="p" aria-pressed="true">Rank by P(churn)</button><button type="button" data-v="elv" aria-pressed="false">Rank by expected lost value</button></div></div>
@@ -262,12 +274,35 @@
       </table>
     </div>
     <div class="readout" id="toy-out"></div>
-    <figcaption>The customers are made up, to show the arithmetic. Ranking by risk fills the list with low-spend customers who are almost certain to churn. Ranking by value finds the customers whose leaving costs money, but more of them would have bought anyway, and that makes vouchers expensive (section 5).</figcaption>
+    <figcaption>The customers are made up, to show the arithmetic. Ranking by risk fills the list with low-spend customers who are almost certain to churn. Ranking by value finds the customers whose leaving costs money, but more of them would have bought anyway, and that makes vouchers expensive (section 6).</figcaption>
   </figure>
+
+  <h3>3.3 How the experiments were run</h3>
+  <div class="prose">
+    <p>The experiments were run by an AI research loop. A Claude Code agent proposed changes to the features and the model, ran each one against a frozen evaluation harness (section 4), and kept a change only if it raised the six-date mean by the set margin. Every attempt was logged, including the ones that did not help, and Table 4 lists both kinds. A loop that tries many changes on the same dates can fit those dates by chance, so four fresh dates were kept out of development entirely.</p>
+  </div>
 </section>
 
-<section class="chapter" id="results" aria-labelledby="h4">
-  <header><h2 id="h4">4. Results</h2><p class="summary">The model beats the standard RFM approach on every date, but most of the gain comes from ranking customers by the value at risk.</p></header>
+<section class="chapter" id="eval" aria-labelledby="h4">
+  <header><h2 id="h4">4. Evaluation</h2><p class="summary">Each date is scored by models trained only on outcomes known before it, and four fresh dates check that the gains are not fitted to the development dates.</p></header>
+  <div class="prose">
+    <p>The evaluation harness was frozen, so every change was scored by the same protocol.</p>
+  </div>
+  <ul class="list">
+    <li>The six scoring dates in Figure 1 are eight weeks apart, so their outcome windows do not overlap. Each date has its own active base.</li>
+    <li>The models for a date are trained only on earlier dates whose outcome windows had already ended. Every feature uses only data from before the date, except the customer attributes, which are a snapshot from the end of the data (section 7).</li>
+    <li>Churn prediction is scored by PR-AUC, averaged over the six dates, and a random ranking scores the churn rate. The contact list is scored by its reach, the share of the value at risk held by the customers on it (section 3).</li>
+    <li>Bootstrap intervals per date are about ±0.001 PR-AUC.</li>
+    <li>During development, a change was kept only if it raised the six-date mean by at least 0.0005.</li>
+    <li>Four fresh dates, Fridays between November 2019 and May 2020, were never used or tuned on during development. They test whether the gains hold beyond the six dates.</li>
+    <li>Results are reported on the full H&amp;M data and on the Villoid-sized copy, where ranges are across five disjoint samples.</li>
+    <li>Every headline number in this paper reproduces exactly (17 of 17) from a fresh copy of the code.</li>
+  </ul>
+</section>
+
+<section class="chapter" id="results" aria-labelledby="h5">
+  <header><h2 id="h5">5. Results</h2><p class="summary">The model beats the standard RFM approach on every date, but most of the gain comes from ranking customers by the value at risk.</p></header>
+  <h3>5.1 Churn prediction</h3>
   <figure>
     <div class="fig-head"><div class="fig-title">Figure 10. Churn PR-AUC, mean of six dates</div>
       <div class="seg" role="group" aria-label="Scale" id="lad-scale"><button type="button" data-v="hm" aria-pressed="true">H&amp;M</button><button type="button" data-v="vl" aria-pressed="false">Villoid size</button></div></div>
@@ -292,9 +327,10 @@
     </table>
   </div>
   <div class="prose">
-    <p><strong>The lead holds on four fresh Fridays, between November 2019 and May 2020, that the research never used or tuned on.</strong> There the model leads the RFM regression by <strong>+0.055</strong> PR-AUC on H&amp;M (+0.036 to +0.076; +0.060 on the six test dates). On the Villoid-sized copy the lead is +0.039 to +0.046 per sample. The 5% list still reaches 20.7% of the value at risk. Of the kept steps, only the postal-code neighbours (+0.0037) and the customer attributes (+0.0024) clearly hold up. Same season last year, dropout boosting and the market state are within noise, so their logged gains are unconfirmed. A simpler model without those three was tested against thresholds written down in advance and rejected: it lost 0.0019 on the six dates. Every headline number on this page also reproduces exactly (17 of 17) from a fresh copy of the code.</p>
-    <p>With purchase data alone, PR-AUC stops improving at about 0.83. Further gains must come from new data such as engagement, returns and service contacts (section 8). <strong>Drift is small.</strong> A model not refitted for 40 weeks loses only 0.002 PR-AUC, and a lockdown costs 2–3 times that. Customers should therefore be scored weekly with fresh features, and the model refitted monthly and at once after a shock. The churn <em>level</em> moves with the market (on average 3.3 points off, 6.5 at the reopening), so budgets should take it from the plan, not the model. On the fresh dates the level missed by up to 11 points across the lockdown. Section 10.1 describes how to budget for that.</p>
+    <p><strong>The lead holds on the four fresh dates.</strong> There the model leads the RFM regression by <strong>+0.055</strong> PR-AUC on H&amp;M (+0.036 to +0.076; +0.060 on the six test dates). On the Villoid-sized copy the lead is +0.039 to +0.046 per sample. The 5% list still reaches 20.7% of the value at risk. Of the kept steps, only the postal-code neighbours (+0.0037) and the customer attributes (+0.0024) clearly hold up. Same season last year, dropout boosting and the market state are within noise, so their logged gains are unconfirmed. A simpler model without those three was tested against thresholds written down in advance and rejected: it lost 0.0019 on the six dates.</p>
+    <p>With purchase data alone, PR-AUC stops improving at about 0.83. Further gains must come from new data such as engagement, returns and service contacts (Appendix A.4). <strong>Drift is small.</strong> A model not refitted for 40 weeks loses only 0.002 PR-AUC, and a lockdown costs 2–3 times that. Customers should therefore be scored weekly with fresh features, and the model refitted monthly and at once after a shock. The churn <em>level</em> moves with the market (on average 3.3 points off, 6.5 at the reopening), so budgets should take it from the plan, not the model. On the fresh dates the level missed by up to 11 points across the lockdown. Section 6.4 describes what that means for budgets.</p>
   </div>
+  <h3>5.2 Ranking by value at risk</h3>
   <figure>
     <div class="fig-head"><div class="fig-title">Figure 11. Share of the value at risk reached by a list, Villoid size</div>
       <div class="seg" role="group" aria-label="List size" id="reach-k"><button type="button" data-v="0" aria-pressed="true">5% of customers</button><button type="button" data-v="1" aria-pressed="false">10%</button></div></div>
@@ -302,12 +338,13 @@
     <figcaption>Values are means of six dates on the Villoid-sized copy. Across five disjoint samples the model's 5% list reaches 20.3–20.6%. At H&amp;M's full size the same 5% list reaches 21%, P(churn) alone 3.5% and a random list 5%.</figcaption>
   </figure>
   <div class="prose">
-    <p><strong>The choice of whom to contact matters most.</strong> Ranked by P(churn), the list fills with one-off, low-spend buyers. 93% of them do churn, but together they hold 2.6% of the value at risk, less than a random list. Ranked by expected lost value, the same number of contacts reaches 20.5%, eight times as much. This costs nothing, because it re-sorts the same predictions. At Villoid's size, BG/NBD × recent spend gives the same list. The gradient-boosted model's extra accuracy matters for budgets and calibration, not for choosing whom to contact. In a full-year replay, BG/NBD × recent spend earns the same money as the full model (within ±1% on every sample) and refits in a quarter of a second instead of 44 seconds. Villoid should start with it.</p>
+    <p><strong>The choice of whom to contact matters most.</strong> Ranked by P(churn), the list fills with one-off, low-spend buyers. 93% of them do churn, but together they hold 2.6% of the value at risk, less than a random list. Ranked by expected lost value, the same number of contacts reaches 20.5%, eight times as much. This follows from the patterns in section 2: the customers most certain to churn are one-off buyers who spend little, while the customers whose leaving costs most buy often and churn less. The value ranking costs nothing, because it re-sorts the same predictions. At Villoid's size, BG/NBD × recent spend gives the same list. The gradient-boosted model's extra accuracy matters for budgets and calibration, not for choosing whom to contact. In a full-year replay, BG/NBD × recent spend earns the same money as the full model (within ±1% on every sample) and refits in a quarter of a second instead of 44 seconds. Villoid should start with it.</p>
   </div>
 </section>
 
-<section class="chapter" id="money" aria-labelledby="h5">
-  <header><h2 id="h5">5. From ranking to money</h2><p class="summary">A message to the value list earns about €3.7k per 1,000 contacts at a 10% win-back rate. A voucher needs a win-back rate of about 6% to pay, and it never pays when it is sent to a whole segment.</p></header>
+<section class="chapter" id="worth" aria-labelledby="h6">
+  <header><h2 id="h6">6. What it is worth to Villoid</h2><p class="summary">A message to the value list earns about €3.7k per 1,000 contacts at a 10% win-back rate, and on Villoid's 2025 accounts the programme is worth about 4 to 6 MNOK a year once consent and returns are counted.</p></header>
+  <h3>6.1 Value per 1,000 contacts</h3>
   <div class="prose">
     <p>The money depends on one number the data cannot give: the <strong>win-back rate</strong> w, the share of would-be churners on the list whom the contact keeps. Everything here is at Villoid's size, on the online-only 2% copy. It uses H&amp;M's prices at a fixed scale (€409 per data unit, a mean basket of €49), a 50% gross margin and a 56-day horizon.</p>
   </div>
@@ -361,135 +398,23 @@
   </div>
   <div class="prose">
     <p>Ranges are across five disjoint 2% samples. Messages pay in every segment. A voucher sent to a whole segment needs a 23–41% win-back to break even, which no plausible message achieves, because most of the segment would have bought anyway and redeem it too. The value list is the only place a voucher can pay. A 10%-of-basket voucher on its heavy spenders needs a 22.8% win-back (one sample).</p>
-    <p><strong>Villoid should therefore send messages to the value list</strong>, and hold vouchers back until a holdout shows that the win-back at the top of the list is above the break-even. A contact belongs on the list while expected lost value × w × m exceeds its cost. In the pipeline demo (section 6.1) the list's expected lost value ran from €74 to €36 per customer over three waves (one sample).</p>
-    <p>The data has no returns. <strong>Net of returns</strong>, with an assumed 35% of recovered spend returned, the €5 voucher on the value list needs a 9.9% win-back instead of 6.0%. If returns rise with basket size, it needs 13.3%, and the 5% list reaches 16% of the net value at risk instead of 20%.</p>
+    <p><strong>Villoid should therefore send messages to the value list</strong>, and hold vouchers back until a holdout shows that the win-back at the top of the list is above the break-even. A contact belongs on the list while expected lost value × w × m exceeds its cost. In the three test weeks (Appendix A.2) the list's expected lost value ran from €74 to €36 per customer over three waves (one sample).</p>
+    <p>The data has no returns. Net of returns, with an assumed 35% of recovered spend returned, the €5 voucher on the value list needs a 9.9% win-back instead of 6.0%. If returns rise with basket size, it needs 13.3%, and the 5% list reaches 16% of the net value at risk instead of 20%.</p>
   </div>
-  <h3>5.1 The second-purchase email</h3>
+  <h3>6.2 The second-purchase email</h3>
   <div class="prose">
-    <p>Most lapsers are new customers (section 2.3), so the study added a second email, sent on day 14, to new customers who have not bought again. Each such contact holds about €97 of value at risk (€93–99 across samples). The value is flat from day 14 to day 70, but day 14 reaches the most customers before they lapse. A €5 voucher here breaks even at a 2.1% win-back, if a customer won back by the email is worth as much as one who returns unprompted, which is optimistic.</p>
-    <p><strong>The best 12 items to show</strong> for the second basket are 4 from the customer's first order, 4 other colours of those styles and 4 department best sellers. This mix scores a MAP@12 of 0.034, and 11% of returners buy at least one of them. The site's best sellers alone score a tenth of that. Bought-together items and visually similar items do no better than best sellers at this size. The same mix also wins on a premium-shaped customer base.</p>
+    <p>Most lapsers are new customers (section 2.3), so the study added a second email, sent on day 14, to new customers who have not bought again. Each such contact holds about €97 of value at risk (€93–99 across samples). The value is flat from day 14 to day 70, but day 14 reaches the most customers before they lapse. A €5 voucher here breaks even at a 2.1% win-back, if a customer won back by the email is worth as much as one who returns unprompted, which is optimistic. Appendix A.6 describes which items the email should show.</p>
     <p><strong>An early second purchase goes with higher later spend.</strong> New customers who came back in days 15–70 spent €159 over the next year, against €68 for comparable customers who had not come back by day 70, matched on first basket and month. This is an association, not an effect. It bounds how much an email-prompted second purchase could be worth beyond 56 days. Following both arms of the email test for 12 months would measure it.</p>
   </div>
-</section>
 
-<section class="chapter" id="measure" aria-labelledby="h6">
-  <header><h2 id="h6">6. Measuring the effect</h2><p class="summary">The win-back rate has to be measured with a holdout group, and at Villoid's size that takes months rather than weeks.</p></header>
+  <h3>6.3 A year at Villoid</h3>
   <div class="prose">
-    <p>Every figure in section 5 rests on an assumed win-back. The only way to learn it is to hold out a random part of each list and compare who comes back. A two-sided test at 5% with 80% power, on the value list (churn 59%), needs <strong>4,450 customers per arm</strong> to detect a 5% win-back, 1,118 for 10% and 280 for 20%. A wave holds 544. Measuring on spend instead of the return rate needs about 4× more customers, because spend varies so much between customers.</p>
-  </div>
-  <figure>
-    <div class="fig-head"><div class="fig-title">Figure 13. Weeks until a lift is detectable, Villoid size</div>
-      <div class="seg" role="group" aria-label="Lift" id="meas-lift"><button type="button" data-v="2pt" aria-pressed="false">2 points</button><button type="button" data-v="5pt" aria-pressed="true">5 points</button><button type="button" data-v="10pt" aria-pressed="false">10 points</button></div></div>
-    <div class="legend"><span><i class="sw dot" style="background:var(--model)"></i>50/50 test</span><span><i class="sw dot" style="background:var(--naive)"></i>10% holdout</span><span><i class="sw dash"></i>a quarter, a year</span></div>
-    <svg class="chart" id="c-meas" viewBox="0 0 800 330" role="img" aria-label="A 5-point lift is detectable in 3 to 13 weeks per segment with a 50/50 split and in 8 to 36 weeks with a 10% holdout."></svg>
-    <figcaption>Lift is how many percentage points more of the contacted customers buy again within 56 days. Segments are contacted once every 4 weeks (the 28-day cap), and the value list weekly. The same customers recur and their outcomes are correlated, so these weeks are lower bounds. The axis is logarithmic.</figcaption>
-  </figure>
-  <div class="prose">
-    <p><strong>At this size, a 2-point lift per segment cannot be measured in reasonable time</strong>: it takes 17–82 weeks with a 50/50 split, and one to four years with a 10% holdout. Large differences of 5 points or more (a voucher against a plain message, a message against nothing) show in 3–13 weeks per segment with a 50/50 test, and in 5 weeks on the value list. Villoid should therefore use time-limited 50/50 experiments for decisions, and a persistent 10% holdout, pooled over the year, for the programme's total effect. The outcome should be the return rate, not spend.</p>
-    <p><strong>A fixed 4-weekly schedule</strong> works as well as any other timing. Picking the year's best 13 weeks with hindsight adds about 1%, and picking them by the model's predicted value loses 4.5%, because waves bunch up against the 28-day cap. A wave is worth about a third more per contact in December than in May, but the effects of season and sales cannot be separated.</p>
-    <p><strong>The day-14 second-purchase email is easier to test.</strong> About 120 new customers a week have not bought again by day 14, and 18% of them would buy within 56 days anyway. A 50/50 test detects a 10-point lift by week 12 and a 5-point lift by week 25.</p>
-  </div>
-
-  <h3>6.1 Three weekly test runs</h3>
-  <div class="prose">
-    <p>To find problems, the research loop ran the list end to end for three weeks on the Villoid copy. Each run fits the model on data before the date (about 23 seconds) and scores 11.8k active customers. It drops anyone listed in the last 28 days, ranks by expected lost value and takes the top 5%. A stable hash of the customer id puts 10% in the holdout. The run writes the lists and logs only aggregates.</p>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <caption class="tcap">Table 6. Three weekly waves, summer 2020 (Villoid-sized copy)</caption>
-      <thead><tr><th>Wave</th><th class="num">Active</th><th class="num">Capped</th><th class="num">List</th><th class="num">Treated / holdout</th><th class="num">Expected lost value on the list</th><th class="num">Share of all expected lost value</th></tr></thead>
-      <tbody>
-        <tr><td>30 Jun 2020</td><td class="num">11,826</td><td class="num">0</td><td class="num">592</td><td class="num">522 / 70</td><td class="num">€43.8k</td><td class="num"><strong>21.4%</strong></td></tr>
-        <tr><td>7 Jul 2020</td><td class="num">11,871</td><td class="num">588</td><td class="num">594</td><td class="num">530 / 64</td><td class="num">€26.5k</td><td class="num">12.9%</td></tr>
-        <tr><td>14 Jul 2020</td><td class="num">11,829</td><td class="num">1,178</td><td class="num">592</td><td class="num">524 / 68</td><td class="num">€21.1k</td><td class="num">10.2%</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <ol class="steps">
-    <li><strong>The contact cap must apply to both arms.</strong> The first version capped only treated customers, so last week's holdout came back at the top of this week's list (21% of it), 0.68 standard deviations higher in expected lost value. Rules must apply to everyone listed, before the split.</li>
-    <li><strong>A cap pushes later waves down the ranking.</strong> With a weekly 5% list and a 28-day cap, the list's share of the value at risk fell from 21% to 13% to 10% in three weeks. The list size should match the cap: a monthly 5% list or a weekly 1.25% one.</li>
-    <li><strong>A single wave cannot measure the effect.</strong> In this A/A backtest nobody was contacted, yet holdout-minus-treated churn came out at +6.4, +2.4 and +5.2 points, each with a standard error of about 6 points.</li>
-    <li><strong>The churn level should come from the plan.</strong> Predicted churn for the base was 65%, and realised 71–72% in summer 2020. The ranking held, but a budget built on the model's level would have been 7 points off.</li>
-  </ol>
-</section>
-
-<section class="chapter" id="acq" aria-labelledby="h7">
-  <header><h2 id="h7">7. Acquisition</h2><p class="summary">For new customers, Villoid should report order value to the ad platforms. Each krone of ad spend then buys up to 1.6 times as much 6-month customer value as flat bids do.</p></header>
-  <div class="prose">
-    <p>Performance-marketing platforms can bid for conversion value instead of conversions, so Villoid has to choose which value to report. At a new customer's first order, the loop predicted 6-month value from five inputs: the basket, age, postal-code neighbours, how earlier buyers of the same products came back, and the acquisition day. It trained only on earlier cohorts whose outcome had ended.</p>
-    <p>The first order is 56% of 6-month value at Villoid's size (53% at H&amp;M), and 8.2% of new customers buy again within 7 days. At this size the order value itself predicts 6-month value better than a learned model (rank correlation 0.77 against 0.75), because there are too few customers to learn the value of repeat purchases.</p>
-  </div>
-  <figure>
-    <div class="fig-head"><div class="fig-title">Figure 14. 6-month value bought per krone, against flat bids</div>
-      <div class="seg" role="group" aria-label="Auction" id="bid-k"><button type="button" data-v="c" aria-pressed="true">Constant cost per acquisition</button><button type="button" data-v="d" aria-pressed="false">Diminishing returns</button></div></div>
-    <svg class="chart" id="c-bid" viewBox="0 0 800 280" role="img" aria-label="With constant cost per acquisition, bidding on the first order's value buys 1.58 times the 6-month value per krone of flat bids, restating at day 7 1.68 times, and perfect foresight 3.0 times."></svg>
-    <figcaption id="cap-bid"></figcaption>
-  </figure>
-  <div class="prose">
-    <p>The real result lies between the two settings, and the auction determines where. Restating the value at day 7 adds +0.07 to +0.10 per krone at constant cost, and +0.03 with diminishing returns. Some signals known at the first order work as bid modifiers. At H&amp;M, repeat value is 1.5× average after a big first basket (5+ items or top-quarter spend). It is 0.8× when every item was on markdown, and 0.8× for customers acquired on peak sale days.</p>
-  </div>
-  <figure>
-    <div class="fig-head"><div class="fig-title">Figure 15. Cumulative gross margin per new customer, by acquisition quarter</div>
-      <div class="seg" role="group" aria-label="Acquisition cost" id="pay-cac"><button type="button" data-v="100" aria-pressed="false">CAC 100 NOK</button><button type="button" data-v="200" aria-pressed="false">200</button><button type="button" data-v="400" aria-pressed="true">400</button></div></div>
-    <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>2019 Q1</span><span><i class="sw" style="background:var(--g2)"></i>2019 Q2</span><span><i class="sw" style="background:var(--g3)"></i>2019 Q3</span><span><i class="sw dash"></i>Acquisition cost</span></div>
-    <svg class="chart" id="c-pay" viewBox="0 0 800 300" role="img" aria-label="Customers acquired in 2019 Q1 reach 930 NOK of gross margin after 12 months, Q2 767 and Q3 613; a 400 NOK acquisition cost is paid back in month 2, 3 and 5."></svg>
-    <figcaption id="cap-pay"></figcaption>
-  </figure>
-  <div class="prose">
-    <p>Value bidding makes payback come earlier. At a 400 NOK acquisition cost, flat bids pay back in month 4–6, and value bids at constant cost in month 1. If value bidding raises the cost per click (CAC +4–6%), payback comes in month 2–4. Villoid should test it with a geographic split, measured on 6-month value per krone rather than on first-order ROAS.</p>
-  </div>
-</section>
-
-<section class="chapter" id="better" aria-labelledby="h8">
-  <header><h2 id="h8">8. What better data would add</h2><p class="summary">Email and app engagement data would improve the churn prediction and make vouchers pay. Uplift modelling is worth less at Villoid's size.</p></header>
-  <div class="prose">
-    <p>Two simulations on the Villoid copy estimate the value of data and methods Villoid does not have yet. They are not results from real engagement data or real campaign responses. They are like case 1's simulated views signal.</p>
-  </div>
-  <h3>8.1 Email and app engagement</h3>
-  <div class="prose">
-    <p>Each customer gets a synthetic engagement score that is known on the date and has correlation r with whether they buy in the next 56 days. It is added to the churn model, which is then refitted on all six dates.</p>
-  </div>
-  <figure>
-    <div class="fig-head"><div class="fig-title">Figure 16. Results with a simulated engagement signal of strength r</div>
-      <div class="seg" role="group" aria-label="Signal" id="eng-r"><button type="button" data-v="0" aria-pressed="false">None (today)</button><button type="button" data-v="1" aria-pressed="false">Weak, r = 0.2</button><button type="button" data-v="2" aria-pressed="true">Moderate, 0.4</button><button type="button" data-v="3" aria-pressed="false">Strong, 0.6</button></div></div>
-    <div class="readout" id="eng-out" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-    <div class="two">
-      <svg class="chart" id="c-eng1" viewBox="0 0 400 240" role="img" aria-label="Share of the value at risk reached by a 5% list: 20.5% without engagement, 21.6%, 23.3% and 26.6% with weak, moderate and strong signals."></svg>
-      <svg class="chart" id="c-eng2" viewBox="0 0 400 240" role="img" aria-label="Win-back a 5-euro voucher needs: 6.0% without engagement, 5.2%, 3.9% and 2.2% with weak, moderate and strong signals."></svg>
-    </div>
-    <figcaption>Results are simulated on the Villoid-sized copy. For the moderate signal, five samples give +0.049 to +0.053 PR-AUC, +€411 to +€552 per 1,000 contacts at 10%, and a break-even of 3.8–4.2%. The weak and strong rows are from one sample.</figcaption>
-  </figure>
-  <div class="prose">
-    <p><strong>Engagement improves the prediction of who will lapse far more than of whose lapse costs money.</strong> PR-AUC rises by up to 0.10, but the list's reach only from 20.5% to 26.6%, because spend dominates the value ranking and engagement does not change spend. <strong>The larger effect is on incentives.</strong> With engagement, the list holds fewer people who would buy anyway. A €5 voucher then breaks even at a 3.9% win-back (moderate signal) or 2.2% (strong) instead of 6.0%. Engagement data would make vouchers worth testing, and email platforms usually log opens and clicks already.</p>
-  </div>
-  <h3>8.2 Uplift targeting</h3>
-  <div class="prose">
-    <p>The list ranks who will lapse, not whom a message would change. The simulation gives messages effects averaging +3 points of 56-day return probability, in three plausible shapes. In the <strong>mid-risk</strong> shape, undecided customers respond most, and sure churners and sure stayers do not respond. In the <strong>risk</strong> shape, the effect grows with risk. <strong>Sleeping dogs</strong> is the mid-risk shape, but the most loyal customers are put off. Each shape also has some responsiveness that no observed data explains.</p>
-  </div>
-  <figure>
-    <div class="fig-head"><div class="fig-title">Figure 17. Extra margin per 1,000 contacts of a 10% list, by how it is ranked</div>
-      <div class="seg" role="group" aria-label="Effect shape" id="up-shape"><button type="button" data-v="mid-risk" aria-pressed="true">Mid-risk</button><button type="button" data-v="risk" aria-pressed="false">Risk</button><button type="button" data-v="sleeping dogs" aria-pressed="false">Sleeping dogs</button></div></div>
-    <svg class="chart" id="c-up1" viewBox="0 0 800 240" role="img" aria-label="Under mid-risk effects, ranking by P(churn) earns 67 euros per 1,000 contacts, random 586, expected lost value 2,095, the best model on risk and value 2,421 and the true uplift 2,717."></svg>
-    <div class="fig-title" style="font-size:14px">Learning an uplift model from randomised waves (whole base split 50/50 every 4 weeks)</div>
-    <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>Model of the right shape (quadratic in risk)</span><span><i class="sw" style="background:var(--g3)"></i>Flexible model (30 cells)</span><span><i class="sw dash"></i>Today's list, best possible</span></div>
-    <svg class="chart" id="c-up2" viewBox="0 0 800 260" role="img" aria-label="A model of the right shape matches today's list within one or two waves; a flexible model needs about eight waves in the mid-risk case."></svg>
-    <figcaption id="cap-up"></figcaption>
-  </figure>
-  <div class="prose">
-    <p><strong>Ranking by P(churn) alone is the most costly choice.</strong> Under every shape it does worse than random, because the surest churners spend little and rarely respond. Ranking by expected lost value already reaches 77–87% of the oracle. A model on risk and value could add €0–326 per 1,000 contacts. At the 12,600 contacts a year that a 10% list every 4 weeks actually sends under the 28-day cap, that is up to €3.2k of margin a year. Learning such a model needs randomised history. With only the operating 10% holdout on a 10% list, control data accrues about 50× slower than in this simulation, so it takes years, not weeks. These are lower bounds, since the simulation treats the same customers' repeated outcomes as independent. Choosing the action per customer (nothing, an email, a voucher or paid social) adds money only once each customer's response to contact is known. Until then, emailing the value list is as good as any policy.</p>
-    <p>For Villoid, <strong>engagement data is the cheaper and more certain gain</strong>. Uplift modelling can come later, from the 50/50 experiments the measurement plan already calls for.</p>
-  </div>
-</section>
-
-<section class="chapter" id="worth" aria-labelledby="h9">
-  <header><h2 id="h9">9. What it is worth to Villoid</h2><p class="summary">On Villoid's 2025 accounts the programme is worth about 4 to 6 MNOK a year at a 10% win-back rate, once consent and returns are counted.</p></header>
-  <div class="prose">
-    <p>Villoid's 2025 revenue was 518.1 MNOK, with a gross margin of 47.2%. The study replayed a full year on the Villoid-sized copy: 52 weekly scorings, five samples, the operating rules of section 6.1, and each customer-day of lost spend counted once. It runs two emails: the 5% value list every 4 weeks with a 28-day cap on both arms, and the day-14 second-purchase email (section 5.1). Customers on both are counted once. Three adjustments are then applied:</p>
+    <p>Villoid's 2025 revenue was 518.1 MNOK, with a gross margin of 47.2%. The study replayed a full year on the Villoid-sized copy: 52 weekly scorings, five samples, the operating rules of Appendix A.2, and each customer-day of lost spend counted once. It runs two emails: the 5% value list every 4 weeks with a 28-day cap on both arms, and the day-14 second-purchase email (section 6.2). Customers on both are counted once. Three adjustments are then applied.</p>
   </div>
   <ol class="steps">
     <li><strong>Only customers with consent are emailed.</strong> Consent is the newsletter flag, held by 38% of the active base. The flag is a stand-in for consent, not a consent record.</li>
     <li><strong>35% of recovered spend is returned.</strong> This is an assumption until returns are logged.</li>
-    <li><strong>Customers without consent</strong> can be reached only through paid social, at an assumed €1 per reached customer, and only where that pays.</li>
+    <li><strong>Customers without consent are reached only through paid social.</strong> This costs an assumed €1 per reached customer and is done only where it pays.</li>
   </ol>
   <div class="prose">
     <p>The result is a share of net revenue at a 50% margin, applied here to Villoid's revenue (taken as net of returns) and its 47.2% margin:</p>
@@ -501,7 +426,7 @@
     <div><span class="fl">Ceiling</span> = 518.1 MNOK × 2.41% × 0.944 = 11.8 MNOK: everyone emailable, no returns</div>
   </div>
   <figure>
-    <div class="fig-head"><div class="fig-title">Figure 18. Calculator: gross margin kept per year at Villoid</div></div>
+    <div class="fig-head"><div class="fig-title">Figure 13. Calculator: gross margin kept per year at Villoid</div></div>
     <div class="calc">
       <div class="inputs">
         <div class="ctl"><span class="lab" id="lab-vw">Win-back rate</span>
@@ -525,132 +450,162 @@
     <figcaption>The five samples move these figures by a few percent. The win-back, consent and returns move them far more. If returns rise with basket size at the same 35% average, the year is about 9% lower.</figcaption>
   </figure>
   <div class="prose">
-    <p><strong>The first version of this page said 2.4 MNOK.</strong> That version had one list every 8 weeks, sent to everyone, with no second-purchase email and no returns. A full-year replay with the 28-day cap shows that a 4-weekly list does not double count customers. Together with the day-14 email, that raises the total, and consent and returns bring it back down.</p>
-    <p>For comparison, the buying case is worth 2.6–8.1 MNOK a year (case 1), so <strong>retention is of the same order</strong>. None of it can be counted on until a holdout measures the win-back.</p>
+    <p>For comparison, the buying case is worth 2.6–8.1 MNOK a year (paper 1), so <strong>retention is of the same order</strong>. None of it can be counted on until a holdout measures the win-back. Appendix A.3 lists what would raise the figure.</p>
   </div>
-  <ul class="list">
-    <li><strong>Four things would raise the figure.</strong>
-      <ul>
-        <li>More consent would raise it: customers without the newsletter flag hold 64% of the value at risk. Each extra consented customer is worth about €2.2 a year at a 10% win-back (€1.1 at 5%, €4.4 at 20%), whether new opt-ins look like today's flagged customers or not. Raising consent from 38% to 60% takes the programme from 0.86% to about 1.4% of net revenue.</li>
-        <li>So would a measured win-back above 10%.</li>
-        <li>So would lower returns: at 25% instead of 35%, the year is about 15% higher.</li>
-        <li>Email engagement data would add about €2.6k a year on the copy (simulated).</li>
-      </ul></li>
-    <li><strong>A premium customer base,</strong> with larger baskets and longer gaps, is worth more per contact: €5.0k–6.0k per 1,000 against €3.7k. It should be judged over 6 months, not 56 days. Counting consent, 35% returns and channel costs, a premium-shaped base brings 1.2–2.3% of net revenue at a 10% win-back (one sample), against 0.9–1.3% for the standard copy.</li>
-    <li><strong>Customers gone for 6–12 months</strong> could get a quarterly win-back email, sent to the top tenth of them. If they respond like active customers, it is worth about 0.35% of net revenue at 10%, about 1.7 MNOK. It should be tested once the two main emails run.</li>
-    <li><strong>Value-based bidding</strong> buys 1.13–1.29× the 6-month value per krone of acquisition spend under diminishing returns (section 7). Villoid's ad spend is not known here.</li>
-  </ul>
+
+  <h3>6.4 Measuring the effect and running the programme</h3>
+  <div class="prose">
+    <p>Every figure in this section rests on an assumed win-back rate. The only way to learn it is to hold out a random part of each list and compare who comes back. At Villoid's size only large differences can be measured within a quarter, so decisions should come from time-limited 50/50 experiments, and the programme's total effect from a persistent holdout pooled over the year (Appendix A.1).</p>
+    <p>The study built a research prototype, not a working system. Running it at Villoid would need data the study did not have: consent per channel, a log of every send with its arm, returns per order line and campaign costs, with lists pushed to the email tool and outcomes read back after 56 days. The churn level does not change who belongs on the list, but it changes what the list is worth, and on the fresh dates the planned level was 7–11 points off in the COVID windows, so the budget should be a range, not a point.</p>
+  </div>
 </section>
 
-<section class="chapter" id="ops" aria-labelledby="h10">
-  <header><h2 id="h10">10. From research to operations</h2><p class="summary">The study built a research prototype, not a working system. Running retention at Villoid would need the data and steps described below.</p></header>
-  <div class="prose">
-    <p>The study had two years of purchases, a customer snapshot and article attributes. A retailer making decisions with this needs much more. H&amp;M itself decides with data that is not public: engagement, consent, campaign costs, returns, customer lifetime values, and the return on ad spend by channel. The research gives the ranking and the arithmetic of when contact pays. Running it needs consent data, costs, a contact log and, most of all, holdout history.</p>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <caption class="tcap">Table 7. Data the study had, and data needed to run the programme</caption>
-      <thead><tr><th>Area</th><th>The study had</th><th>Needed</th><th>Why it matters</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Email and app engagement</strong></td><td>A newsletter flag and a club status, both a Sep-2020 snapshot</td><td>Opens, clicks, app sessions, unsubscribes and bounces per customer and send, point in time</td><td>The earliest warning before purchases stop; the purchase-only model tops out at 0.83 and cannot see loyal customers who stop (0.24–0.35). An unsubscribe ends the channel whatever the score.</td></tr>
-        <tr><td><strong>Consent and contact caps</strong></td><td>Nothing; everyone assumed reachable (37% hold the newsletter flag)</td><td>Consent per channel and purpose with its date, global suppressions, a frequency cap shared with every campaign</td><td>Without consent the list cannot be contacted. A shared cap changes who is left: in the demo a 28-day cap alone cut the list's share of the value at risk from 21% to 10% in three weeks.</td></tr>
-        <tr><td><strong>Campaign and incentive cost</strong></td><td>Assumed: messages free, a €5 voucher redeemed by everyone who buys</td><td>Cost per send by channel (email, SMS, push, paid retargeting), voucher face value, redemption and stacking rules</td><td>Break-even rates hinge on these (6.0% on the value list, 23–41% on segments). The cost per contact sets how deep the list goes.</td></tr>
-        <tr class="hl-row"><td><strong>Uplift: treatment and control history</strong></td><td>None; nobody was knowingly contacted or held out</td><td>Every send with its arm, offer and channel; then uplift models</td><td>The model ranks who will lapse, not who can be won back. Until this exists every euro rests on an assumed win-back, and the newsletter gap cannot be split into intent and H&amp;M's own emails.</td></tr>
-        <tr><td><strong>ROAS and acquisition cost by channel</strong></td><td>None; CAC assumed at 100 / 200 / 400 NOK</td><td>CPC, CPA, conversions and spend by channel, campaign and audience; attribution windows</td><td>Sets where between 1.2× and 1.6× value bidding lands, and the payback month</td></tr>
-        <tr><td><strong>Returns and refunds</strong></td><td>None; value = gross spend</td><td>Returns per order line, refunds, exchanges</td><td>Fashion return rates are high: net value, and the value to bid on, can be far below gross spend, and serial returners would rank as valuable</td></tr>
-        <tr><td><strong>Service contacts</strong></td><td>None</td><td>Complaints, delivery failures, contact reasons, satisfaction</td><td>A failed delivery or an unresolved complaint is a likely direct cause of lapse that no purchase pattern shows, and a reason to call, not email</td></tr>
-        <tr><td><strong>CRM loop</strong></td><td>CSV lists from a script</td><td>Scores and lists pushed to the CRM or email tool, the contact log written back, readouts joined automatically after 56 days</td><td>Without the loop the holdout cannot be read, the model trains on outcomes its own campaigns changed, and nobody notices drift</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <figure>
-    <div class="fig-head"><div class="fig-title">Figure 19. The operating loop, run weekly or monthly</div></div>
-    <div class="diagram">
-      <svg viewBox="0 0 980 300" role="img" aria-label="Data with consent and the contact log feeds scoring; rules apply the consent and a cap to both arms; the list is ranked and split into contacted and holdout; sends are logged; 56 days later the readout pools lift, and the model is refitted monthly from the logged outcomes.">
-        <defs><marker id="ah19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrhead"/></marker></defs>
-        <rect class="box" x="20" y="40" width="160" height="96" rx="8"/><text class="t-head" x="36" y="66">1 · Data</text><text x="36" y="88">purchases, returns,</text><text x="36" y="106">engagement, consent,</text><text x="36" y="124">contact log</text>
-        <rect class="box-model" x="215" y="40" width="160" height="96" rx="8"/><text class="t-head" x="231" y="66">2 · Score</text><text x="231" y="88">P(churn), spend,</text><text x="231" y="106">expected lost value,</text><text x="231" y="124">three reasons</text>
-        <rect class="box" x="410" y="40" width="160" height="96" rx="8"/><text class="t-head" x="426" y="66">3 · Rules</text><text x="426" y="88">consent per channel,</text><text x="426" y="106">cap on both arms,</text><text x="426" y="124">shared frequency cap</text>
-        <rect class="box" x="605" y="40" width="160" height="96" rx="8"/><text class="t-head" x="621" y="66">4 · Rank and split</text><text x="621" y="88">top by value,</text><text x="621" y="106">10% holdout by a</text><text x="621" y="124">stable hash</text>
-        <rect class="box" x="800" y="40" width="160" height="96" rx="8"/><text class="t-head" x="816" y="66">5 · Send and log</text><text x="816" y="88">message or offer;</text><text x="816" y="106">who, when, channel,</text><text x="816" y="124">offer, arm</text>
-        <rect class="box-model" x="605" y="190" width="355" height="80" rx="8"/><text class="t-head" x="621" y="216">6 · Read out after 56 days</text><text x="621" y="238">return rate, contacted vs holdout, pooled over waves;</text><text x="621" y="256">margin with its interval; arm balance</text>
-        <rect class="box" x="215" y="190" width="355" height="80" rx="8"/><text class="t-head" x="231" y="216">7 · Learn</text><text x="231" y="238">refit monthly and after shocks; level from the plan;</text><text x="231" y="256">uplift model once 50/50 history exists</text>
-        <line class="arr" x1="180" y1="88" x2="211" y2="88" marker-end="url(#ah19)"/>
-        <line class="arr" x1="375" y1="88" x2="406" y2="88" marker-end="url(#ah19)"/>
-        <line class="arr" x1="570" y1="88" x2="601" y2="88" marker-end="url(#ah19)"/>
-        <line class="arr" x1="765" y1="88" x2="796" y2="88" marker-end="url(#ah19)"/>
-        <line class="arr" x1="880" y1="136" x2="880" y2="186" marker-end="url(#ah19)"/>
-        <line class="arr" x1="605" y1="230" x2="574" y2="230" marker-end="url(#ah19)"/>
-        <path class="arr" d="M215,230 H100 V140" marker-end="url(#ah19)"/><text class="t-arrow" x="108" y="186">outcomes</text><text class="t-arrow" x="108" y="200">feed back</text>
-      </svg>
-    </div>
-    <figcaption>Steps 3, 5 and 6 are the parts the research could not test: they need consent data, a contact log and real sends.</figcaption>
-  </figure>
-  <figure>
-    <div class="fig-head"><div class="fig-title">Figure 20. A proposed first year in four phases</div></div>
-    <div class="diagram">
-      <svg viewBox="0 0 980 270" role="img" aria-label="Phase 0 builds the data plumbing; phase 1 sends messages to a monthly value list with a persistent holdout; phase 2 runs 50/50 tests and a second-purchase programme; phase 3 adds uplift models and value-based bidding. Gates between phases check the contact log, the holdout and a measured win-back.">
-        <text class="t-lane" x="20" y="22">WEEKS 0–6</text><text class="t-lane" x="262" y="22">MONTHS 2–4</text><text class="t-lane" x="504" y="22">MONTHS 4–9</text><text class="t-lane" x="746" y="22">MONTHS 9–12+</text>
-        <rect class="box" x="20" y="34" width="214" height="170" rx="8"/><text class="t-head" x="36" y="60">0 · Plumbing</text><text x="36" y="84">purchase feed</text><text x="36" y="106">consent per channel</text><text x="36" y="128">contact log written back</text><text x="36" y="150">returns per order line</text>
-        <rect class="box-model" x="262" y="34" width="214" height="170" rx="8"/><text class="t-head" x="278" y="60">1 · Messages only</text><text x="278" y="84">monthly 5% value list</text><text x="278" y="106">(BG/NBD × spend is enough)</text><text x="278" y="128">persistent 10% holdout</text><text x="278" y="150">A/A check, monthly report</text>
-        <rect class="box" x="504" y="34" width="214" height="170" rx="8"/><text class="t-head" x="520" y="60">2 · Decisive tests</text><text x="520" y="84">50/50: message vs none</text><text x="520" y="106">voucher vs message, top</text><text x="520" y="128">second purchase, weeks 2–6</text><text x="520" y="150">engagement features</text>
-        <rect class="box" x="746" y="34" width="214" height="170" rx="8"/><text class="t-head" x="762" y="60">3 · Optimise</text><text x="762" y="84">uplift model from 50/50</text><text x="762" y="106">value bids, geo test</text><text x="762" y="128">net value after returns</text><text x="762" y="150">list depth from costs</text>
-        <text class="t-arrow" x="248" y="232" text-anchor="middle">G1</text><text class="t-arrow" x="490" y="232" text-anchor="middle">G2</text><text class="t-arrow" x="732" y="232" text-anchor="middle">G3</text>
-        <line class="hl" x1="248" y1="34" x2="248" y2="216" style="stroke:var(--ink2)"/><line class="hl" x1="490" y1="34" x2="490" y2="216" style="stroke:var(--ink2)"/><line class="hl" x1="732" y1="34" x2="732" y2="216" style="stroke:var(--ink2)"/>
-        <text x="20" y="258">G1: lists and contact log join on customer id · G2: arms balanced, holdout kept, level calibrated · G3: a measured win-back; vouchers only above break-even</text>
-      </svg>
-    </div>
-    <figcaption>This is a proposal built from the study's findings, not a plan it tested. Timings assume the data already exists in Villoid's systems and only needs joining.</figcaption>
-  </figure>
-  <ul class="list">
-    <li><strong>A monthly report</strong> should cover volume (waves, listed, treated, held out, suppressed); ranking quality (the list's share of the value at risk, normally 20–21%); predicted against realised churn level; the pooled return rate, contacted vs holdout, with its interval; money with the interval's ends; running experiments; and arm balance (standardised differences under 0.1).</li>
-    <li><strong>Each wave should be read out 56 days after it is sent, and no test stopped early.</strong> At these sizes early stopping mostly picks up noise.</li>
-    <li><strong>Customer ids should stay out of analysis exports.</strong> Lists stay in the CRM, and logs hold aggregates.</li>
-  </ul>
-  <h3>10.1 Budgeting when the churn level changes</h3>
-  <div class="prose">
-    <p>The churn level does not change who belongs on the list, but it changes what the list is worth. On the fresh dates the planned level was 7–11 points off in the COVID windows. The budget should therefore be a range, not a point.</p>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <caption class="tcap">Table 8. What a churn level away from the plan does, Villoid size (five samples, 10% win-back, 35% returns)</caption>
-      <thead><tr><th style="min-width:160px">True level vs plan</th><th class="num">Value at risk per 8-week window</th><th class="num">5% list, margin a year</th><th class="num">Customers a €1 contact pays for, per wave</th></tr></thead>
-      <tbody>
-        <tr><td>10 points lower</td><td class="num">€100k (−21%)</td><td class="num">€9.8k (−23%)</td><td class="num">1,029</td></tr>
-        <tr><td>5 points lower</td><td class="num">€112k (−11%)</td><td class="num">€11.2k (−12%)</td><td class="num">1,333</td></tr>
-        <tr class="hl-row"><td><strong>As planned</strong></td><td class="num"><strong>€126k</strong></td><td class="num"><strong>€12.7k</strong></td><td class="num"><strong>1,678</strong></td></tr>
-        <tr><td>5 points higher</td><td class="num">€140k (+12%)</td><td class="num">€14.3k (+13%)</td><td class="num">2,050</td></tr>
-        <tr><td>10 points higher</td><td class="num">€156k (+24%)</td><td class="num">€16.1k (+26%)</td><td class="num">2,437</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <ul class="list">
-    <li><strong>The plan should take the churn level from the market nowcast, or from the same weeks last year, and include the ±10-point rows above.</strong> On the fresh dates the market nowcast missed by 3.3 points on average, against 5.0 for the model alone.</li>
-    <li><strong>The plan should be re-checked one week into each window.</strong> If the share of the base that has bought again is more than 3 points off the plan, re-plan the window's value at risk and the size of any paid list. On H&amp;M this check fired in 7 of 41 weeks and caught 4 of the 12 big misses.</li>
-    <li><strong>The one-week check does not catch a sudden shock.</strong> At the lockdown the first week still looked like the plan, so the budget range is the main protection. Across ±10 points, the paid-contact list moves from about 1,000 to 2,400 customers a wave.</li>
-  </ul>
-</section>
-
-<section class="chapter" id="limits" aria-labelledby="h11">
-  <header><h2 id="h11">11. Limitations</h2></header>
+<section class="chapter" id="limits" aria-labelledby="h7">
+  <header><h2 id="h7">7. Limitations</h2></header>
   <ul class="list">
     <li><strong>Nobody was contacted.</strong> Every euro figure rests on an assumed win-back. The data shows who lapses, not whom a message would keep.</li>
     <li><strong>The model barely detects loyal customers who stop.</strong> Among customers with 12+ purchase days and top-20% spend (8–9% of the base, churn 12–21%), the model's PR-AUC is 0.24–0.35. Signals of shrinking baskets, longer gaps and fewer departments add nothing; their last months look like those of customers who stay.</li>
-    <li><strong>New customers with a single purchase</strong> are 23% of the base and churn 86%. The model can barely tell them apart (ROC-AUC 0.65), so the second-purchase programme is a product question, not a modelling one.</li>
-    <li><strong>Value is gross, not net of returns.</strong> Returns are not in the data. The money in section 9 assumes 35%, and serial returners would rank as valuable.</li>
+    <li><strong>New customers with a single purchase are hard to rank.</strong> They are 23% of the base and churn 86%. The model can barely tell them apart (ROC-AUC 0.65), so the second-purchase programme is a product question, not a modelling one.</li>
+    <li><strong>Value is gross, not net of returns.</strong> Returns are not in the data. The money in section 6 assumes 35%, and serial returners would rank as valuable.</li>
     <li><strong>Some groups get less than their share of the list.</strong> No group is contacted at more than twice its share of the active base. Customers under 25, over 60 and in their first 13 weeks get about half their share, and those with the placeholder postal code about a third, because they spend less. The list's make-up should be monitored in production.</li>
     <li><strong>Consent is a proxy.</strong> The newsletter flag (38% of active customers) stands in for email consent. Customers without it hold 64% of the value at risk.</li>
     <li><strong>Customer attributes are a snapshot.</strong> Club and newsletter flags are from September 2020, not from each date (section 2.5).</li>
     <li><strong>At H&amp;M, store customers are under-represented on the list.</strong> Customers who buy mostly in store hold 22% of the value at risk but get 4% of the value list. Villoid is online only, so this matters less there.</li>
     <li><strong>The churn level moves with the market.</strong> The predicted level was 3.3 points off on average, and 6.5 at the June 2020 reopening.</li>
-    <li><strong>H&amp;M is not Villoid.</strong> The copy keeps H&amp;M customers' habits and prices, and the scaling in section 9 assumes Villoid's customers spread and lapse the same way. Premium multi-brand customers may buy less often, in larger baskets.</li>
+    <li><strong>H&amp;M is not Villoid.</strong> The copy keeps H&amp;M customers' habits and prices, and the scaling in section 6 assumes Villoid's customers spread and lapse the same way. Premium multi-brand customers may buy less often, in larger baskets.</li>
   </ul>
+</section>
+
+<section class="chapter" id="appendix" aria-labelledby="h8">
+  <header><h2 id="h8">Appendix</h2><p class="summary">The appendix holds secondary analyses that support sections 5 and 6.</p></header>
+
+  <h3>A.1 Measuring the effect of contact</h3>
+  <div class="prose">
+    <p>The win-back rate has to be measured with a holdout group, and at Villoid's size that takes months rather than weeks. A two-sided test at 5% with 80% power, on the value list (churn 59%), needs <strong>4,450 customers per arm</strong> to detect a 5% win-back, 1,118 for 10% and 280 for 20%. A wave holds 544. Measuring on spend instead of the return rate needs about 4× more customers, because spend varies so much between customers.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 14. Weeks until a lift is detectable, Villoid size</div>
+      <div class="seg" role="group" aria-label="Lift" id="meas-lift"><button type="button" data-v="2pt" aria-pressed="false">2 points</button><button type="button" data-v="5pt" aria-pressed="true">5 points</button><button type="button" data-v="10pt" aria-pressed="false">10 points</button></div></div>
+    <div class="legend"><span><i class="sw dot" style="background:var(--model)"></i>50/50 test</span><span><i class="sw dot" style="background:var(--naive)"></i>10% holdout</span><span><i class="sw dash"></i>a quarter, a year</span></div>
+    <svg class="chart" id="c-meas" viewBox="0 0 800 330" role="img" aria-label="A 5-point lift is detectable in 3 to 13 weeks per segment with a 50/50 split and in 8 to 36 weeks with a 10% holdout."></svg>
+    <figcaption>Lift is how many percentage points more of the contacted customers buy again within 56 days. Segments are contacted once every 4 weeks (the 28-day cap), and the value list weekly. The same customers recur and their outcomes are correlated, so these weeks are lower bounds. The axis is logarithmic.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>At this size, a 2-point lift per segment cannot be measured in reasonable time.</strong> It takes 17–82 weeks with a 50/50 split, and one to four years with a 10% holdout. Large differences of 5 points or more (a voucher against a plain message, a message against nothing) show in 3–13 weeks per segment with a 50/50 test, and in 5 weeks on the value list. Villoid should therefore use time-limited 50/50 experiments for decisions, and a persistent 10% holdout, pooled over the year, for the programme's total effect. The outcome should be the return rate, not spend.</p>
+    <p><strong>A fixed 4-weekly schedule works as well as any other timing.</strong> Picking the year's best 13 weeks with hindsight adds about 1%, and picking them by the model's predicted value loses 4.5%, because waves bunch up against the 28-day cap. A wave is worth about a third more per contact in December than in May, but the effects of season and sales cannot be separated.</p>
+    <p><strong>The day-14 second-purchase email is easier to test.</strong> About 120 new customers a week have not bought again by day 14, and 18% of them would buy within 56 days anyway. A 50/50 test detects a 10-point lift by week 12 and a 5-point lift by week 25.</p>
+  </div>
+
+  <h3>A.2 Three weekly test runs</h3>
+  <div class="prose">
+    <p>To find problems, the research loop ran the list end to end for three weeks on the Villoid copy. Each run fits the model on data before the date (about 23 seconds) and scores 11.8k active customers. It drops anyone listed in the last 28 days, ranks by expected lost value and takes the top 5%. A stable hash of the customer id puts 10% in the holdout. The run writes the lists and logs only aggregates.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="tcap">Table 6. Three weekly waves, summer 2020 (Villoid-sized copy)</caption>
+      <thead><tr><th>Wave</th><th class="num">Active</th><th class="num">Capped</th><th class="num">List</th><th class="num">Treated / holdout</th><th class="num">Expected lost value on the list</th><th class="num">Share of all expected lost value</th></tr></thead>
+      <tbody>
+        <tr><td>30 Jun 2020</td><td class="num">11,826</td><td class="num">0</td><td class="num">592</td><td class="num">522 / 70</td><td class="num">€43.8k</td><td class="num"><strong>21.4%</strong></td></tr>
+        <tr><td>7 Jul 2020</td><td class="num">11,871</td><td class="num">588</td><td class="num">594</td><td class="num">530 / 64</td><td class="num">€26.5k</td><td class="num">12.9%</td></tr>
+        <tr><td>14 Jul 2020</td><td class="num">11,829</td><td class="num">1,178</td><td class="num">592</td><td class="num">524 / 68</td><td class="num">€21.1k</td><td class="num">10.2%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol class="steps">
+    <li><strong>The contact cap must apply to both arms.</strong> The first version capped only treated customers, so last week's holdout came back at the top of this week's list (21% of it), 0.68 standard deviations higher in expected lost value. Rules must apply to everyone listed, before the split.</li>
+    <li><strong>A cap pushes later waves down the ranking.</strong> With a weekly 5% list and a 28-day cap, the list's share of the value at risk fell from 21% to 13% to 10% in three weeks. The list size should match the cap: a monthly 5% list or a weekly 1.25% one.</li>
+    <li><strong>A single wave cannot measure the effect.</strong> In this A/A backtest nobody was contacted, yet holdout-minus-treated churn came out at +6.4, +2.4 and +5.2 points, each with a standard error of about 6 points.</li>
+    <li><strong>The churn level should come from the plan.</strong> Predicted churn for the base was 65%, and realised 71–72% in summer 2020. The ranking held, but a budget built on the model's level would have been 7 points off.</li>
+  </ol>
+
+  <h3>A.3 What would change the yearly figure</h3>
+  <div class="prose">
+    <p>Four things would raise the yearly figure in section 6.3.</p>
+  </div>
+  <ul class="list">
+    <li>More consent would raise it, because customers without the newsletter flag hold 64% of the value at risk. Each extra consented customer is worth about €2.2 a year at a 10% win-back (€1.1 at 5%, €4.4 at 20%), whether new opt-ins look like today's flagged customers or not. Raising consent from 38% to 60% takes the programme from 0.86% to about 1.4% of net revenue.</li>
+    <li>A measured win-back above 10% would raise it.</li>
+    <li>Lower returns would raise it. At 25% instead of 35%, the year is about 15% higher.</li>
+    <li>Email engagement data would add about €2.6k a year on the copy (simulated in Appendix A.4).</li>
+  </ul>
+  <div class="prose">
+    <p>Three further options are not part of the yearly figure. A premium customer base, with larger baskets and longer gaps, is worth more per contact: €5.0k–6.0k per 1,000 against €3.7k. It should be judged over 6 months, not 56 days. Counting consent, 35% returns and channel costs, a premium-shaped base brings 1.2–2.3% of net revenue at a 10% win-back (one sample), against 0.9–1.3% for the standard copy.</p>
+    <p>Customers gone for 6–12 months could get a quarterly win-back email, sent to the top tenth of them. If they respond like active customers, it is worth about 0.35% of net revenue at 10%, about 1.7 MNOK. It should be tested once the two main emails run.</p>
+    <p>Value-based bidding buys 1.13–1.29× the 6-month value per krone of acquisition spend under diminishing returns (Appendix A.7). Villoid's ad spend is not known here.</p>
+  </div>
+
+  <h3>A.4 Email and app engagement (simulated)</h3>
+  <div class="prose">
+    <p>This section and the next use simulations on the Villoid copy to estimate the value of data and methods Villoid does not have yet. They are not results from real engagement data or real campaign responses. Paper 1 uses a simulated views signal in the same way. Engagement data would improve the churn prediction and make vouchers pay, while uplift modelling is worth less at Villoid's size.</p>
+    <p>Each customer gets a synthetic engagement score that is known on the date and has correlation r with whether they buy in the next 56 days. It is added to the churn model, which is then refitted on all six dates.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 15. Results with a simulated engagement signal of strength r</div>
+      <div class="seg" role="group" aria-label="Signal" id="eng-r"><button type="button" data-v="0" aria-pressed="false">None (today)</button><button type="button" data-v="1" aria-pressed="false">Weak, r = 0.2</button><button type="button" data-v="2" aria-pressed="true">Moderate, 0.4</button><button type="button" data-v="3" aria-pressed="false">Strong, 0.6</button></div></div>
+    <div class="readout" id="eng-out" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+    <div class="two">
+      <svg class="chart" id="c-eng1" viewBox="0 0 400 240" role="img" aria-label="Share of the value at risk reached by a 5% list: 20.5% without engagement, 21.6%, 23.3% and 26.6% with weak, moderate and strong signals."></svg>
+      <svg class="chart" id="c-eng2" viewBox="0 0 400 240" role="img" aria-label="Win-back a 5-euro voucher needs: 6.0% without engagement, 5.2%, 3.9% and 2.2% with weak, moderate and strong signals."></svg>
+    </div>
+    <figcaption>Results are simulated on the Villoid-sized copy. For the moderate signal, five samples give +0.049 to +0.053 PR-AUC, +€411 to +€552 per 1,000 contacts at 10%, and a break-even of 3.8–4.2%. The weak and strong rows are from one sample.</figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Engagement improves the prediction of who will lapse far more than of whose lapse costs money.</strong> PR-AUC rises by up to 0.10, but the list's reach only from 20.5% to 26.6%, because spend dominates the value ranking and engagement does not change spend. <strong>The larger effect is on incentives.</strong> With engagement, the list holds fewer people who would buy anyway. A €5 voucher then breaks even at a 3.9% win-back (moderate signal) or 2.2% (strong) instead of 6.0%. Engagement data would make vouchers worth testing, and email platforms usually log opens and clicks already.</p>
+  </div>
+  <h3>A.5 Uplift targeting (simulated)</h3>
+  <div class="prose">
+    <p>The list ranks who will lapse, not whom a message would change. The simulation gives messages effects averaging +3 points of 56-day return probability, in three plausible shapes. In the <strong>mid-risk</strong> shape, undecided customers respond most, and sure churners and sure stayers do not respond. In the <strong>risk</strong> shape, the effect grows with risk. <strong>Sleeping dogs</strong> is the mid-risk shape, but the most loyal customers are put off. Each shape also has some responsiveness that no observed data explains.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 16. Extra margin per 1,000 contacts of a 10% list, by how it is ranked</div>
+      <div class="seg" role="group" aria-label="Effect shape" id="up-shape"><button type="button" data-v="mid-risk" aria-pressed="true">Mid-risk</button><button type="button" data-v="risk" aria-pressed="false">Risk</button><button type="button" data-v="sleeping dogs" aria-pressed="false">Sleeping dogs</button></div></div>
+    <svg class="chart" id="c-up1" viewBox="0 0 800 240" role="img" aria-label="Under mid-risk effects, ranking by P(churn) earns 67 euros per 1,000 contacts, random 586, expected lost value 2,095, the best model on risk and value 2,421 and the true uplift 2,717."></svg>
+    <div class="fig-title" style="font-size:14px">Learning an uplift model from randomised waves (whole base split 50/50 every 4 weeks)</div>
+    <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>Model of the right shape (quadratic in risk)</span><span><i class="sw" style="background:var(--g3)"></i>Flexible model (30 cells)</span><span><i class="sw dash"></i>Today's list, best possible</span></div>
+    <svg class="chart" id="c-up2" viewBox="0 0 800 260" role="img" aria-label="A model of the right shape matches today's list within one or two waves; a flexible model needs about eight waves in the mid-risk case."></svg>
+    <figcaption id="cap-up"></figcaption>
+  </figure>
+  <div class="prose">
+    <p><strong>Ranking by P(churn) alone is the most costly choice.</strong> Under every shape it does worse than random, because the surest churners spend little and rarely respond. Ranking by expected lost value already reaches 77–87% of the oracle. A model on risk and value could add €0–326 per 1,000 contacts. At the 12,600 contacts a year that a 10% list every 4 weeks actually sends under the 28-day cap, that is up to €3.2k of margin a year. Learning such a model needs randomised history. With only the operating 10% holdout on a 10% list, control data accrues about 50× slower than in this simulation, so it takes years, not weeks. These are lower bounds, since the simulation treats the same customers' repeated outcomes as independent. Choosing the action per customer (nothing, an email, a voucher or paid social) adds money only once each customer's response to contact is known. Until then, emailing the value list is as good as any policy.</p>
+    <p>For Villoid, <strong>engagement data is the cheaper and more certain gain</strong>. Uplift modelling can come later, from the 50/50 experiments in Appendix A.1.</p>
+  </div>
+
+  <h3>A.6 Items to show in the second-purchase email</h3>
+  <div class="prose">
+    <p>The best 12 items to show for the second basket are 4 from the customer's first order, 4 other colours of those styles and 4 department best sellers. This mix scores a MAP@12 of 0.034, and 11% of returners buy at least one of them. The site's best sellers alone score a tenth of that. Bought-together items and visually similar items do no better than best sellers at this size. The same mix also wins on a premium-shaped customer base.</p>
+  </div>
+
+  <h3>A.7 Acquisition</h3>
+  <div class="prose">
+    <p>For new customers, Villoid should report order value to the ad platforms. Each krone of ad spend then buys up to 1.6 times as much 6-month customer value as flat bids do.</p>
+    <p>Performance-marketing platforms can bid for conversion value instead of conversions, so Villoid has to choose which value to report. At a new customer's first order, the loop predicted 6-month value from five inputs: the basket, age, postal-code neighbours, how earlier buyers of the same products came back, and the acquisition day. It trained only on earlier cohorts whose outcome had ended.</p>
+    <p>The first order is 56% of 6-month value at Villoid's size (53% at H&amp;M), and 8.2% of new customers buy again within 7 days. At this size the order value itself predicts 6-month value better than a learned model (rank correlation 0.77 against 0.75), because there are too few customers to learn the value of repeat purchases.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 17. 6-month value bought per krone, against flat bids</div>
+      <div class="seg" role="group" aria-label="Auction" id="bid-k"><button type="button" data-v="c" aria-pressed="true">Constant cost per acquisition</button><button type="button" data-v="d" aria-pressed="false">Diminishing returns</button></div></div>
+    <svg class="chart" id="c-bid" viewBox="0 0 800 280" role="img" aria-label="With constant cost per acquisition, bidding on the first order's value buys 1.58 times the 6-month value per krone of flat bids, restating at day 7 1.68 times, and perfect foresight 3.0 times."></svg>
+    <figcaption id="cap-bid"></figcaption>
+  </figure>
+  <div class="prose">
+    <p>The real result lies between the two settings, and the auction determines where. Restating the value at day 7 adds +0.07 to +0.10 per krone at constant cost, and +0.03 with diminishing returns. Some signals known at the first order work as bid modifiers. At H&amp;M, repeat value is 1.5× average after a big first basket (5+ items or top-quarter spend). It is 0.8× when every item was on markdown, and 0.8× for customers acquired on peak sale days.</p>
+  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 18. Cumulative gross margin per new customer, by acquisition quarter</div>
+      <div class="seg" role="group" aria-label="Acquisition cost" id="pay-cac"><button type="button" data-v="100" aria-pressed="false">CAC 100 NOK</button><button type="button" data-v="200" aria-pressed="false">200</button><button type="button" data-v="400" aria-pressed="true">400</button></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--g1)"></i>2019 Q1</span><span><i class="sw" style="background:var(--g2)"></i>2019 Q2</span><span><i class="sw" style="background:var(--g3)"></i>2019 Q3</span><span><i class="sw dash"></i>Acquisition cost</span></div>
+    <svg class="chart" id="c-pay" viewBox="0 0 800 300" role="img" aria-label="Customers acquired in 2019 Q1 reach 930 NOK of gross margin after 12 months, Q2 767 and Q3 613; a 400 NOK acquisition cost is paid back in month 2, 3 and 5."></svg>
+    <figcaption id="cap-pay"></figcaption>
+  </figure>
+  <div class="prose">
+    <p>Value bidding makes payback come earlier. At a 400 NOK acquisition cost, flat bids pay back in month 4–6, and value bids at constant cost in month 1. If value bidding raises the cost per click (CAC +4–6%), payback comes in month 2–4. Villoid should test it with a geographic split, measured on 6-month value per krone rather than on first-order ROAS.</p>
+  </div>
 </section>
 
 <footer>
   <div>Data: H&amp;M Personalized Fashion Recommendations (Kaggle), purchases September 2018 – September 2020. Villoid figures: 2025 income statement, provided by the author. Money at Villoid's size uses the online-only 2% copy of the customers at €409 per data price unit; ranges are across five disjoint 2% samples.</div>
   <div>Reproduction: 17 of 17 headline numbers re-run exactly from a fresh copy of the code (REPRO_CASE.md). Reports and reproduce commands: <span class="mono">CASE_OUTLINE.md</span>, <span class="mono">REPORT.md</span>, <span class="mono">MODEL_CARD.md</span>, <span class="mono">RETENTION_PIPELINE.md</span>, <span class="mono">MEASUREMENT_PLAN.md</span> and <span class="mono">BIDDING_SPEC.md</span> on branch <span class="mono">claude/churn-v3-fbd311</span>.</div>
-  <div>Other cases: <a href="https://claude.ai/artifact/Edd6x5SxsHowFMsT1YLqvc" target="_blank" rel="noopener">case 1, early winners (buying)</a> · <a href="https://claude.ai/artifact/3WFmt71ZpDbAbSqwBaDXBY" target="_blank" rel="noopener">case 3, the recommender (technical)</a>.</div>
+  <div>Other papers: <a href="https://claude.ai/artifact/Edd6x5SxsHowFMsT1YLqvc" target="_blank" rel="noopener">paper 1, early winners (buying)</a> · <a href="https://claude.ai/artifact/3WFmt71ZpDbAbSqwBaDXBY" target="_blank" rel="noopener">paper 3, the recommender (technical)</a>.</div>
 </footer>
 
 </div>
