@@ -92,14 +92,40 @@ def model_at(tx, article_ids, day, seed):
                 return m
         m.origin = day
         if not m.load_disk(day):
-            if not m.load_base_ar(day):
-                m.fit(tx[(tx["t_dat"] >= day - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < day)], SEQ_EPOCHS)
-            for k in range(BASE_WA_WEEKS, 0, -1):     # oldest first; week k ends before `day`
+            # the week-ahead pretraining is checkpointed after every week (`.pre<k>`), so a run cut off by a
+            # timeout resumes instead of starting over
+            final = _disk_path(seed, m.origin, day)
+            start = BASE_WA_WEEKS
+            for k in range(1, BASE_WA_WEEKS + 1):           # smallest k = most weeks done
+                if os.path.exists(f"{final}.pre{k}"):
+                    st = torch.load(f"{final}.pre{k}", weights_only=False)
+                    m.load(st[:3])
+                    torch.set_rng_state(st[3])
+                    if DEV.type == "mps" and st[4] is not None:
+                        torch.mps.set_rng_state(st[4])
+                    del st
+                    start = k - 1
+                    print(f"  seq pretraining resumed after week {k}", flush=True)
+                    break
+            else:
+                if not m.load_base_ar(day):
+                    m.fit(tx[(tx["t_dat"] >= day - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < day)], SEQ_EPOCHS)
+            for k in range(start, 0, -1):     # oldest first; week k ends before `day`
                 t = day - pd.Timedelta(days=7 * k)
                 part = tx[(tx["t_dat"] >= t - pd.Timedelta(days=SEQ_BASE_DAYS)) & (tx["t_dat"] < t + pd.Timedelta(days=7))]
                 for _ in range(FT_EPOCHS):
                     m.fit_week_ahead(part, t)
+                m._ensure_opt()
+                torch.save(m._state()[:3] + (torch.get_rng_state(),
+                                             torch.mps.get_rng_state() if DEV.type == "mps" else None),
+                           f"{final}.pre{k}.tmp")
+                os.replace(f"{final}.pre{k}.tmp", f"{final}.pre{k}")
+                if os.path.exists(f"{final}.pre{k + 1}"):
+                    os.remove(f"{final}.pre{k + 1}")
             m.save_disk(day)
+            for k in range(1, BASE_WA_WEEKS + 1):
+                if os.path.exists(f"{final}.pre{k}"):
+                    os.remove(f"{final}.pre{k}")
     m.snapshot(day)
     return m
 
