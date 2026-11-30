@@ -359,6 +359,17 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   decisions / cost and outlet rates as the movers (salvage 0.10 / 0.30 -> 3.1-9.9 / 2.1-6.6 MNOK); every number cited
   to CASE_NUMBERS, VILLOID_WORTH or SHADOW.
 
+## E138-E139 (the season sim's own assumptions)
+- E138 censor_build.py on full H&M (drop to <= 15% after >= 10 a week while siblings keep >= 50%; carry the pre-drop
+  rate along the siblings' trend, cap 2x; loose: 30%, 5 a week, 3x): strict 2.7% of launches / 3.1% of units, +1.7%
+  demand; loose 10.4% / 11.1%, +5.8%. econ_sim --uncensor at 0.365 / 0.20: conservative A +4.4% / +3.5% (strict),
+  +4.7% / +3.8% (loose) vs +4.2% / +3.3%; B +10.6% / +9.5%, +11.0% / +9.9% vs +10.3% / +9.1%. Gain RISES: 2.8-8.4 /
+  3.0-8.7 MNOK.
+- E139 econ_sim --returns (returned after 2 weeks, resellable, late returns to outlet, all refunded), cost recalibrated
+  to 47.2%: 25% (c 0.325) 1.7-7.2 MNOK, 35% (c 0.304) 1.4-6.5, 35% + full body 50% (c 0.297) 1.4-6.2, 50% (c 0.266)
+  0.9-5.3; A points +1.31 / +0.95, +0.94 / +0.69, +0.46 / +0.35 (vs +2.15 / +1.67). Returns cut the gain most.
+  VILLOID_WORTH 2g, CASE_NUMBERS 5f, BRIEF and V3_SUMMARY carry the caveat.
+
 ## E113-E115 (levers combined, photo value at high pre-buy, Villoid worth inputs)
 - E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat
   +5.2 (5.0-5.8) / +4.6 (4.3-5.1), conservative lookup +4.9 / +4.4 (4.2-4.9), 25/25; parts +2.8 and +2.2 / +1.7,

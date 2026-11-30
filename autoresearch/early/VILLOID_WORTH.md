@@ -194,6 +194,50 @@ the one to plan with; E117 is shown because it was the default until E126.
 - **Before any of this counts, run a month of shadow mode** (`SHADOW.md`). A full month at Villoid's size reads
   +2.4 points (sd 1.4) with 2-week suppliers, and its interval clears zero in about 4 months of 5 (E134).
 
+## 2g. Assumption sensitivity: stock-outs, returns, outlet (E138, E139)
+
+The §2f range rests on three assumptions about the season sim: sales equal demand, nothing is returned, and the
+outlet recovers 20%. Conservative default model, five samples, windows 2–6, own weeks. Each row re-calibrates the unit
+cost so the counting retailer realises Villoid's 47.2%, unless stated. MNOK = mean ratio × 79.2 (the core scope's
+share of 244.4 MNOK), from plan right with 4-week suppliers to last year's shares with 2-week suppliers.
+
+| assumption | unit cost | A, plan right: ratio 2w / 4w | B, last year's shares: ratio 2w / 4w | MNOK a year |
+|---|---|---|---|---|
+| **§2f: sales = demand, no returns, outlet 0.20** | 0.365 | +4.2% / +3.3% | +10.3% / +9.1% | **2.6–8.1** |
+| stock-outs uncensored, strict rule | 0.365 | +4.4% / +3.5% | +10.6% / +9.5% | 2.8–8.4 |
+| stock-outs uncensored, loose rule | 0.366 | +4.7% / +3.8% | +11.0% / +9.9% | 3.0–8.7 |
+| 25% of units returned | 0.325 | +3.1% / +2.2% | +9.1% / +8.1% | 1.7–7.2 |
+| **35% returned** (the churn study's assumption) | 0.304 | +2.4% / +1.8% | +8.2% / +7.5% | **1.4–6.5** |
+| 35% returned, 50% for full-body garments | 0.297 | +2.4% / +1.8% | +7.8% / +7.2% | 1.4–6.2 |
+| 50% returned | 0.266 | +1.4% / +1.1% | +6.7% / +6.4% | 0.9–5.3 |
+| 35% returned, cost kept at 0.365 (not consistent with 47.2%) | 0.365 | +3.1% / +2.3% | +11.0% / +10.1% | 1.8–8.7 |
+| outlet 0.10 / 0.30 instead of 0.20 (§2f) | 0.345 / 0.385 | +5.0% / +3.9%; +3.5% / +2.7% | +12.5% / +11.2%; +8.3% / +7.4% | 3.1–9.9; 2.1–6.6 |
+
+**Stock-outs (E138, `censor_build.py`, `censor_build.md`).** H&M's sales stop when a product sells out, so demand for
+those weeks is understated.
+- **Detection, on full H&M:** a launch's weekly sales drop to near zero after strong weeks while its other colours
+  keep selling. The out weeks carry the pre-drop rate forward along the other colours' trend, capped at that rate.
+- **How much:**
+  - strict rule: 2.7% of launches and 3.1% of units, adding 1.7% to demand (+57% on the affected launches);
+  - loose rule: 10.4% of launches and 11.1% of units, adding 5.8%.
+  - Mostly good sellers, not the very top: the best sellers are probably restocked quickly.
+- **The gain rises** by 0.2–0.8 percentage points of ratio. The model already buys deeper on these products, so more
+  demand there is more upside for it.
+- **This is a lower bound for the real effect:** a stock-out that started before week 2, or that never shows as an
+  abrupt drop, is not found.
+
+**Returns (E139).** The H&M data has no returns.
+- **How they are modelled:** a share r of each week's sales comes back two weeks later and can be sold again. Returns
+  arriving after week 8 go to the outlet, and every return is refunded.
+- **Returns cut the gain more than any other assumption here.** Returned units that come back in season are resold,
+  so they partly fill the counting rule's stock-outs on winners, where the model makes its money.
+- **The cost recalibration adds to it.** Villoid's 47.2% is realised after its returns, so with 35% returns the unit
+  cost consistent with it is 0.304, not 0.365.
+- **The model's buying rule ignores returns.** A reorder rule that counts returns coming back is untested and could
+  recover part of the loss.
+- **If Villoid's return rate is 25–35%, plan with about 1.4–7.2 MNOK.** The rate is the most important number Villoid
+  can provide.
+
 ## 2e. Where to start (E124)
 
 Departments ranked by their share of the conservative model's gain (`dept_gain.py`, `dept_gain.md`; plan right,

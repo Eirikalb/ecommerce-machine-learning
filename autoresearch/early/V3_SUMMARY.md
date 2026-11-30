@@ -24,7 +24,8 @@ CN = `CASE_NUMBERS.md`, VW = `VILLOID_WORTH.md`, SH = `SHADOW.md`.
 ## The planning range and what it assumes
 
 **2.6–8.1 MNOK a year** (VW §2f; CN §1). That is +1.9 to +2.8 points of season margin within departments, or +4.4
-to +5.2 when department budgets also follow the forecast (CN §1). It assumes:
+to +5.2 when department budgets also follow the forecast (CN §1). With 25–35% of units returned it is about 1.4–7.2
+MNOK (VW §2g). It assumes:
 - **Margin and scope:** Villoid's 244.4 MNOK gross margin. The figure covers only new launches in their weeks 2–8,
   32.4% of a year's sales value. Carry-over and basics are not priced (CN §5d).
 - **Costs:** a unit cost of 0.365 with leftovers sold at 20% in the outlet. At that cost a retailer buying by
@@ -65,6 +66,10 @@ to +5.2 when department budgets also follow the forecast (CN §1). It assumes:
 2. **The buyers' actual decisions.** The case is measured against a rule of thumb. Villoid's buyers may be better or
    worse than it, and the only stand-in for a buyer is H&M's store rollout (CN §7, §7b). Shadow mode logs the real
    decisions (SH §2).
-3. **The cost and outlet rates.**
-   - The range is 3.1–9.9 MNOK if leftovers recover 10%, and 2.1–6.6 MNOK if they recover 30% (VW §2f).
+3. **The return, cost and outlet rates.**
+   - **Returns matter most.** The range assumes none. With 25–35% of units returned it is about 1.4–7.2 MNOK, and
+     with 50% it is 0.9–5.3 (VW §2g; CN §5f).
+   - The outlet: 3.1–9.9 MNOK if leftovers recover 10%, 2.1–6.6 MNOK if they recover 30% (VW §2f).
    - Using a 47% full-price margin as the unit cost would inflate the case to +22–24% on the high end (VW §2d).
+   - Stock-outs hidden in the sales data work the other way, but only a little: 2.8–8.7 MNOK once uncensored
+     (VW §2g).

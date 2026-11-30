@@ -43,7 +43,8 @@ Which figure to plan with:
 - **+4.4 to +5.2 points** for a retailer that today plans departments by last year's shares and buys by counting.
 
 In accounts form at Villoid's calibrated unit cost (0.365, outlet 0.20) that is **2.6–8.1 MNOK** a year,
-scope-adjusted (`VILLOID_WORTH.md` §2f).
+scope-adjusted (`VILLOID_WORTH.md` §2f). That assumes nothing is returned. With 25–35% of units returned it is about
+**1.4–7.2 MNOK**. With stock-outs uncensored it is 2.8–8.7 MNOK (§5f, `VILLOID_WORTH.md` §2g).
 
 **E132 and E134.** The lean model the E131 keep rule implies has the same money at the calibrated cost. It is the
 default without launch waves, weather and buyer signals. Its ratios, conservative / full, plan right and last
@@ -272,6 +273,33 @@ they are scored on. Default conservative model, plan right, 4-week supplier (2-w
 - The gain itself holds on the holdout: 2.8 points (2.4–3.2) at 4 weeks, 3.6 (3.3–4.0) at 2 weeks, every seed.
 
 Rollout order: `VILLOID_WORTH.md` §2e.
+
+## 5f. The season sim's own assumptions: stock-outs and returns (E138, E139), five samples
+
+Conservative default model, windows 2–6, own weeks, outlet 0.20. Each row re-calibrates the unit cost so that the
+counting retailer realises Villoid's 47.2%. Ratio over counting, 2-week / 4-week suppliers; points = row A gain. Full
+table with MNOK: `VILLOID_WORTH.md` §2g.
+
+| assumption | cost | A ratio | B ratio | A, points | MNOK |
+|---|---|---|---|---|---|
+| sales = demand, no returns (E127) | 0.365 | +4.2% / +3.3% | +10.3% / +9.1% | +2.15 / +1.67 | 2.6–8.1 |
+| stock-outs uncensored, strict | 0.365 | +4.4% / +3.5% | +10.6% / +9.5% | +2.27 / +1.81 | 2.8–8.4 |
+| stock-outs uncensored, loose | 0.366 | +4.7% / +3.8% | +11.0% / +9.9% | +2.39 / +1.93 | 3.0–8.7 |
+| 25% returned | 0.325 | +3.1% / +2.2% | +9.1% / +8.1% | +1.31 / +0.95 | 1.7–7.2 |
+| 35% returned | 0.304 | +2.4% / +1.8% | +8.2% / +7.5% | +0.94 / +0.69 | 1.4–6.5 |
+| 35%, full-body garments 50% | 0.297 | +2.4% / +1.8% | +7.8% / +7.2% | +0.89 / +0.68 | 1.4–6.2 |
+| 50% returned | 0.266 | +1.4% / +1.1% | +6.7% / +6.4% | +0.46 / +0.35 | 0.9–5.3 |
+
+- **Stock-outs** (`censor_build.py`, `censor_build.md`, `samples/censor_build_loose.md`), found on full H&M:
+  - strict: 2.7% of launches and 3.1% of units, +1.7% demand;
+  - loose: 10.4% of launches and 11.1% of units, +5.8% demand.
+  - The gain rises a little. The full model goes from A +4.7% / +3.5% to +4.9% / +3.8% (strict) and +5.2% / +4.1%
+    (loose).
+- **Returns** (`econ_sim.py --returns`) lower the gain. Returned units resold in season fill part of the counting
+  rule's stock-outs, and a cost consistent with 47.2% after returns is lower.
+  - Full model at 35%: A +2.8% / +2.0%, B +8.6% / +7.9% (1.6–6.8 MNOK).
+  - At an unchanged cost of 0.365, 35% gives 1.8–8.7 MNOK. That cost is not consistent with Villoid's realised margin.
+- **Sources:** `samples/econ_unc*`, `econ_uncl*`, `econ_ret*`.
 
 ## 6. Early markdowns of predicted losers (E105), five samples
 

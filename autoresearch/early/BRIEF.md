@@ -380,6 +380,13 @@ first season, are not priced (E118). Applied to that share of Villoid's 244.4 MN
 - **at a cost calibrated so that the counting retailer realises Villoid's 47.2% gross margin (0.365, outlet 0.20),
   it is about 2.6–8.1 MNOK a year** (E123, E127). That is the figure to plan with.
 
+That figure assumes no returns, and fashion e-commerce returns a lot.
+- **With 25–35% of units returned, it is about 1.4–7.2 MNOK** (E139). Returned units resold in season fill some of
+  the rule of thumb's stock-outs, and Villoid's 47.2% margin then implies a lower unit cost.
+- **Stock-outs hidden in the sales data push the other way, but only a little:** 2.8–8.7 MNOK once uncensored
+  (E138).
+- **Villoid's return rate is the most important number to get** before quoting this (`VILLOID_WORTH.md` §2g).
+
 The within-department range was +2.2 to +3.3 under the even-demand assumption of earlier versions. It rises to
 +4.4 to +5.3 with all brands on drop-ship terms. A day-1 views feed (simulated) takes it to +3 to +9 with a 2-week
 supplier, and +7 to +15 with all brands on drop-ship terms.
