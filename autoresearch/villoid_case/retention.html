@@ -309,34 +309,17 @@ svg .b-g2 { fill: var(--g2); }
   </div>
 
   <h3>2.1 How revenue is spread across customers</h3>
-  <div class="two">
-    <figure>
-      <div class="fig-head"><div class="fig-title">Figure 2. Share of a year's revenue from the top customers</div>
-        <div class="legend"><span><i class="sw" style="background:var(--ds-hm)"></i>H&amp;M</span><span><i class="sw dash"></i>Equal spend</span></div></div>
-      <svg class="chart" id="c-lorenz" viewBox="0 0 400 300" role="img" aria-label="The top 1% of customers bring 11% of 12-month revenue, the top 10% 46%, the top 20% 64% and the top half 89%."></svg>
-      <figcaption>The chart shows 993,492 customers with a purchase between 24 Sep 2019 and 22 Sep 2020, sorted by 12-month spend. The Gini coefficient is 0.61.</figcaption>
-    </figure>
-    <div class="table-wrap">
-      <table>
-        <caption class="tcap">Table 2. Purchase days per customer in the year</caption>
-        <tbody>
-          <tr><td>One purchase day</td><td class="num">34% of customers, 8% of revenue</td></tr>
-          <tr><td>25th percentile</td><td class="num">1</td></tr>
-          <tr><td><strong>Median</strong></td><td class="num"><strong>2</strong></td></tr>
-          <tr><td>Mean</td><td class="num">4.4</td></tr>
-          <tr><td>75th percentile</td><td class="num">5</td></tr>
-          <tr><td>90th percentile</td><td class="num">10</td></tr>
-          <tr><td>12 or more purchase days</td><td class="num">8% of customers, 33% of revenue</td></tr>
-        </tbody>
-      </table>
-      <p class="note" style="margin-top:8px">A purchase day is a day with at least one purchase; several items on one day count once.</p>
-    </div>
-  </div>
+  <figure>
+    <div class="fig-head"><div class="fig-title">Figure 2. Share of a year's revenue from the top customers</div>
+      <div class="legend"><span><i class="sw" style="background:var(--ds-hm)"></i>H&amp;M</span><span><i class="sw dash"></i>Equal spend</span></div></div>
+    <svg class="chart" id="c-lorenz" viewBox="0 0 800 400" role="img" aria-label="The top 1% of customers bring 11% of 12-month revenue, the top 10% 46%, the top 20% 64% and the top half 89%. By group, the top 1% bring 11%, the next 9% bring 35%, the next 10% bring 18%, the next 30% bring 25% and the bottom half 11%."></svg>
+    <figcaption>The chart shows 993,492 customers with a purchase between 24 Sep 2019 and 22 Sep 2020, sorted by 12-month spend. The bar below it splits the year's revenue between groups of these customers. The Gini coefficient is 0.61.</figcaption>
+  </figure>
   <figure>
     <div class="fig-head"><div class="fig-title">Figure 3. Share of customers and of revenue, by purchase days in the year</div>
       <div class="legend"><span><i class="sw dot" style="background:var(--axis)"></i>Share of customers</span><span><i class="sw dot" style="background:var(--g1)"></i>Share of revenue</span></div></div>
     <svg class="chart" id="c-pdays" viewBox="0 0 800 280" role="img" aria-label="Customers with one purchase day are 34% of the base and bring 8% of revenue; those with 6 to 11 purchase days are 17% and bring 30%; 12 to 23 days, 6.5% and 23%; 24 or more, 1.3% and 10%."></svg>
-    <figcaption>Customers are as in Figure 2. A third of them buy on one day a year. The 8% who buy on 12 or more days bring a third of revenue.</figcaption>
+    <figcaption>Customers are as in Figure 2. A purchase day is a day with at least one purchase, and several items on one day count once. A third of customers buy on one day a year, and the median customer buys on 2 days (the mean is 4.4). The 8% who buy on 12 or more days bring a third of revenue.</figcaption>
   </figure>
   <div class="prose">
     <p><strong>For retention, a churn rate on its own says little</strong>, because most churners are one-off buyers who were never going to be worth much. What matters is which valuable customers stop, and how much revenue leaves with them. That is why section 3 ranks customers by value at risk, not by risk.</p>
@@ -366,7 +349,7 @@ svg .b-g2 { fill: var(--g2); }
   <h3>2.3 Two example customers</h3>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 3. Customer profiles on 24 Sep 2019 (before COVID, so 182 days of follow-up)</caption>
+      <caption class="tcap">Table 2. Customer profiles on 24 Sep 2019 (before COVID, so 182 days of follow-up)</caption>
       <thead><tr><th></th><th class="num">Top 10% by 12-month spend</th><th class="num">Middle (40th–60th pct)</th><th class="num">Lapsed (no purchase in 182 days)</th><th class="num">All active</th></tr></thead>
       <tbody>
         <tr><td>Share of active customers / of revenue</td><td class="num">10% / 44%</td><td class="num">20% / 11%</td><td class="num">35% / 16%</td><td class="num">100%</td></tr>
@@ -501,7 +484,7 @@ svg .b-g2 { fill: var(--g2); }
 
   <h3>3.1 Worked example: six customers, two contacts</h3>
   <figure id="fig-toy">
-    <div class="fig-head"><div class="fig-title">Table 4. Which two customers to contact</div>
+    <div class="fig-head"><div class="fig-title">Table 3. Which two customers to contact</div>
       <div class="seg" role="group" aria-label="Rank by" id="toy-rank"><button type="button" data-v="p" aria-pressed="true">Rank by P(churn)</button><button type="button" data-v="elv" aria-pressed="false">Rank by expected lost value</button></div></div>
     <div class="table-wrap">
       <table class="toy" id="toy-table">
@@ -524,7 +507,7 @@ svg .b-g2 { fill: var(--g2); }
   </figure>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 5. Effect of each change on the score, largest first (H&amp;M)</caption>
+      <caption class="tcap">Table 4. Effect of each change on the score, largest first (H&amp;M)</caption>
       <thead><tr><th>Step</th><th class="num">PR-AUC</th><th>What it adds</th></tr></thead>
       <tbody>
         <tr class="hl-row"><td>Lifetime model as an input (BG/NBD)</td><td class="num">+0.007</td><td>A 2005 model fitted in two seconds without labels; alone it beats the RFM regression (0.803)</td></tr>
@@ -594,7 +577,7 @@ svg .b-g2 { fill: var(--g2); }
   </figure>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 6. Whole segments, each contacted in full (Villoid size, per 1,000 customers)</caption>
+      <caption class="tcap">Table 5. Whole segments, each contacted in full (Villoid size, per 1,000 customers)</caption>
       <thead><tr><th>Segment</th><th class="num">Customers</th><th class="num">Churn</th><th class="num">Message at 10%</th><th class="num">€5 voucher break-even</th></tr></thead>
       <tbody>
         <tr class="hl-row"><td><strong>Value list (top 5% by expected lost value)</strong></td><td class="num">544 a wave</td><td class="num">59%</td><td class="num"><strong>€3,738</strong> (3,684–3,795)</td><td class="num"><strong>6.0%</strong> (5.9–6.2%)</td></tr>
@@ -644,7 +627,7 @@ svg .b-g2 { fill: var(--g2); }
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 7. Three weekly waves, summer 2020 (Villoid-sized copy)</caption>
+      <caption class="tcap">Table 6. Three weekly waves, summer 2020 (Villoid-sized copy)</caption>
       <thead><tr><th>Wave</th><th class="num">Active</th><th class="num">Capped</th><th class="num">List</th><th class="num">Treated / holdout</th><th class="num">Expected lost value on the list</th><th class="num">Share of all expected lost value</th></tr></thead>
       <tbody>
         <tr><td>30 Jun 2020</td><td class="num">11,826</td><td class="num">0</td><td class="num">592</td><td class="num">522 / 70</td><td class="num">€43.8k</td><td class="num"><strong>21.4%</strong></td></tr>
@@ -797,7 +780,7 @@ svg .b-g2 { fill: var(--g2); }
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 8. Data the study had, and data needed to run the programme</caption>
+      <caption class="tcap">Table 7. Data the study had, and data needed to run the programme</caption>
       <thead><tr><th>Area</th><th>The study had</th><th>Needed</th><th>Why it matters</th></tr></thead>
       <tbody>
         <tr><td><strong>Email and app engagement</strong></td><td>A newsletter flag and a club status, both a Sep-2020 snapshot</td><td>Opens, clicks, app sessions, unsubscribes and bounces per customer and send, point in time</td><td>The earliest warning before purchases stop; the purchase-only model tops out at 0.83 and cannot see loyal customers who stop (0.24–0.35). An unsubscribe ends the channel whatever the score.</td></tr>
@@ -861,7 +844,7 @@ svg .b-g2 { fill: var(--g2); }
   </div>
   <div class="table-wrap">
     <table>
-      <caption class="tcap">Table 9. What a churn level away from the plan does, Villoid size (five samples, 10% win-back, 35% returns)</caption>
+      <caption class="tcap">Table 8. What a churn level away from the plan does, Villoid size (five samples, 10% win-back, 35% returns)</caption>
       <thead><tr><th style="min-width:160px">True level vs plan</th><th class="num">Value at risk per 8-week window</th><th class="num">5% list, margin a year</th><th class="num">Customers a €1 contact pays for, per wave</th></tr></thead>
       <tbody>
         <tr><td>10 points lower</td><td class="num">€100k (−21%)</td><td class="num">€9.8k (−23%)</td><td class="num">1,029</td></tr>
@@ -1005,25 +988,42 @@ svg .b-g2 { fill: var(--g2); }
     el("line", { x1: xs(0), x2: xs(0), y1: m.t - 4, y2: vb.height - m.b, class: "axis" }, g);
   }
 
-  /* §2 Figure 2: Lorenz, top customers' share */
+  /* §2 Figure 2: Lorenz, top customers' share, with each group's share of revenue in a bar below */
   (function lorenz() {
     const L = D.lorenz.map(p => p[1]);                     // bottom-up, at 0..100%
     const top = x => 100 - L[100 - x];
     const X = []; for (let x = 0; x <= 100; x += 1) X.push(x);
-    const svg = document.getElementById("c-lorenz"), W = 400, H = 300, m = { l: 44, r: 14, t: 12, b: 40 };
-    const xs = lin(0, 100, m.l, W - m.r), ys = lin(0, 100, H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    const svg = document.getElementById("c-lorenz"), W = 800, m = { l: 52, r: 16, t: 12 }, yb = 262;
+    const xs = lin(0, 100, m.l, W - m.r), ys = lin(0, 100, yb, m.t), g = el("g", {}, svg), tip = tipFor(svg);
     yAxis(g, ys, [0, 25, 50, 75, 100], m.l, W - m.r, v => v + "%");
-    [0, 25, 50, 75, 100].forEach(v => txt(g, xs(v), H - m.b + 16, v + "%", { "text-anchor": "middle" }));
-    txt(g, (m.l + W - m.r) / 2, H - 4, "share of customers, biggest spenders first", { "text-anchor": "middle" });
-    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    [0, 25, 50, 75, 100].forEach(v => txt(g, xs(v), yb + 16, v + "%", { "text-anchor": "middle" }));
+    txt(g, (m.l + W - m.r) / 2, yb + 34, "share of customers, biggest spenders first", { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: yb, y2: yb, class: "axis" }, g);
     el("line", { x1: xs(0), y1: ys(0), x2: xs(100), y2: ys(100), class: "ref" }, g);
     el("polyline", { points: X.map(x => xs(x) + "," + ys(top(x))).join(" "), class: "s-hm" }, g);
-    [1, 10, 20, 50].forEach(x => {
-      const v = top(x), d = el("circle", { cx: xs(x), cy: ys(v), r: x === 10 ? 6 : 4.5, class: "d-hm", tabindex: 0 }, g);
+    const cuts = [1, 10, 20, 50], name = { 1: "top 1%", 10: "top 10%", 20: "top 20%", 50: "top half" };
+    cuts.forEach(x => {
+      const v = top(x), d = el("circle", { cx: xs(x), cy: ys(v), r: 4.5, class: "d-hm", tabindex: 0 }, g);
       hov(d, tip, `Top ${x}% of customers bring ${v.toFixed(0)}% of revenue`, xs(x), ys(v));
+      if (x > 1) txt(g, xs(x) + 10, ys(v) + 18, `${name[x]} → ${v.toFixed(0)}%`, { class: "lbl-ink" });   // the top 1% is labelled in the bar below
     });
-    txt(g, xs(10) + 10, ys(top(10)) + 18, "top 10% → 46%", { class: "lbl-ink" });
-    txt(g, xs(50) + 8, ys(top(50)) + 18, "top half → 89%", { class: "lbl-ink" });
+
+    // Each group's share of revenue: differences of the rounded cumulative shares, so the bar matches the labels above and sums to 100.
+    const cum = [0, ...cuts.map(x => Math.round(top(x))), 100], groups = ["Top 1%", "Next 9%", "Next 10%", "Next 30%", "Bottom 50%"];
+    const share = groups.map((_, i) => cum[i + 1] - cum[i]);
+    const bx = lin(0, 100, m.l, W - m.r), by = 338, bh = 22, alpha = [1, 0.78, 0.58, 0.4, 0.24];
+    txt(g, m.l, by - 10, "share of the year's revenue, by group of customers", {});
+    const clip = el("clipPath", { id: "lz-clip" }, el("defs", {}, svg));
+    el("rect", { x: bx(0), y: by, width: bx(100) - bx(0), height: bh, rx: 4 }, clip);
+    const bars = el("g", { "clip-path": "url(#lz-clip)" }, g);
+    let c = 0;
+    groups.forEach((grp, i) => {
+      const x0 = bx(c), x1 = bx(c + share[i]); c += share[i];
+      const r = el("rect", { x: x0, y: by, width: x1 - x0, height: bh, tabindex: 0, style: `fill:var(--ds-hm);fill-opacity:${alpha[i]};stroke:var(--surface);stroke-width:2` }, bars);
+      hov(r, tip, `<b>${grp} of customers</b><br>${share[i]}% of the year's revenue`, (x0 + x1) / 2, by);
+      txt(g, (x0 + x1) / 2, by + bh + 17, grp, { "text-anchor": "middle", class: "lbl" });
+      txt(g, (x0 + x1) / 2, by + bh + 33, share[i] + "%", { "text-anchor": "middle", class: "lbl-ink" });
+    });
   })();
 
   /* §2 Figure 3: purchase days, customers vs revenue */
@@ -1149,7 +1149,7 @@ svg .b-g2 { fill: var(--g2); }
     hbars(document.getElementById("c-gain"), { m: { l: 250, r: 70, t: 8, b: 22 }, max: 60, xt: [0, 20, 40, 60], xfmt: v => v + "%", rows });
   })();
 
-  /* §3 Table 4: toy ranking */
+  /* §3 Table 3: toy ranking */
   (function toy() {
     const C = [["A", "One-off, first order three months ago", 0.92, 9], ["B", "One-off, bought on sale", 0.88, 14], ["C", "Occasional, three days a year", 0.70, 37],
                ["D", "Regular, slowing down", 0.45, 187], ["E", "Regular, steady", 0.15, 280], ["F", "Occasional", 0.60, 25]].map(r => ({ id: r[0], who: r[1], p: r[2], s: r[3], elv: r[2] * r[3] }));

@@ -64,25 +64,42 @@
     el("line", { x1: xs(0), x2: xs(0), y1: m.t - 4, y2: vb.height - m.b, class: "axis" }, g);
   }
 
-  /* §2 Figure 2: Lorenz, top customers' share */
+  /* §2 Figure 2: Lorenz, top customers' share, with each group's share of revenue in a bar below */
   (function lorenz() {
     const L = D.lorenz.map(p => p[1]);                     // bottom-up, at 0..100%
     const top = x => 100 - L[100 - x];
     const X = []; for (let x = 0; x <= 100; x += 1) X.push(x);
-    const svg = document.getElementById("c-lorenz"), W = 400, H = 300, m = { l: 44, r: 14, t: 12, b: 40 };
-    const xs = lin(0, 100, m.l, W - m.r), ys = lin(0, 100, H - m.b, m.t), g = el("g", {}, svg), tip = tipFor(svg);
+    const svg = document.getElementById("c-lorenz"), W = 800, m = { l: 52, r: 16, t: 12 }, yb = 262;
+    const xs = lin(0, 100, m.l, W - m.r), ys = lin(0, 100, yb, m.t), g = el("g", {}, svg), tip = tipFor(svg);
     yAxis(g, ys, [0, 25, 50, 75, 100], m.l, W - m.r, v => v + "%");
-    [0, 25, 50, 75, 100].forEach(v => txt(g, xs(v), H - m.b + 16, v + "%", { "text-anchor": "middle" }));
-    txt(g, (m.l + W - m.r) / 2, H - 4, "share of customers, biggest spenders first", { "text-anchor": "middle" });
-    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis" }, g);
+    [0, 25, 50, 75, 100].forEach(v => txt(g, xs(v), yb + 16, v + "%", { "text-anchor": "middle" }));
+    txt(g, (m.l + W - m.r) / 2, yb + 34, "share of customers, biggest spenders first", { "text-anchor": "middle" });
+    el("line", { x1: m.l, x2: W - m.r, y1: yb, y2: yb, class: "axis" }, g);
     el("line", { x1: xs(0), y1: ys(0), x2: xs(100), y2: ys(100), class: "ref" }, g);
     el("polyline", { points: X.map(x => xs(x) + "," + ys(top(x))).join(" "), class: "s-hm" }, g);
-    [1, 10, 20, 50].forEach(x => {
-      const v = top(x), d = el("circle", { cx: xs(x), cy: ys(v), r: x === 10 ? 6 : 4.5, class: "d-hm", tabindex: 0 }, g);
+    const cuts = [1, 10, 20, 50], name = { 1: "top 1%", 10: "top 10%", 20: "top 20%", 50: "top half" };
+    cuts.forEach(x => {
+      const v = top(x), d = el("circle", { cx: xs(x), cy: ys(v), r: 4.5, class: "d-hm", tabindex: 0 }, g);
       hov(d, tip, `Top ${x}% of customers bring ${v.toFixed(0)}% of revenue`, xs(x), ys(v));
+      if (x > 1) txt(g, xs(x) + 10, ys(v) + 18, `${name[x]} → ${v.toFixed(0)}%`, { class: "lbl-ink" });   // the top 1% is labelled in the bar below
     });
-    txt(g, xs(10) + 10, ys(top(10)) + 18, "top 10% → 46%", { class: "lbl-ink" });
-    txt(g, xs(50) + 8, ys(top(50)) + 18, "top half → 89%", { class: "lbl-ink" });
+
+    // Each group's share of revenue: differences of the rounded cumulative shares, so the bar matches the labels above and sums to 100.
+    const cum = [0, ...cuts.map(x => Math.round(top(x))), 100], groups = ["Top 1%", "Next 9%", "Next 10%", "Next 30%", "Bottom 50%"];
+    const share = groups.map((_, i) => cum[i + 1] - cum[i]);
+    const bx = lin(0, 100, m.l, W - m.r), by = 338, bh = 22, alpha = [1, 0.78, 0.58, 0.4, 0.24];
+    txt(g, m.l, by - 10, "share of the year's revenue, by group of customers", {});
+    const clip = el("clipPath", { id: "lz-clip" }, el("defs", {}, svg));
+    el("rect", { x: bx(0), y: by, width: bx(100) - bx(0), height: bh, rx: 4 }, clip);
+    const bars = el("g", { "clip-path": "url(#lz-clip)" }, g);
+    let c = 0;
+    groups.forEach((grp, i) => {
+      const x0 = bx(c), x1 = bx(c + share[i]); c += share[i];
+      const r = el("rect", { x: x0, y: by, width: x1 - x0, height: bh, tabindex: 0, style: `fill:var(--ds-hm);fill-opacity:${alpha[i]};stroke:var(--surface);stroke-width:2` }, bars);
+      hov(r, tip, `<b>${grp} of customers</b><br>${share[i]}% of the year's revenue`, (x0 + x1) / 2, by);
+      txt(g, (x0 + x1) / 2, by + bh + 17, grp, { "text-anchor": "middle", class: "lbl" });
+      txt(g, (x0 + x1) / 2, by + bh + 33, share[i] + "%", { "text-anchor": "middle", class: "lbl-ink" });
+    });
   })();
 
   /* §2 Figure 3: purchase days, customers vs revenue */
@@ -208,7 +225,7 @@
     hbars(document.getElementById("c-gain"), { m: { l: 250, r: 70, t: 8, b: 22 }, max: 60, xt: [0, 20, 40, 60], xfmt: v => v + "%", rows });
   })();
 
-  /* §3 Table 4: toy ranking */
+  /* §3 Table 3: toy ranking */
   (function toy() {
     const C = [["A", "One-off, first order three months ago", 0.92, 9], ["B", "One-off, bought on sale", 0.88, 14], ["C", "Occasional, three days a year", 0.70, 37],
                ["D", "Regular, slowing down", 0.45, 187], ["E", "Regular, steady", 0.15, 280], ["F", "Occasional", 0.60, 25]].map(r => ({ id: r[0], who: r[1], p: r[2], s: r[3], elv: r[2] * r[3] }));
