@@ -18,11 +18,25 @@ import pandas as pd
 from scipy.stats import poisson
 
 OUT, CSV = sys.argv[1:3]
-PAIRS = [a.split(":") for a in sys.argv[3:] if ":" in a]
+OPT = dict(a[2:].split("=", 1) for a in sys.argv[3:] if a.startswith("--"))
+PAIRS = [a.split(":") for a in sys.argv[3:] if ":" in a and not a.startswith("--")]
 # (unit cost, outlet salvage). 0.53: a 47% full-price margin. 0.345 / 0.365 / 0.385: the costs at which the counting
 # retailer's *realised* gross margin on revenue in the simulation equals Villoid's 47.2% (salvage 0.10 / 0.20 / 0.30)
 ECON = [(0.40, 0.20), (0.40, 0.10), (0.40, 0.30), (0.53, 0.10), (0.53, 0.20), (0.53, 0.30),
         (0.345, 0.10), (0.365, 0.20), (0.385, 0.30)]
+# E138 / E139 options (defaults leave every figure unchanged):
+#   --uncensor=<csv>    censor_build.py output: an affected launch's weekly demand becomes y x u_w / sum(s), and the
+#                       department totals (the plan the retailer gets right in A, and the budget) use that demand
+#   --returns=r         a share r of each week's sales comes back 2 weeks later and can be sold again; returns arriving
+#                       after week 8 go to the outlet; every returned unit is refunded
+#   --returns-full=r2   the rate for Garment Full body (dresses, jumpsuits) instead of r
+#   --econ=c:s,c:s      replace the economics grid
+if "econ" in OPT:
+    ECON = [tuple(float(v) for v in x.split(":")) for x in OPT["econ"].split(",")]
+RET = float(OPT.get("returns", 0))
+RET_FULL = float(OPT.get("returns-full", RET))
+UNC = pd.read_csv(OPT["uncensor"]).set_index("article_id") if "uncensor" in OPT else None
+CAL = []   # (sample, window) counting-rule levels for the 47.2% calibration
 FS = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
 ARMS = [("naive", "ly"), ("model", "fc"), ("naive", "true"), ("model", "true")]
 
@@ -41,16 +55,22 @@ def buy(rule, f, Vd, ix, p0, p2, n2):
     return I, split((1 - f) * Vd, sh if sh.sum() > 0 else np.exp(p2[ix]))
 
 
-def season(Dw, I, R, arrive):
-    """units sold and left over (price-free; economics applied afterwards)"""
+def season(Dw, I, R, arrive, rr=None):
+    """units sold net of returns, units to the outlet, units bought (price-free; economics applied afterwards)"""
     rem, sold = I.copy(), np.zeros(len(I))
+    rr = np.zeros(len(I)) if rr is None else rr
+    xs = []
     for wk in range(1, 8):
         if wk == arrive:
             rem = rem + R
+        if wk >= 3:
+            rem = rem + rr * xs[wk - 3]            # E139: returns of 2 weeks ago are back in stock
         x = np.minimum(rem, Dw[:, wk - 1])
+        xs.append(x)
         sold += x
         rem -= x
-    return sold.sum(), rem.sum(), (I + R).sum()
+    late = rr * (xs[5] + xs[6])                    # returned after week 8: outlet
+    return (sold * (1 - rr)).sum(), (rem + late).sum(), (I + R).sum()
 
 
 rows = []
@@ -62,6 +82,10 @@ for si, (D, DATA) in enumerate(PAIRS):
     tx["aw"] = (tx["day"] - tx["article_id"].map(fd)) // 7
     wkc = (tx[(tx["aw"] >= 1) & (tx["aw"] <= 7)].groupby(["article_id", "aw"]).size().unstack(fill_value=0)
            .reindex(columns=range(1, 8), fill_value=0))
+    pgf = None
+    if RET_FULL != RET:
+        pgf = pd.read_parquet(os.path.join(DATA, "articles.parquet"), columns=["article_id", "product_group_name"]
+                              ).set_index("article_id")["product_group_name"] == "Garment Full body"
     for w in range(2, 7):
         f = os.path.join(D, f"plan{w}.npz")
         if not os.path.exists(f):
@@ -73,6 +97,18 @@ for si, (D, DATA) in enumerate(PAIRS):
         Yw = wkc.reindex(ids).fillna(0).values.astype(float)
         tot = Yw.sum(1)
         Dw = np.where(tot[:, None] > 0, y[:, None] * Yw / np.maximum(tot, 1)[:, None], y[:, None] / 7)
+        if UNC is not None:                        # E138: uncensored weekly demand for likely stock-outs
+            u = UNC.reindex(ids)
+            hit = u["s1"].notna().values & (y > 0)
+            S = u.loc[hit, [f"s{k}" for k in range(1, 8)]].values.sum(1)
+            Uw = u.loc[hit, [f"u{k}" for k in range(1, 8)]].values
+            ok = S > 0
+            idx = np.where(hit)[0][ok]
+            Dw[idx] = y[idx, None] * Uw[ok] / S[ok, None]
+            y = Dw.sum(1)
+        rr = np.full(len(y), RET)
+        if pgf is not None:
+            rr[pgf.reindex(ids).fillna(False).values.astype(bool)] = RET_FULL
         deps = np.unique(dep)
         DI = [np.where(dep == d_)[0] for d_ in deps]
         B = y.sum()
@@ -87,7 +123,9 @@ for si, (D, DATA) in enumerate(PAIRS):
                 for d_, ix in enumerate(DI):
                     I[ix], R[ix] = buy(rule, fv, B * share[sh][d_], ix, p0, p2, n2)
                 for L in (2, 4):
-                    sold, left, stock = season(Dw, I, R, 1 + L)
+                    sold, left, stock = season(Dw, I, R, 1 + L, rr)
+                    if rule == "naive" and sh == "true" and L == 2 and fv == 0.9:
+                        CAL.append((sold, left, stock))
                     for c, s in ECON:
                         rev = sold + s * left
                         rows.append({"sample": si, "window": w, "L": L, "rule": rule, "share": sh, "f": fv, "cost": c,
@@ -129,5 +167,14 @@ for c, s in ECON:
             csv.append({"cost": c, "salv": s, "L": L, "sample": smp, "A_naive": na[smp], "A_model": ma[smp],
                         "B_naive": nb[smp], "B_model": mb[smp]})
 pd.DataFrame(csv).to_csv(CSV, index=False)
+if RET or UNC is not None:
+    lines += ["", f"Options: returns {RET:.0%} (full body {RET_FULL:.0%}), uncensored demand: "
+              f"{'yes' if UNC is not None else 'no'}."]
+# the unit cost at which the counting retailer (department plan right, 2-week supplier, 90% pre-buy) realises 47.2%
+# gross margin on revenue, for each outlet rate: c = revenue x (1 - 0.472) / units bought
+cs = np.array(CAL)
+for s in sorted({s for _, s in ECON}):
+    rev = cs[:, 0].sum() + s * cs[:, 1].sum()
+    lines.append(f"Calibrated unit cost at outlet {s:.2f} (counting realises 47.2%): {rev * 0.528 / cs[:, 2].sum():.3f}")
 open(OUT, "w").write("\n".join(lines) + "\n")
 print("\n".join(lines))
