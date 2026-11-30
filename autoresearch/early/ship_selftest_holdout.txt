@@ -1,0 +1,72 @@
+E34 self-test (holdout): the Villoid-size replica (online, 2% of customers), 885 launches first sold 2020-08-01 .. 2020-08-18 (the untouched Aug 2020 holdout of E30), training launches ended 56+ days before Aug 1. Outcome: units on days 7-34; departments with 10+ launches. Seed 0.
+
+--- prelaunch ---
+ship.py score: 885 launches (2020-08-01 .. 2020-08-18), as of 2020-08-01; configuration: photos ridge + PCA 8
+  EMBED 884 of 885 photos (1 missing or unreadable) in 43.1s (model load 6.1s); rss_peak 1.74 GB
+  re-embedded 884 photos that were already stored: cosine to the stored embedding min 0.9991, median 1.0000 (below ~0.99 = the photo or the pipeline changed)
+  E34: planned launch price used for 885 of 885 launches without launch-day sales
+  SCORED 885 launches (0 with sales before the as-of day); 38599 training launches; split 0s, total 28s; photo features W>=1 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score'] W0 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score']; rss_peak 1.20 GB
+  scores -> /Users/eirikalb/git/ecommerce-machine-learning/.claude/worktrees/images-v3-f88f7c/autoresearch/early/.ship/selftest_holdout/scores_prelaunch.csv
+  checks:
+    coverage: 99.9% of 885 launches with a photo embedding, 99.9% with a description
+    photo-score drift (mean photo score of the launches vs the training launches, in SD; weekly training cohorts of the last year ranged -0.19 .. +0.45):
+      (all): 884 launches, +0.30 SD (standard error 0.03)
+      house: 884 launches, +0.30 SD (standard error 0.03)
+    brand share of the department picks (top 10% per department) vs share of launches:
+      house prelaunch: 885 launches = 100.0%, picks 100.0% (ratio 1.00)
+      house now: 885 launches = 100.0%, picks 100.0% (ratio 1.00)
+  time: embed 45s, photo_file 3s, model 29s, total 78s; peak memory of any step 1.74 GB
+
+--- default ---
+ship.py score: 885 launches (2020-08-01 .. 2020-08-18), as of 2020-08-21; configuration: photos ridge + PCA 8
+  EMBED 0 of 1 photos (1 missing or unreadable) in 5.3s (model load 4.5s); rss_peak 2.23 GB
+  E34: planned launch price used for 0 of 885 launches without launch-day sales
+  SCORED 885 launches (885 with sales before the as-of day); 38599 training launches; split 0s, total 29s; photo features W>=1 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score'] W0 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score']; rss_peak 1.63 GB
+  scores -> /Users/eirikalb/git/ecommerce-machine-learning/.claude/worktrees/images-v3-f88f7c/autoresearch/early/.ship/selftest_holdout/scores_default.csv
+  checks:
+    coverage: 99.9% of 885 launches with a photo embedding, 99.9% with a description
+    photo-score drift (mean photo score of the launches vs the training launches, in SD; weekly training cohorts of the last year ranged -0.19 .. +0.45):
+      (all): 884 launches, +0.30 SD (standard error 0.03)
+      house: 884 launches, +0.30 SD (standard error 0.03)
+    brand share of the department picks (top 10% per department) vs share of launches:
+      house prelaunch: 885 launches = 100.0%, picks 100.0% (ratio 1.00)
+      house now: 885 launches = 100.0%, picks 100.0% (ratio 1.00)
+  time: embed 7s, photo_file 3s, model 30s, total 40s; peak memory of any step 2.23 GB
+
+--- nophoto ---
+ship.py score: 885 launches (2020-08-01 .. 2020-08-18), as of 2020-08-21; configuration: no photos
+  E34: planned launch price used for 0 of 885 launches without launch-day sales
+  SCORED 885 launches (885 with sales before the as-of day); 38599 training launches; split 0s, total 29s; photo features W>=1 [] W0 []; rss_peak 0.68 GB
+  scores -> /Users/eirikalb/git/ecommerce-machine-learning/.claude/worktrees/images-v3-f88f7c/autoresearch/early/.ship/selftest_holdout/scores_nophoto.csv
+  checks:
+    coverage: 0.0% of 885 launches with a photo embedding, 99.9% with a description
+    brand share of the department picks (top 10% per department) vs share of launches:
+      house prelaunch: 885 launches = 100.0%, picks 100.0% (ratio 1.00)
+      house now: 885 launches = 100.0%, picks 100.0% (ratio 1.00)
+  time: model 30s, total 30s; peak memory of any step 2.23 GB
+
+--- network ---
+ship.py score: 885 launches (2020-08-01 .. 2020-08-18), as of 2020-08-21; configuration: photos ridge + PCA 8 + photo/text network
+  EMBED 0 of 1 photos (1 missing or unreadable) in 5.8s (model load 5.2s); rss_peak 1.95 GB
+  E34: planned launch price used for 0 of 885 launches without launch-day sales
+  SCORED 885 launches (885 with sales before the as-of day); 38599 training launches; split 0s, total 48s; photo features W>=1 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score', 'img_mlp'] W0 ['img_pc0', 'img_pc1', 'img_pc2', 'img_pc3', 'img_pc4', 'img_pc5', 'img_pc6', 'img_pc7', 'img_score', 'img_mlp']; rss_peak 1.27 GB
+  scores -> /Users/eirikalb/git/ecommerce-machine-learning/.claude/worktrees/images-v3-f88f7c/autoresearch/early/.ship/selftest_holdout/scores_network.csv
+  checks:
+    coverage: 99.9% of 885 launches with a photo embedding, 99.9% with a description
+    photo-score drift (mean photo score of the launches vs the training launches, in SD; weekly training cohorts of the last year ranged -0.19 .. +0.45):
+      (all): 884 launches, +0.30 SD (standard error 0.03)
+      house: 884 launches, +0.30 SD (standard error 0.03)
+    brand share of the department picks (top 10% per department) vs share of launches:
+      house prelaunch: 885 launches = 100.0%, picks 100.0% (ratio 1.00)
+      house now: 885 launches = 100.0%, picks 100.0% (ratio 1.00)
+  time: embed 7s, photo_file 4s, text 3s, model 49s, total 63s; peak memory of any step 2.23 GB
+
+| run | as of | days of sales | W=0 units captured | W=1 | W=2 | W=3 | day 1-3 score | time | peak memory |
+|---|---|---|---|---|---|---|---|---|---|
+| prelaunch | 2020-08-01 | [885, 0, 0, 0] | 0.3816 | - | - | - | - | 78s | 1.74 GB |
+| default | 2020-08-21 | [0, 0, 0, 885] | 0.3816 | 0.4067 | 0.4373 | 0.4875 | 0.4438 | 40s | 2.23 GB |
+| nophoto | 2020-08-21 | [0, 0, 0, 885] | 0.3928 | 0.3900 | 0.4318 | 0.4457 | 0.4225 | 30s | 2.23 GB |
+| network | 2020-08-21 | [0, 0, 0, 885] | 0.4345 | 0.3900 | 0.4262 | 0.4095 | 0.4085 | 63s | 2.23 GB |
+
+pre-launch score with no sales visible (as of Aug 1, planned prices) vs with sales visible (as of Aug 21): largest difference 0.00e+00
+photos (frozen default) vs no photos: W=0 -0.0111, day 1-3 score +0.0214; network on top: W=0 +0.0529, day 1-3 -0.0353 (480 scored launches, 33 departments; one seed, one window: a test that the pipeline runs end to end, not a new estimate of the value)

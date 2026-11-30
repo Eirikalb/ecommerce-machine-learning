@@ -407,7 +407,8 @@ for W in (0, 1, 2):
     out[f"w{W}_half_picks"], out[f"w{W}_half_winners"] = ph / n, th / n
 out["half_share"] = float(half[sc].mean())
 F = g["IMGF"].reindex(np.asarray(ids))
-np.savez(NPZ, ids=np.asarray(ids), half=half, scored=np.asarray(sc), img_mlp=F["img_mlp"].values,
+np.savez(NPZ, ids=np.asarray(ids), half=half, scored=np.asarray(sc),
+         img_mlp=F["img_mlp"].values if "img_mlp" in F else np.full(len(F), np.nan),
          img_score=F["img_score"].values, y=np.asarray(y, dtype=float), grp=np.asarray(grp).astype(str),
          **{f"p{W}": np.asarray(ep._as_pred(cap[W], ids), dtype=float) for W in (0, 1, 2)})
 print("RESULT " + json.dumps(out), flush=True)
@@ -556,13 +557,14 @@ def build_mixed(lo, style, frac=0.5, fix=None):
     return rel, hp, int(sel.sum())
 
 
-def mixed(lo, styles, budget, drop_white=False, no_pca=False, fix=None):
+def mixed(lo, styles, budget, drop_white=False, no_pca=False, fix=None, no_mlp=False):
     import json
     import subprocess
     import time
     hi = str((pd.Timestamp(lo) + pd.DateOffset(months=2)).date())
     t0 = time.time()
-    tag = ("_dw" if drop_white else "") + ("np" if no_pca else "") + (f"_{fix}" if fix else "")
+    tag = (("_dw" if drop_white else "") + ("np" if no_pca else "") + (f"_{fix}" if fix else "")
+           + ("_nomlp" if no_mlp else ""))
     for s in styles:
         jp = os.path.join(OUT, f"mixed_{lo}_{s}{tag}.json")
         if os.path.exists(jp):
@@ -574,7 +576,9 @@ def mixed(lo, styles, budget, drop_white=False, no_pca=False, fix=None):
         ovr = {"IMG_FILE": rel, "PROBE_DROP_WHITE": drop_white}
         if no_pca:
             ovr.update({"E10": {"pca": 0}, "E10_W0": {"pca": 0}})
-        code = (f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nOVR = {ovr!r}\nHALF = {hp!r}\n"
+        if no_mlp:   # E34: the frozen ship default (photos as ridge + PCA 8, no photo + text network)
+            ovr["MLP"] = {"on": False}
+        code =(f"HERE = {HERE!r}\nLO = {lo!r}\nHI = {hi!r}\nOVR = {ovr!r}\nHALF = {hp!r}\n"
                 f"NPZ = {os.path.join(OUT, f'mixed_{lo}_{s}{tag}.npz')!r}\n" + MIXED_CHILD)
         ts = time.time()
         r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=480)
@@ -590,12 +594,16 @@ def mixed(lo, styles, budget, drop_white=False, no_pca=False, fix=None):
               f"{res['w0_half_winners']:.1%})  ({time.time() - ts:.0f}s)", flush=True)
 
 
-def mixed_report(lo, say, drop_white=False, no_pca=False, fix=None):
+def mixed_report(lo, say, drop_white=False, no_pca=False, fix=None, no_mlp=False):
     import json
-    tag = ("_dw" if drop_white else "") + ("np" if no_pca else "") + (f"_{fix}" if fix else "")
+    tag = (("_dw" if drop_white else "") + ("np" if no_pca else "") + (f"_{fix}" if fix else "")
+           + ("_nomlp" if no_mlp else ""))
     if not os.path.exists(os.path.join(OUT, f"mixed_{lo}_orig{tag}.npz")):
         return []
-    if fix:
+    if no_mlp:
+        say(f"\nE34: the frozen ship default (photos as ridge + PCA 8, no photo + text network)"
+            + (f", with fix '{fix}':" if fix else ", no fix:"))
+    elif fix:
         say(f"\nE24 fix '{fix}' (as shipped otherwise):")
     elif drop_white:
         say("\nSame, with PROBE_DROP_WHITE = True (the photo probes fitted without the old-stock white-background "
@@ -652,6 +660,7 @@ if __name__ == "__main__":
     ap.add_argument("--styles", default=",".join(ALL_STYLES))
     ap.add_argument("--drop-white", action="store_true", help="mixed: PROBE_DROP_WHITE = True in the model")
     ap.add_argument("--no-pca", action="store_true", help="mixed: without the 8 photo PCA dimensions")
+    ap.add_argument("--no-mlp", action="store_true", help="mixed / mixed_report (E34): without the photo + text network")
     ap.add_argument("--window", action="append", default=[])
     ap.add_argument("--budget", type=float, default=500)
     ap.add_argument("--log-file", default="")
@@ -668,7 +677,10 @@ if __name__ == "__main__":
     elif a.what == "embed_aug":
         embed_aug(a.window[0], a.budget)
     elif a.what == "mixed":
-        mixed(a.window[0], a.styles.split(","), a.budget, a.drop_white, a.no_pca, a.fix or None)
+        mixed(a.window[0], a.styles.split(","), a.budget, a.drop_white, a.no_pca, a.fix or None, a.no_mlp)
+    elif a.what == "mixed_report" and a.no_mlp:
+        mixed_report(a.window[0], say, no_mlp=True)
+        mixed_report(a.window[0], say, fix="align", no_mlp=True)
     elif a.what == "mixed_report":
         mixed_report(a.window[0], say)
         mixed_report(a.window[0], say, drop_white=True)

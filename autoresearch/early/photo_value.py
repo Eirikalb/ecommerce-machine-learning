@@ -29,6 +29,8 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, ".photo_value")
 DATA = {"hm": "~/.cache/hm", "villoid": "~/.cache/hm_villoid"}
+# E34: the four other Villoid-size replica samples (independent 2% customer draws), for five-sample margin ranges
+DATA.update({f"villoid_s{k}": f"~/.cache/hm_villoid_s{k}" for k in (1, 2, 3, 4)})
 NOIMG = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}, "MLP": {"on": False}}
 # E26: no photo features except one ridge score on the 13 readable photo traits of E21 (the "checklist" model)
 TRAITS = {"E10": {"pca": 0, "score": False}, "E10_W0": {"pca": 0, "score": False}, "MLP": {"on": False},
@@ -472,6 +474,162 @@ def places(say, seeds=(0, 1, 2, 3, 4)):
     R.to_csv(os.path.join(HERE, "photo_places_departments.csv"), index=False)
 
 
+SAMPLES = ("villoid", "villoid_s1", "villoid_s2", "villoid_s3", "villoid_s4")
+
+
+def _best(Z, L, rule):
+    """margin (% of achievable) at the rule's own best pre-buy share, mean over windows; per-window margins at it."""
+    per = np.array([[margin(run(z, f, L, rule), z["y"]) for f in FS] for z in Z])
+    j = int(np.argmax(per.mean(0)))
+    return per.mean(0)[j], per[:, j], FS[j]
+
+
+def shipvalue(say):
+    """E34: the margin value of the shipped default (photos as ridge + PCA 8, no network) on the five Villoid-size
+    replica samples (independent 2% customer draws), seed 0, 7 windows; the full model (with the network) on sample 0
+    for reference."""
+    sys.path.insert(0, HERE)
+    import rolling_eval as rv
+    say("E34: what the shipped default is worth at Villoid's size - season gross margin (E47 simulation, as E16a) of "
+        "the frozen default (photos as ViT-L/14 ridge + PCA 8, no photo + text network) minus the same model without "
+        "photo features, on five independent replica samples (2% of customers each, online), 7 rolling windows, seed "
+        "0. Each rule at its own best pre-buy share.")
+    say("\n| sample | scored launches | W=0 units captured with / without | W=1 with / without | margin value, 2-week "
+        "lead | windows ahead | 4-week lead | windows ahead |")
+    say("|---|---|---|---|---|---|---|---|")
+    V = {2: [], 4: []}
+    for data in SAMPLES:
+        Zs, Zn = load(data, "nomlp"), load(data, "noimg")
+        assert all((a["ids"] == b["ids"]).all() for a, b in zip(Zs, Zn))
+        u = {W: [np.mean([rv.fast_wg(z["y"], z[f"p{W}"], z["G"])[0] for z in Z]) for Z in (Zs, Zn)] for W in (0, 1)}
+        cells = []
+        for L in (2, 4):
+            ms, ps, _ = _best(Zs, L, "model")
+            mn, pn, _ = _best(Zn, L, "model")
+            V[L].append(ms - mn)
+            cells += [f"{ms - mn:+.2f}", f"{int(((ps - pn) > 0).sum())}/7"]
+        say(f"| {data} | {sum(len(z['y']) for z in Zs)} | {u[0][0]:.4f} / {u[0][1]:.4f} | {u[1][0]:.4f} / "
+            f"{u[1][1]:.4f} | " + " | ".join(cells) + " |")
+    for L in (2, 4):
+        v = np.array(V[L])
+        say(f"\n{L}-week reorder lead: photo value of the shipped default {v.mean():+.2f} points of the achievable gross "
+            f"margin, range {v.min():+.2f} .. {v.max():+.2f} over the five samples ({0.6 * v.mean():+.2f}% of sales, "
+            f"{0.6 * v.min():+.2f} .. {0.6 * v.max():+.2f})")
+    Zf, Zn = load("villoid", "full"), load("villoid", "noimg")
+    say(f"\nFor reference, sample 0 with the network (a30e8be): " + ", ".join(
+        f"{L}-week lead {(_best(Zf, L, 'model')[0] - _best(Zn, L, 'model')[0]):+.2f}" for L in (2, 4)) + " points.")
+    return V
+
+
+def deptselect(say):
+    """E35: which departments' pre-launch ranking is worth the photo embeddings, with the no-network model. Product
+    groups: replica margin value over the five samples and H&M units captured (seed 0). Department selection: rank H&M
+    departments by the pre-launch photo gain on the design windows 0-3, then on the confirmation windows 4-6 use photos
+    only in the top-k departments (the other departments keep the no-photo forecasts) and count how much of the
+    all-photos margin value (replica, five samples) and pre-launch units gain (H&M) that keeps."""
+    sys.path.insert(0, HERE)
+    import rolling_eval as rv
+    art = pd.read_parquet(os.path.expanduser("~/.cache/hm/articles.parquet"),
+                          columns=["department_no", "department_name"]).drop_duplicates("department_no")
+    dname = dict(zip(art["department_no"].astype(str), art["department_name"]))
+    Hs, Hn = load("hm", "nomlp"), load("hm", "noimg")
+    R = {d: (load(d, "nomlp"), load(d, "noimg")) for d in SAMPLES}
+    say("E35: where the shipped default's photos pay (photos as ridge + PCA 8, no network, vs no photo features).")
+    # --- product groups
+    say("\n| Product group | H&M launches (7 windows) | H&M gain before launch (units captured) | after day 1 | replica "
+        "margin value, points of the group's achievable margin (mean [min, max], 5 samples) | share of the photo value |")
+    say("|---|---|---|---|---|---|")
+
+    def group_margin(Zs, Zn, key):
+        fs_, fn_ = _best(Zs, 2, "model")[2], _best(Zn, 2, "model")[2]
+        acc = {}
+        for zs, zn in zip(Zs, Zn):
+            ps, pn = run(zs, fs_, 2, "model"), run(zn, fn_, 2, "model")
+            for k in np.unique(zs[key]):
+                m = zs[key] == k
+                a = acc.setdefault(k, np.zeros(3))
+                a += [ps[m].sum(), pn[m].sum(), (1 - COST) * zs["y"][m].sum()]
+        return acc
+    GM = [group_margin(*R[d], "pgroup") for d in SAMPLES]
+    tot = [sum(a[0] - a[1] for a in g.values()) for g in GM]
+    for g in [x for x in PG_ORDER if x in GM[0]]:
+        ug = []
+        for W in (0, 1):
+            s = [uc_by_group(z, z[f"p{W}"]) for z in Hs]
+            n = [uc_by_group(z, z[f"p{W}"]) for z in Hn]
+            ug.append(sum(x[0].get(g, 0) for x in s) / sum(x[1].get(g, 0) for x in s)
+                      - sum(x[0].get(g, 0) for x in n) / sum(x[1].get(g, 0) for x in n))
+        mv = np.array([100 * (m[g][0] - m[g][1]) / m[g][2] for m in GM if g in m])
+        sh = np.mean([100 * (m[g][0] - m[g][1]) / t for m, t in zip(GM, tot) if g in m])
+        say(f"| {g} | {sum(int((z['pgroup'] == g).sum()) for z in Hs)} | {ug[0]:+.3f} | {ug[1]:+.3f} | "
+            f"{mv.mean():+.2f} [{mv.min():+.2f}, {mv.max():+.2f}] | {sh:.0f}% |")
+    # --- department selection: rank on windows 0-3 (H&M, before launch), confirm on windows 4-6
+    DES, CON = (0, 1, 2, 3), (4, 5, 6)
+    gain = {}
+    for wi in DES:
+        zs, zn = Hs[wi], Hn[wi]
+        for idx in zs["G"]:
+            d = zs["grp"][idx[0]]
+            k = max(1, int(len(idx) * 0.1))
+            best = zs["y"][idx[np.argsort(-zs["y"][idx], kind="stable")[:k]]].sum()
+            a = gain.setdefault(d, np.zeros(3))
+            a += [zs["y"][idx[np.argsort(-zs["p0"][idx], kind="stable")[:k]]].sum(),
+                  zs["y"][idx[np.argsort(-zn["p0"][idx], kind="stable")[:k]]].sum(), best]
+    order = sorted(gain, key=lambda d: -(gain[d][0] - gain[d][1]) / gain[d][2])
+    n_launch = {}
+    for z in R["villoid"][0]:
+        for d in z["grp"]:
+            n_launch[d] = n_launch.get(d, 0) + 1
+    say(f"\nDepartment selection. Departments ranked by the photo gain before launch on H&M windows 0-3 "
+        f"({len(order)} departments scored there); on windows 4-6 photos are used only in the top k departments, the "
+        f"rest keep the no-photo forecasts. Kept = share of the all-photos value on windows 4-6: replica season margin "
+        f"(2-week lead, each sample's own best pre-buy share from the all-photos and no-photo runs), H&M pre-launch "
+        f"units captured.")
+
+    def hybrid(Zs, Zn, sel, wis):
+        out = []
+        for wi in wis:
+            z = dict(Zs[wi])
+            m = np.isin(z["grp"], list(sel))
+            for W in (0, 1, 2, 3):
+                z[f"p{W}"] = np.where(m, Zs[wi][f"p{W}"], Zn[wi][f"p{W}"])
+            out.append(z)
+        return out
+    say("\n| top k departments | share of replica launches with a photo embedded | replica margin value kept (mean "
+        "[min, max], 5 samples) | H&M pre-launch units gain kept |")
+    say("|---|---|---|---|")
+    full_m = {}
+    for d in SAMPLES:
+        Zs, Zn = R[d]
+        fs_, fn_ = _best(Zs, 2, "model")[2], _best(Zn, 2, "model")[2]
+        full_m[d] = (fs_, fn_, np.mean([margin(run(Zs[w], fs_, 2, "model"), Zs[w]["y"]) for w in CON]),
+                     np.mean([margin(run(Zn[w], fn_, 2, "model"), Zn[w]["y"]) for w in CON]))
+    hs = np.mean([rv.fast_wg(Hs[w]["y"], Hs[w]["p0"], Hs[w]["G"])[0] for w in CON])
+    hn = np.mean([rv.fast_wg(Hn[w]["y"], Hn[w]["p0"], Hn[w]["G"])[0] for w in CON])
+    rows = []
+    tot_l = sum(n_launch.values())
+    for k in (3, 5, 10, 15, 20, 30, 40, len(order)):
+        sel = set(order[:k])
+        kept = []
+        for d in SAMPLES:
+            Zs, Zn = R[d]
+            fs_, fn_, ms, mn = full_m[d]
+            Zh = hybrid(Zs, Zn, sel, CON)
+            mh = np.mean([margin(run(z, fs_, 2, "model"), z["y"]) for z in Zh])
+            kept.append((mh - mn) / (ms - mn))
+        Hh = hybrid(Hs, Hn, sel, CON)
+        hh = np.mean([rv.fast_wg(z["y"], z["p0"], z["G"])[0] for z in Hh])
+        share = sum(n_launch.get(x, 0) for x in sel) / tot_l
+        kept = np.array(kept)
+        rows.append((k, share, kept.mean(), kept.min(), kept.max(), (hh - hn) / (hs - hn)))
+        say(f"| {k} | {share:.0%} | {kept.mean():.0%} [{kept.min():.0%}, {kept.max():.0%}] | {(hh - hn) / (hs - hn):.0%} |")
+    say("\nTop departments on windows 0-3 (pre-launch units captured gain on H&M, scored launches):")
+    for d in order[:12]:
+        g = gain[d]
+        say(f"  {dname.get(d, d)}: {(g[0] - g[1]) / g[2]:+.3f} ({n_launch.get(d, 0)} replica launches)")
+    return rows
+
+
 def traits(say):
     """E26: how much of the photo features' value a 13-trait checklist recovers (photo_traits.py, E21)."""
     substitute(say, "traits")
@@ -499,7 +657,8 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "child":
         child(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits", "pixels", "places", "nomlp"])
+    ap.add_argument("what", choices=["dump", "sim", "groups", "buckets", "traits", "pixels", "places", "nomlp",
+                                     "shipvalue", "deptselect"])
     ap.add_argument("--data", default="villoid", choices=list(DATA))
     ap.add_argument("--variants", default="full,noimg")
     ap.add_argument("--windows", default="0,1,2,3,4,5,6")
@@ -528,6 +687,10 @@ if __name__ == "__main__":
         places(say)
     elif a.what == "nomlp":
         substitute(say, "nomlp")
+    elif a.what == "shipvalue":
+        shipvalue(say)
+    elif a.what == "deptselect":
+        deptselect(say)
     else:
         groups(say)
     os._exit(0)

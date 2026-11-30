@@ -11,4 +11,5 @@ __pycache__/
 .photo_value/
 .holdout/
 .inner_check/
+.ship/
 results_v2*.tsv

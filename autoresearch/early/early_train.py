@@ -151,15 +151,20 @@ del Xt
 # E25: brand alignment of the text score. Given the article ids of a new brand (an .npy path, set through _OVERRIDE),
 # its test launches' text scores are moved to the mean / sd of the house's test launches (rank within the brand kept).
 _bta = globals().get("_OVERRIDE", {}).get("BRAND_TXT_ALIGN", "")
-if _bta:
-    _b = np.isin(np.asarray(ids), np.load(_bta))
+_btl = [_bta] if isinstance(_bta, str) and _bta else list(_bta or [])   # E34 ship.py: a list = one id file per brand
+if _btl:
     _te = np.zeros(len(ids), bool)
     _te[pos_te] = True
-    _bb, _hh = _b & _te, ~_b & _te
+    _bm = [np.isin(np.asarray(ids), np.load(_p)) for _p in _btl]
+    _hh = ~np.logical_or.reduce(_bm) & _te
     _s = TXT["text_score"].values.copy()
-    _s[_bb] = (_s[_bb] - _s[_bb].mean()) / (_s[_bb].std() + 1e-9) * _s[_hh].std() + _s[_hh].mean()
+    for _b in _bm:
+        _bb = _b & _te
+        if _bb.sum() < 2:
+            continue
+        _s[_bb] = (_s[_bb] - _s[_bb].mean()) / (_s[_bb].std() + 1e-9) * _s[_hh].std() + _s[_hh].mean()
+        print(f"E25: text score of {int(_bb.sum())} brand launches aligned to {int(_hh.sum())} house launches", flush=True)
     TXT["text_score"] = _s
-    print(f"E25: text score of {int(_bb.sum())} brand launches aligned to {int(_hh.sum())} house launches", flush=True)
 
 # ---- E10: CLIP ViT-B-32 image (and text) embeddings, all pre-launch information --------------------------------
 # config: which image features go into the W>=1 models (E) and the W=0 model (E0). Empty = the c6493d5 model.
@@ -879,6 +884,19 @@ if W0_PLUS["price"] == "cn":
     _ref = _pc[_pc["article_id"].isin(tr.index)].groupby(["dept", "sales_channel_id"])["p"].median()
     _pc["r"] = _pc["p"].values / _ref.reindex(pd.MultiIndex.from_arrays([_pc["dept"], _pc["sales_channel_id"]])).values
     F["price0_cn"] = _pc.groupby("article_id")["r"].mean().reindex(F.index).values
+    _pp = globals().get("_OVERRIDE", {}).get("PRICE0_PLAN", "")
+    if _pp:   # E34 ship.py: planned launch prices, read only for test launches with no launch-day sales yet
+        _pl = pd.read_parquet(_pp)
+        _need = F.index[F["price0_cn"].isna()].intersection(te.index)
+        _pl = _pl[_pl["article_id"].isin(_need)].copy()
+        _pl["dept"] = art_dep.reindex(_pl["article_id"].values).values
+        _pl["r"] = _pl["price"].values / _ref.reindex(pd.MultiIndex.from_arrays(
+            [_pl["dept"], _pl["sales_channel_id"].astype(_pc["sales_channel_id"].dtype)])).values
+        _fill = _pl.groupby("article_id")["r"].mean()
+        F.loc[_fill.index, "price0_cn"] = _fill.values
+        print(f"E34: planned launch price used for {len(_fill)} of {len(te)} launches without launch-day sales",
+              flush=True)
+        del _pl, _need, _fill
     del _e0, _pc, _ref
 # E12a launch plan (known to the buyer before launch): colours of the same product launched within +-3 days, launches
 # of the same department within +-3 days, and same-product colours launched the same day. Counts over all launches
