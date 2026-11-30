@@ -319,6 +319,27 @@ customer signals, is more accurate:
 The two pick different products (only 22% overlap); flagging what either one picks catches 54% of best sellers.
 The model would be a second opinion that sees more winners earlier, not a replacement for the buyer.
 
+**What that is worth in stock (E135).** We priced four ways of buying with the department budget held fixed, on
+online sales. The buyer's call is again H&M's rollout, a proxy for a buyer decision rather than one. Here the buyer
+gets it already at the pre-buy, which flatters the buyer:
+- **Full H&M:** the model alone gains +4.3 points of margin with 2-week suppliers (+3.5 with 4-week). The buyer's
+  call alone gains −0.7 / −0.0. Combining them costs margin there.
+- **Villoid size (the replica):** the model alone gains +1.5 / +0.8 on these launches. Letting each product take the
+  larger of the model's and the buyer's quantity, then scaling all of them back to the budget, gains +1.7 / +1.7. It
+  beats the model alone in 24 and 31 of 35 periods.
+- **Don't protect the buyer's picks at full depth** and cut only the rest (+0.9 to +1.9). That loses to the model
+  alone in three of the four cases and ties in the fourth.
+
+**How a buyer would use it.**
+1. Start from the model's quantities.
+2. Raise any product you believe in to your own quantity.
+3. Take the extra evenly from the whole department, including from your other picks.
+4. Keep the model's total for premium lines, underwear, nightwear and accessories, but choose the items inside them
+   yourself. The model's item choice there is worth only 0.1–0.2 points. The budget it moves out of them is worth
+   about 0.5 (E136).
+
+The buyer's real decisions will be logged in shadow mode (`SHADOW.md`), which prices this properly.
+
 **How stable is the money?** Across five independent Villoid-sized samples of H&M's customers, with real weekly
 demand and each rule at its best pre-buy, the gain is +2.8 points (range 2.7–3.0) with 2-week reorders and +2.2
 (2.2–2.3) with 4-week. With all brands on drop-ship terms it is +5.3 (5.1–5.5). At 4 weeks it is ahead in 34 of the

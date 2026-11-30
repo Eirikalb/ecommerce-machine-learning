@@ -308,6 +308,56 @@ It has no margin translation yet. The nearest money proxy is the conservative st
 full model and +8.9 (7.7–10.0) for the conservative model, 7/7 windows in every sample. Source:
 `villoid_samples_e47.md`, `villoid_samples_conservative.md`.
 
+## 7b. Buyer plus model as a stock policy (E135, `policy_sim.py`, `policy_sim.md`)
+
+**The buyer's call is a proxy.** It is H&M's rollout of an online launch to stores, made with up to 20 days of sales.
+It is a distribution decision, not a buy. The sim hands it to the buyer already at the pre-buy and at the day-2
+reorder, which flatters the buyer. On the replica each launch gets the call H&M made for the same article on its full
+customer base, about 50 times Villoid's, which flatters it more.
+
+Set-up:
+- online-only launches, online units in weeks 2–8 (store sales made by the rollout itself do not count);
+- each launch's own weekly sales, department totals right, cost 0.365, outlet 0.20;
+- the buyer buys a flagged launch R times as deep (R = 2.3–2.6 on H&M, 1.4–1.7 on the replica, measured on the other
+  windows).
+
+Gain against the counting rule, conservative model, 2-week / 4-week suppliers:
+
+| policy | full H&M (7 windows) | replica (5 samples × 7 windows) |
+|---|---|---|
+| (a) model alone | **+4.3 / +3.5** | +1.5 / +0.8 |
+| (b) buyer alone (rollout proxy) | −0.7 / −0.0 | +0.3 / +0.4 |
+| (c) second opinion: a flagged launch keeps at least the buyer's depth, the rest pay for it | +1.1 / +1.9 | +0.9 / +0.9 |
+| (d) either: each launch gets the larger of the two quantities, scaled back to the budget | +2.9 / +3.2 | **+1.7 / +1.7** (ahead of (a) in 24 / 31 of 35) |
+
+The full model gives the same pattern (+4.5 / +3.5 alone on H&M).
+
+**Where each wins:**
+- **The buyer's call helps on "buyer only" launches:** flagged, but not in the model's day-2 top 15%. They are 15–25%
+  of launches and 25–30% of demand, and gain +1.2 to +2.4 points.
+- **The cost lands on the rest:** the "neither" launches (+0.1 to −4.1, depending on the policy) and the model's own
+  picks (−0.4 to −2.8).
+- **Protecting the buyer's depth (c) loses to the model alone** in three of the four cases and ties in the fourth
+  (replica, 4 weeks: +0.9 against +0.8). Taking the larger quantity and rescaling all launches (d) costs least.
+
+## 7c. The model only where it pays (E136, `scope_sim.py`, `scope_sim.md`), five samples
+
+The counting rule handles the segments E124 found gain about nothing: the top price fifth of each department, and
+Underwear, Nightwear and Accessories. The model handles the rest. Conservative model, 7 windows, own weeks, plan
+right, cost 0.365, outlet 0.20; 2-week / 4-week suppliers:
+
+| policy | gain vs counting | model touches |
+|---|---|---|
+| model on every launch | **+2.38 (2.24–2.62) / +1.95 (1.84–2.18)** | 100% |
+| counting rule on the E124 segments | +1.63 (1.54–1.82) / +1.33 (1.27–1.51) | 66% of launches, 74% of demand |
+| counting on cells with gain ≤ 0 on the other windows (no in-sample choice) | +1.76 (1.46–2.31) / +1.43 (1.14–1.99) | 76%, 80% |
+| model sets the E124 segments' budget, counting splits it inside | +2.18 (1.98–2.42) / +1.86 (1.72–2.13) | 66% (item choice) |
+
+- **Scoping lowers the gain by a third.** The excluded launches' own gain under the model is slightly negative
+  (−0.15 / −0.24), but the model's value there is the budget it moves out of them, mostly the slow premium lines.
+- **The item choice inside those segments is worth only 0.1–0.2 points.** Buyers can pick items there, as long as
+  the model sets the segment's total.
+
 ## 8. Views data (E78, E111; simulation)
 
 Original sample only, flat valuation, each rule at its best pre-buy. Not run on the other four samples.

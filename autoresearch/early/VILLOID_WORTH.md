@@ -225,8 +225,21 @@ own weeks, five samples):
 
 **A phased rollout:** start with the top 20% of departments by past gain, mostly Ladieswear tops, dresses and
 trousers and Sport. That is about 70% of demand and three-quarters of the gain. A 5-department pilot gets about half
-the gain, and it should be picked by season (swimwear only for the winter–spring buy). Leave underwear, nightwear,
-accessories and the premium end of each range to the buyer.
+the gain, and it should be picked by season (swimwear only for the winter–spring buy).
+
+**But don't switch the model off in the weak segments (E136, `scope_sim.md`).** Handing underwear, nightwear,
+accessories and the premium fifth wholly to the counting rule lowers the gain from +2.4 to +1.6 points (2-week
+suppliers; +2.0 to +1.3 at 4 weeks), although the model touches 74% of demand. The model's value there is the budget
+it moves out of those segments. Let the model set each segment's total and let the buyer pick the items inside it:
+that keeps +2.2 / +1.9.
+
+**Buyer plus model (E135, `CASE_NUMBERS.md` §7b).** Here the buyer is proxied by H&M's store rollout.
+- On full H&M the model alone does best.
+- On the Villoid replica, letting each launch take the larger of the model's and the buyer's quantity, scaled back
+  to the department budget, adds +0.3 / +0.8 points. Protecting the buyer's depth instead does not help (−0.6 /
+  +0.0).
+- The proxy flatters the buyer, so treat the extra as an upper bound. Measure it with Villoid's real decisions in
+  shadow mode.
 
 **Upside: the images study's photo model (E114, E116).** This is the photo model of the images study (`W0_RECIPE.md`
 on `claude/images-v3-f88f7c`: a stronger photo embedding and a photo + text network), with the same rules. It only
