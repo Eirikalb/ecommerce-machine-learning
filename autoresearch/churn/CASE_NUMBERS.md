@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115; updated through C137)
+# Retention case: the money in one place (C115; updated through C141)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -263,7 +263,21 @@ List only (no nudge), value net of 35% returns, email to the newsletter-flagged 
 | action table on the case's assumption | €10.6k (€10.2k – €11.0k) | €6.5k (€6.4k – €6.7k) | €8.3k (€7.9k – €8.8k) |
 | action table, uplift known | €12.5k (€11.9k – €13.1k) | €6.5k (€6.4k – €6.7k) | €9.4k (€9.0k – €10.0k) |
 
-## 28. Figures elsewhere that disagree
+## 28. Fresh dates never used in development (C139–C141, `fresh.py`)
+
+2019-11-22, 2020-01-17, 2020-03-13, 2020-05-08 (Fridays between the six test dates), trained only on outcomes known before each date; nothing tuned on them.
+
+| | full H&M, fresh | full H&M, six dates | replica, fresh (5 samples) | replica, six dates |
+|---|---|---|---|---|
+| PR-AUC, model | 0.824 | 0.830 | 0.841 (0.839 – 0.842) | 0.851 (0.849 – 0.852) |
+| PR-AUC, RFM / BG/NBD alone | 0.769 / 0.801 | 0.770 / 0.803 | 0.799 / 0.825 | 0.813 / 0.838 |
+| lead over RFM | +0.055 | +0.060 | +0.042 (+0.039 – +0.046) | +0.038 (+0.036 – +0.042) |
+| 5% list reach | 20.7% | 20.9% | 20.6% | 20.4% |
+| churn level error, raw model (points) | 5.0 | 3.3 (§21) | -0.5 on average (-5.3 to +6.3) | |
+
+Kept steps, PR-AUC gain on the fresh dates (the final model minus the model without the step) against the gain logged when the step was merged: lifetime model as input (BG/NBD) +0.0004 (logged +0.0072); neighbours (postal-code churn) +0.0037 (logged +0.0030); customer attributes +0.0024 (logged +0.0034); what they buy (mix, departments, discounts) +0.0004 (logged +0.0019); same season last year -0.0002 (logged +0.0009); DART boosting -0.0005 (logged +0.0008); market state -0.0005 (logged +0.0008); co-buyers (product churn) +0.0003 (logged +0.0006).
+
+## 29. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 

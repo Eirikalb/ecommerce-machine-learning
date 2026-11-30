@@ -66,12 +66,30 @@ about 1.4× over random. A random 5% list reaches 5% of the value at risk.
 0.725; the lead over RFM is +0.049 to +0.092 per date, each with a paired 95% interval of about ±0.001. A second
 seed gives 0.82944 (first 0.82967).
 
+**On four fresh dates** never used in development (2019-11-22, 2020-01-17, 2020-03-13, 2020-05-08; C139,
+`fresh.py`, `analysis_fresh.md`; trained only on outcomes known before each date, nothing tuned on them):
+- **Full H&M:** PR-AUC 0.824 against RFM 0.769, BG/NBD 0.801 and recency 0.724. The lead over RFM is +0.055
+  (+0.036 to +0.076 per date, every paired interval above 0), against +0.060 on the six dates. The 5% list reaches
+  20.7% of the value at risk.
+- **Replica:** 0.839–0.842 against RFM 0.796–0.803, a lead of +0.039 to +0.046 per sample (six dates +0.036 to
+  +0.042).
+- About a tenth of the H&M edge does not carry over. The ranking holds.
+- **Which steps generalise** (C140, each removed from the final model on the fresh dates): neighbours (+0.0037)
+  and customer attributes (+0.0024) hold on every date.
+  - Same season last year, DART and market state come out at −0.0002 to −0.0005 on H&M, which is noise. Their
+    logged gains were +0.0008 to +0.0009, just over the merge bar. DART still helps at Villoid's size (+0.006).
+  - The model is unchanged, since dropping steps on these dates would be tuning on them.
+
 **Calibration.** Within a date the probabilities are close to the diagonal (ECE in the table). The date's overall
 level is not: the mean prediction misses the actual rate by 3.3 points on average (−4.0 to +6.5). Shifting the
 probabilities to the right level (one logit shift; ranking unchanged) cuts the ECE from 0.033 to 0.010 and the error
 of the expected lost value from 7.6% to 1.7% (`level.py`). Take the level from the commercial plan or from the same
 weeks last year: that missed by 2.7 points over the 20 weeks of 2020 where a year earlier exists, against 5.4 for the
 last observed rate (C131, `nowcast.py`). Revise it after the window's first week and carry a ±3–4-point band.
+That band held on the two pre-COVID fresh dates but not on the two whose windows cover a COVID shock (C141,
+`analysis_fresh_level.md`). There the raw model was off by −11.0 and +7.0 points (−22% and +18% of the
+value-at-risk budget), and the market nowcast by −10.1 and +1.5. In a market shift, budget for scenarios rather
+than one level.
 
 **Value models.** The log-spend model ranks 56-day spend at Spearman 0.48; the money (Tweedie) model's total is
 within −19% to +22% of actual spend per date, and its top 10% holds 36–41% of the spend.

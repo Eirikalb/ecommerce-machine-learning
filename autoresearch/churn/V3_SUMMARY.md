@@ -53,6 +53,11 @@ Euro figures assume a win-back rate, 50% margin and (from §10 on) 35% returns; 
   The borrowed model's ranking gain and the lost-value model's loss held on every sample (CN §23, §26).
 - **In a fresh copy of the code with an empty cache,** all 17 headline numbers came out exact, with every
   prediction bit-identical (CN §24).
+- **On four dates never used in development** the lead over RFM held: +0.055 against +0.060 on H&M, and +0.042
+  against +0.038 on the replica (CN §28).
+  - Of the kept model steps, only neighbours and customer attributes held clearly. Same season, DART and market
+    state were noise there (CN §28), so read their gains above as unconfirmed.
+  - The churn level missed by 7–11 points on the two COVID-window dates (CN §28).
 - **What did not:** whether contact works at all. A +3-point nudge effect takes 45 weeks to enrol at 50/50 (CN §14);
   every euro above is an assumed win-back.
 

@@ -1004,6 +1004,37 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   in the reproduction, and the next three data sources. The sources: randomised contact outcomes, returns per
   order, and browsing and service contacts. Every number is cited to CASE_NUMBERS or REPORT.
 
+## C139–C141: fresh dates never used in development (`fresh.py`, `CASE_NUMBERS.md` §28)
+
+- **Dates:** 2019-11-22, 2020-01-17, 2020-03-13, 2020-05-08.
+  - The suggested Tuesdays (11-19, 01-14, 03-10, 05-05) were all used before, in the C112 weeks, cross-sell,
+    dormant and timing work. Every earlier grid is on Tuesdays or Thursdays, so these Fridays are new.
+  - Training cutoffs at T − 56k, so only outcomes known before T. Nothing tuned on them.
+  - The rebuilt final model matches the harness to 3e-08 (replica sample 0, 2019-10-22).
+- **C139** (`analysis_fresh.md`). Full H&M:
+  - PR-AUC 0.824 (six dates 0.830); RFM 0.769 (0.770), BG/NBD 0.801 (0.803), recency 0.724 (0.725).
+  - Lead +0.055 (+0.036 at 2020-03-13, the lockdown window, to +0.076), every paired interval ±0.001 and above
+    0; six dates +0.060. Reach 20.7% (20.9%).
+  - Replica: model 0.839–0.842 (0.849–0.852), lead +0.039 to +0.046 (+0.036 to +0.042), every date's interval
+    above 0. The lead holds; about a tenth of the H&M edge does not carry over.
+- **C140** (32 H&M and 160 replica ablation fits). Each step's gain on the fresh dates, against its logged gain:
+  - neighbours +0.0037 (+0.0030), 4/4 dates up;
+  - attributes +0.0024 (+0.0034), 4/4;
+  - lifetime model +0.0004 (+0.0072) and mix +0.0004 (+0.0019): overlap with later features;
+  - co-buyers +0.0003 (+0.0006);
+  - same season −0.0002 (+0.0009), DART −0.0005 (+0.0008) and market −0.0005 (+0.0008), each up on 1/4 dates.
+  - The last three are noise. They passed the 0.0005 bar narrowly, like the early-winner loop's change. DART is
+    +0.0063 on the replica (20/20). The model is not changed.
+- **C141** (`analysis_fresh_level.md`; C131's nowcasts on a Friday-anchored series). Mean absolute level error in
+  points:
+  - raw model 5.0 (six dates 3.3): +0.8, −1.2, −11.0, +7.0, i.e. budget +0.4%, −2.7%, −21.7%, +18.0%;
+  - market 3.3, first week 3.6, last observed 5.9, last year 1.3 (one date only).
+  - The ±3–4-point band fails at the two COVID-window dates. Replica raw model −0.5 on average (−5.3 to +6.3),
+    budget ±12%.
+- **Flags:** V3_SUMMARY's kept-step list now says that same season, DART and market state did not hold on fresh
+  dates, and MODEL_CARD widens the budget band in shocks. The case's euro figures do not change: they rest on
+  ranking, which held, with reach 20.7% against 20.9%.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

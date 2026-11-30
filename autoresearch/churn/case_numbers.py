@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115; updated through C137)")
+    say("# Retention case: the money in one place (C115; updated through C141)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -440,7 +440,38 @@ def main():
                                        f"{eurk(PO[f'{k}|{sh}']['max'])})" for sh in ("mid-risk", "risk", "sleeping dogs"))
             + " |")
     say("")
-    say("## 28. Figures elsewhere that disagree")
+    FR = json.load(open(os.path.join(C, "fresh", "summary.json")))
+    FL = json.load(open(os.path.join(C, "fresh", "level_summary.json")))
+    say("## 28. Fresh dates never used in development (C139–C141, `fresh.py`)")
+    say("")
+    say("2019-11-22, 2020-01-17, 2020-03-13, 2020-05-08 (Fridays between the six test dates), trained only on "
+        "outcomes known before each date; nothing tuned on them.")
+    say("")
+    hf, h6 = FR["hm"]["fresh"], FR["hm"]["six"]
+    rf = lambda k: np.array([FR["replica"][s]["fresh"][k] for s in FR["replica"]])   # noqa: E731
+    r6 = lambda k: np.array([FR["replica"][s]["six"][k] for s in FR["replica"]])   # noqa: E731
+    lf = np.array([FR["replica"][s]["lead_fresh"] for s in FR["replica"]])
+    l6 = np.array([FR["replica"][s]["lead_six"] for s in FR["replica"]])
+    say("| | full H&M, fresh | full H&M, six dates | replica, fresh (5 samples) | replica, six dates |")
+    say("|---|---|---|---|---|")
+    say(f"| PR-AUC, model | {hf['ap_model']:.3f} | {h6['ap_model']:.3f} | {rng(rf('ap_model'), lambda v: f'{v:.3f}')} | "
+        f"{rng(r6('ap_model'), lambda v: f'{v:.3f}')} |")
+    say(f"| PR-AUC, RFM / BG/NBD alone | {hf['ap_rfm']:.3f} / {hf['ap_bg']:.3f} | {h6['ap_rfm']:.3f} / {h6['ap_bg']:.3f} | "
+        f"{rf('ap_rfm').mean():.3f} / {rf('ap_bg').mean():.3f} | {r6('ap_rfm').mean():.3f} / {r6('ap_bg').mean():.3f} |")
+    say(f"| lead over RFM | {np.mean(FR['hm']['lead_fresh']):+.3f} | {np.mean(FR['hm']['lead_six']):+.3f} | "
+        f"{lf.mean():+.3f} ({lf.min():+.3f} – {lf.max():+.3f}) | {l6.mean():+.3f} ({l6.min():+.3f} – {l6.max():+.3f}) |")
+    say(f"| 5% list reach | {pct(hf['reach5_model'])} | {pct(h6['reach5_model'])} | {pct(rf('reach5_model').mean())} | "
+        f"{pct(r6('reach5').mean())} |")
+    say(f"| churn level error, raw model (points) | {FL['raw model']['level_mae']:.1f} | 3.3 (§21) | "
+        f"{100 * FL['replica_raw']['err_mean']:+.1f} on average ({100 * FL['replica_raw']['err_min']:+.1f} to "
+        f"{100 * FL['replica_raw']['err_max']:+.1f}) | |")
+    say("")
+    st = FR["steps"]
+    say("Kept steps, PR-AUC gain on the fresh dates (the final model minus the model without the step) against "
+        "the gain logged when the step was merged: " + "; ".join(
+            f"{v['label']} {v['fresh_hm']:+.4f} (logged {v['logged']:+.4f})" for v in st.values()) + ".")
+    say("")
+    say("## 29. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "
