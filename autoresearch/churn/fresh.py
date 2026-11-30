@@ -35,7 +35,7 @@ DIR = os.path.join(HERE, ".cache", "fresh")
 FRESH = ["2019-11-22", "2020-01-17", "2020-03-13", "2020-05-08"]
 ABL = {"full": [], "no_lifetime": ["bg"], "no_neighbours": ["postal"], "no_attributes": ["attrs"],
        "no_mix": ["mix"], "no_season": ["season"], "no_dart": "dart", "no_market": ["market"],
-       "no_cobuyers": ["prod"]}
+       "no_cobuyers": ["prod"], "simple": ("dart", ["season", "market"])}   # simple: C142's candidate
 STEP = {"no_lifetime": ("lifetime model as input (BG/NBD)", "C1", 0.0072),
         "no_neighbours": ("neighbours (postal-code churn)", "C10c + C20", 0.0030),
         "no_attributes": ("customer attributes", "C5", 0.0034),
@@ -74,11 +74,11 @@ def blocks(ctx, tx, t, ids, rng, pstats):
     return names, grp, np.hstack([X for _, _, X in out])
 
 
-def build(data, d, harness_cutoffs=False):
+def build(data, d, harness_cutoffs=False, tag=""):
     import churn_train as ct
     setup(data)
     os.makedirs(DIR, exist_ok=True)
-    f = os.path.join(DIR, f"{data}_{d}.npz")
+    f = os.path.join(DIR, f"{data}_{d}{tag}.npz")
     if os.path.exists(f):
         return f
     t0 = time.time()
@@ -129,26 +129,31 @@ def build(data, d, harness_cutoffs=False):
     return f
 
 
-def train(data, d, models):
+def train(data, d, models, tag=""):
     import lightgbm as lgb
     import churn_train as ct
-    z = np.load(os.path.join(DIR, f"{data}_{d}.npz"))
+    z = np.load(os.path.join(DIR, f"{data}_{d}{tag}.npz"))
     X, y, Xt, names, grp = z["X"], z["y"], z["Xt"], list(z["names"]), np.array(z["grp"])
     base = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=200, feature_fraction=0.8, bagging_fraction=0.8,
                 bagging_freq=1, lambda_l2=1.0, num_threads=cp.NUM_THREADS, seed=cp.SEED, verbose=-1,
                 deterministic=True, force_row_wise=True)
     for m in models:
-        f = os.path.join(DIR, f"{data}_{d}_{m}.npy")
+        f = os.path.join(DIR, f"{data}_{d}{tag}_{m}.npy")
         if os.path.exists(f):
             continue
         t0 = time.time()
         drop = ABL[m]
-        cols = np.flatnonzero(~np.isin(grp, drop if isinstance(drop, list) else []))
-        params = {**base, "objective": "binary", **({} if drop == "dart" else ct.CLF_PARAMS)}
+        no_dart = drop == "dart" or (isinstance(drop, tuple) and drop[0] == "dart")
+        groups = drop if isinstance(drop, list) else (drop[1] if isinstance(drop, tuple) else [])
+        cols = np.flatnonzero(~np.isin(grp, groups))
+        params = {**base, "objective": "binary", **({} if no_dart else ct.CLF_PARAMS)}
         clf = lgb.train(params, lgb.Dataset(X[:, cols], y, feature_name=[names[i] for i in cols]),
                         num_boost_round=ct.CLF_ROUNDS)
+        fit_s = time.time() - t0
         p = clf.predict(Xt[:, cols])
         np.save(f, p.astype(np.float64))
+        json.dump({"fit_s": fit_s, "features": int(len(cols)), "seed": cp.SEED},
+                  open(f.replace(".npy", ".json"), "w"))
         print(f"  train {data} {d} {m}: AP {cp.average_precision(z['yt'], p):.4f} ({len(cols)} features, "
               f"{time.time() - t0:.0f}s)", flush=True)
 
