@@ -45,7 +45,7 @@ WA_LOGQ = False          # logQ correction in the week-ahead loss. Off, sampled 
                          # i.e. scores with popularity^WA_QPOW taken out (B17a: that helped)
 WA_QPOW = 0.75
 WA_CUST_W = True         # week-ahead pair weight 1 / (customer's items that week), like MAP's per-customer average
-WA_DAY_TAU = 7.0       # in-week recency weight exp(-day / tau) on week-ahead pairs, 0 = off
+WA_DAY_TAU = 0.0      # in-week recency weight exp(-day / tau) on week-ahead pairs, 0 = off
 
 
 def _disk_path(seed, origin, day):
