@@ -60,7 +60,7 @@ def main():
     say = out.append
     v = lambda k: np.asarray(c105[k]["values"], float)   # noqa: E731
     rev = np.array([S[s]["revenue_year_eur"] for s in ss])
-    say("# Retention case: the money in one place (C115; updated through C141)")
+    say("# Retention case: the money in one place (C115; updated through C144)")
     say("")
     say("Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), "
         "50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the "
@@ -471,7 +471,30 @@ def main():
         "the gain logged when the step was merged: " + "; ".join(
             f"{v['label']} {v['fresh_hm']:+.4f} (logged {v['logged']:+.4f})" for v in st.values()) + ".")
     say("")
-    say("## 29. Figures elsewhere that disagree")
+    SI = json.load(open(os.path.join(C, "fresh", "simplify_summary.json")))
+    BS = json.load(open(os.path.join(C, "budget", "summary.json")))
+    say("## 29. A pre-registered simplification, budget scenarios and the keep rule (C142–C144)")
+    say("")
+    say(f"- **C142** (`PREREG_C142.md`, `analysis_simplify.md`): the final model without same season, market state "
+        f"and DART, on the six test dates over two seeds. It loses {SI['loss']:+.4f} PR-AUC ({SI['n_noise']}/6 dates "
+        f"within 0.0005) and {100 * SI['d_reach']:+.2f} points of 5% reach. Not accepted, so the default stays. Fit "
+        f"{SI['fit_simple_s']:.0f} s against {SI['fit_full_s']:.0f} s. The euro figures above do not change.")
+    sc = BS["scenarios"]
+    gb = lambda k, f: np.array([sc[s][k][f] for s in sc])   # noqa: E731
+    say(f"- **C143** (`BUDGET_SCENARIOS.md`), churn level 10 points below / as planned / 10 points above:")
+    say(f"  - value at risk per 8-week window {eurk(gb('-0.10', 'var_window').mean())} / "
+        f"{eurk(gb('+0.00', 'var_window').mean())} / {eurk(gb('+0.10', 'var_window').mean())};")
+    say(f"  - the 5% list's margin a year at 10% {eurk(gb('-0.10', 'list_margin_10').mean())} / "
+        f"{eurk(gb('+0.00', 'list_margin_10').mean())} / {eurk(gb('+0.10', 'list_margin_10').mean())};")
+    say(f"  - customers a €1 contact pays for, per wave: {gb('-0.10', 'worth_true').mean():,.0f} / "
+        f"{gb('+0.00', 'worth_true').mean():,.0f} / {gb('+0.10', 'worth_true').mean():,.0f}.")
+    say(f"  Re-plan at 3 points after the first week: it fires in {BS['replan']['3.0']['fires']} of {BS['weeks']} "
+        f"weeks and catches {BS['replan']['3.0']['caught']} of {BS['big']} large misses.")
+    say("- **C144** (`analysis_keeprule.md`, `program.md`): the early-winner loop's six-part rule, replayed on the "
+        "kept steps. It would have switched off same season, DART and market state at the fresh-date check, and "
+        "rejected C19b's article-level part.")
+    say("")
+    say("## 30. Figures elsewhere that disagree")
     say("")
     say("Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and "
         "7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in "

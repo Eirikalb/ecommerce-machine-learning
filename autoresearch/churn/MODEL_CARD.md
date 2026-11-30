@@ -79,6 +79,18 @@ seed gives 0.82944 (first 0.82967).
   - Same season last year, DART and market state come out at −0.0002 to −0.0005 on H&M, which is noise. Their
     logged gains were +0.0008 to +0.0009, just over the merge bar. DART still helps at Villoid's size (+0.006).
   - The model is unchanged, since dropping steps on these dates would be tuning on them.
+- **The default stays, after a pre-registered test** (C142; `PREREG_C142.md`, committed before the run;
+  `analysis_simplify.md`).
+  - The test: the final model without those three steps, on the six original dates over two seeds.
+  - It lost 0.0019 PR-AUC, with no date within the 0.0005 noise bar, so it was not accepted and no fresh-date
+    confirmation was run.
+  - Why keep the default: the three steps are worth +0.0019 on the dates they were chosen on and about zero on new
+    ones. Their value lies somewhere between 0 and +0.002, and that uncertainty is not a reason to change.
+  - The cost is fit time: 173 s against 27 s for the classifier, almost all of it DART. At Villoid's size DART is
+    clearly worth it (+0.0064).
+- **Keep rule from now on** (C144, `program.md`): the early-winner loop's six parts. Two seeds; 5 of 6 windows up;
+  a gain on the last two windows; bundles part by part; a replica scoring; a fresh-date check before anything
+  reaches the money.
 
 **Calibration.** Within a date the probabilities are close to the diagonal (ECE in the table). The date's overall
 level is not: the mean prediction misses the actual rate by 3.3 points on average (−4.0 to +6.5). Shifting the
@@ -90,6 +102,9 @@ That band held on the two pre-COVID fresh dates but not on the two whose windows
 `analysis_fresh_level.md`). There the raw model was off by −11.0 and +7.0 points (−22% and +18% of the
 value-at-risk budget), and the market nowcast by −10.1 and +1.5. In a market shift, budget for scenarios rather
 than one level.
+- **Scenarios (C143, `BUDGET_SCENARIOS.md`):** ±10 points of churn move the value at risk per window by −21% to
+  +24%, and the 5% list's margin from €9.8k to €16.1k a year. Re-check after the window's first week; re-plan if
+  the first-week nowcast is more than 3 points off. That catches 4 of 12 large misses, not a shock.
 
 **Value models.** The log-spend model ranks 56-day spend at Spearman 0.48; the money (Tweedie) model's total is
 within −19% to +22% of actual spend per date, and its top 10% holds 36–41% of the spend.

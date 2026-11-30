@@ -1035,6 +1035,36 @@ reads them for blends, calibration, segments, targeting, value and error analysi
   dates, and MODEL_CARD widens the budget band in shocks. The case's euro figures do not change: they rest on
   ranking, which held, with reach 20.7% against 20.9%.
 
+## C142–C144: a pre-registered simplification, budget scenarios, the keep rule (`CASE_NUMBERS.md` §29)
+
+- **C142** (`PREREG_C142.md` committed in 39efa38 before any run; `simplify.py`, `analysis_simplify.md`).
+  - The candidate: the final model without same season, market state and DART. Judged on the six test dates, seeds
+    0 and 1.
+  - Checks: the seed-0 rebuild is identical to the C35 dumps, and the seed-1 refit reproduces the logged PR-AUC at
+    all six dates.
+  - Loss +0.0019 PR-AUC (+0.0010 to +0.0048 per date, the largest at the reopening); 0 of 6 dates within 0.0005;
+    reach −0.09 points.
+  - Not accepted, so no fresh-date confirmation, and the default stays.
+  - The three steps are worth +0.0019 on the dates they were chosen on and about 0 on the fresh dates: somewhere
+    between 0 and +0.002.
+  - Classifier fit 173 s against 27 s; 74 against 67 features. Replica fresh dates: −0.0064 without DART (20/20).
+- **C143** (`budget.py`, `BUDGET_SCENARIOS.md`; five samples, the C112 year's waves, the list picked by the plan,
+  the true level a logit shift of ±5 / ±10 points).
+  - Value at risk per window −21% / −11% / +12% / +24% (€100k–€156k against €126k).
+  - The 5% list's margin at 10%: €9.8k to €16.1k against €12.7k.
+  - Customers a €1 contact pays for: 1,029–2,437 against 1,678.
+  - Re-plan when the first-week nowcast is more than 3 points from the market-nowcast plan: fires 7 of 41 weeks,
+    error 3.5 → 3.0, catches 4 of 12 misses over 5 points. It never fires on the four fresh dates, the lockdown
+    included. So: budget a range.
+- **C144** (`keeprule.py`, `analysis_keeprule.md`, `program.md`). The early-winner loop's E131 rule, translated to
+  six windows, replayed on 10 kept steps:
+  - rules 1–3 reject none, though rule 1 was unchecked for 6 of them (no seed-1 logs);
+  - rule 4 rejects C19b's article part (+0.0001);
+  - rule 5 (replica) fails none;
+  - rule 6 (fresh dates) switches off same season, DART and market state, and C142 checked the whole model that
+    implies.
+  - Written into `program.md` as the keep rule from now on.
+
 ## C51. Level calibration (`level.py`, `analysis_level.md`)
 
 - Weekly market churn rates (72 cutoffs). Ridge forecast of r(T) on r(T − 56), the share of the base that bought in

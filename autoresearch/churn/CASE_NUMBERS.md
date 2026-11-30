@@ -1,4 +1,4 @@
-# Retention case: the money in one place (C115; updated through C141)
+# Retention case: the money in one place (C115; updated through C144)
 
 Every headline euro figure of the retention case on the Villoid replica: €409 per data price unit (4,700 NOK), 50% gross margin, messages free. Each figure is the mean of the five disjoint 2% samples (C104), with the lowest and highest sample in brackets. **One wave** figures are per 1,000 contacts of an isolated list; **per year** figures replay a full year of weekly-refitted waves (C112: 2019-08-06 .. 2020-07-28, 28-day cap on both arms, 10% persistent holdout) and count each customer-day of lost spend once. Annual online revenue of the replica in that year: €2,636.0k (€2,574.9k – €2,661.2k).
 
@@ -277,7 +277,17 @@ List only (no nudge), value net of 35% returns, email to the newsletter-flagged 
 
 Kept steps, PR-AUC gain on the fresh dates (the final model minus the model without the step) against the gain logged when the step was merged: lifetime model as input (BG/NBD) +0.0004 (logged +0.0072); neighbours (postal-code churn) +0.0037 (logged +0.0030); customer attributes +0.0024 (logged +0.0034); what they buy (mix, departments, discounts) +0.0004 (logged +0.0019); same season last year -0.0002 (logged +0.0009); DART boosting -0.0005 (logged +0.0008); market state -0.0005 (logged +0.0008); co-buyers (product churn) +0.0003 (logged +0.0006).
 
-## 29. Figures elsewhere that disagree
+## 29. A pre-registered simplification, budget scenarios and the keep rule (C142–C144)
+
+- **C142** (`PREREG_C142.md`, `analysis_simplify.md`): the final model without same season, market state and DART, on the six test dates over two seeds. It loses +0.0019 PR-AUC (0/6 dates within 0.0005) and -0.09 points of 5% reach. Not accepted, so the default stays. Fit 27 s against 173 s. The euro figures above do not change.
+- **C143** (`BUDGET_SCENARIOS.md`), churn level 10 points below / as planned / 10 points above:
+  - value at risk per 8-week window €99.6k / €125.7k / €156.3k;
+  - the 5% list's margin a year at 10% €9.8k / €12.7k / €16.1k;
+  - customers a €1 contact pays for, per wave: 1,029 / 1,678 / 2,437.
+  Re-plan at 3 points after the first week: it fires in 7 of 41 weeks and catches 4 of 12 large misses.
+- **C144** (`analysis_keeprule.md`, `program.md`): the early-winner loop's six-part rule, replayed on the kept steps. It would have switched off same season, DART and market state at the fresh-date check, and rejected C19b's article-level part.
+
+## 30. Figures elsewhere that disagree
 
 Checked against CASE_OUTLINE.md, REPORT.md and BRIEF.md. REPORT.md and BRIEF.md agree with sections 1–2 and 7 (they quote sample 0, inside the five-sample ranges). The CASE_OUTLINE.md figures below were corrected in the same change (C115); the table keeps what they said.
 
