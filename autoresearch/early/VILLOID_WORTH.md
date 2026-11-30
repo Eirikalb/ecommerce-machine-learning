@@ -181,6 +181,15 @@ the one to plan with; E117 is shown because it was the default until E126.
 - **Outlet recovery moves it most.** At salvage 0.10 / 0.30, with the cost recalibrated to the same 47.2%, B is
   +12.5% / +8.3% for the default model (`samples/econ_pre_nohm.md`). Use Villoid's own recovery rate.
 - **Row A here runs on windows 2–6,** to match B. On all 7 windows at cost 0.40, A is +5.4% / +4.4% (§2).
+- **The lean model (E132)** drops the launch waves, weather and buyer signals. It is the model the E131 keep rule
+  would have built. Its money is the same:
+  - conservative: A +4.2% / +3.3%, B +10.3% / +9.1%;
+  - full: A +4.5% / +3.5%, B +10.7% / +9.6% (`samples/econ_rule_nohm.md`, `econ_rule.md`).
+  - So the planning range stays 2.6–8.1 MNOK. It scores a little lower on ranking (−0.002 on the 7 windows, −0.008
+    in August 2020), so the default stays. The lean model is the fallback if Villoid has no weather feed or
+    customer-level order data.
+- **Before any of this counts, run a month of shadow mode** (`SHADOW.md`). A full month at Villoid's size reads
+  +2.4 points (sd 1.4) with 2-week suppliers, and its interval clears zero in about 4 months of 5 (E134).
 
 ## 2e. Where to start (E124)
 

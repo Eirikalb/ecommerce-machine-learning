@@ -45,6 +45,18 @@ Which figure to plan with:
 In accounts form at Villoid's calibrated unit cost (0.365, outlet 0.20) that is **2.6–8.1 MNOK** a year,
 scope-adjusted (`VILLOID_WORTH.md` §2f).
 
+**E132 and E134.** The lean model the E131 keep rule implies has the same money at the calibrated cost. It is the
+default without launch waves, weather and buyer signals. Its ratios, conservative / full, plan right and last
+year's shares:
+- conservative: A +4.2% / +3.3%, B +10.3% / +9.1%;
+- full: A +4.5% / +3.5%, B +10.7% / +9.6%.
+
+It ranks slightly worse: −0.0019 on the 7 windows over four seeds, and −0.008 in August 2020, lower at every seed.
+So the default stays, and the range is unchanged.
+
+Before the money counts, a month of shadow mode (`SHADOW.md`). In the backtest a full month at Villoid's size reads
++2.4 points (sd across months 1.4, standard error 0.95) with 2-week suppliers (E134).
+
 For comparison only, E117 (not used) gives:
 
 | E117 (not used) | 2-week reorders | 4-week reorders |

@@ -367,6 +367,18 @@ exclude store rollout. Logging placement and stock is what would close the remai
 
 ## Running it
 
+- **Shadow mode first (`SHADOW.md`).** For at least one full calendar month the model runs daily next to the buyers,
+  and its pre-buys and reorders are logged but not placed. Eight weeks after the month, its decisions, the buyers'
+  and the rule of thumb's are replayed on the actual sales.
+  - **Go live if** the model's margin gain is at least +1.0 point and clearly above zero, and the model is no worse
+    than the buyers.
+  - **Otherwise** pool three months before deciding.
+  - In the backtest a full month at Villoid's size reads +2.4 points (month-to-month sd 1.4) and passes about 4 times
+    in 5. Three months pass about 19 times in 20 (E134).
+  - A short month does not work. The 18 days of August 2020 read +1.2 points with an interval of −2.8 to +5.5.
+- **The model is the one in this brief.** A leaner version without launch waves, weather and buyer signals (E132)
+  is half as heavy to run and needs no weather or customer-level data. But it is lower on both checks: −0.002 on the
+  7 test periods and −0.008 on August 2020, at every seed. Use it only if those data are missing.
 - `villoid_pipeline.md`: the daily run end to end (data in, forecasts, the buyer sheet, reorder quantities).
 - `MODEL_CARD.md`: inputs, outputs, accuracy with intervals, where it fails (notably the most expensive fifth of a
   department, where it is worse than the rule of thumb), biases, and what to monitor.

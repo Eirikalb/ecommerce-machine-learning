@@ -335,6 +335,17 @@ Baseline a92fe56: **0.592320** (screen 0.572592). Merge rule: full score +0.004 
   the 3 logged August comparisons. Rule: two seeds always, 5/7, last-two-windows gain, part by part, weeks 2-5 second
   scoring as a flag, and a fresh-period check before money/production (Villoid: a month of shadow running).
 
+## E132-E134 (the model the rule implies, shadow-mode plan, simulated shadow month)
+- E132 rule model = default minus E7c/E7d, E11a, E18a (eval_v2 --flags USE_E7=0,USE_WX=0,USE_CUST=0 --tag rule132):
+  7 windows x 4 seeds 0.6176 vs 0.6194 (-0.0019 [-0.0086, +0.0049], 3/7 up); Aug holdout once at 4 seeds 0.650 vs
+  0.658 (-0.008 [-0.021, +0.005], lower 4/4). Money at cost 0.365: conservative A +4.2% / +3.3%, B +10.3% / +9.1%
+  (= default), full A +4.5% / +3.5%, B +10.7% / +9.6%; range stays 2.6-8.1 MNOK. Default KEPT (removal fails rule
+  6); lean model = fallback (2x faster, 1.0 GB, no weather / customer data). program.md: E18a verdict was 1-seed.
+- E133 SHADOW.md: daily runs, append-only log vs buyer, readouts at 4 and 8 weeks, go-live month 1 if 8-week
+  2-week-supplier gain >= +1.0 with 90% lower bound > 0, edge > 0, not below buyer; stop < -1.0; else pool 3 months.
+- E134 shadow_sim.py: Aug 2020 replica month +1.2 [-2.8, +5.5] pts (keep shadowing); full month +2.4 (sd 1.4, se
+  0.95) at 2-week suppliers, 79% of months clear zero at 90%; ~3 months for 90% power (4-week suppliers ~5).
+
 ## E113-E115 (levers combined, photo value at high pre-buy, Villoid worth inputs)
 - E113 (combo_sim.py) open-to-buy + model rule vs counting + last year's shares, own weeks, windows 2-6: full flat
   +5.2 (5.0-5.8) / +4.6 (4.3-5.1), conservative lookup +4.9 / +4.4 (4.2-4.9), 25/25; parts +2.8 and +2.2 / +1.7,

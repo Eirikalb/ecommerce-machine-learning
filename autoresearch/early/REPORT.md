@@ -738,6 +738,39 @@ Under the full rule, E7c, C1 and E117's photo part would have been rejected, and
 fresh-period check, which on the logged August numbers both fail. E7c later carried −0.0035 of I1, so the stricter
 bar has a cost.
 
+**E132, the model the rule implies** (`eval_v2.py --flags USE_E7=0,USE_WX=0,USE_CUST=0`, `seed_compare_e132.md`,
+`holdout_compare_e132.md`). I1 is not a clean candidate on its own: it is C1 + images, and C1 and E7c are rejected.
+So the model the rule accepts is the default without launch waves (E7c/E7d), weather (E11a) and buyer signals (E18a).
+- **7 windows, four seeds:** 0.6201 / 0.6169 / 0.6164 / 0.6168, mean **0.6176** vs 0.6194: −0.0019 [−0.0086,
+  +0.0049], ahead in 3 of 7 windows.
+- **August holdout, scored once at four seeds:** 0.643 / 0.654 / 0.653 / 0.651, mean **0.650** vs 0.658: −0.008
+  [−0.021, +0.005], lower at every seed. W=0 is identical.
+- **Money at the calibrated cost is unchanged.** Conservative: A +4.2% / +3.3%, B +10.3% / +9.1%. Full: A +4.5% /
+  +3.5%, B +10.7% / +9.6% (`samples/econ_rule_nohm.md`, `econ_rule.md`). The range stays 2.6–8.1 MNOK.
+- **The lean model is cheaper:** twice as fast, peak memory 1.0 GB against 2.2 GB, and no weather or customer-level
+  order data.
+
+**Verdict:** the three parts the rule would have dropped are together worth about +0.002 on the windows and +0.008 in
+August. Removing them fails rule 6, so the default keeps them, and the lean model is the fallback. The E131 verdict
+on E18a rested on a single-seed −0.0016. The rule now asks for 2+ seeds and a check of the whole implied model
+(`program.md`).
+
+**E133, `SHADOW.md`:** the plan for a month of shadow mode at Villoid. It covers the daily runs, the append-only log
+next to the buyer's orders, the readouts after 4 and 8 weeks, and the go-live thresholds.
+
+**E134, a simulated shadow month** (`shadow_sim.py`, `shadow_sim.md`). Default conservative model, cost 0.365, outlet
+0.20, plan right, department bootstrap within the month:
+- **August 2020 on one replica sample** (launches 1–18 August, weeks 2–5): edge +0.032 [−0.094, +0.179], margin +1.2
+  points [−2.8, +5.5] with 2-week suppliers and +1.0 [−3.2, +5.3] with 4-week ones. The readout would say "keep
+  shadowing".
+- **A full calendar month** (5 samples × 14 months, about 1,230 launches) at the 8-week readout:
+  - 2-week suppliers: **+2.4 points** (sd 1.4, standard error 0.95); 96% of months are above zero, 79% with the 90%
+    lower bound above zero;
+  - 4-week suppliers: +2.0 (sd 1.5, standard error 1.06), 57% with the lower bound above zero;
+  - edge +0.091 (sd 0.056).
+- **About 3 months** of shadow mode give 90% power at 2-week suppliers, and about 5 at 4-week ones. One full month
+  tells +2.4 from zero about 4 times in 5. A partial month like August cannot.
+
 **E127, the money with the default model at Villoid's calibrated cost** (cost 0.365, outlet 0.20; five samples,
 windows 2–6, `econ_sim.py`, `samples/econ_pre_nohm.md`, `econ_pre.md`). Conservative model, scope-adjusted (core):
 - plan right (A): **+4.2% / +3.3%**, 3.3 / 2.6 MNOK at 2 / 4 weeks (E117: +4.6% / +3.7%, 3.6 / 2.9);
