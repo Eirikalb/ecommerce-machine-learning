@@ -1,0 +1,599 @@
+% A two-stage product recommender built with an autoresearch loop on H&M's Kaggle data.
+% Build: cd autoresearch/report && tectonic -X compile hm_autoresearch.tex
+% Figures: .venv/bin/python autoresearch/report/make_figures.py (charts), and tectonic on figures/loop.tex and
+% figures/pipeline.tex (diagrams).
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmathfont{texgyrepagella-math.otf}
+\setmonofont{lmmono10-regular.otf}[Scale=0.95]
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+
+\definecolor{accent}{HTML}{1F5FBF}
+\hypersetup{colorlinks=true, linkcolor=accent, citecolor=accent, urlcolor=accent}
+\setlist{itemsep=2pt, topsep=4pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\parskip}{3pt}
+
+\title{A two-stage product recommender built with an autoresearch loop on H\&M's Kaggle data}
+\author{Eirik Albrektsen}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Autoresearch is a way of doing machine-learning research with a coding agent. A person fixes the data, the
+evaluation and a rule for keeping changes. The agent then edits the model code, runs it, and keeps each change only if
+the score improves. We applied this to H\&M's Personalized Fashion Recommendations competition on Kaggle, where the
+task is to predict which of about 105,000 products each of 1.37 million customers will buy in the coming week. Between
+Thursday night and Monday morning, on one laptop with 16\,GB of memory, a Claude Code agent ran 100 full experiments
+and built a two-stage recommender. Eight sources propose about 215 candidate products per customer, and a LightGBM
+ranker orders them. Its strongest feature comes from a small transformer that reads each customer's purchases in order
+and is trained to predict their next-week basket. On the competition's hidden test week the system scores a MAP@12 of
+0.03536 on the private leaderboard, which would place it 6th of 2,954 teams. It was submitted once. On our own three
+test weeks it scores 0.0408, against 0.0246 for the best simple rule. The largest gains came from using two years of
+purchase history, from the sequence model, and from training that model on exactly the task it is scored on. The
+design of the evaluation mattered as much as any model change: a single test week let the loop overfit, cheaper
+screening scores did not predict full results, and the last gains were within the variation between training runs.
+\end{abstract}
+
+\section{Introduction}
+
+In early 2026 Andrej Karpathy published autoresearch~\cite{karpathy}, a small repository in which a coding agent
+improves a language-model training script on its own. The person writes a research brief in Markdown and fixes the
+data preparation and the evaluation code. The agent edits a single training file, trains for exactly five minutes,
+reads off one validation score, and keeps the change in git if the score improved or reverts it if not. Then it moves
+on to the next idea without asking. Research becomes a loop that runs while the person sleeps, and every attempt, good
+or bad, is logged.
+
+That setting is unusually clean. The validation set is large, so the score is precise, and the whole pipeline is one
+file. Most applied machine learning is messier. In this report we ask whether the same loop works on a recommender
+system, where the score is a noisy weekly metric, the pipeline has several stages and two kinds of model, and the
+hardware is a laptop.
+
+We use H\&M's Personalized Fashion Recommendations competition~\cite{hmkaggle}. Its data is one of the largest public
+fashion purchase logs, and 2,954 teams predicted the same hidden test week, so the result can be compared with an
+external benchmark rather than only with our own baselines. The competition closed in 2022. Our work ran in November
+2026, and the system was sent to Kaggle as a single late submission.
+
+The report makes five findings.
+\begin{enumerate}
+  \item On Kaggle's hidden week the system scores 0.03536, which would rank 6th of 2,954 teams. It was submitted once,
+        so nothing was tuned on the leaderboard (Section~\ref{sec:kaggle}).
+  \item Purchase history is the strongest signal. Putting each customer's own recent purchases first more than triples
+        the best-seller score, and looking back two years instead of six weeks was the largest single modelling step
+        (Section~\ref{sec:ladder}).
+  \item Once the first two-stage system was in place, the largest gains came from a small sequence model of each
+        customer's purchases, trained to predict next week's basket, which is the task that is scored
+        (Section~\ref{sec:steps}).
+  \item Ranking, not recall, now limits the score. Of the bought items the candidate stage finds, 70\% are ranked below
+        position 12, and three changes that raised recall lowered the score (Section~\ref{sec:explain}).
+  \item The loop works, but its evaluation has to be designed as carefully as a study's. The first harness scored one
+        week and began to fit it, cheaper screening scores did not predict full results, and the final steps were
+        within the variation between training runs (Section~\ref{sec:lessons}).
+\end{enumerate}
+
+\section{Background}
+
+\subsection{Autoresearch}
+
+The original autoresearch repository~\cite{karpathy} has three files that matter. \code{prepare.py} downloads the data,
+trains the tokenizer and holds the evaluation function. Nobody edits it during a run. \code{train.py} holds the whole
+model, optimiser and training loop, and is the only file the agent edits. \code{program.md} is the brief, written by the
+person. Every run trains for exactly five minutes of wall-clock time, so runs are comparable whatever the agent
+changes: a larger model simply gets fewer steps. There is one metric, validation bits per byte. Each change is
+committed before it runs, and the branch advances only if the metric improves; otherwise the agent resets to the last
+kept commit. Every run is logged in \code{results.tsv} with its commit, score, memory, status and a one-line
+description. The brief tells the agent never to stop and ask whether to continue.
+
+\subsection{The task, the data and the score}
+
+For each customer who buys something in the test week, the system lists 12 products. MAP@12 (mean average precision
+at 12) gives credit for every listed product the customer actually bought, and more credit the higher it sits. For a
+customer $u$ who bought $m_u$ distinct products,
+\begin{equation}
+  \mathrm{AP@12}(u) = \frac{1}{\min(m_u, 12)} \sum_{k=1}^{12} P_u(k)\, \mathrm{hit}_u(k),
+  \qquad
+  \mathrm{MAP@12} = \frac{1}{|U|} \sum_{u \in U} \mathrm{AP@12}(u),
+\end{equation}
+where $\mathrm{hit}_u(k)$ is 1 if the product in position $k$ was bought, $P_u(k)$ is the share of the first $k$
+positions that were bought, and $U$ is the set of customers who bought in the week. A customer who buys only the
+product in position~1 scores 1, and one with no listed purchases scores 0.
+
+The data is H\&M's public log: 31.8 million purchases by 1.37 million customers of about 105,000 products, from
+September 2018 to September 2020, with product attributes, descriptions and photos. It records purchases only, with no
+clicks, views or basket adds. A typical customer buys two or three products in a week, many of them recent launches,
+so even good systems score in the low hundredths. Some purchases cannot be predicted from history at all: 3.8\% of a
+week's purchases are products that had never sold before. Another 3.9\% are repeat purchases of something the customer
+already bought, which are the easiest to find.
+
+Hit rates give a sense of scale. With last week's best sellers as everyone's list, 6.4\% of buying customers find at
+least one product they buy, and 2.3\% of all purchases are in the buyer's list. Putting the customer's own recent
+purchases first raises these to 10.6\% and 4.1\%.
+
+\subsection{Two-stage recommenders}
+
+With a catalogue this size, a common design is to work in two stages~\cite{covington}. Cheap rules first gather a few
+hundred plausible products per customer, and a learned model then ranks only those. Most strong solutions in the H\&M
+competition took this form, with a gradient-boosted ranker over hand-built features. We use LightGBM~\cite{lightgbm}
+with the LambdaRank objective~\cite{burges}, which optimises a ranking metric directly. For the sequence model we use
+SASRec~\cite{sasrec}, a small self-attention model over a customer's purchase sequence, with product vectors
+initialised from CLIP image embeddings~\cite{clip}. It is trained with a sampled softmax, where the usual correction for
+sampling negatives by popularity is the log-$Q$ term~\cite{yi2019}.
+
+\section{The research loop}
+\label{sec:loop}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/loop.pdf}
+  \caption{The research loop as it ran in the second harness. The person fixed everything in the top-left box before
+  the loop started. The agent changed only the prediction code. The held-back week and Kaggle's hidden week were
+  scored once, at the end.}
+  \label{fig:loop}
+\end{figure}
+
+\subsection{What was fixed and what the agent could change}
+
+We kept the shape of the original loop and replaced its contents (Figure~\ref{fig:loop}). A fixed harness,
+\code{hm\_prepare.py}, loads the data and splits it at the start of a test week, so that the prediction code only ever
+sees earlier purchases. It scores MAP@12 itself from the held labels, reports candidate recall (the share of the
+week's purchases that were among the candidates) as a diagnostic, and enforces time and memory limits with a watchdog
+thread that kills a run that goes over. The agent could change the prediction code: \code{hm\_train.py} and the modules
+it added for the sequence model. That code must take every date relative to the start of the test week, train only on
+earlier weeks, and never use the test week's labels or the list of customers who bought in it. It could use only free,
+local resources, with no paid services. Outputs had to be aggregates, with no customer
+identifiers.
+
+Each experiment was one change. The agent committed it, ran the full pipeline, appended a row to the results log with
+the score on each test week and a one-line description, and then kept the commit or reverted it. From the second day on,
+related ideas were grouped into numbered \emph{bets} (B1 to B25), each developed on its own branch and written up in a
+notes file with the result and the reasoning behind it. A bet was merged only if its three-week mean beat the best
+system by at least 0.0003.
+
+The agent was Claude Code running Claude Opus~5.5~\cite{claudecode}, working unattended in its own git worktree. A
+second Claude Code session acted as a supervisor. Every 15 minutes it checked that the loop was still running, and if it
+had stopped, it sent the next bets with the rules restated. Three other research loops, on other questions, shared
+the laptop for most of the time.
+
+\begin{table}[t]
+  \centering
+  \caption{The two harnesses. The first ran for the first 15 hours. The second replaced it after a check on an
+  earlier week suggested the loop was fitting its single test week (Section~\ref{sec:onefold}).}
+  \label{tab:harness}
+  \small
+  \begin{tabularx}{\linewidth}{@{}P{3.1cm}LL@{}}
+    \toprule
+    & First harness & Second harness \\
+    \midrule
+    Test set & One week, 16--22 Sep 2020 & Mean of three weeks, starting 2, 9 and 16 Sep 2020 \\
+    Held-out check & The week before, run every ten or so kept changes & The week of 26 Aug 2020, never
+      scored until the end \\
+    Time per full run & 15 min, killed at 18 min & 30 min, killed at 36 min \\
+    Memory & Killed above 8.5\,GB & Killed above 9.5\,GB; later held to 6\,GB in total \\
+    Keep rule & $+0.0002$, or a better three-seed mean for smaller gains & $+0.00025$ to $0.0003$ on the mean with no
+      week falling sharply; a bet merges at $+0.0003$ \\
+    Runs & 43 full runs in 15 hours & 57 full runs in 35 hours, plus 21 screening runs \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Why the harness changed after the first day}
+\label{sec:onefold}
+
+The first harness scored every change on a single week. Its brief asked for a check run on the week before every ten
+or so kept changes, using the same code, and that check is what changed the setup. After ten kept changes the system
+scored 0.0348 on the test week and 0.0341 on the check week. Six kept changes later, the test week had risen by 0.0017
+and the check week by only 0.0008. The loop was improving the model, but it was also partly fitting the one week it
+was judged on, which is what a hundred keep-or-revert decisions on one week of data should be expected to do.
+
+The second harness (Table~\ref{tab:harness}) scores every change on three consecutive weeks, keeps a fourth week back
+until the end, and raises the margin a change must clear. It also added a quick screening mode that scored a sample of
+customers on one week, in about a minute. Before using it we compared screening and full scores on six variants. On a
+10\% sample the rank correlation was $-0.37$, and on a 20\% sample it was 0.43. Screens were therefore used only to
+catch crashes and large losses, and every keep decision was made on full runs.
+
+\section{The recommender}
+\label{sec:system}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/pipeline.pdf}
+  \caption{The final system, run once per test week. Everything is trained only on purchases before the week it
+  predicts.}
+  \label{fig:pipeline}
+\end{figure}
+
+Figure~\ref{fig:pipeline} shows the final system. The loop built it, starting from a port of a simple notebook baseline:
+own purchases, bought-together pairs and best sellers, ordered by a small ranker.
+
+\subsection{Candidates}
+
+The first stage gathers about 215 candidate products per customer (226 on the Kaggle week) from eight sources:
+\begin{itemize}
+  \item the customer's own past purchases over two years;
+  \item products bought together with them, using a time-decayed co-purchase similarity;
+  \item other colours and sizes of the same style as recent purchases;
+  \item popular products, ranked by time-decayed sales;
+  \item popular products in the customer's age band;
+  \item products trending this week against the four weeks before;
+  \item nearest neighbours in an item embedding, from a truncated SVD of the customer--product matrix;
+  \item the sequence model's 40 highest-scoring products.
+\end{itemize}
+About 22\% of the week's purchases are among the candidates.
+
+\subsection{Features and ranker}
+
+The second stage builds features for every customer--product pair: how recently and how often the customer bought the
+product or its style, the rank the product had in each candidate source, the product's popularity over several
+windows, its trend and its discount, its price against the customer's usual spend, the customer's age against the
+product's buyers, the customer's share of spend by product type, department, colour and garment group, their online
+share and their habit of repeat purchases, the embedding similarity, and the sequence model's scores. A LightGBM
+LambdaRank model is trained on the four weeks before the test week. Each week's features are computed only from data
+before that week, 20\% of the negative pairs are kept, and each older week is weighted 0.75 times the one after it.
+
+\subsection{Sequence model}
+
+The sequence model is SASRec with two self-attention layers and 96 dimensions, reading each customer's last 32
+purchases. A product's vector is a learned embedding plus a linear projection of its CLIP photo embedding, so a new
+product has a sensible vector before anyone has bought it. Training uses a sampled softmax with 2,048 negatives drawn in
+proportion to popularity to the power 0.75, and has three parts:
+\begin{enumerate}
+  \item pretraining to predict each next purchase over the year before, with the log-$Q$ correction;
+  \item \emph{week-ahead} pretraining over the 16 weeks before that point: the model's state just before a week starts
+        must score every product the customer bought during that week;
+  \item a week-ahead fine-tune on each new week as the system moves forward in time, so that no model ever sees the
+        week it predicts.
+\end{enumerate}
+The week-ahead objective is the scored task. The earlier version fine-tuned on next-item prediction within the week,
+so products bought earlier in a week served as context for later ones, which never happens at prediction time. In the
+final version the week-ahead loss drops the log-$Q$ correction and weights each customer's pairs so that every customer
+counts once, as in MAP. Four models with different seeds are trained, and their scores are summed over a pool of the
+8,000 most popular recent products.
+
+PyTorch and LightGBM each bring their own OpenMP runtime, and on this laptop the two crashed or deadlocked in one
+process. The sequence model therefore runs in a separate worker process on the laptop's GPU, and its weekly snapshots
+are cached on disk.
+
+\section{Evaluation}
+\label{sec:eval}
+
+Every keep decision was made on three test weeks, and the final system was then tested once on a week the research
+never used and once on Kaggle's hidden week.
+
+\paragraph{Three test weeks.} The development test set is the three weeks starting 2, 9 and 16 September 2020. Each
+week is predicted using only purchases before it and scored on the 70,000 to 75,000 customers who bought in it. The
+reported score is the mean of the three. One week is not enough to judge a change: the final system scores 0.0408,
+0.0398 and 0.0419 on the three weeks, a spread of 0.0021, while most kept steps added between 0.0001 and 0.0008 to the
+mean.
+
+\paragraph{The held-back week.} The week of 26 August 2020 was never scored during the research. On it the final system
+scores 0.0360 against 0.0196 for the strongest simple rule, a ratio of 1.8, slightly larger than the 1.7 on the three
+test weeks. Every method scores lower on that week, but the system's lead does not shrink.
+
+\paragraph{Kaggle's hidden week.} The system was trained on every purchase up to 22 September 2020 and listed 12
+products for each of the 1,371,980 customers for 23--29 September. To fit in 16\,GB, predictions were made in chunks of
+40,000 customers; a check on 20,000 customers confirmed that chunking did not change their lists. The run took about
+1.6 hours. The file was sent once, as a late submission, and Kaggle scored it against the hidden labels of both
+leaderboards.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Kaggle's hidden test week}
+\label{sec:kaggle}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/leaderboard.pdf}
+  \caption{The final private leaderboard of the competition, read through Kaggle's API on 30 November 2026, with this
+  system's late submission placed where its score falls. Late submissions are scored but not ranked, so the position
+  is where the score would rank.}
+  \label{fig:lb}
+\end{figure}
+
+The system scores 0.03536 on the private leaderboard and 0.03510 on the public one. That would place it 6th of 2,954
+teams (Figure~\ref{fig:lb}), within the top 0.25\%, 0.0026 behind the winner's 0.03792 and well ahead of the median
+team's 0.0218.\footnote{If the leaderboard returned by the API is the public one rather than the private one, the
+public score of 0.03510 ranks 7th.} The score is lower than the 0.0408 on our test weeks. Every method also scored lower
+on the held-back August week, so the gap most likely reflects a harder week rather than overfitting.
+
+This does not mean the system would have placed 6th at the time. The research ran years after the competition, with a
+two-stage design that is now well known, and the model behind the agent may have absorbed ideas from the winning
+teams' published write-ups. What it does show is that one person with an AI research loop, one laptop and a strict
+evaluation can now get close to the top of a large competition in a few days.
+
+\subsection{From simple rules to the final system}
+\label{sec:ladder}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ladder.pdf}
+  \caption{MAP@12 on the three test weeks. The first five systems are simple rules scored with the same harness; the
+  last two were built by the loop.}
+  \label{fig:ladder}
+\end{figure}
+
+Figure~\ref{fig:ladder} puts the system next to five simple rules. The largest single gain is also the cheapest:
+putting a customer's own recent purchases first more than triples the best-seller score, because fashion customers
+rebuy and buy close variants of what they just bought. Later gains were harder. The next 0.015 took a two-stage system
+and 100 full experiments.
+
+\subsection{The run over time}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/progress.pdf}
+  \caption{Every full experiment, by the time its code was committed. Crosses on the axis are runs stopped before they finished, by the time limit or because the machine ran out of memory. The two panels use different test sets, so their
+  scores are not comparable with each other. The last kept step (0.0409, just after the submitted system) was within
+  the variation between sequence-model training runs and was not confirmed; the submitted system is the one marked.}
+  \label{fig:progress}
+\end{figure}
+
+Figure~\ref{fig:progress} shows the whole run. The first harness ran 43 full experiments in 15 hours and kept 18
+changes, taking the single-week score from 0.0294 to 0.0371. Its biggest step came in the first hour, when runs took
+under three minutes: lengthening the purchase history from six weeks to two years. The second harness started from that
+system and ran 57 full experiments over 35 hours: 22 changes kept, 31 reverted, and 3 stopped by the time limit. It
+took the three-week mean from 0.0360 to 0.0408. Its two largest jumps were the sequence model and week-ahead
+training.
+
+\subsection{The steps that mattered}
+\label{sec:steps}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/bridge.pdf}
+  \caption{The gain from each kept step or group of steps after the first two-stage system, on the three-week mean.
+  Every kept step raised at least two of the three weeks.}
+  \label{fig:bridge}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{The steps that mattered, and why they worked. The first four gains were measured on the single week of the
+  first harness; the others are changes in the three-week mean.}
+  \label{tab:steps}
+  \small
+  \begin{tabularx}{\linewidth}{@{}P{3.1cm}P{1.25cm}LL@{}}
+    \toprule
+    Step & Gain & What changed & Why it worked \\
+    \midrule
+    Two-stage ranker & $+0.002$ & Gather candidates by rules, then rank them with LambdaRank on customer, product and
+      pair features & Rules find plausible products, and a learned ranker orders them per customer \\
+    All purchase history & $+0.004$ & Look back two years instead of six weeks, for rebuys, pairs and features &
+      Customers rebuy basics and seasonal products a year apart \\
+    Bought-together and style variants & $+0.002$ & Five partner products per purchase, and other colours of the same
+      style & The most efficient source per candidate is the same style in another colour \\
+    Decayed popularity and taste & $+0.001$ & Time-weighted best sellers, and each customer's share of spend by type,
+      department and colour & Popularity fades in days, while tastes are stable \\
+    Sequence model & $+0.0008$ & SASRec reads each customer's last 32 purchases; its score becomes a feature and a
+      candidate source & Purchase order matters: recent purchases predict the next ones \\
+    Week-ahead training & $+0.0012$ & Train the sequence model to score next week's basket, as it is used, not the next
+      single product & Training matches the scored task \\
+    No log-$Q$ in the week-ahead loss & $+0.0002$ & Drop the popularity correction from the week-ahead loss & Other
+      features carry popularity, so a score without it adds more \\
+    Pool, weights and seeds & $+0.0008$ & A larger product pool, pairs weighted so each customer counts once, and four
+      seeds instead of two & Averaging seeds makes the score less noisy, and heavy buyers no longer dominate training \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Figure~\ref{fig:bridge} and Table~\ref{tab:steps} break the gains down. The sequence model and the changes to its
+training account for about two thirds of the gain after the first two-stage system. Its relative score became the ranker's
+most-used feature, carrying 37\% of the split gain. Photos helped only inside the sequence model's product vectors: the
+same CLIP vectors used directly, as a similarity feature and a candidate source, added nothing.
+
+\subsection{What did not work}
+
+Most ideas did not improve the score (Table~\ref{tab:rejected}). Two patterns stand out. More capacity in the ranker
+did not help, so features rather than model size limit it. And raising candidate recall lowered MAP three separate
+times: the ranker uses the low-recall popular sources as context even when it rarely picks their products, so pruning
+them in favour of more personalised candidates hurt.
+
+\begin{table}[t]
+  \centering
+  \caption{Rejected ideas.}
+  \label{tab:rejected}
+  \small
+  \begin{tabularx}{\linewidth}{@{}P{4.5cm}P{3.2cm}L@{}}
+    \toprule
+    Idea & Effect & Lesson \\
+    \midrule
+    More candidates (sequence, popular, pruning variants) & $-0.0001$ to $-0.0003$ & Recall rose and MAP fell three
+      times, so context matters more than coverage \\
+    Bigger ranker (500 trees, more leaves) & tie & Capacity is not the limit; features are \\
+    Ensembles: ranker with classifier, seed bags & $-0.0003$ to tie & Run time doubled with no gain \\
+    Photo similarity (CLIP) as a source and feature & tie & Photos help only inside the sequence model's product
+      vectors \\
+    Six label weeks instead of four & $-0.0003$ & Older weeks add volume but look unlike the target week, so they are
+      weighted down instead \\
+    Longer context, more epochs for the sequence model & $-0.0003$ & Training loss improved while MAP fell \\
+    A different ranking objective (XE-NDCG) & $-0.0007$ & LambdaRank stays \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Where the score comes from}
+\label{sec:explain}
+
+The agent wrote an error-analysis script and ran it on the week of 19 August 2020, before the test weeks, with the
+system at its 0.038 stage (0.032 on that week).
+
+\paragraph{Candidate sources.} Bought-together pairs and the sequence model find the most purchases that nothing else
+finds (Table~\ref{tab:sources}). The low-recall sources are still useful: removing them lowered the score.
+
+\begin{table}[h]
+  \centering
+  \caption{What each candidate source finds, week of 19 August 2020.}
+  \label{tab:sources}
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Source & Finds (recall) & Finds only here & Bought products it puts in the top 12 \\
+    \midrule
+    Bought together & 8.3\% & 3.1\% & 3.2\% \\
+    Sequence model & 6.4\% & 2.6\% & 3.1\% \\
+    Popular last week & 4.4\% & 0.8\% & 1.2\% \\
+    Other colours of the style & 4.3\% & 0.4\% & 2.9\% \\
+    Own past purchases & 3.9\% & 0.7\% & 2.6\% \\
+    Popular in the age band & 3.7\% & 0.5\% & 1.2\% \\
+    Trending & 2.2\% & 1.0\% & 0.2\% \\
+    Item embeddings & 1.2\% & 0.4\% & 0.6\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Customers.} The score comes mainly from active customers (Figure~\ref{fig:recency}). Those who bought in the
+last 7 days score 0.081 and supply 47\% of the total. Customers with no purchase in over a year score 0.0075.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/recency.pdf}
+  \caption{MAP@12 by days since the customer's last purchase, with each group's share of the total score. Week of
+  19 August 2020, system at the 0.038 stage.}
+  \label{fig:recency}
+\end{figure}
+
+\paragraph{Ranking.} Of the bought products the candidate stage found, only 30\% were ranked in the top 12, and 81\% were
+within the top 100 (Figure~\ref{fig:rank}). The remaining gain lies in better ranking rather than more candidates. Two
+kinds of product are especially hard: products first sold in the last week are found only 9\% of the time at that
+stage, and products never sold before cannot be found at all. The CLIP-initialised sequence model later raised recall
+on the newest products from 9\% to 16\%.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/rank_cdf.pdf}
+  \caption{Where the ranker places the bought products it was given: the cumulative share by rank. Only the top 12
+  count for MAP@12.}
+  \label{fig:rank}
+\end{figure}
+
+\section{Lessons about running the loop}
+\label{sec:lessons}
+
+\subsection{One test week is not enough}
+
+A keep-or-revert loop is a search, and a search over a fixed test set will find changes that fit that set. In the
+original autoresearch the validation shard is large enough that this hardly matters. A week of fashion purchases is
+not. The check run in Section~\ref{sec:onefold} caught it: the test week rose twice as fast as the week before it. Three
+weeks, a margin above the noise and a week held back until the end fixed the problem. On the held-back week the final
+system kept its lead over the simple rules, and on Kaggle's hidden week it placed near the top, which is the evidence
+that the second harness worked.
+
+\subsection{Cheap proxies need checking before they are trusted}
+
+The loop spent its time on full runs of 20 to 30 minutes, so faster proxies were tempting. Most failed. Screening on a
+sample of customers did not rank variants correctly, and in one case called a $+0.00047$ change a loss. The sequence
+model's training loss improved for a change that lowered MAP by 0.0003. One proxy did work: the sequence model's loss on
+a week it had not yet been trained on predicted the outcome of three changes to that model. It could not be used for
+a change that reweighted the loss, because that change makes the loss worse by construction. The rule we drew is to
+check a proxy against full runs on a few variants before letting it decide anything.
+
+\subsection{The noise floor sets the last useful step}
+
+The sequence model trains on the laptop's GPU, which is not bit-for-bit deterministic, so the same code moves each week
+by about 0.0002. The ranker's negative sampling adds similar variation. A late re-run that used a different but
+equally valid chain of sequence-model snapshots moved the three-week mean by 0.0003, the size of the merge margin. The
+last kept step, two rankers on different negative samples, gained 0.0001. It did not clear the merge margin and was
+not submitted, and the re-run showed it was within that variation. The early gains, from 0.0004 to 0.0008 per step, are well clear of it; the last few tenths of a thousandth
+are not.
+
+\subsection{The agent's notes made its work checkable}
+
+The agent wrote down what it tried, what happened and why it thought so, in the results log and in a notes file per
+bet. That made its mistakes visible, and several were caught. It once changed two things in one experiment and noted
+the result as confounded. It first explained the gain from dropping the log-$Q$ correction the wrong way round, and
+corrected the explanation in a later note. A cache lookup it wrote picked up another job's model snapshots during a
+re-run; it found the cause from the timings and fixed it. None of these changed a kept result, but each would have been
+hard to spot without the notes.
+
+\subsection{A laptop is enough, but the engineering is real}
+
+Much of the agent's work was engineering rather than modelling. It moved the sequence model into its own process
+because of the OpenMP clash, cached model snapshots so a full run did not retrain them, reused training frames across
+test weeks to cut a run from 32 to 21 minutes, and found with a memory profiler that one step peaked at 7.3\,GB, which it
+cut to 3.8\,GB without changing any output. The practical failures were mundane: the laptop going to sleep and stalling
+runs, network outages ending the agent's turn, and other loops competing for the CPU and GPU so that full runs hit the
+time limit. The supervisor session existed to restart the loop after these.
+
+\subsection{What the person did}
+
+The person chose the problem, approved the harness and its one redesign, set the rules on resources and privacy, ran
+the held-back week and made the single Kaggle submission. The harness was written with an AI assistant and approved
+before the loop started. Agents wrote all of the code: after the starting baseline, every change to the recommender
+came from the loop, which also ran every experiment and wrote the notes this report draws on. Understanding the result still took the person's time: reading the notes, checking the numbers that
+went into the write-up against the logs, and deciding what to believe.
+
+\section{Limitations}
+
+Everything ran on one laptop with 16\,GB of memory, within about 30 minutes per full run. This ruled out the very large
+candidate sets and model ensembles the top teams used; the winner scored 0.03792 with far more compute. The Kaggle rank
+is where a late submission would have placed, years after the competition and with methods that are now public. MAP
+measures prediction, not the revenue recommendations would add, which only an A/B test can show. The data records
+purchases only, so the system cannot use browsing, which matters most for customers without recent purchases. Finally,
+this is one problem and one run of the loop. It shows that the approach can work, not how often it does.
+
+\section{Conclusion}
+
+An autoresearch loop, given a fixed harness and a keep rule, built a recommender on a laptop over a long weekend that
+would rank 6th of 2,954 teams on Kaggle's hidden week. The model ideas that mattered were known ones: use all of the
+purchase history, add a sequence model, and train it on the task that is scored. What made the loop trustworthy was
+the evaluation around it: several test weeks, a margin above the noise, proxies checked before use, and a week held
+back until the end.
+
+\paragraph{Code and data.} The code, the full experiment logs (\code{results.tsv} and \code{results\_v2.tsv}) and
+the agent's notes (\code{agenda.md}) are in the folder \code{autoresearch/hm/} of the public repository
+\url{https://github.com/Eirikalb/ecommerce-machine-learning}. The script \code{make\_figures.py}, next to this report
+in \code{autoresearch/report/}, draws every chart from those logs. The data is H\&M's public Kaggle data.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{karpathy} A.~Karpathy. autoresearch. GitHub repository, 2026. \url{https://github.com/karpathy/autoresearch}.
+\bibitem{hmkaggle} H\&M Group. H\&M Personalized Fashion Recommendations. Kaggle competition, 2022.
+  \url{https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations}.
+\bibitem{covington} P.~Covington, J.~Adams and E.~Sargin. Deep neural networks for YouTube recommendations. In
+  \emph{Proceedings of the 10th ACM Conference on Recommender Systems (RecSys)}, 2016.
+\bibitem{lightgbm} G.~Ke, Q.~Meng, T.~Finley, T.~Wang, W.~Chen, W.~Ma, Q.~Ye and T.-Y.~Liu. LightGBM: a highly
+  efficient gradient boosting decision tree. In \emph{Advances in Neural Information Processing Systems 30}, 2017.
+\bibitem{burges} C.~J.~C.~Burges. From RankNet to LambdaRank to LambdaMART: an overview. Technical report
+  MSR-TR-2010-82, Microsoft Research, 2010.
+\bibitem{sasrec} W.-C.~Kang and J.~McAuley. Self-attentive sequential recommendation. In \emph{IEEE International
+  Conference on Data Mining (ICDM)}, 2018.
+\bibitem{clip} A.~Radford, J.~W.~Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, G.~Sastry, A.~Askell, P.~Mishkin,
+  J.~Clark, G.~Krueger and I.~Sutskever. Learning transferable visual models from natural language supervision. In
+  \emph{Proceedings of the 38th International Conference on Machine Learning (ICML)}, 2021.
+\bibitem{yi2019} X.~Yi, J.~Yang, L.~Hong, D.~Z.~Cheng, L.~Heldt, A.~Kumthekar, Z.~Zhao, L.~Wei and E.~Chi.
+  Sampling-bias-corrected neural modeling for large corpus item recommendations. In \emph{Proceedings of the 13th ACM
+  Conference on Recommender Systems (RecSys)}, 2019.
+\bibitem{claudecode} Anthropic. Claude Code. \url{https://claude.com/claude-code}, 2026.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Every kept step of the second harness}
+
+\begin{table}[H]
+  \centering
+  \caption{Every change kept in the second harness, with its score on each test week and the three-week mean. Steps
+  marked as ties were kept because they made runs faster at the same score.}
+  \label{tab:kept}
+  \small
+  \input{kept_table.tex}
+\end{table}
+
+\end{document}

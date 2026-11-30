@@ -1,0 +1,53 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\usetikzlibrary{backgrounds,positioning,arrows.meta,shapes.geometric,calc}
+\definecolor{accent}{HTML}{1F5FBF}
+\definecolor{soft}{HTML}{EEF3FB}
+\definecolor{ink2}{HTML}{555555}
+\definecolor{line}{HTML}{A3A8B0}
+\begin{document}
+\begin{tikzpicture}[
+  show background rectangle, background rectangle/.style={fill=white, draw=none},
+  font=\small,
+  >={Stealth[length=2.2mm]},
+  stp/.style={draw=accent, fill=soft, rounded corners=3pt, align=center, minimum height=14mm, text width=28mm, line width=0.7pt},
+  fixed/.style={draw=line, rounded corners=3pt, align=left, text width=66mm, inner sep=6pt, line width=0.7pt},
+  dec/.style={draw=accent, fill=white, diamond, aspect=1.8, align=center, inner sep=0pt, text width=27mm, font=\footnotesize, line width=0.7pt},
+  lab/.style={font=\footnotesize, text=ink2},
+  arr/.style={->, draw=ink2, line width=0.7pt}
+]
+% the loop
+\node[stp] (edit) {Agent edits\\ \texttt{hm\_train.py}\\(one idea)};
+\node[stp, right=8mm of edit] (run) {Commit, then run\\on three test weeks\\(20--30 min)};
+\node[stp, right=8mm of run] (log) {Append a row\\to the results log};
+\node[dec, right=8mm of log] (keep) {Mean up by at\\least 0.0003, and\\no week falls\\sharply?};
+\node[stp, anchor=west, text width=27mm, minimum height=11mm] (yes) at ($(keep.east)+(10mm,11mm)$) {Keep: the\\branch advances};
+\node[stp, anchor=west, text width=27mm, minimum height=11mm, fill=white, draw=line] (no) at ($(keep.east)+(10mm,-11mm)$) {Revert to the\\last kept commit};
+
+\draw[arr] (edit) -- (run);
+\draw[arr] (run) -- (log);
+\draw[arr] (log) -- (keep);
+\draw[arr] (keep.east) -- node[lab, above left=-1mm and -1mm] {yes} (yes.west);
+\draw[arr] (keep.east) -- node[lab, below left=-1mm and -1mm] {no} (no.west);
+\coordinate (bot) at ($(no.south)+(0,-7mm)$);
+\draw[arr] (yes.east) -- ++(5mm,0) |- (bot) -| (edit.south);
+\draw[draw=ink2, line width=0.7pt] (no.east) -- ++(5mm,0);
+\node[lab, anchor=north] at ($(bot)!0.5!(bot -| edit.south)$) {the next idea, without asking (ideas are grouped into bets, each on its own branch)};
+
+% above the loop
+\node[fixed, anchor=south west] (harness) at ($(edit.north west)+(0,14mm)$)
+  {\textbf{Fixed before the loop starts}\\[2pt]
+   The data split and the three test weeks\\
+   The MAP@12 scorer, time and memory limits\\
+   The keep rule and the research brief};
+\draw[arr, dashed] (harness.south -| run.north) -- node[lab, right] {scores every run} (run.north);
+
+\node[fixed, anchor=south east, text width=58mm] (outside) at ($(yes.east |- harness.south)+(5mm,0)$)
+  {\textbf{Outside the loop}\\[2pt]
+   A supervisor session, every 15 min\\
+   A held-back week (26 Aug), scored once\\
+   Kaggle's hidden week, submitted once};
+\end{tikzpicture}
+\end{document}

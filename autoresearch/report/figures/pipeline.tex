@@ -1,0 +1,56 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\usetikzlibrary{backgrounds,positioning,arrows.meta,calc}
+\definecolor{accent}{HTML}{1F5FBF}
+\definecolor{soft}{HTML}{EEF3FB}
+\definecolor{ink2}{HTML}{555555}
+\definecolor{line}{HTML}{A3A8B0}
+\begin{document}
+\begin{tikzpicture}[
+  show background rectangle, background rectangle/.style={fill=white, draw=none},
+  font=\small,
+  >={Stealth[length=2.2mm]},
+  inp/.style={draw=line, rounded corners=3pt, align=center, text width=27mm, minimum height=12mm, line width=0.7pt},
+  box/.style={draw=accent, fill=soft, rounded corners=3pt, align=left, inner sep=6pt, line width=0.7pt},
+  outp/.style={draw=accent, fill=accent, text=white, rounded corners=3pt, align=center, text width=21mm, minimum height=12mm},
+  lab/.style={font=\footnotesize, text=ink2, align=center},
+  arr/.style={->, draw=ink2, line width=0.7pt}
+]
+\node[box, text width=52mm] (cand)
+  {\textbf{Stage 1: candidates}\\
+   {\footnotesize about 215 products per customer}\\[4pt]
+   Own past purchases\\
+   Bought together with them\\
+   Other colours of the same style\\
+   Popular, time-decayed\\
+   Popular in the customer's age band\\
+   Trending this week\\
+   Item-embedding neighbours (SVD)\\
+   The sequence model's top items};
+
+\node[inp, left=12mm of cand.north west, anchor=north east] (tx) {Purchases\\(two years)};
+
+\node[box, below=9mm of cand, text width=52mm, fill=white] (seq)
+  {\textbf{Sequence model (SASRec)}\\[2pt]
+   \footnotesize\raggedright Reads each customer's last 32 purchases and scores next week's basket. Four seeds, run in a separate GPU process.};
+
+\node[inp, below=9mm of seq] (photo) {Product photos\\(CLIP vectors)};
+
+\node[box, right=12mm of cand.north east, anchor=north west, text width=46mm] (rank)
+  {\textbf{Stage 2: ranking}\\[4pt]
+   \raggedright Features for each customer--product pair: recency, counts, source ranks, popularity, price, taste shares and sequence scores.\\[4pt]
+   LightGBM LambdaRank, trained on the four weeks before, each older week weighted by 0.75.};
+
+\node[outp, right=10mm of rank] (top) {12 products\\per customer};
+
+\draw[arr] (tx.east) -- (tx.east -| cand.west);
+\draw[arr] (tx.south) |- (seq.west);
+\draw[arr] (photo.north) -- node[lab, right] {item vectors} (seq.south);
+\draw[arr] (seq.north) -- node[lab, right] {candidates} (cand.south);
+\draw[arr] (seq.east) -| node[lab, pos=0.25, below] {score features} (rank.south);
+\draw[arr] ($(cand.north east)+(0,-14mm)$) -- ($(rank.north west)+(0,-14mm)$);
+\draw[arr] (rank.east |- top) -- (top.west);
+\end{tikzpicture}
+\end{document}
