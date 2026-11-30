@@ -31,14 +31,14 @@ import churn_prepare as cp  # noqa: E402
 H = cp.HORIZON
 
 
-def series(tx):
+def series(tx, start="2019-03-19"):
     cd = json.load(open(os.path.join(HERE, "case_data.json")))
     pw = cd["c94"]["promotion_weeks"]["weeks"]
     pre = [w["discount_share"] for w in pw if w["week_start"] < "2020-03-01"]
     thr = float(np.quantile(pre, 0.75))
     sale_days = np.array([cp.day(w["week_start"]) for w in pw if w["discount_share"] >= thr])
     rows = []
-    for t in range(cp.day("2019-03-19"), int(tx.day.max()) + 1 - H + 1, 7):
+    for t in range(cp.day(start), int(tx.day.max()) + 1 - H + 1, 7):
         pop = np.unique(tx.between(t - cp.LOOKBACK, t).cid)
         nxt = tx.between(t, t + H)
         back = np.unique(nxt.cid)
