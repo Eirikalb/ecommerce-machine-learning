@@ -237,6 +237,11 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - Week-ahead pretraining now checkpoints after every week (`.pre<k>` files), so a warm cut off by the 590 s
   timeout resumes instead of restarting (needed under contention: seed 44 took 3 attempts).
 
+- B26 (not finished): full 3-week confirm of B24a on the B25c code, seed 42, started once the Kaggle job was gone;
+  stopped by the user before any week finished. Neither B25 idea screened positive, so B26 is the confirm alone.
+  Next: re-run it (expected 0.040944 exactly, since B25c is output-identical, at lower memory), then the same with
+  ranker seed 7 (`screen.py 0 7` = full mode, seed 7) to check the +0.00028 holds beyond one negative draw.
+
 ## Memory limit from the watchdog (2026-11-29 morning)
 - Until told otherwise: one job at a time, peak RAM under 6 GB **in total** (parent + SASRec worker). B24a is at
   ~5.6 + 1.3 GB, so it does not fit: the next run must cut ~1 GB first (e.g. RANKER_BAGS 1, or build each bag's
