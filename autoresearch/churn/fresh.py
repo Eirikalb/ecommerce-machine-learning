@@ -318,6 +318,38 @@ def report(out_md=os.path.join(HERE, "analysis_fresh.md")):
                             "fresh_hm_dates": g, "fresh_replica": float(np.mean(gr)),
                             "replica_positive": int(sum(x > 0 for x in gr))}
     say("")
+    st = summ["steps"]
+    lfr = [summ["replica"][s]["lead_fresh"] for s in range(5)]
+    l6r = [summ["replica"][s]["lead_six"] for s in range(5)]
+    say("## What it shows")
+    say("")
+    say(f"- **The lead over RFM holds at nearly the same size.** On full H&M: {np.mean(lead_f):+.3f} on the fresh "
+        f"dates against {np.mean(lead_6):+.3f} on the six, every fresh date's paired interval above 0. The "
+        f"smallest, {min(lead_f):+.3f}, is at 2020-03-13, whose window covers the first lockdown, when almost "
+        f"everyone stopped buying and recency alone ranked well. On the replica the lead is {np.mean(lfr):+.3f} "
+        f"against {np.mean(l6r):+.3f}, every date's interval above 0 on every sample. The 5% list reaches "
+        f"{m('reach5_model'):.1%} of the value at risk on H&M (six dates {m6('reach5_model'):.1%}).")
+    say(f"- **On H&M the model scores a little lower** ({m('ap_model'):.3f} against {m6('ap_model'):.3f}) while RFM, "
+        f"BG/NBD and recency score as on the six dates ({m('ap_rfm'):.3f}, {m('ap_bg'):.3f}, {m('ap_recency'):.3f}), so "
+        f"the lead is {np.mean(lead_6) - np.mean(lead_f):.4f} smaller: about a tenth of the six dates' edge does not "
+        "carry over. On the replica every score is about 0.01 lower, and the lead is as large.")
+    keep_ok = [v["label"] for v in st.values() if v["fresh_hm"] > 0 and min(v["fresh_hm_dates"]) > 0]
+    neg = [v["label"] for v in st.values() if v["fresh_hm"] < 0]
+    neg_vals = ", ".join(f"{v['fresh_hm']:+.4f}" for v in st.values() if v["fresh_hm"] < 0)
+    say(f"- **Steps that generalise on full H&M:** {', '.join(keep_ok)} (positive on all four dates, as large as "
+        "logged or close).")
+    say(f"- **Steps that do not: {', '.join(neg)}.** Each is slightly negative on average "
+        f"({neg_vals}), "
+        "up on one date in four. Their logged gains (+0.0008 to +0.0009) were just over the +0.0005 merge bar, and "
+        "a 4-date mean moves by about ±0.0003 with the seed. On the fresh dates they are noise. DART is the "
+        f"exception at Villoid's size: {st['no_dart']['fresh_replica']:+.4f} on the replica, on all 20 sample-dates.")
+    say(f"- **The lifetime model and the purchase mix show much less than logged** ({st['no_lifetime']['fresh_hm']:+.4f} "
+        f"and {st['no_mix']['fresh_hm']:+.4f}). Both were added early (C1, C4) and later features carry much of the "
+        "same information, so removing one from the final model costs little. That is overlap, not a failure: on "
+        f"the replica, BG/NBD alone still scores {np.mean([summ['replica'][s]['fresh']['ap_bg'] for s in range(5)]):.3f}.")
+    say("- **Not acted on.** The model is left as it is. Dropping the three steps because of these dates would be "
+        "tuning on them, and the cost of keeping them is nil.")
+    say("")
     json.dump(summ, open(os.path.join(DIR, "summary.json"), "w"), indent=1)
     open(out_md, "w").write("\n".join(out) + "\n")
     print("\n".join(out))
