@@ -41,7 +41,7 @@ USE_SEQ = True          # SASRec customer state: seq_score feature for every can
 SEQ_MODELS = 4    # SASRec seeds SEED, SEED+1, ...; seq_score = sum of their scores
 N_SEQ = 40         # SASRec nearest items from the top SEQ_POOL by decayed popularity, 0 = feature only
 SEQ_POOL = 8000
-USE_SEQ_CONF = True    # customer-level SASRec confidence: top-1 minus 12th pool score, softmax entropy over the pool
+USE_SEQ_CONF = False   # customer-level SASRec confidence: top-1 minus 12th pool score, softmax entropy over the pool
 USE_CLIP = False        # CLIP customer taste vector: clip_cos feature
 N_CLIP = 0              # CLIP nearest new items (first sold within CLIP_NEW_DAYS), 0 = feature only
 CLIP_NEW_DAYS = 14
