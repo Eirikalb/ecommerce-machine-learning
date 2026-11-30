@@ -217,6 +217,26 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - B23 + B24 together: 0.040944 vs merged 0.040666 = +0.00028, 3/3 weeks up (+0.0005 / +0.0001 / +0.0002 over
   B21b). One more small step, or a re-run showing it holds, would clear the bar.
 
+## B25 screens while the Kaggle job runs (10% sample, week 09-16, 4 ranker seeds 42/7/8/9)
+- Tooling: `screen.py [sample] [seed]` sets HM_SAMPLE / HM_SEED itself (no env prefix). SASRec seeds are now fixed
+  at 42+k, so HM_SEED moves only the ranker and its negatives; `model_at` reuses a cached snapshot from an earlier
+  chain origin (the val chain), so a screen loads 20 snapshots and trains nothing (~2.5 min).
+- Baseline (B24a code): 0.038861 (0.038608 / 0.039248 / 0.039348 / 0.038238). Seed SD ~0.0005: a 4-seed screen
+  resolves ~0.0005, no finer.
+- B25c memory rewrite, identical outputs (seed-42 screen 0.038608 to the digit, twice). `mem_probe.py` showed
+  ru_maxrss under-reports under swap; tracemalloc found the real peak, 7.3 GB allocated in one full-size
+  week_candidates call: the emb_cos gather (2 x 2.1 GB), the concat+groupby source union, three frame-copying
+  joins, a no-op sort of the 3 GB frame, the label merge. Also: no copy of split.tx, date slice for `past`,
+  per-bag training frames read back from parquet as float32 matrices, chunked float32 predict, worker keeps disk
+  refs instead of in-memory model+AdamW copies and loads AdamW lazily. Candidate step now peaks at 3.8 GB
+  allocated (was 7.3); the 3.1 GB candidate frame itself is the floor.
+- B25b customer SASRec confidence (top-1 minus 12th pool score, softmax entropy over the pool): 0.038281,
+  -0.00058, 3/4 seeds down. Discarded.
+- B25a in-week recency weight exp(-day/7) on week-ahead pairs: 0.038354, -0.00051, 4/4 down, recall down.
+  Discarded: every day of the target week counts the same in MAP, and so should the loss.
+- Week-ahead pretraining now checkpoints after every week (`.pre<k>` files), so a warm cut off by the 590 s
+  timeout resumes instead of restarting (needed under contention: seed 44 took 3 attempts).
+
 ## Memory limit from the watchdog (2026-11-29 morning)
 - Until told otherwise: one job at a time, peak RAM under 6 GB **in total** (parent + SASRec worker). B24a is at
   ~5.6 + 1.3 GB, so it does not fit: the next run must cut ~1 GB first (e.g. RANKER_BAGS 1, or build each bag's
