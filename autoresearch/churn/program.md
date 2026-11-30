@@ -83,6 +83,34 @@ t ≥ 180), sampling, models, objectives, ensembles.
 - Status in `results.tsv`: `keep`, `discard`, `crash`, `base` (baselines and noise runs).
 - After each bet, write what it taught in `agenda.md`.
 
+### Added in C144: the early-winner loop's six-part rule, translated
+
+Adopted after C139–C140 showed that three kept steps did not hold on dates never used in development: same season,
+DART and market state. Their logged gains were just over the bar. The evidence is in `analysis_keeprule.md`
+(`keeprule.py`). The rule comes from `autoresearch/early/program.md`, E131. A change is kept only if all of these
+hold:
+
+1. **Two seeds, always.** Judge the change and the current best on the mean of seeds 0 and 1, per window: +0.0005
+   and at most 2 of 6 windows down.
+2. **Breadth:** at least 5 of 6 windows up on that mean.
+3. **Recency:** a gain on the mean of the last two windows (2020-06-02, 2020-07-28).
+4. **Part by part.** A bundle of separable parts (two feature families, a feature plus a model change) is kept part
+   by part. Each part must pass 1–3 on top of the others.
+5. **A second scoring at the deployment's design.** Score the change on the Villoid replica's five samples. A
+   change that does not help there may still be kept for H&M, but only after rule 6.
+6. **A fresh-period check before anything reaches the money or production.**
+   - Score a kept change once against the incumbent on dates that no decision has used, two seeds. If it is lower,
+     switch it off.
+   - If several parts fail, test the whole model that removing them implies, pre-registered, before changing the
+     default (C142, as in the early loop's E132).
+   - The four fresh dates of C139 are now used. Next time, use new non-Tuesday dates, or wait for new data. At a
+     retailer, run the change in shadow for a month.
+
+Replayed on the kept steps (C144):
+- Rules 1–3 reject none. Rule 1 could not be checked for 6 of 10 steps, which had no seed-1 logs.
+- Rule 4 rejects C19b's article-level part (+0.0001).
+- Rule 6 switches off same season, DART and market state.
+
 ## Running
 
 Every run in the foreground under `timeout`:
