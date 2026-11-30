@@ -1,5 +1,8 @@
 # Villoid case pages: where everything is
 
+*For the whole project (the loops, data, environment, orchestration and next steps), start with
+[`../HANDOFF.md`](../HANDOFF.md).*
+
 Three research-paper-style case pages for Villoid (a Norwegian multi-brand online fashion retailer), built from the
 v3 autoresearch loops on H&M's public Kaggle data. All three pages are self-contained HTML, published as private
 claude.ai artifacts. The repo copy here is the source of truth; republish a page by publishing the same file path
@@ -70,12 +73,18 @@ MNOK, gross margin 244.4 MNOK (47.2%), EBIT 47.6 MNOK. Nothing else about Villoi
 
 - **Recommender page.** The loop's newest best is 0.040944 (B24a, two rankers, not yet confirmed); the page quotes
   0.0401. A Kaggle resubmission with B24a would show whether +0.0001 holds.
-- **Retention page.** These churn results came after the page was updated and are not on it yet:
-  - fresh dates (C139–C141): the lead over RFM holds, +0.055;
-  - a simpler model, pre-registered and rejected (C142);
-  - budget scenarios (C143);
-  - consent worth about €2.2 a year per extra consented customer at a 10% win-back (C145);
-  - a realistic premium base at 1.2–2.3% of net revenue (C146).
+- **Retention page.** It now includes C128–C146:
+  - fresh dates and which steps generalise;
+  - the pre-registered simplification;
+  - reproduction;
+  - timing;
+  - per-customer actions;
+  - consent value;
+  - the realistic premium base;
+  - budget scenarios (§10.1, Table 9);
+  - who ends up on the list.
+
+  Not on it yet: the data-sources table (C148) and `DATA_SPEC.md` (C149), both in progress.
 - **Buying page.** §9.1 now carries the returns and sold-out sensitivity (E138–E139; 1.4–7.2 MNOK at 25–35%
   returns), and the calculator has a returns control. Not on it yet:
   - buyer-plus-model policies: the model alone beats them on full H&M (E135);
