@@ -237,10 +237,16 @@ Spearman -0.37 against full scores on 6 variants, 20% had Spearman 0.43 / Pearso
 - Week-ahead pretraining now checkpoints after every week (`.pre<k>` files), so a warm cut off by the 590 s
   timeout resumes instead of restarting (needed under contention: seed 44 took 3 attempts).
 
-- B26 (not finished): full 3-week confirm of B24a on the B25c code, seed 42, started once the Kaggle job was gone;
-  stopped by the user before any week finished. Neither B25 idea screened positive, so B26 is the confirm alone.
-  Next: re-run it (expected 0.040944 exactly, since B25c is output-identical, at lower memory), then the same with
-  ranker seed 7 (`screen.py 0 7` = full mode, seed 7) to check the +0.00028 holds beyond one negative draw.
+- B26: full 3-week run of B24a on the B25c code, seed 42. It kept running after the user's stop and finished:
+  0.040625 (weeks 0.040600 / 0.039451 / 0.041824) vs B24a's 0.040944, at 2045 s, parent 4.0 + worker 1.7 GB
+  (= 5.7 GB, inside the 6 GB limit). **Not a reproduction:** B25's earlier-origin lookup in `model_at` scanned
+  older chain origins before this run's own, found the Kaggle job's origin-07-29 snapshots for day 08-05 in the
+  shared cache, and ran holdout 09-02 (and the chain after it) on that SASRec chain, training the fine-tunes it
+  lacked (hence the 965 s first week). Leak-free, but a different chain. Fixed: own origin first, earlier ones
+  only when it is missing (the screen case).
+- What B26 does show: a different but equally valid SASRec chain moves the 3-week mean by 0.0003, which is the
+  merge bar. B24a's +0.00028 is within chain-to-chain variance, so it shouldn't merge on one chain.
+- Next: re-run B26 with the fix (should give 0.040944 exactly), then ranker seed 7 (`screen.py 0 7`).
 
 ## Memory limit from the watchdog (2026-11-29 morning)
 - Until told otherwise: one job at a time, peak RAM under 6 GB **in total** (parent + SASRec worker). B24a is at
