@@ -40,8 +40,9 @@ the original H&M brief.
 `Eirikalb/ecommerce-machine-learning`):
 - The H&M, early-winner and churn branches are merged as they are, into `autoresearch/hm/`, `autoresearch/early/` and
   `autoresearch/churn/`.
-- The images loop ran in `autoresearch/early/` too, and changed the same model differently. It is copied to
-  `autoresearch/images/` instead; see the README there. Its product photos are left out because they are H&M's.
+- The images loop ran in `autoresearch/early/` too, and changed the same model differently. Its branch is merged
+  without changing files (PR #5), and its folder is copied to `autoresearch/images/`, photos included; see the README
+  there.
 - The loops' results logs (`results*.tsv`, `check*.tsv`) are gitignored on the branches. They are force-added on
   `main`, so the full experiment history is in the repo.
 

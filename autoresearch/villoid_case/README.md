@@ -91,4 +91,4 @@ MNOK, gross margin 244.4 MNOK (47.2%), EBIT 47.6 MNOK. Nothing else about Villoi
   - switching the model off in weak segments costs a third of the gain (E136);
   - the data-sources table and the gain by season (E140–E141, running).
 - The four loops are stopped. As of 30 Nov 2026 their work is merged into `main` and pushed; the images loop is in
-  `autoresearch/images/`, without the H&M photos. See `../HANDOFF.md`.
+  `autoresearch/images/`. See `../HANDOFF.md`.

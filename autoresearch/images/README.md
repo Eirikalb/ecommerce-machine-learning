@@ -10,12 +10,9 @@ docs in different ways, so this copy sits next to `autoresearch/early/` instead 
 **Path note:** the code and docs here still refer to `autoresearch/early/...`, because that is where they ran. To
 re-run anything, check out the branch, or run from this folder and read `early` as `images` in the paths.
 
-**Not included:**
-- the 71 product photos in `gallery/`;
-- the 4 contact sheets in `sheets/`.
-
-They are H&M's photos from the Kaggle dataset, and this repo is public, so `GALLERY.md` and `REPORT.md` link to files
-that aren't here. The photos are still on the local branch, and `~/.cache/hm/images/` holds the full image set.
+**Photos:** `gallery/` holds 71 product photos and `sheets/` 4 contact sheets, about 24 MB. They are H&M's photos from
+the Kaggle dataset, published at the author's request (as on PR #5). `~/.cache/hm/images/` holds the full image set
+locally.
 
 **Start with:**
 1. `HANDOFF.md`;
