@@ -15,8 +15,8 @@
 <div class="wrap">
 
 <section class="hero" aria-labelledby="h-hero">
-  <p class="byline">A note for Villoid Labs on what it would cost to run the recommender from paper 3. Measured on the laptop the research ran on, priced at AWS's Stockholm on-demand rates. 6 December 2026.</p>
-  <h1 id="h-hero">Running the recommender for Villoid would cost about 2,000 NOK a year in compute, or about 19,000 NOK with an always-on live service</h1>
+  <p class="byline">A note for Villoid Labs on what it would cost to run the recommender from paper 3. Measured on the laptop the research ran on, priced at AWS's Stockholm on-demand rates, and sized to Villoid's order volume. 6 December 2026.</p>
+  <h1 id="h-hero">Running the recommender for Villoid would cost about 2,300 NOK a year in compute, or about 19,000 NOK with an always-on live service</h1>
   <p class="lede">Scoring one product for one customer takes LightGBM about 30 millionths of a second. The money in a rollout is the engineering, not the machines.</p>
   <div class="facts" role="list">
     <div class="fact" role="listitem"><span class="big num">29 µs</span><span class="what">LightGBM time to score one customer–product pair, on one laptop CPU core</span></div>
@@ -45,26 +45,26 @@
 
 <section class="chapter" aria-labelledby="h2">
   <header><h2 id="h2">2. Cost per year at Villoid's size</h2>
-  <p class="summary">For planning we assume 300,000 customers, each with a fresh list every day. Villoid's customer count is not in our data; every line below scales in proportion to it, except the live service.</p></header>
+  <p class="summary">Villoid had about 500 MNOK in revenue last year and is on track for 750 MNOK this year. At an average order of 1,000 NOK that is 750,000 orders a year, so at most 750,000 customers. We plan for that many, each with a fresh list every day.</p></header>
   <figure>
     <div class="fig-head"><span class="fig-title">Compute cost per year, NOK</span></div>
     <div class="bars">
-      <div class="bar"><span class="lab">Daily lists for 300,000 customers</span><span class="track"><span class="fill" style="width:1.7%"></span></span><span class="v">280</span></div>
+      <div class="bar"><span class="lab">Daily lists for 750,000 customers</span><span class="track"><span class="fill" style="width:4.2%"></span></span><span class="v">700</span></div>
       <div class="bar"><span class="lab">Weekly retraining</span><span class="track"><span class="fill" style="width:9.7%"></span></span><span class="v">1,600</span></div>
       <div class="bar"><span class="lab">Always-on live service (optional)</span><span class="track"><span class="fill opt" style="width:100%"></span></span><span class="v">16,700</span></div>
     </div>
-    <figcaption>Without a live service the total is about 1,900 NOK a year; with one, about 18,600 NOK. Scoring all 1.37 million H&amp;M customers every day instead would cost about 1,300 NOK a year.</figcaption>
+    <figcaption>Without a live service the total is about 2,300 NOK a year; with one, about 19,000 NOK. Scoring all 1.37 million H&amp;M customers every day instead would cost about 1,300 NOK a year.</figcaption>
   </figure>
   <ul class="list">
-    <li><strong>Daily lists.</strong> 300,000 customers at 20 ms each is 1.6 core-hours a day: about 15 minutes on one 8-core server.</li>
-    <li><strong>Weekly retraining.</strong> On the laptop, retraining the ranker and fine-tuning the sequence model took 53 minutes. We budget 2 hours on a one-GPU server and 2 hours on an 8-core server each week, about 31 NOK.</li>
-    <li><strong>Live service.</strong> Ranking at page-view time, for example on the order confirmation, needs a server that is always on. Two small 2-core servers for redundancy cost about 16,700 NOK a year. One core ranks about 75 customers a second, far above the traffic a retailer of Villoid's size produces.</li>
+    <li><strong>Daily lists.</strong> 750,000 customers at 20 ms each is 4 core-hours a day: about 30 minutes on one 8-core server.</li>
+    <li><strong>Weekly retraining.</strong> On the laptop, retraining the ranker and fine-tuning the sequence model took 53 minutes for H&amp;M's 31.8 million purchases. Villoid's order log is much smaller, so we budget generously: 2 hours on a one-GPU server and 2 hours on an 8-core server each week, about 31 NOK.</li>
+    <li><strong>Live service.</strong> Ranking at page-view time, for example on the order confirmation, needs a server that is always on. Two small 2-core servers for redundancy cost about 16,700 NOK a year. If 1 to 3% of visits end in an order, 750,000 orders means 25 to 75 million visits a year, 1 to 2.4 a second on average. With peaks at ten times the average and five ranked pages per visit, the worst case needs 2.3 cores, which the four cores cover. One core produces about 50 lists a second, end to end.</li>
   </ul>
 </section>
 
 <section class="chapter" aria-labelledby="h3">
   <header><h2 id="h3">3. Where the real cost is</h2>
-  <p class="summary">Compute is not what decides whether this pays. At Villoid's 47.2% gross margin, about 39,000 NOK of extra revenue a year covers all of it, 0.008% of 518 MNOK.</p></header>
+  <p class="summary">Compute is not what decides whether this pays. At Villoid's 47.2% gross margin, about 40,000 NOK of extra revenue a year covers all of it, 0.005% of this year's 750 MNOK.</p></header>
   <div class="prose">
     <p>The cost that matters is engineering. Someone has to build a daily export of orders and the product catalogue, compute photo vectors for new products, schedule the retraining, connect the lists to email and the site, monitor them, and run an A/B test, because MAP@12 measures prediction, not extra sales. Our rough guess is a few engineer-months to reach a first A/B test, then a few days a month to keep it running. That guess is a judgement, not a measurement.</p>
   </div>
@@ -72,7 +72,7 @@
 
 <footer class="src">
   <p><strong>How this was measured.</strong> LightGBM timing: <code>src/serving_bench.py</code>, a ranker of the submitted model's shape trained on synthetic data, since the trained model was not saved; scoring time depends on the trees' size, not on what the features mean. Whole-pipeline timing: <code>kaggle/submit_run.log</code>.</p>
-  <p><strong>Assumptions.</strong> A cloud CPU core is half as fast as one of the M2 Pro's. 1 USD is 11 NOK. The sequence model, which ran on the laptop's GPU, fits in the same budget on a CPU, at about 20 million arithmetic operations per customer. Prices are on-demand list prices; reserved or spot capacity would cut them by half or more.</p>
+  <p><strong>Assumptions.</strong> Villoid: 750 MNOK revenue, a 1,000 NOK average order, 1 to 3% of visits converting. A cloud CPU core is half as fast as one of the M2 Pro's. 1 USD is 11 NOK. The sequence model, which ran on the laptop's GPU, fits in the same budget on a CPU, at about 20 million arithmetic operations per customer. Prices are on-demand list prices; reserved or spot capacity would cut them by half or more.</p>
   <p><strong>Prices.</strong> AWS eu-north-1 (Stockholm), on-demand, via DoiT's price tracker: 8-core m7g.2xlarge <a href="https://www.doit.com/compute/spot/eu-north-1/m7g.2xlarge">$0.347 an hour</a>; one-GPU g5.xlarge <a href="https://www.doit.com/compute/spot/eu-north-1/g5.xlarge">$1.067 an hour</a>; the 2-core m7g.large at a quarter of the 8-core price. Check AWS's own price list before budgeting.</p>
 </footer>
 </div>
