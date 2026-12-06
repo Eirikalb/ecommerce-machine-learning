@@ -1,0 +1,40 @@
+week 2020-08-12: 71,094 buyers, 237,160 (customer, product) purchases, 19,446 distinct products
+
+1. One list for everyone
+  last week's 12 best sellers (a real baseline)                  MAP@12 0.0033   share of purchases in the 12: 0.010
+  ORACLE: this week's own 12 best sellers                        MAP@12 0.0072   share of purchases in the 12: 0.020
+  share of purchases among this week's top     12 products (oracle): 0.020; among last week's top 12: 0.010
+  share of purchases among this week's top    100 products (oracle): 0.102; among last week's top 100: 0.072
+  share of purchases among this week's top  1,000 products (oracle): 0.417; among last week's top 1,000: 0.346
+  share of purchases among this week's top 10,000 products (oracle): 0.937; among last week's top 10,000: 0.883
+
+2. ORACLE: knowing which kinds of product each customer buys this week, then picking the week's best sellers of those kinds
+  index group (ladies, men, children, sport, divided)            MAP@12 0.0139   share of purchases in the 12: 0.037
+  department                                                     MAP@12 0.0851   share of purchases in the 12: 0.168
+  product type (trousers, bra, dress ...)                        MAP@12 0.0680   share of purchases in the 12: 0.128
+  product type and colour                                        MAP@12 0.2609   share of purchases in the 12: 0.407
+  style (the exact garment, colour unknown)                      MAP@12 0.6938   share of purchases in the 12: 0.852
+  product type, ranked by LAST week's sales (no week oracle)     MAP@12 0.0536   share of purchases in the 12: 0.103
+
+3. ORACLE: what each customer's closest taste twins buy this week
+  history: 64,733 of 71,094 buyers bought in the year before; purchases per buyer in that year: median 22, mean 34.8
+  style profile: shares of past purchases by product type, colour, department, index group, garment group and print, plus age band (482 dimensions)
+    2,000 customers (10s)
+    22,000 customers (43s)
+    42,000 customers (75s)
+    62,000 customers (110s)
+  the 1 nearest taste twins' purchases this week                 MAP@12 0.0045   share of purchases in the 12: 0.017
+  the 10 nearest taste twins' purchases this week                MAP@12 0.0061   share of purchases in the 12: 0.015
+  the 100 nearest taste twins' purchases this week               MAP@12 0.0096   share of purchases in the 12: 0.023
+  the 1,000 nearest taste twins' purchases this week             MAP@12 0.0117   share of purchases in the 12: 0.030
+    (1,000 twins, customers with history only)                   MAP@12 0.0109   share of purchases in the 12: 0.028
+
+4. How far each purchase is from the customer's own past (all history before the week)
+  bought the same product before: 0.043 of purchases by customers with history
+  bought the same style, any colour before: 0.097 of purchases by customers with history
+  bought the same product type before: 0.694 of purchases by customers with history
+  bought the same department before: 0.605 of purchases by customers with history
+  bought the same index group before: 0.943 of purchases by customers with history
+  purchases by customers with no history at all: 0.062
+
+(132s)

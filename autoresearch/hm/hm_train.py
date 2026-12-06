@@ -49,7 +49,9 @@ tx = art = cust_age = cust_bucket = art_pc = None
 KEEP_CANDS = False
 LAST_CANDS = None
 MEM_TRACE = False       # peak-RSS prints inside week_candidates (mem_probe.py turns it on)
-PART_DIR = os.path.expanduser("~/.cache/hm/train_parts")   # per-run cache of sampled training weeks
+# per-run cache of sampled training weeks, one folder per checkout so two loops in two worktrees never share it
+PART_DIR = os.path.expanduser("~/.cache/hm/train_parts_" + __import__("hashlib").md5(
+    os.path.dirname(os.path.abspath(__file__)).encode()).hexdigest()[:8])
 _part_cache = {}                                           # label week start -> parquet path (this process only)
 
 
