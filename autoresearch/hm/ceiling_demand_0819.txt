@@ -1,0 +1,27 @@
+waiting for the machine lock (09:13:30)
+lock acquired (09:18:37)
+week of 2020-08-19: 16,694,942 candidates, 47,416 bought; scoring on 36,099 buyers in half B  (21s)
+week of 2020-08-12: 17,014,758 candidates, 48,292 bought  (33s)
+MAP@12 on half B of the week of 2020-08-19
+  perfect ranking of the candidates   0.2233
+  production ranker                   0.0340
+  ranking by 'incl' alone          0.0106
+  ranking by 'loo' alone           0.0106
+  ranking by 'other' alone         0.0104
+  ranking by last week's sales alone   0.0080
+  production ranker settings, trained on the week before (buyers in half A), all 43 features
+    no extra feature   0.0315   +0.0000
+    + incl             0.0349   +0.0034
+    + loo              0.0165   -0.0150
+    + other            0.0341   +0.0025
+  production ranker settings, trained on the same week (buyers in half A), all 43 features
+    no extra feature   0.0372   +0.0000
+    + incl             0.0382   +0.0010
+    + loo              0.1140   +0.0768
+    + other            0.0372   +0.0001
+  loop P's residual stacker (from the production score; score, c_days, c_n6w), trained on the same week
+    no extra feature   0.0338   +0.0000
+    + loo              0.0693   +0.0354
+    + other            0.0362   +0.0024
+done  (564s)
+[exited 0]
