@@ -285,7 +285,38 @@ def rank_cdf():
     save(fig, "rank_cdf")
 
 
+# ---------------------------------------------------------------- oracle probes: what information is missing
+def ceiling():
+    """Loop R's oracle probes on the week of 19 August 2020 (r_probe_0819.txt on branch claude/overnight-r-ranker-acfdf8:
+    the production ranker retrained with one extra column of future information, half of the buyers, one bag) and the
+    perfect ranking of the same candidates (ceiling_inputs_0819.txt, all buyers)."""
+    R = [
+        ("The system, nothing extra", 0.0347, 0),
+        ("+ the customer's basket size that week", 0.0357, 1),
+        ("+ each product's sales that week", 0.0391, 1),
+        ("+ each product's sales growth that week", 0.0403, 1),
+        ("+ the colours the customer buys", 0.0850, 2),
+        ("+ the product types the customer buys", 0.0912, 2),
+        ("+ the departments the customer buys from", 0.1055, 2),
+        ("+ the type and colour combinations", 0.1574, 2),
+        ("Every bought candidate ranked first", 0.2236, 3),
+    ]
+    fig, ax = plt.subplots(figsize=(WIDTH, 2.75))
+    ys = range(len(R))[::-1]
+    for y, (lab, v, k) in zip(ys, R):
+        ax.barh(y, v, height=0.62, color=[INK2, MUTED, ACCENT, ACCENT_SOFT][k])
+        ax.text(v + 0.002, y, f"{v:.3f}", va="center", fontsize=8, color=INK if k in (0, 2) else INK2)
+    ax.set_yticks(list(ys), [r[0] for r in R])
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, 0.25)
+    ax.set_xlabel("MAP@12, week of 19 August 2020")
+    ax.spines["left"].set_visible(False)
+    xgrid(ax)
+    save(fig, "ceiling")
+
+
 if __name__ == "__main__":
+    ceiling()
     progress()
     ladder()
     bridge()

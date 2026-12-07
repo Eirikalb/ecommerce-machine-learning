@@ -19,6 +19,7 @@
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \usepackage{float}
+\usepackage{placeins}
 
 \definecolor{accent}{HTML}{1F5FBF}
 \hypersetup{colorlinks=true, linkcolor=accent, citecolor=accent, urlcolor=accent}
@@ -31,7 +32,7 @@
 
 \title{A two-stage product recommender built with an autoresearch loop on H\&M's Kaggle data}
 \author{Eirik Albrektsen}
-\date{30 November 2026}
+\date{30 November 2026, updated 7 December 2026}
 
 \begin{document}
 \maketitle
@@ -50,6 +51,10 @@ test weeks it scores 0.0408, against 0.0246 for the best simple rule. The larges
 purchase history, from the sequence model, and from training that model on exactly the task it is scored on. The
 design of the evaluation mattered as much as any model change: a single test week let the loop overfit, cheaper
 screening scores did not predict full results, and the last gains were within the variation between training runs.
+A second night of autoresearch and a day of checks then looked for the limit. A ranker trained on the test week's own
+purchases gets no more out of the features than one trained on the week before. Knowing which product types each
+customer buys that week would raise the score from 0.035 to 0.091, knowing each product's sales only to 0.039, and
+pooling purchases across customers with similar taste adds almost nothing.
 \end{abstract}
 
 \section{Introduction}
@@ -69,9 +74,9 @@ hardware is a laptop.
 We use H\&M's Personalized Fashion Recommendations competition~\cite{hmkaggle}. Its data is one of the largest public
 fashion purchase logs, and 2,954 teams predicted the same hidden test week, so the result can be compared with an
 external benchmark rather than only with our own baselines. The competition closed in 2022. Our work ran in November
-2026, and the system was sent to Kaggle as a single late submission.
+2026, with a second night of analysis in December, and the system was sent to Kaggle as a single late submission.
 
-The report makes five findings.
+The report makes six findings.
 \begin{enumerate}
   \item On Kaggle's hidden week the system scores 0.03536, which would rank 6th of 2,954 teams. It was submitted once,
         so nothing was tuned on the leaderboard (Section~\ref{sec:kaggle}).
@@ -86,6 +91,10 @@ The report makes five findings.
   \item The loop works, but its evaluation has to be designed as carefully as a study's. The first harness scored one
         week and began to fit it, cheaper screening scores did not predict full results, and the final steps were
         within the variation between training runs (Section~\ref{sec:lessons}).
+  \item The ranker gets out what its features hold, and what they lack is which kind of product the customer wants that
+        week. Knowing the product types each customer buys would raise the score from 0.035 to 0.091. Knowing product
+        sales, or pooling purchases across customers with similar taste, adds little, and purchase history predicts
+        the type only a little better than popularity does (Section~\ref{sec:ceiling}).
 \end{enumerate}
 
 \section{Background}
@@ -473,7 +482,7 @@ last 7 days score 0.081 and supply 47\% of the total. Customers with no purchase
 within the top 100 (Figure~\ref{fig:rank}). The remaining gain lies in better ranking rather than more candidates. Two
 kinds of product are especially hard: products first sold in the last week are found only 9\% of the time at that
 stage, and products never sold before cannot be found at all. The CLIP-initialised sequence model later raised recall
-on the newest products from 9\% to 16\%.
+on the newest products from 9\% to 16\%. Section~\ref{sec:ceiling} looks at what the ranker is missing.
 
 \begin{figure}[t]
   \centering
@@ -482,6 +491,125 @@ on the newest products from 9\% to 16\%.
   count for MAP@12.}
   \label{fig:rank}
 \end{figure}
+
+\FloatBarrier
+\section{What limits the ranker}
+\label{sec:ceiling}
+
+After the main run, a second night of autoresearch asked where the remaining gap is. Two loops ran in parallel on the
+same laptop, each in its own git worktree and branch, and took turns on heavy jobs through a machine-wide lock. One
+loop studied the ranker. The other tried pooling signals across customers with similar taste. A day of follow-up
+checks then tested their conclusions. All of this analysis used the week of 19 August 2020, before the test weeks, and
+the held-back week was not touched.
+
+\subsection{The ranker gets out what its features hold}
+
+If every bought candidate were ranked first, the system's own candidates would score 0.224 on that week. The system
+scores 0.0345. The gap does not mean that the ranker wastes information. Each buyer has about 232 candidates and buys
+0.66 of them on average, so a random candidate is bought 0.28\% of the time, and the ranker's first item is bought
+3.7\% of the time. Reaching 0.224 would need features that separate the bought candidates from the rest. Three tests
+asked whether the features do, by finding cases where the inputs are the same and checking whether the purchases are
+too.
+
+\begin{itemize}
+  \item \textbf{Identical customers.} Buyers with the same history before the week and the same age get identical
+        features and so identical lists. Only buyers with no history at all fall into such groups, 6.9\% of buyers:
+        no two buyers with past purchases share a history. For the new buyers, a list built from what the others of
+        the same age bought that week would score 0.018, against 0.007 for the system.
+  \item \textbf{Identical candidates.} Candidates were grouped by their strongest features, binned, and each was
+        ranked by how often the other candidates in its group, from other customers and other products, were bought
+        that week. The best grouping scores 0.026, below the ranker. No candidate has an exact twin across all 43
+        features.
+  \item \textbf{A ranker trained on the week itself.} The production ranker was trained on half of that week's buyers
+        and half of its products, with their actual purchases, and scored on the other buyers and the other products.
+        It scores 0.0385, against 0.0379 for the same ranker trained on the week before with the same amount of data.
+        Knowing the week's answers for other customers adds almost nothing.
+\end{itemize}
+
+A better function of the same 43 features would therefore close little of the gap. Better information would.
+
+\subsection{The missing information is which kind of product}
+
+Loop R retrained the ranker with one extra column that uses the week itself, to measure what each kind of missing
+information is worth (Figure~\ref{fig:ceiling}). Knowing which product types the customer buys that week lifts the
+score from 0.035 to 0.091, and knowing type and colour lifts it to 0.157. Knowing each product's sales that week lifts it
+only to 0.039. The failure analysis agrees: for 49\% of the bought products the ranker found but placed below 12th,
+its top 12 held nothing of that product type.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/ceiling.pdf}
+  \caption{MAP@12 on the week of 19 August 2020 when the ranker is retrained with one column of information from that
+  week itself. Grey bars give it demand, blue bars the customer's intent. The last bar ranks every bought candidate
+  first. The probes use half of the buyers and one ranker; the last bar uses all buyers.}
+  \label{fig:ceiling}
+\end{figure}
+
+This intent is mostly out of reach of purchase history. The best predictors that history offers put a bought product
+type first about 13\% of the time: the customer's own counts by type 12.0\%, that week's type popularity 11.8\%, and a
+read-out of the sequence model's customer vectors 13.3\%. For colour, history adds almost nothing to popularity. Last
+week's colour popularity puts a bought colour in the top five 50.4\% of the time, and the best model of the customer's
+history 53.4\%.
+
+The loop still found real gains on the history side: each customer's history with the product type, short-term demand
+(three-day sales and growth), a sales forecaster, and the days since the customer last bought the product's department,
+colour, and combination of type and colour. Together they raised the three-week mean from 0.040944 to 0.041489, with all
+three test weeks up, and a run with another seed kept $+0.00037$. This version has not yet been scored on the held-back
+week. Training on hard negatives, the non-bought candidates the sequence model scores highest, lowered the score
+sharply, and a larger ranker made no difference.
+
+Many hits are repeats. Of the system's hits on that week, 39\% are a product the customer had bought before, and 24\%
+one they bought in the two weeks before, which may be a second size or a replacement.
+
+\subsection{Pooling across customers with similar taste}
+
+Loop P tested whether customers with similar taste predict each other. Its groups were each customer's nearest
+``twins'' in the sequence model's customer vectors, persona clusters from k-means on product-taste vectors, a random
+group as a control, and everyone else. Each group's purchases were blended with the system's score, with the weight
+chosen on one half of the buyers and tested on the other half (Table~\ref{tab:pool}). All rows but the last are
+oracles: they use what the group bought during the week itself.
+
+\begin{table}[h]
+  \centering
+  \caption{Gain in MAP@12 over the system from blending in a group's purchases, week of 19 August 2020.}
+  \label{tab:pool}
+  \small
+  \begin{tabularx}{0.82\linewidth}{@{}Lr@{}}
+    \toprule
+    Signal blended with the system's score & Gain \\
+    \midrule
+    Everyone else's purchases that week & $+0.0015$ \\
+    1,000 random customers' purchases that week & $+0.0003$ \\
+    100 persona clusters' purchases that week & $+0.0009$ \\
+    1,000 nearest twins' purchases that week & $+0.0011$ \\
+    5,000 nearest twins' purchases that week & $+0.0016$ \\
+    Everyone else and the 5,000 twins, that week & $+0.0019$ \\
+    Everyone else and the 100 clusters, that week & $+0.0016$ \\
+    Everyone else and the 1,000 random customers, that week & $+0.0016$ \\
+    \addlinespace
+    The 1,000 twins' purchases in the 7 days before the week (usable) & $+0.0001$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Twins carry a little taste signal in the oracle: on top of everyone's purchases, 5,000 twins add 0.0004 and a random
+group adds nothing. The usable version, what the twins bought in the week before, adds 0.0001. The sequence model
+already scores every candidate with the same customer vectors that define the twins, so the ranker has most of what
+they know.
+
+\subsection{More candidates}
+
+Recall can be raised with more compute, but MAP does not follow. The sequence model's top 1,000 products hold 41\% of
+the week's purchases, against 20.5\% for the system's candidates. Adding its best 60 deeper candidates per customer
+raised recall from 22\% to 26\% in three full runs and never raised MAP. Out of sample, no group of the extra candidates
+was bought more than 0.4\% of the time, against 1.0\% for the products in positions 10 to 12.
+
+\subsection{What data would close the gap}
+
+The tests point at one kind of data: signals of what a customer is looking for now. Product views, searches, filters,
+baskets and wishlists say which type and colour a customer wants this week, which is the information
+Figure~\ref{fig:ceiling} values most and the purchase log cannot supply. A store that logs them, together with what it
+showed each customer, could measure the same oracles as real features.
 
 \section{Lessons about running the loop}
 \label{sec:lessons}
@@ -512,6 +640,20 @@ equally valid chain of sequence-model snapshots moved the three-week mean by 0.0
 last kept step, two rankers on different negative samples, gained 0.0001. It did not clear the merge margin and was
 not submitted, and the re-run showed it was within that variation. The early gains, from 0.0004 to 0.0008 per step, are well clear of it; the last few tenths of a thousandth
 are not.
+
+\subsection{Oracle measurements can leak too}
+
+The analysis in Section~\ref{sec:ceiling} measured upper bounds with information from the week itself, and one of
+those measurements leaked. Loop P gave a ranker the share of everyone else who bought each product that week, leaving
+the customer out, and trained it on one half of the week's buyers and scored it on the other. The score doubled, from 0.034 to 0.070. The leak is in
+the leaving out: a buyer of a product sees one purchase fewer than a non-buyer of the same product, and a model trained
+on the same week can learn that difference for each popular product. With this feature the production ranker scores
+0.114 when trained on the same week. Trained on the week before, where the difference does not carry over, it scores
+0.0165, below the 0.0315 it gets without the feature. Counted among the other half of the buyers only, the same
+information is worth $+0.0025$, close to loop R's estimate. Loop P found the problem with that version and with a
+placebo, a random number per department that gained as much as a real feature, and a separate check reproduced both
+numbers. The rule we drew is that a bench scored on the same week needs a placebo and a version computed from held-out
+customers before an oracle number is believed.
 
 \subsection{The agent's notes made its work checkable}
 
@@ -546,7 +688,9 @@ candidate sets and model ensembles the top teams used; the winner scored 0.03792
 is where a late submission would have placed, years after the competition and with methods that are now public. MAP
 measures prediction, not the revenue recommendations would add, which only an A/B test can show. The data records
 purchases only, so the system cannot use browsing, which matters most for customers without recent purchases. Finally,
-this is one problem and one run of the loop. It shows that the approach can work, not how often it does.
+this is one problem and one run of the loop. It shows that the approach can work, not how often it does. The analysis
+of the remaining gap rests on one week, 19 August 2020, and the gains from the second night have not yet been scored
+on the held-back week.
 
 \section{Conclusion}
 
@@ -556,10 +700,16 @@ purchase history, add a sequence model, and train it on the task that is scored.
 the evaluation around it: several test weeks, a margin above the noise, proxies checked before use, and a week held
 back until the end.
 
+The analysis after the run shows where the next gains are. They are not in a better ranker on the same features, in
+more candidates, or in pooling purchases across similar customers. They are in knowing which kind of product a
+customer wants this week, and that needs browsing and search data that a purchase log does not hold.
+
 \paragraph{Code and data.} The code, the full experiment logs (\code{results.tsv} and \code{results\_v2.tsv}) and
 the agent's notes (\code{agenda.md}) are in the folder \code{autoresearch/hm/} of the public repository
 \url{https://github.com/Eirikalb/ecommerce-machine-learning}. The script \code{make\_figures.py}, next to this report
-in \code{autoresearch/report/}, draws every chart from those logs. The data is H\&M's public Kaggle data.
+in \code{autoresearch/report/}, draws every chart from those logs. The tests in Section~\ref{sec:ceiling} are in \code{ceiling\_oracles.py},
+\code{ceiling\_inputs.py} and \code{ceiling\_demand.py} in \code{autoresearch/hm/}, with their output next to them.
+The data is H\&M's public Kaggle data.
 
 \begin{thebibliography}{9}
 \small
