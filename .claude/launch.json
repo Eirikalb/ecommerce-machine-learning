@@ -6,6 +6,12 @@
       "runtimeExecutable": ".venv/bin/jupyter",
       "runtimeArgs": ["lab", "--no-browser", "--port", "8888", "--ServerApp.ip=127.0.0.1", "--IdentityProvider.token=", "--ServerApp.password="],
       "port": 8888
+    },
+    {
+      "name": "hm-gallery",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "http.server", "8767", "--bind", "127.0.0.1", "--directory", "autoresearch/hm/local"],
+      "port": 8767
     }
   ]
 }
