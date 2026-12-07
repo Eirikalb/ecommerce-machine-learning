@@ -1,0 +1,85 @@
+ceiling_inputs.py, week 2020-08-19, parts 123
+
+====================================================================================================
+1. Identical customers: same history before the week, same inputs, same 12
+
+week 2020-08-19: 72,035 buyers, 230,825 purchases
+buyers by number of purchases before the week: no history 0.069, 1 purchase 0.012, 2-5 0.062, 6-20 0.201, 21+ 0.657
+
+  identical inputs: same products, days, channel, price and age
+    buyers who share their history with another buyer: 4,944 (0.069 of buyers), in 65 groups; median group size 54
+    of those, by history: no history 4,944
+    check: groups whose members all got the same 12 from the system: 1.000
+    by history | buyers | share of a buyer's purchases also bought by another member (shuffled groups) | MAP@12 system | MAP@12 leave-one-out oracle
+      no history  |   4,944 | 0.147 (0.120) | 0.0068 | 0.0183
+      all         |   4,944 | 0.147 (0.120) | 0.0068 | 0.0183
+    pairs (groups of exactly two): 2; pairs that bought at least one product in common: 0.000 (shuffled pairs 0.000)
+    done  (2s)
+
+  same products bought on the same days (any channel, price, age)
+    buyers who share their history with another buyer: 4,949 (0.069 of buyers), in 2 groups; median group size 2474
+    of those, by history: no history 4,947, 1 purchase 2
+    by history | buyers | share of a buyer's purchases also bought by another member (shuffled groups) | MAP@12 system | MAP@12 leave-one-out oracle
+      no history  |   4,947 | 0.774 (0.774) | 0.0068 | 0.0122
+      all         |   4,949 | 0.774 (0.774) | 0.0068 | 0.0123
+    pairs (groups of exactly two): 1; pairs that bought at least one product in common: 0.000 (shuffled pairs 0.000)
+    done  (2s)
+
+  same products, any days (any channel, price, age)
+    buyers who share their history with another buyer: 5,039 (0.070 of buyers), in 45 groups; median group size 2
+    of those, by history: no history 4,947, 1 purchase 77, 2-5 15
+    by history | buyers | share of a buyer's purchases also bought by another member (shuffled groups) | MAP@12 system | MAP@12 leave-one-out oracle
+      no history  |   4,947 | 0.774 (0.774) | 0.0068 | 0.0122
+      1 purchase  |      77 | 0.000 (0.000) | 0.0877 | 0.0338
+      all         |   5,039 | 0.764 (0.764) | 0.0080 | 0.0125
+    pairs (groups of exactly two): 41; pairs that bought at least one product in common: 0.000 (shuffled pairs 0.000)
+    done  (3s)
+candidate frame loaded: 16,694,942 rows, 43 features  (5s)
+
+====================================================================================================
+2. Identical candidates: rank each candidate by how often other candidates with the same input profile were bought
+   (others = a different customer and a different product, so neither the customer's basket nor the product's own sales that week leak in)
+
+  16,694,942 candidates for 72,035 buyers; 47,416 of them bought (rate 0.0028)
+  perfect ranking of these candidates: MAP@12 0.2236
+  the production ranker:               MAP@12 0.0345   its first item is bought 0.037 of the time
+
+  features in the profile (bins each)            | profiles   | median others | MAP@12 | first item bought
+   1 strongest features, 50 bins                 |         51 |       324,078 | 0.0157 | 0.013
+   2 strongest features, 25 bins                 |        662 |       511,603 | 0.0242 | 0.025
+   3 strongest features, 12 bins                 |      1,776 |       101,446 | 0.0261 | 0.027
+   4 strongest features,  8 bins                 |      3,794 |        62,840 | 0.0243 | 0.025
+   6 strongest features,  6 bins                 |     12,444 |       107,231 | 0.0248 | 0.024
+   8 strongest features,  5 bins                 |     50,105 |        12,075 | 0.0231 | 0.022
+  12 strongest features,  4 bins                 |    269,555 |         1,218 | 0.0186 | 0.019
+  17 strongest features,  3 bins                 |    688,656 |           163 | 0.0128 | 0.014
+  all 43 features, exact values                   | 16,368,591 |             0 | 0.0035 | 0.003
+  share of candidates with an exact twin (identical 43 values, another customer, another product): 0.0000
+  share with an exact twin from another customer (same product allowed): 0.0198; among those, the twins were bought 0.0052 of the time when the candidate was bought and 0.0031 when it was not
+  done  (179s)
+
+====================================================================================================
+3. A ranker fitted on the week itself (production LightGBM settings, all candidates of buyers with a purchase among them)
+
+  week before loaded: 17,014,758 candidates, 48,292 bought  (191s)
+
+  split by buyer only (the product's own sales that week can leak in)
+      fitted on 3,981,008 rows, 23,595 purchases, 15,022 buyers (27s)
+      fitted on 4,007,178 rows, 23,947 purchases, 14,529 buyers (32s)
+      fold 0: perfect 0.2233  production 0.0340  week before 0.0315  same week 0.0372
+      fitted on 4,042,139 rows, 23,821 purchases, 15,202 buyers (35s)
+      fitted on 4,036,790 rows, 24,345 purchases, 14,743 buyers (31s)
+      fold 1: perfect 0.2239  production 0.0351  week before 0.0335  same week 0.0381
+    mean of the two folds: perfect 0.2236  production 0.0345  week before 0.0325  same week 0.0376
+    share of the gap from production to perfect that the same-week ranker closes: 0.016
+
+  split by buyer and by product (no leak from the product's own sales)
+      fitted on 719,343 rows, 8,312 purchases, 6,745 buyers (9s)
+      fitted on 798,343 rows, 9,104 purchases, 7,168 buyers (9s)
+      fold 0: perfect 0.2231  production 0.0427  week before 0.0373  same week 0.0373
+      fitted on 749,022 rows, 8,505 purchases, 7,012 buyers (11s)
+      fitted on 796,093 rows, 9,221 purchases, 7,269 buyers (11s)
+      fold 1: perfect 0.2257  production 0.0434  week before 0.0386  same week 0.0397
+    mean of the two folds: perfect 0.2244  production 0.0431  week before 0.0379  same week 0.0385
+    share of the gap from production to perfect that the same-week ranker closes: -0.025
+  done  (611s)
