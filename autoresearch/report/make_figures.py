@@ -10,6 +10,7 @@ Sources:
 """
 
 import csv
+import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
@@ -93,56 +94,71 @@ def read_log(path, full_only):
 
 
 def progress():
+    # One scale for the whole run: the week of 16 September, which both harnesses scored. The first harness logged
+    # only that week; the second logged each of its three weeks in the description ("weeks w1 w2 w3"), so we take w3.
     v1 = read_log(HM / "results.tsv", full_only=False)[1:]  # row 0 is the single-seed baseline; row 1 is its 3-seed mean
     v2 = read_log(HM / "results_v2.tsv", full_only=True)
     t0 = commit_time(v1[0]["commit"])
     hours = lambda r: (commit_time(r["commit"]) - t0).total_seconds() / 3600  # noqa: E731
 
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(WIDTH, 2.7), gridspec_kw={"width_ratios": [1, 2.3], "wspace": 0.22})
-    for ax, rows, title, ylim in (
-        (a1, v1, "One test week (16 Sep)", (0.028, 0.0378)),
-        (a2, v2, "Mean of three test weeks (2, 9 and 16 Sep)", (0.0355, 0.0414)),
-    ):
-        best_x, best_y = [], []
-        for r in rows:
-            x, y, st = hours(r), float(r["map12"]), r["status"]
-            if st == "budget" or y == 0:
-                ax.plot(x, ylim[0], marker="x", color=MUTED, ms=4.5, mew=1.0, clip_on=False, zorder=3)
-            elif st == "keep":
-                ax.plot(x, y, "o", color=ACCENT, ms=4.2, mec="white", mew=0.6, zorder=4)
-                best_x.append(x)
-                best_y.append(y)
-            else:
-                ax.plot(x, y, "o", mfc="white", mec=MUTED, ms=4.0, mew=0.9, zorder=3)
-        ax.step(best_x + [best_x[-1] + 0.6], best_y + [best_y[-1]], where="post", color=ACCENT, lw=1.3, zorder=2)
-        ax.set_ylim(*ylim)
-        ax.set_title(title, loc="left", color=INK, pad=6)
-        pass
-        ygrid(ax)
-    a1.set_ylabel("MAP@12")
-    fig.supxlabel("Hours since the first run (Thursday 26 November, 23:20)", fontsize=8.5, color=INK2, y=-0.04)
-    a1.set_xlim(-0.8, 16)
-    a2.set_xlim(20.5, 59)
+    rows, by_map = [], {}
+    for r in v1:
+        rows.append((hours(r), float(r["map12"]), r["status"], r["commit"]))
+    for r in v2:
+        m = re.search(r"weeks ([\d.]+) ([\d.]+) ([\d.]+|-)", r["description"])
+        if r["status"] == "budget" or float(r["map12"]) == 0:
+            y = 0.0
+        elif m:
+            y = float(m.group(3))
+            by_map[r["map12"]] = y
+        else:  # "same score" rerun of an earlier configuration
+            y = by_map[r["map12"]]
+        rows.append((hours(r), y, r["status"], r["commit"]))
+    v2_start = hours(v2[0])
 
-    # a few annotations on the big steps
-    def note(ax, commit, rows, text, dx, dy):
-        r = next(r for r in rows if r["commit"] == commit)
-        x, y = hours(r), float(r["map12"])
+    ylim = (0.028, 0.0428)
+    fig, ax = plt.subplots(figsize=(WIDTH, 2.6))
+    kept_x, kept_y = [], []
+    for x, y, st, _ in rows:
+        if st == "budget" or y == 0:
+            ax.plot(x, ylim[0], marker="x", color=MUTED, ms=4.5, mew=1.0, clip_on=False, zorder=3)
+        elif st == "keep":
+            ax.plot(x, y, "o", color=ACCENT, ms=4.0, mec="white", mew=0.6, zorder=4)
+            kept_x.append(x)
+            kept_y.append(y)
+        else:
+            ax.plot(x, y, "o", mfc="white", mec=MUTED, ms=3.8, mew=0.9, zorder=3)
+    ax.step(kept_x + [kept_x[-1] + 0.6], kept_y + [kept_y[-1]], where="post", color=ACCENT, lw=1.3, zorder=2)
+
+    ax.axvline(v2_start, color=INK2, lw=0.6, ls=(0, (2, 3)), zorder=1)
+    top = matplotlib.transforms.blended_transform_factory(ax.transData, ax.transAxes)
+    ax.text(0, 1.03, "First harness: kept on this week", fontsize=7.5, color=INK2, transform=top)
+    ax.text(v2_start + 0.5, 1.03, "Second harness: kept on the mean of 2, 9 and 16 Sep", fontsize=7.5,
+            color=INK2, transform=top)
+
+    def note(commit, text, dx, dy):
+        x, y = next((x, y) for x, y, _, c in rows if c == commit)
         ax.annotate(text, (x, y), xytext=(x + dx, y + dy), fontsize=7.5, color=INK2,
                     arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=1, shrinkB=3))
 
-    note(a1, "0b4130e", v1, "Two years of history", 2.0, -0.0025)
-    note(a1, "969514f", v1, "Other colours\nof the style", -9.5, 0.0009)
-    note(a2, "be7ca20", v2, "Sequence model", -6.5, 0.0012)
-    note(a2, "8874889", v2, "Week-ahead training", -10.5, 0.0009)
-    note(a2, "98194a1", v2, "Submitted to Kaggle", 2.5, -0.0016)
+    note("0b4130e", "Two years of history", 2.5, -0.0022)
+    note("969514f", "Other colours of the style", -4.0, 0.0024)
+    note("be7ca20", "Sequence model", -9.0, 0.0012)
+    note("8874889", "Week-ahead training", -13.5, 0.0006)
+    note("98194a1", "Submitted to Kaggle", -1.0, -0.0024)
 
+    ax.set_xlim(-0.8, 59)
+    ax.set_ylim(*ylim)
+    ax.set_yticks([0.028, 0.030, 0.032, 0.034, 0.036, 0.038, 0.040, 0.042])
+    ax.set_ylabel("MAP@12, week of 16 September")
+    ax.set_xlabel("Hours since the first run (Thursday 26 November, 23:20)")
+    ygrid(ax)
     handles = [
-        Line2D([], [], marker="o", color=ACCENT, ls="-", lw=1.3, ms=4.2, mec="white", label="Kept (line: best so far)"),
-        Line2D([], [], marker="o", mfc="white", mec=MUTED, ls="", ms=4.0, label="Reverted"),
+        Line2D([], [], marker="o", color=ACCENT, ls="-", lw=1.3, ms=4.0, mec="white", label="Kept (line: the system so far)"),
+        Line2D([], [], marker="o", mfc="white", mec=MUTED, ls="", ms=3.8, label="Reverted"),
         Line2D([], [], marker="x", color=MUTED, ls="", ms=4.5, label="Stopped before finishing"),
     ]
-    a2.legend(handles=handles, loc="lower right", fontsize=7.5, handletextpad=0.4)
+    ax.legend(handles=handles, loc="lower right", fontsize=7.5, handletextpad=0.4)
     save(fig, "progress")
 
 

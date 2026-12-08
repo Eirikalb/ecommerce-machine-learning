@@ -348,17 +348,20 @@ and 100 full experiments.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/progress.pdf}
-  \caption{Every full experiment, by the time its code was committed. Crosses on the axis are runs stopped before they finished, by the time limit or because the machine ran out of memory. The two panels use different test sets, so their
-  scores are not comparable with each other. The last kept step (0.0409, just after the submitted system) was within
-  the variation between sequence-model training runs and was not confirmed; the submitted system is the one marked.}
+  \caption{Every full experiment, by the time its code was committed, scored on the week of 16 September 2020, the one
+  test week both harnesses used. The line follows the system kept so far. The first harness kept or reverted a change on
+  this week alone. From hour 22 the second harness decided on the mean of three weeks, so some of its reverted runs score
+  above the line on this week. Crosses on the axis are runs stopped before they finished, by the time limit or because
+  the machine ran out of memory. The last kept step, just after the submitted system, was within the variation between
+  sequence-model training runs and was not confirmed; the submitted system is the one marked.}
   \label{fig:progress}
 \end{figure}
 
-Figure~\ref{fig:progress} shows the whole run. The first harness ran 43 full experiments in 15 hours and kept 18
+Figure~\ref{fig:progress} shows the whole run on the one test week both harnesses scored. The first harness ran 43 full experiments in 15 hours and kept 18
 changes, taking the single-week score from 0.0294 to 0.0371. Its biggest step came in the first hour, when runs took
 under three minutes: lengthening the purchase history from six weeks to two years. The second harness started from that
 system and ran 57 full experiments over 35 hours: 22 changes kept, 31 reverted, and 3 stopped by the time limit. It
-took the three-week mean from 0.0360 to 0.0408. Its two largest jumps were the sequence model and week-ahead
+took the three-week mean from 0.0360 to 0.0408, and the week of 16 September from 0.0371 to 0.0419. Its two largest jumps were the sequence model and week-ahead
 training.
 
 \subsection{The steps that mattered}
