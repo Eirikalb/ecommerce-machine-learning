@@ -1,0 +1,39 @@
+Returning buyers per week, scored on 45 weeks from 2019-11-06 to 2020-09-16 (held-back week 2020-08-26 left out)
+  actual: median 65,787 a week (range 43,157 to 116,792); median share of previous customers 5.367%
+  week-to-week change in the actual count: median 9.1%
+
+  forecast of the count                                          median APE   mean APE   worst week
+  Last week's count                                                  9.4%      16.6%   112% (2019-12-04)
+  Mean of the six weeks before                                      14.2%      16.4%   46% (2019-11-27)
+  Last week x last year's change to this week                       10.9%      17.9%   134% (2019-12-04)
+  Six-week mean x last year's seasonal ratio                        13.8%      14.4%   62% (2019-11-27)
+  Sum of customer probabilities                                     13.4%      16.3%   57% (2019-12-04)
+  Sum of customer probabilities x last year's seasonal ratio        13.0%      14.2%   62% (2019-11-27)
+
+  customer level (median over weeks)
+    AUC 0.800 (recency alone 0.749); average precision 0.215 (recency alone 0.133); base rate 5.367%
+    the top 10% of customers by probability hold 38.6% of the week's returning buyers; 21.3% of them buy, and 41.7% of the top 1%
+
+  largest misses of the best count forecast (model x seasonal ratio):
+    2019-11-27: actual 116,792, forecast 44,952 (-62%); raw model -46%
+    2020-03-18: actual 43,157, forecast 60,319 (+40%); raw model +37%
+    2020-04-15: actual 44,799, forecast 60,427 (+35%); raw model +34%
+    2019-11-20: actual 63,273, forecast 82,410 (+30%); raw model -3%
+    2020-05-06: actual 57,186, forecast 41,646 (-27%); raw model -8%
+    2020-04-29: actual 44,574, forecast 56,044 (+26%); raw model +24%
+    2019-12-04: actual 55,179, forecast 69,068 (+25%); raw model +57%
+    2020-02-19: actual 59,592, forecast 73,553 (+23%); raw model +4%
+
+  feature importance (gain, first model):
+    days365          0.457
+    weeks52          0.200
+    rec_over_gap     0.077
+    days_all         0.059
+    rec              0.056
+    tenure           0.018
+    gap365           0.015
+    spend365         0.015
+    age              0.015
+    spend91          0.015
+    online365        0.012
+    news             0.011
